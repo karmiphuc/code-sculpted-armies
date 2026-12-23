@@ -1,0 +1,50 @@
+# Code-sculpted armies
+
+Code-sculpted armies builds Crownvale’s soldiers, riders and historic towns in JavaScript with Three.js, without Blender or model files. The kit spans eight cultures, with layered armour, distinct troop silhouettes and towns that grow through four ages.
+
+![Four Crownvale armies in formation at game distance](skills/code-sculpted-armies/baseline/army-13.jpg)
+
+Follow the ranks from pikes at the back to cavalry at the front. Look at how banners, armour and horse trappings distinguish the four armies at game distance.
+
+## How Crownvale changed
+
+Crownvale began with chunky, toy-like models made by GPT-6.3 Astra in Codex, already full of character and detail. Asked to make soldiers easier to tell apart in battle, Claude Opus 5.6 simplified them, brightened the colours and added coloured discs and other shapes underfoot. The owner rejected that pass because it broke the immersion and lost detail.
+
+Opus then gave the soldiers human proportions and real costume. That direction worked, but the figures were too dark to read from play height. Over many rounds of owner feedback, Opus kept the realism and brought back light, colour and clear outlines. This is the benchmark baseline.
+
+![Six Vale troop types across the original, first Opus pass and current versions](skills/code-sculpted-armies/references/journey/soldiers.jpg)
+
+Each column follows the same troop type, cropped and scaled to a similar size. Trace the archer’s outline and the knight’s armour down the rows.
+
+![Original and current Vale town halls across four ages](skills/code-sculpted-armies/references/journey/vale-town-hall.jpg)
+
+Astra’s original halls appear above the current versions. The originals were captured in older, darker lighting, so compare the rooflines, entrances and towers in each age.
+
+The [full journey](JOURNEY.md) follows four cultures.
+
+## The skill
+
+To build on the kit and judge new work at game distance, use the [skill for Claude Code and Codex](skills/code-sculpted-armies/SKILL.md). Fighting stances and movement are still unfinished.
+
+![French halberdier before and after an agent used the skill](skills/code-sculpted-armies/references/example/halberdier-before-and-after.jpg)
+
+An agent working from the skill alone made the redesign on the right. Look for the broader halberd blade and striped plume in the distant views.
+
+## Try it
+
+You’ll need Node.js 20 or newer, Python 3 and Google Chrome.
+
+```sh
+git clone https://github.com/karmiphuc/code-sculpted-armies
+cd code-sculpted-armies
+npm install
+npm run install-skill
+```
+
+Ask your agent to use the skill to design a new unit or building. To render the Japanese foot soldiers and town yourself, run `npm run bench:shoot -- out/look --realms japan --only men,town`. The [gallery](GALLERY.md) shows all eight cultures.
+
+## The benchmark
+
+New work uses the baseline camera and lighting for blind side-by-side review. Model comparisons use the same starting kit and four fixed tasks. See the [model benchmark guide](skills/code-sculpted-armies/bench/models/README.md).
+
+See the [contribution guide](CONTRIBUTING.md) for checks and baseline changes. The project uses the [MIT licence](LICENSE). Bundled components are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

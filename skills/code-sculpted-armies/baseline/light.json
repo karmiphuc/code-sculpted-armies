@@ -1,0 +1,82 @@
+{
+ "vale": {
+  "points": 704536,
+  "brightness": 82.5,
+  "nearBlack": 0.003,
+  "pale": 0,
+  "houseFar": 1107,
+  "houseNear": 5131,
+  "otherFar": 1991,
+  "otherNear": 6366
+ },
+ "fjord": {
+  "points": 633135,
+  "brightness": 81,
+  "nearBlack": 0.003,
+  "pale": 0,
+  "houseFar": 1288,
+  "houseNear": 4503,
+  "otherFar": 2159,
+  "otherNear": 7486
+ },
+ "dune": {
+  "points": 594511,
+  "brightness": 89.4,
+  "nearBlack": 0.003,
+  "pale": 0,
+  "houseFar": 1701,
+  "houseNear": 5999,
+  "otherFar": 2091,
+  "otherNear": 7558
+ },
+ "jade": {
+  "points": 636138,
+  "brightness": 78.6,
+  "nearBlack": 0.002,
+  "pale": 0,
+  "houseFar": 1793,
+  "houseNear": 9596,
+  "otherFar": 2106,
+  "otherNear": 8320
+ },
+ "japan": {
+  "points": 573694,
+  "brightness": 80.5,
+  "nearBlack": 0.006,
+  "pale": 0,
+  "houseFar": 1956,
+  "houseNear": 8064,
+  "otherFar": 2105,
+  "otherNear": 9636
+ },
+ "france": {
+  "points": 655290,
+  "brightness": 93.2,
+  "nearBlack": 0.001,
+  "pale": 0,
+  "houseFar": 1817,
+  "houseNear": 6817,
+  "otherFar": 2116,
+  "otherNear": 7751
+ },
+ "spain": {
+  "points": 649752,
+  "brightness": 88,
+  "nearBlack": 0.002,
+  "pale": 0,
+  "houseFar": 1549,
+  "houseNear": 6377,
+  "otherFar": 2308,
+  "otherNear": 8170
+ },
+ "rome": {
+  "points": 638787,
+  "brightness": 96.9,
+  "nearBlack": 0.002,
+  "pale": 0,
+  "houseFar": 1412,
+  "houseNear": 6323,
+  "otherFar": 2312,
+  "otherNear": 6528
+ }
+}

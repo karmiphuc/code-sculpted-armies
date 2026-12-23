@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.jpg binary
+*.webp binary
+*.png binary
+skills/code-sculpted-armies/kit/src/03-three.js linguist-vendored
+skills/code-sculpted-armies/kit/src/02-sim.js linguist-generated

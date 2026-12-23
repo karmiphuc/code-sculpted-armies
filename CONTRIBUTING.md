@@ -1,0 +1,34 @@
+# Working on this repository
+
+## Before every commit
+
+```
+npm run format       formats bench/ and scripts/
+npm test             repository check, then the measured bar (about a minute, no browser)
+```
+
+GitHub runs the same checks on every push.
+
+## What is frozen
+
+`kit/src`, `baseline/` and `bench/baseline.json` are the approved state. `scripts/validate.mjs` compares each file with its fingerprint in `bench/kit.sha256.json` and fails when one differs.
+
+They change only when the owner has seen the new state beside the old one and said yes. Then, in one commit:
+
+1. Copy the new files into `kit/src`.
+2. `npm run bench:shoot -- skills/code-sculpted-armies/baseline` and look at every picture.
+3. `npm run bench:check -- --save`
+4. `npm run validate -- --freeze`
+5. Raise `VERSION` in `bench/model.mjs`: model results before and after are not comparable.
+6. Raise the version in `package.json` and write a line in `CHANGELOG.md`.
+
+## Versions
+
+Main number: the bar or the tasks changed. Middle: new tools or guidance. Last: corrections.
+
+## Rules
+
+- One browser at a time. Every tool goes through `kit/tools/gate.mjs`; new tools start Chrome with `open()` or `launch()` from `kit/tools/lab.mjs`.
+- No outside models, pictures, fonts or sounds in the kit. If a licence is unclear, leave the thing out.
+- No paths or names from your own computer.
+- A new tool gets a line in `kit/tools/README.md`. A tool nobody names is removed.

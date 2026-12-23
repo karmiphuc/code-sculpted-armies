@@ -1,0 +1,55 @@
+</style>
+</head>
+<body>
+<canvas id="world" aria-label="Crownvale II battlefield"></canvas>
+<canvas id="markers"></canvas>
+<div id="shade"></div>
+<main id="hud">
+  <header>
+    <section id="realm" class="panel"></section>
+    <section id="stock" class="panel"></section>
+    <section id="clock" class="panel"></section>
+  </header>
+  <section id="mission"></section>
+  <section id="steward" class="panel"></section>
+  <section id="epoch" hidden aria-live="polite"></section>
+  <section id="news" aria-live="polite"></section>
+  <section id="prompt"></section>
+  <section id="mapbox" class="panel">
+    <div id="maphead"></div>
+    <canvas id="minimap" width="360" height="360" aria-label="Tactical map"></canvas>
+    <div id="mapbar"></div>
+  </section>
+  <section id="selection" class="panel"></section>
+  <nav id="commands" class="panel"></nav>
+  <aside id="drawer" class="panel" hidden></aside>
+  <section id="pauseflag" hidden></section>
+  <section id="modal" hidden></section>
+  <div id="tip" class="panel" hidden></div>
+</main>
+<style>
+/* The loading veil. The title screen (src/08f-front.js) puts the same name in the same place, so the veil lifts and the name stays. */
+.frName{position:absolute;left:7vw;top:13vh;display:block;width:max-content;height:auto;color:#fbf1da;text-align:left}
+:is(#veil,#frTitle) .frName h1{margin:0;font:500 clamp(46px,min(5.1vw,9.2vh),116px)/1.02 var(--serif);letter-spacing:.035em;color:#fbf1da;white-space:nowrap;text-shadow:0 2px 3px #0a120f99,0 10px 44px #050b0eb0}
+:is(#veil,#frTitle) .frName h1 b{font-weight:500;color:#efc983}
+.frName p{margin:clamp(9px,1.5vh,20px) 0 0;display:flex;align-items:center;gap:1.1em;color:#f0cf90;font:600 clamp(14px,min(1.28vw,2.3vh),28px)/1 var(--serif);letter-spacing:.44em;text-transform:uppercase;white-space:nowrap;text-shadow:0 1px 6px #050b0ed0}
+.frName p:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#e8c080c4,#e8c08000)}
+#veil{background:#0c1519;overflow:hidden;display:block;letter-spacing:0}
+#veil .veilArt{position:absolute;left:50%;top:50%;width:max(104vw,156vh);height:max(69.4vw,104vh);margin:min(-34.7vw,-52vh) 0 0 min(-52vw,-78vh);font-size:0;opacity:.62;animation:frLoom 26s ease-out both}
+#veil:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0a1417f7 4%,#0a1417b8 38%,#0a14174d 74%,#0a1417a6),linear-gradient(0deg,#0a1417 2%,#0a141700 46%)}
+#veil>div{position:absolute;left:7vw;bottom:9vh;color:#d9d3c0;font:500 clamp(14px,1.02vw,20px)/1.5 Inter,sans-serif;letter-spacing:.01em;text-transform:none}
+#veil .veilRun{position:absolute;left:7vw;bottom:calc(9vh - 16px);width:clamp(210px,19vw,420px);height:1px;overflow:hidden;background:#e8c0802e;font-size:0}
+#veil .veilRun:after{content:"";position:absolute;inset:0;width:42%;background:linear-gradient(90deg,#e8c08000,#ffe2a6,#e8c08000);animation:frRun 2.1s linear infinite}
+#veil.error .veilRun{display:none}
+#veil.error>div{padding:0;text-align:left;max-width:560px}
+.frTitled #veil{transition:opacity .28s ease-out}
+.frTitled #veil[hidden]{display:block!important;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .9s ease-in-out,visibility 0s .9s}
+.frTitled #veil[hidden] *{animation-play-state:paused}
+#veil>:is(header,div,.veilRun){z-index:1}
+@keyframes frLoom{from{transform:scale(1)}to{transform:scale(1.09)}}
+@keyframes frRun{from{transform:translateX(-110%)}to{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){#veil .veilArt{animation:none}}
+</style>
+<div id="veil"><span class="veilArt ageArt age3"></span><header class="frName"><h1>Crownvale <b>II</b></h1><p>Grand War</p></header><div>Raising the banners</div><i class="veilRun"></i></div>
+<noscript>Enable JavaScript to play Crownvale II.</noscript>
+<script>(() => {

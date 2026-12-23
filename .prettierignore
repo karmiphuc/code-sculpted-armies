@@ -1,0 +1,6 @@
+*
+!skills/
+!skills/**/
+!skills/code-sculpted-armies/bench/*.mjs
+!scripts/
+!scripts/*.mjs
