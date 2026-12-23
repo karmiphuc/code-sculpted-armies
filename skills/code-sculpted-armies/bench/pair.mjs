@@ -20,10 +20,17 @@ export function blindPairs(sides, out, use = () => true) {
 
   fs.mkdirSync(out, { recursive: true })
   for (const f of fs.readdirSync(out)) if (/^\d+-(left|right)\.\w+$/.test(f)) fs.rmSync(path.join(out, f))
+  // Each side gets half of the pairs, in random order. Pure chance can put one kit on the same side all the time
+  const swaps = names.map((_, i) => i % 2 === 0)
+  for (let i = swaps.length - 1; i > 0; i--) {
+    const j = randomInt(i + 1)
+    ;[swaps[i], swaps[j]] = [swaps[j], swaps[i]]
+  }
+  if (randomInt(2)) swaps.forEach((swap, i) => (swaps[i] = !swap))
   const key = {}
   const sections = names.map((picture, i) => {
     const n = i + 1
-    const [left, right] = randomInt(2) ? [two, one] : [one, two]
+    const [left, right] = swaps[i] ? [two, one] : [one, two]
     key[n] = { picture, left, right }
     const figure = (side, name) => {
       const file = `${n}-${side}${path.extname(picture)}`

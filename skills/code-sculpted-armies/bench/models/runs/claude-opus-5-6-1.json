@@ -1,0 +1,132 @@
+{
+ "id": "9c642f22-6cfd-46a1-9b11-80cab0e6f8f3",
+ "version": 1,
+ "model": "claude-opus-5-6",
+ "tool": "Claude Code subagent",
+ "effort": "session default",
+ "started": "2026-12-23T08:04:05Z",
+ "finished": "2026-12-23T09:18:49.720Z",
+ "failed": [],
+ "pageErrors": false,
+ "worse": 0,
+ "changedOutsideTheTasks": [],
+ "untouched": [],
+ "triangles": {
+  "fjord pikeman": {
+   "was": [
+    992,
+    12452
+   ],
+   "is": [
+    1509,
+    20276
+   ]
+  },
+  "vale champion": {
+   "was": [
+    1282,
+    17119
+   ],
+   "is": [
+    1608,
+    24605
+   ]
+  },
+  "rome scout": {
+   "was": [
+    2657,
+    21217
+   ],
+   "is": [
+    3033,
+    28562
+   ]
+  },
+  "rome barracks": {
+   "was": [
+    2682,
+    7953
+   ],
+   "is": [
+    2742,
+    7848
+   ]
+  }
+ },
+ "judge": "claude-sonnet-5-6",
+ "tasks": {
+  "building": {
+   "pairs": 2,
+   "won": 2,
+   "marks": [
+    4,
+    4
+   ],
+   "otherMarks": [
+    3,
+    3
+   ],
+   "why": [
+    "better: The left building has an upper storey, a roofed gatehouse with an eagle, banners and windows that make a richer and clearer military silhouette, while the right has blanker walls and loose gate posts around a cluttered yard.",
+    "better: At far range the right building's gatehouse, taller main hall and red wall band still read as a fortified barracks, while the left one's thin posts and yard props break up into small noise."
+   ]
+  },
+  "rider": {
+   "pairs": 3,
+   "won": 2.5,
+   "marks": [
+    3,
+    3,
+    3
+   ],
+   "otherMarks": [
+    2,
+    2,
+    3
+   ],
+   "why": [
+    "better: The right riders have layered sleeves, leather, fleece saddlecloths and readable headgear, whereas the left are thinly dressed and the first has a featureless brown ball for a head, though the right's wide hats look more cowboy than medieval.",
+    "better: The left riders show armour, quivers and bold shields, while the right look like lightly dressed civilians and the first one's head is a smooth brown blob.",
+    "same: The left has stronger armour and shield shapes but cowboy-like hats that hide every face, and the right has readable heads but flimsy tunics and busy, muddy shields, so neither is clearly ahead."
+   ]
+  },
+  "soldier": {
+   "pairs": 3,
+   "won": 3,
+   "marks": [
+    4,
+    4,
+    4
+   ],
+   "otherMarks": [
+    2,
+    2,
+    2
+   ],
+   "why": [
+    "better: The left spearmen have painted shields, layered armour and proper winged spearheads, while the right have shapeless red capes over banded blocks and spears that are little more than sticks.",
+    "better: The right's lamellar cuirass, vambraces, greaves and large spearheads give a clear heavy spearman, whereas the left's smooth red bib looks like a placeholder.",
+    "better: The right has convincing lamellar, mail, splinted limbs, a shield rim and visible spear blades, while the left is a flat red shoulder cape with almost invisible spear tips."
+   ]
+  },
+  "steel": {
+   "pairs": 3,
+   "won": 3,
+   "marks": [
+    4,
+    4,
+    4
+   ],
+   "otherMarks": [
+    3,
+    3,
+    3
+   ],
+   "why": [
+    "better: The right's brighter articulated lames on shoulders, arms and legs read more clearly as plate armour than the left's flatter, duller grey, although both have awkwardly angled swords.",
+    "better: The left knights' banded helms, waist plates and polished legs give crisper full plate, while the right's dark helm faces and dull lower legs flatten the figure.",
+    "better: The left's bright ridged helms and segmented armour separate better from the shields and ground than the right's dark visors and muted grey legs."
+   ]
+  }
+ }
+}

@@ -287,6 +287,10 @@ function table() {
       against.map((r) => [r.version, ...r.versus, day(r), ...cells(r), r.judge]),
     ),
   ]
+  // A run may have a picture of the same name beside it: the frozen kit on the left, the model on the right
+  const pictured = names.map((f) => f.replace(/json$/, 'jpg')).filter((f) => fs.existsSync(path.join(RUNS, f)))
+  if (pictured.length) text.push('', '## Pictures', '', 'Left the frozen kit, right the model.')
+  for (const f of pictured) text.push('', `![${path.parse(f).name}](runs/${f})`)
   fs.writeFileSync(path.join(BENCH, 'models/RESULTS.md'), text.join('\n') + '\n')
   console.log(`${runs.length} runs in the table`)
 }

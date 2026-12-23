@@ -45,6 +45,6 @@ Ask your agent to use the skill to design a new unit or building. To render the 
 
 ## The benchmark
 
-New work uses the baseline camera and lighting for blind side-by-side review. Model comparisons use the same starting kit and four fixed tasks. See the [model benchmark guide](skills/code-sculpted-armies/bench/models/README.md).
+New work uses the baseline camera and lighting for blind side-by-side review. Model comparisons use the same starting kit and four fixed tasks. See the [model benchmark guide](skills/code-sculpted-armies/bench/models/README.md) and the [results so far](skills/code-sculpted-armies/bench/models/RESULTS.md).
 
 See the [contribution guide](CONTRIBUTING.md) for checks and baseline changes. The project uses the [MIT licence](LICENSE). Bundled components are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

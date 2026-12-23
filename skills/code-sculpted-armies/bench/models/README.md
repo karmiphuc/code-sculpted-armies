@@ -44,6 +44,7 @@ Have `DIR3/judge` judged in the same way, then run `verdict DIR3`. This is the f
 
 - Tasks, kit, camera, light and each man's number are fixed. If one of them changes, raise `VERSION` in `model.mjs`. Runs of different versions are not compared.
 - `start` leaves out earlier results, the worked example, the hints that came from it, and how the work is judged.
+- One verdict is shaky where the two sides are close. The first stored run was judged twice by the same judge model. Pikeman, champion and barracks won both times, but the scout got 0 of 3 pairs the first time and 2.5 of 3 the second. (The first verdict was thrown out before the second was asked for, because by chance the frozen kit had stood on the left in every pair. Now each side gets half.) Trust a task only when several judges agree.
 - One run is luck. Make three for each model before you say that one is better.
 - This repository is public, so a later model may have seen it in training. Then a strong result proves less. Add a new, unseen task when it matters.
 - A model that beats the kit becomes a candidate. The bar itself moves only when the owner says so.
