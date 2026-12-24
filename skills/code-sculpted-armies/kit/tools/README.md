@@ -36,6 +36,7 @@ Run them inside the kit folder: `node tools/look/man.mjs ...`. The first lines o
 | `look/anatomy.mjs` | **no browser:** does he move like a man: angles, speeds, planted feet |
 | `look/body.mjs` | **no browser:** girths, bent joints, lower cloth that comes through |
 | `look/holds.mjs` | the moment a blow lands or a shot is first seen, caught in real fights |
+| `look/duels.mjs` | one blow as four moments, an older version above; also makes blind pairs |
 | `look/clash.mjs` | two companies run at each other: the leap, the brace, the shock, as a sheet or a film |
 | `look/holds.py` | lays two runs of holds.mjs into one sheet (Pillow) |
 | `look/film.mjs` | a battle on contact sheets, or as a film (ffmpeg) |

@@ -251,7 +251,7 @@ function rings(F) {
 
 // The skin as the game places it: the blend of two bones is the game's own knBlend, if it has one
 // and like the game it keeps everything that belongs to a man above the grass; F.sunk remembers how much it had to
-function skin(F, B, V) {
+export function skin(F, B, V) {
   place(F, B, V)
   if (!F.game.clear) return
   const { A, total } = F, S = F.sunk ??= new Float32Array(total)

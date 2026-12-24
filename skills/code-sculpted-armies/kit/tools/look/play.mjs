@@ -19,6 +19,7 @@ export const playSource = `(()=>{
     if (d.spec) out.push("gallop", "turn", "halt", ...(d.spec.horse && !M.aim ? ["rear"] : [])); if (d.spec || M.charge) out.push("charge");
     if (M.aim) { out.push("shoot"); d.spec && out.push("rideshoot"); }
     out.push(...melee);
+    if (d.fight?.near && d.fight.blows.some((b) => b.lay) && !d.spec) out.push("near1", "near2"); else if (d.fight?.near && d.fight === knFights.spear && !d.spec) out.push("near1"); // too near for the point: at arm's length, and one step further off
     if (M.brace && role === "Infantry") out.push("brace");
     // The clash (04yza-clash.js): the run at the enemy, the last stride with its blow, how he receives such a charge, and the shock of it
     if (typeof cxNew === "function" && !d.spec && d.fight?.clash) { const S = d.fight, own = S.clash.map((k, i) => [k, i]).filter(([k]) => cxMay(d, S.blows[k])).map(([, i]) => i + 1); out.push(...own.map((i) => "rush" + i), ...own.map((i) => "clash" + i), ...S.take.map((_, i) => "take" + (i + 1)), ...(S.press || []).map((_, i) => "press" + (i + 1)), "rock"); }
@@ -28,7 +29,7 @@ export const playSource = `(()=>{
   };
   // onPhase(i, p) at the middle of each of N phases, onFrame(dt, gone) on every frame in between (gone: ground covered, in tiles)
   G.play = (actor, act, N, onPhase, onFrame) => {
-    const d = l0.get(actor); typeof knFights === "object" && !d.known && knKnow(d); const M = knMoves[d.style], kind = te[d.c.kind], name = act.split("@")[0].replace(/\\d+$/, ""), num = +(act.match(/\\d+$/) || [1])[0] - 1;
+    const d = l0.get(actor); typeof knFights === "object" && !d.known && knKnow(d); const M = knMoves[d.style], kind = te[d.c.kind], name = act.split("@")[0].replace(/\\d+$/, ""), num = +(act.split("@")[0].match(/\\d+$/) || [1])[0] - 1;
     const f = { attack: null, locomotion: 0, hit: 0, guard: 0, aimYaw: 0, climbing: false }, st = { action: "idle", brace: false, charge: false, v: 0, s: 0 };
     let t = 20, dist = 0, live = false, way = 0, veer = 0;
     // As mzAim (05n-shots.js) tells him in a fight at the usual distance: a bow points up by 20 degrees (from the saddle 14), a crossbow and a dart by 8, a gun lies level
@@ -63,11 +64,12 @@ export const playSource = `(()=>{
       const T = every(d), L = long(d), rest = T - L; st.action = "attack", warm(1.2);
       run(3 * T, (p) => { const at = p * 3 % 1 * T; at < rest ? (f.attack = null, st.s = 1 - (rest - at) / T) : (f.attack = Math.min(0.999, (at - rest) / L), st.s = 0); }), f.attack = null, st.s = 0;
     }
-    else if (name === "attack" || name === "bout") { // attack: the blow itself. bout: from the end of one blow to the end of the next, as long as the game takes for it
-      const T = every(d), L = long(d), rest = T - L; st.action = "attack", d.guards && (d.onGuard = d.guards[num % d.guards.length], d.wasGuard = null, d.nextGuard = 1e9) /* (he waits in the guard from which he strikes, as in the game) */, warm(1.2), d.blow = before(d, num);
+    else if (name === "attack" || name === "bout" || name === "near") { // attack: the blow itself (attack1@181: with a foe 181 cm before him, as in a fight. near1, near2: too near for the point). bout: from the end of one blow to the end of the next, as long as the game takes for it
+      const T = every(d), L = long(d), rest = T - L; st.action = "attack", d.guards && (d.onGuard = d.guards[num % d.guards.length], d.wasGuard = null, d.nextGuard = 1e9) /* (he waits in the guard from which he strikes, as in the game) */; const near = name === "near", foe = near ? [130, 195][num] : (name === "attack" || name === "bout") && +act.split("@")[1] || 0;
+      foe && (d.stop = 1, d.foe = d.mark = foe, d.foeX = 0, d.nearAt = d.givesAt = -1), warm(1.2), d.blow = before(d, near ? d.blows.find((k) => d.fight.blows[k].point) : num);
       const set = (p) => { const at = p * T; at < rest ? (f.attack = null, st.s = 1 - (rest - at) / T) : (f.attack = Math.min(0.999, (at - rest) / L), st.s = 0); };
       if (name === "bout") run(T, set); else { live = false; for (let i = 0, n = Math.ceil(rest * 60); i < n; i++) set((i + 0.5) / n * rest / T), tick(rest / n); run(L, (p) => { f.attack = Math.min(0.999, p); }); }
-      f.attack = null, st.s = 0;
+      f.attack = null, st.s = 0, foe && (d.stop = 0, d.foe = d.mark = 0, d.nearAt = d.givesAt = -1);
     }
     else if (name === "shoot" || name === "rideshoot") {
       const len = kind.interval, blow = ja(d.c.kind) / zi, set = (p) => { const s = p * len; f.attack = s < blow ? Math.min(0.999, s / blow) : null; };

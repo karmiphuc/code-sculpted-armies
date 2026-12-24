@@ -68,9 +68,9 @@ function chain(rows, d, act) {
 
 function judge(F, act) {
   const { rows, d, secs, hz } = record(F, act), name = act.split('@')[0].replace(/\d+$/, ''), out = [], miss = (what, v, lo, hi, unit = '') => { if (!(v >= lo - 1e-6 && v <= hi + 1e-6)) out.push({ what, v, lo, hi, over: (v < lo ? lo - v : v > hi ? v - hi : 1e4) / Math.max(1e-6, unit === 'cm' ? 2 : unit === 'jump' ? 200 : unit === 'share' ? 0.05 : unit === 'steps' ? 10 : 5), unit }) }
-  const drawn = /^(rush|clash|rock)$/.test(name); // (the weapon is drawn back for a blow: as far as in the wind-up of the ordinary blows, 68)
+  const drawn = /^(rush|clash|rock|near)$/.test(name) || name === 'attack' && !!d.fight?.blows[+act.slice(6).split('@')[0] - 1]?.point; // (the weapon is drawn back for a blow, or the shaft for a thrust: as far as in the wind-up of the ordinary blows, 68. With the elbow out this reading is a shadow: 62 here are 40 for the shoulder)
   for (let [k, [lo, hi, what]] of Object.entries(JOINTS)) { if (drawn && k === 'backR') lo = -68; const [a, b] = span(rows, k); miss(what + ' ' + (k.endsWith('L') ? 'left' : k.endsWith('R') ? 'right' : ''), a < lo ? a : b, lo, hi) }
-  const L = slides(rows, 'soleL'), R = slides(rows, 'soleR'), blow = /^(attack|shoot|hit|fall|work|heal)/.test(name)
+  const L = slides(rows, 'soleL'), R = slides(rows, 'soleR'), blow = /^(attack|near|shoot|hit|fall|work|heal)/.test(name)
   if (!blow) miss('planted foot slides', Math.max(L.slide, R.slide), 0, 1.6, 'cm')
   // Jumps: how much an angular speed changes within a 60th of a second
   let jump = 0, where = ''; const h = Math.max(1, Math.round(hz / 60)), round = /^(walk|jog|run|carry|charge|rush)$/.test(name), n = rows.length
