@@ -3,7 +3,7 @@
 ## The bar has three parts
 
 1. **Pictures** in `baseline/`, taken by `bench/shoot.mjs` with one camera, one sun and one lawn. The owner approved this look. This part weighs most.
-2. **Numbers** in `bench/baseline.json`, checked by `bench/check.mjs`: points and joints of 245 figures in 39,528 poses, triangles of men and buildings, light. They catch damage. They do not prove beauty.
+2. **Numbers** in `bench/baseline.json`, checked by `bench/check.mjs`: points and joints of 245 figures in all their movements, how they hold and strike, triangles of men and buildings, light. They catch damage. They do not prove beauty.
 3. **Recognition.** `kit/tools/troops/blind.mjs` and `kit/tools/town/blind.mjs` make sheets without names. A fresh critic names each one without the key. Aim: 81 percent for single soldiers. The kit itself once got 72 percent from a strict critic, so this is hard.
 
 A new state becomes the bar only with the owner's yes. The steps are in `CONTRIBUTING.md` of the repository.

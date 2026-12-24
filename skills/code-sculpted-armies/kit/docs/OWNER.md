@@ -11,9 +11,13 @@ Read this before you build, judge or repair anything. A rule here beats a critic
 | Javelins are held underhand | Arm down, hand at the middle of the shaft, shaft about level at the hip. Never upright beside the head: that is the spearman |
 | Throwing has true anatomy | Before the throw: elbow at shoulder height, forearm at a right angle to the upper arm, hand by the ear, shaft level |
 | Horse archers | At rest the bow lies flat across the thighs or the withers. It does not stick out to the left |
-| No crossed arms on two-handed weapons | Both hands hold the shaft in front of the body, each arm on its own side, elbows bent and clear of the chest, hands well apart. A hand that has nothing to do hangs or rests. This goes for pikes, halberds, great swords, axes, crossbows and guns, at rest, on the march, ready and in every blow |
-| Movement and anatomy | A man moves like a real man of flesh and weight: legs that straighten, hips that push off, a trunk that turns and balances, arms in arcs, blows that start in the hips, falls that give way joint by joint. **Not yet reached in this kit** |
-| The look is approved | Costumes, colours, materials, light, sizes of heads, shoulders and bodies stay as they are, unless the owner asks for a new design. The open task is how men stand on guard, strike, shoot, take hits and fall |
+| No crossed arms on two-handed weapons | Both hands hold the shaft in front of the body, each arm on its own side, elbows bent and clear of the chest, hands well apart. This goes for pikes, halberds, great swords, axes, crossbows and guns, at rest, on the march, ready and in every blow |
+| Movement and anatomy | A man moves like a real man of flesh and weight: legs that straighten, hips that push off, a trunk that turns and balances, arms in arcs, blows that start in the hips, falls that give way joint by joint. Walk, run, blows and falls in this kit follow it since version 2; `kit/docs/ART.md` lists what is still weak |
+| The edge leads the cut | The sharp side goes first through the air, above all with the halberd. In a guard it looks at the enemy |
+| Poles are held near the butt | Not near the middle: the rear hand close to the butt end, the front hand well before it |
+| No empty hand beside a weapon | The other hand is on the weapon too, or it has a place: belt, buckle, strap, sheath, breast |
+| Shots leave the weapon | From the muzzle, the groove, the bow or the hand. Never from the belly |
+| The look is approved | Costumes, colours, materials, light, sizes of heads, shoulders and bodies stay as they are, unless the owner asks for a new design |
 | Champions without flags | No back flag, no pennon, and a champion is never chosen as standard bearer |
 | Dense ranks | Close files and ranks, a thick formation |
 

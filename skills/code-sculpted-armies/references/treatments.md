@@ -12,7 +12,12 @@ Each one comes from a real before and after that the owner approved: `approved/s
 | Ranks and roles look alike | **Change the head and the outline first.** Horned crest, crescent crest, plain bowl, broad hat. Then what stands above the head: back flag, standard | `kit/tools/troops/blind.mjs`: a fresh critic names the class |
 | The body looks thin or soft beside its armour | **Sturdier silhouette.** Broad square shoulder guards, flared skirt plates, wide stance, firm boots. Keep the head size | About 6.5 to 7 heads tall; shoulders clearly wider than hips |
 | Armour is one dark lump | **Rhythm of light and dark.** Pale edge on each row, brass at the rim, a dark breastplate with one light emblem | `bench/check.mjs`: near-black pixels stay under about 1 percent |
-| A left arm lies across the chest | **Move the shaft, not the elbow.** Bring it in front of the body, or let the free hand hang | Look at `bench/shoot.mjs --only ready`: each arm on its own side, fists 30 cm or more apart |
+| A left arm lies across the chest | **Move the shaft, not the elbow.** Bring it in front of the body, or give the free hand a place (belt, strap, sheath) | Look at `bench/shoot.mjs --only ready`: each arm on its own side, fists 30 cm or more apart |
+| A blade strikes with its flat | **Work the edge out, never set it by hand.** Turn it into the way the iron takes through the air (`knKeen`, `04yx-fight.js`) | `kit/tools/look/edge.mjs`: at most 12 degrees off at the hit |
+| Polearms look like carried sticks | **Rear hand near the butt,** front hand 58 to 70 cm before it, the man side-on, right elbow raised | The same tool, GRIP |
+| A thrust looks like paddling | **Draw the rear hand far behind the hip,** let the shaft run through the front hand, turn hip and breast in, keep the front elbow low | The same tool, way of the point: a pike about 97 cm |
+| Shots come out of the belly | **Draw the shot from the end of the weapon,** leave the rules as they are (`05n-shots.js`) | The same tool, MUZZLES: at most 6 cm |
+| The owner sees a fault that no tool finds | **Make it a number with a limit** before you repair it, then keep the check | It fails on the old state and passes on the new one |
 | A bow or crossbow is held as if he were always shooting | **A rest pose of its own.** Bow low and flat beside the leg, crossbow nose down | `--only men`: bow flat, crossbow nose down |
 | A company is a crowd of dots | **One tall standard per company,** cloth with a torn or cut edge that moves, one simple emblem in two tones | Seen at once at play distance; never on every man |
 

@@ -35,6 +35,7 @@ Always read `kit/docs/OWNER.md` (the owner's decisions) and `kit/docs/ART.md` fi
 3. Take a "before" picture. Change one thing. Look at it, inside the copy, cheapest tool first:
    - `node tools/look/sketch.mjs NAME france:halberdier:stands turns=0/90/180`: about a second, no browser; writes `out/look/sketch/NAME.png`. Shape and pose only.
    - `node tools/look/wardrobe.mjs src france halberdier --list`: faults and triangles.
+   - `node tools/look/edge.mjs`: edges, grips, empty hands and muzzles of every soldier, 25 seconds, no browser. After every new weapon or pose.
    - `node tools/look/man.mjs name:japan:guard,archer:5`: the real picture, `shots/look/tmp/`. The camera comes no nearer than about 4.8; crop for more.
    - `node tools/town/look.mjs TAG '{"realm":"japan","kinds":["house"]}'`: buildings, `shots/town/TAG/`. `node tools/town/sizes.mjs japan` lists their triangles.
 4. Compare with the baseline picture at the same distance (`REALM-men`, `-men2` and so on hold every fighter and monk on foot; villagers are only measured). Name the weakest thing. Repeat.
@@ -42,7 +43,7 @@ Always read `kit/docs/OWNER.md` (the owner's decisions) and `kit/docs/ART.md` fi
 
 ```
 node bench/shoot.mjs out/new --kit COPY --realms japan --only men,town     first: the same pictures as baseline/, same men, same dress
-node bench/check.mjs --kit COPY --shots out/new                            then: numbers against the baseline, about 40 s
+node bench/check.mjs --kit COPY --shots out/new                            then: numbers against the baseline, about 90 s
 node bench/shoot.mjs out/one --kit COPY --realms france --kinds halberdier  one kind, at rest, ready and from behind
 node bench/pair.mjs baseline out/new            a blind A/B page in out/pair/judge, sides shuffled, the key outside it
 ```
@@ -65,12 +66,13 @@ Needs Node 20, Python 3, Chrome and `playwright-core` 1.66.0 (`npm install` in t
 6. Cultures differ in form, not only in colour.
 7. Idle bow flat, idle crossbow nose down, never crossed arms on a two-handed weapon, no flags on champions.
 8. No clones, no pure chance: variation from a seed.
-9. Far and near share outline and colour. Speed is part of the look.
-10. Compare with the praised picture, not only with the last round.
+9. The edge leads the cut, a pole is held near its butt, no hand hangs empty beside a weapon, a shot leaves the weapon.
+10. Far and near share outline and colour. Speed is part of the look.
+11. Compare with the praised picture, not only with the last round.
 
 ## What the bar does not cover
 
-The owner approved how the figures **look**. Fighting stances and movement were still an open task when this kit was frozen, and the gauge finds real faults there. Do not copy the attack and fall motions as a model of good work.
+Since version 2 the bar covers how men hold their weapons, walk, strike, shoot and fall. A blind critic preferred the new version in 13 of 18 pairs, the old one in 4, with one tie. No picture got more than 3 of 5. Its weakest point is the two-handed thrust of pike and spear, with both elbows out like wings. `kit/docs/ART.md`, "Hands, edges, muzzles", says how it is done and lists what is still weak. The kit has the poses for a charge, but its rules do not start one: `node tools/look/clash.mjs` stages it. Skirts still stretch and plumes sink into the ground in falls.
 
 ## The weakest points of the bar itself
 
