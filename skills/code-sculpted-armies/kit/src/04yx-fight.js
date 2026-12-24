@@ -46,6 +46,12 @@
   // blow.iron: when the iron falls, if something else strikes first (the shield at zi)
   // more.knee: [left, right] bend of the knees in degrees, and with it where his weight is (knWeight), more.low: that much deeper, null: this leg does not carry him
   function knForge(set, blow, A, B) {
+    // (hits: only the hit is told anew. The run and the leap before it are taken from the keys as they were)
+    if (blow.hits) {
+      const rows = knForge(set, { ...blow, hits: null, of: blow }, A, B), told = knForge(set, { ...blow, hits: null, of: blow, keys: blow.keys.map((k) => blow.hits.find((h) => h[0] === k[0]) || k) }, A, B);
+      for (let i = 0; i < knRowsOf; i++) { const t = i / (knRowsOf - 1) * (1 + knBefore) - knBefore, e = knStep(0.31, 0.44, t) * knStep(0.80, 0.58, t), P = rows.subarray(i * knN, (i + 1) * knN); if (e > 0) { for (let k = 0; k < knN; k++) P[k] += (told[i * knN + k] - P[k]) * e; for (const k of [25, 32]) { const l = Math.hypot(P[k], P[k + 1], P[k + 2]) || 1; P[k] /= l, P[k + 1] /= l, P[k + 2] /= l; } } }
+      return rows.was = rows.far, rows.far = told.far, rows;
+    }
     const seat = set.seat, deg = Math.PI / 180, start = Float32Array.from(set.guards[A]), end = Float32Array.from(set.guards[B]), T = [-knBefore], K = [start], rows = new Float32Array(knRowsOf * knN), W = knPlace(), more = [{}];
     for (let [t, pose, m] of blow.keys) typeof pose === "function" && (pose = pose(end)), T.push(t), K.push(pose instanceof Float32Array ? Float32Array.from(pose) : knPose(set.guards[0], { ...set.plain, ...pose })), more.push(m || {});
     T.push(1), K.push(end), more.push({});
@@ -62,7 +68,7 @@
       if (inner && !set.old && T[i] > 0.2 && T[i] < 0.36) P[2] += 0.35 * (K[i - 1][2] - P[2]); // (and does not run ahead of it)
       if (inner && !set.old && T[i] > 0.76) P[2] += 0.45 * (K[i - 1][2] - P[2]); // (his weight comes home after the foot)
     });
-    const lead = set.leads?.[set.blows.indexOf(blow)] || [0.085, 0.045], pick = (list, a, b) => list.map((P) => P.slice(a, b)), hips = knLine(T, pick(K, 0, 6)), back = knLine(T, pick(K, 6, 9)), head = knLine(T, pick(K, 9, 12)), rest = knLine(H, pick(K, 35, 44)), roll = knLine(H, pick(K, 28, 29)), point = knLine(H, pick(K, 25, 28), true), face = knLine(H, pick(K, 32, 35), true), sole = knLine(T, K.map((P) => [P[15], P[16], P[20], P[21]]));
+    const lead = set.leads?.[set.blows.indexOf(blow.of || blow)] || [0.085, 0.045], pick = (list, a, b) => list.map((P) => P.slice(a, b)), hips = knLine(T, pick(K, 0, 6)), back = knLine(T, pick(K, 6, 9)), head = knLine(T, pick(K, 9, 12)), rest = knLine(H, pick(K, 35, 44)), roll = knLine(H, pick(K, 28, 29)), point = knLine(H, pick(K, 25, 28), true), face = knLine(H, pick(K, 32, 35), true), sole = knLine(T, K.map((P) => [P[15], P[16], P[20], P[21]]));
     const body = (t, P) => { const e = knStep(-knBefore, -knBefore + 0.2, t) * knStep(1, 0.85, t); hips(t + lead[0] * e, P, 0), back(t + lead[1] * e, P, 6); return knWhere(P, seat, W); };
     // The fist as the shoulder sees it: which way and how far. So it goes round the shoulder
     const seen = (i, left) => { const P = Float32Array.from(K[i]), w = body(H[i], P), S = left ? w.L : w.Q, R = w.R, g = left ? 29 : 22, v = [0, 1, 2].map((c) => w.C[c] + K[i][g + c] - knJoint[2][c] - S[c]), q = [0, 1, 2].map((c) => R[c * 3] * v[0] + R[c * 3 + 1] * v[1] + R[c * 3 + 2] * v[2]), l = Math.hypot(...q); return [...q.map((x) => x / l), l]; };
@@ -327,6 +333,9 @@
     // carried in front it stands slanting. So no arm lies across the belly.
     const side = { hr: [0.02, -0.72, 0], s: [0.06, -0.32, 0.11], hd: [-0.12, 0.02, 0] }, shaft = (g, d, ld, o) => ({ lh: 1, g, d, ld, er: 0, el: 0.15, ...o });
     const draw = { h: [-4, 0, -14], hr: [-0.02, -0.80, 0], s: [-0.02, -0.36, 0.08], el: 0.45, er: 0.5, hd: [-0.08, 0, 0] }, push = { h: [0, 0, 6], hr: [0.06, -0.60, 0], s: [0.08, -0.34, 0.06], el: 0.45, er: 0.55, hd: [-0.06, 0, 0] }, rams = { h: [2, 0, 18], hr: [0.10, -0.45, 0], s: [0.19, -0.25, 0.03], el: 0.4, er: 0.5, hd: [-0.04, 0, 0] };
+    // At the hit the whole man stands behind the point: the rear leg long, the front knee deep, the trunk along the line from the rear foot to the iron, hips and breast turned in (that turn is the
+    // force), the rear elbow at the ribs with its forearm along the shaft, the front arm long and under it, the head low behind the shoulder
+    const cocks = { hr: [-0.03, -0.82, 0], s: [-0.04, -0.38, 0.08], el: 0.45, er: 0.5, hd: [-0.08, 0, 0] }, drive = { hr: [0.06, -0.60, 0], s: [0.06, -0.58, 0.05], el: 0.35, er: 0.65, hd: [-0.14, 0, 0] }, lunge = { hr: [0.20, -0.14, 0], s: [0.22, -0.40, 0.02], el: 0, er: 0.15, hd: [-0.22, 0, 0] }, eased = { hr: [0.10, -0.44, 0], s: [0.10, -0.34, 0.04], el: 0.1, er: 0, hd: [-0.12, 0, 0] };
     // the owner: the hands belong to the end of the shaft, not to its middle. The rear fist holds a hand's breadth before the butt (sl: so far behind the balance), the front one a long
     // forearm before it, and because no left arm reaches that far from a breast that looks ahead, he stands side-on. A thrust has force because it has a way: the rear hand is drawn far
     // behind the hip, the shaft runs through the front one, hip and breast turn in, the rear hand drives through to the ribs, and the front arm ends nearly straight, its elbow low
@@ -343,14 +352,14 @@
       ],
       blows: [
         { // from the hip, the whole man behind it
-          point: 1, keys: [[0.10, spear([-25, 106, -46], [0.13, 0.07, 0.99], 86, draw), back], [0.31, spear([-23, 109, -28], [0.13, 0.06, 0.99], 77, push), { knee: [32, 14] }], [0.45, spear([-16, 117, 3], [0.14, 0.04, 0.99], 60, rams), fore], [0.51, spear([-16, 117, 4], [0.14, 0.03, 0.99], 60, rams), { knee: [44, 6] }], [0.70, spear([-23, 108, -14], [0.13, 0.08, 0.99], 66, { ...push, h: [0, 0, 4] }), { knee: [34, 14] }]],
-          step: step(20, 0.5, 11, 24) },
+          point: 1, keys: [[0.10, spear([-25, 104, -46], [0.13, 0.07, 0.99], 84, cocks), { knee: [10, 48] }], [0.31, spear([-23, 108, -31], [0.13, 0.06, 0.99], 79, drive), { knee: [26, 30] }], [0.45, spear([-17, 114, 2], [0.13, 0.04, 0.99], 60, lunge), { knee: [58, 4] }], [0.51, spear([-17, 114, 3], [0.13, 0.03, 0.99], 60, lunge), { knee: [60, 4] }], [0.72, spear([-20, 108, -9], [0.13, 0.08, 0.99], 60, eased), { knee: [42, 14] }]],
+          step: step(28, 0.5, 11, 24) },
         { // from low up to the throat
-          point: 1, keys: [[0.10, spear([-25, 97, -45], [0.13, 0.14, 0.98], 85, { ...draw, s: [0.10, -0.40, 0.08] }), { knee: [18, 46] }], [0.31, spear([-23, 101, -28], [0.14, 0.14, 0.98], 77, { ...push }), { knee: [34, 20] }], [0.45, spear([-16, 115, 3], [0.14, 0.13, 0.98], 60, { ...rams, s: [0.09, -0.25, 0.03] }), { knee: [30, 6] }], [0.51, spear([-16, 116, 4], [0.14, 0.13, 0.98], 60, { ...rams, s: [0.08, -0.24, 0.03] }), { knee: [32, 6] }], [0.70, spear([-23, 105, -13], [0.15, 0.17, 0.97], 66, push), { knee: [32, 16] }]],
-          step: gather(13, 11, 24) },
+          point: 1, keys: [[0.10, spear([-25, 95, -45], [0.13, 0.15, 0.98], 84, { ...cocks, s: [0.10, -0.40, 0.08] }), { knee: [18, 50] }], [0.31, spear([-23, 101, -31], [0.14, 0.15, 0.98], 79, { ...drive, s: [0.14, -0.40, 0.04] }), { knee: [26, 30] }], [0.45, spear([-17, 115, 2], [0.13, 0.15, 0.98], 60, { ...lunge, hr: [0.16, -0.16, 0], s: [0.16, -0.44, 0.02] }), { knee: [48, 4] }], [0.51, spear([-17, 121, 3], [0.13, 0.15, 0.98], 60, { ...lunge, hr: [0.16, -0.16, 0], s: [0.15, -0.44, 0.02] }), { knee: [50, 4] }], [0.72, spear([-20, 106, -9], [0.14, 0.17, 0.97], 60, eased), { knee: [38, 16] }]],
+          step: step(20, 0.35, 11, 24) },
         { // the point goes up and beats down
-          keys: [[0.08, spear([-22, 98, -7], [0.38, 0.56, 0.74], 60, { ...draw, h: [-2, 0, -8] }), back], [0.27, spear([-21, 102, 0], [0.32, 0.62, 0.72], 58, push), { knee: [28, 18] }], [0.45, spear([-20, 114, -8], [0.09, 0.08, 0.99], 62, { ...rams, s: [0.22, -0.34, 0.10] }), fore], [0.51, spear([-21, 113, -8], [0.11, -0.06, 0.99], 62, { ...rams, s: [0.24, -0.34, 0.10] }), { knee: [44, 10] }], [0.66, spear([-23, 111, -14], [0.12, -0.16, 0.98], 62, { ...push, s: [0.20, -0.30, 0.10] }), { knee: [38, 16] }]],
-          step: step(15, 0.08, 11, 24) },
+          falls: 1, keys: [[0.08, spear([-24, 97, -18], [0.30, 0.62, 0.725], 64, { ...cocks, hr: [-0.02, -0.72, 0] }), { knee: [10, 48] }], [0.27, spear([-21, 103, -8], [0.28, 0.62, 0.73], 60, { ...drive, s: [0.06, -0.38, 0.04] }), { knee: [34, 18] }], [0.45, spear([-17, 112, 2], [0.11, 0.12, 0.987], 58, lunge), { knee: [54, 5] }], [0.51, spear([-17, 111, 2], [0.11, 0, 0.994], 58, { ...lunge, s: [0.27, -0.42, 0.02] }), { knee: [58, 5] }], [0.68, spear([-20, 107, -6], [0.12, -0.06, 0.99], 60, eased), { knee: [42, 16] }]],
+          step: step(24, 0.10, 11, 24) },
       ],
     };
     // The pike: the same with ten feet more of wood. Low long step, everything he weighs goes into it
@@ -364,16 +373,30 @@
       ],
       blows: [
         { // the whole body
-          point: 1, keys: [[0.08, pike([-25, 106, -46], [0.11, 0.03, 0.995], 86, { ...draw, h: [-4, 0, -17] }), { knee: [10, 48] }], [0.31, pike([-23, 108, -28], [0.11, 0.03, 0.995], 77, { ...push, s: [0.13, -0.34, 0.06] }), { knee: [34, 14] }], [0.45, pike([-16, 116, 3], [0.12, 0.02, 0.995], 60, { ...rams, s: [0.23, -0.25, 0.03] }), { knee: [46, 5] }], [0.53, pike([-16, 116, 4], [0.12, 0.01, 0.995], 60, { ...rams, s: [0.24, -0.24, 0.03] }), { knee: [50, 5] }], [0.73, pike([-23, 108, -14], [0.11, 0.04, 0.995], 66, push), { knee: [38, 14] }]],
-          step: step(18, 0.55, 11, 25) },
+          point: 1, keys: [[0.08, pike([-25, 104, -46], [0.14, 0.03, 0.995], 84, cocks), { knee: [8, 52] }], [0.31, pike([-23, 107, -31], [0.14, 0.03, 0.995], 79, drive), { knee: [26, 30] }], [0.45, pike([-17, 113, 2], [0.14, 0.02, 0.995], 60, lunge), { knee: [60, 4] }], [0.53, pike([-17, 113, 3], [0.14, 0.01, 0.995], 60, lunge), { knee: [64, 4] }], [0.74, pike([-20, 107, -9], [0.14, 0.04, 0.995], 60, eased), { knee: [44, 14] }]],
+          step: step(28, 0.55, 11, 25) },
         { // short and up, at the faces
-          point: 1, keys: [[0.10, pike([-25, 98, -45], [0.11, 0.11, 0.99], 85, { ...draw, el: 0.55, s: [0.06, -0.40, 0.08] }), { knee: [20, 44] }], [0.31, pike([-23, 103, -28], [0.11, 0.11, 0.99], 77, { ...push, el: 0.55 }), { knee: [36, 18] }], [0.45, pike([-16, 116, 3], [0.12, 0.11, 0.99], 60, rams), { knee: [34, 6] }], [0.52, pike([-16, 117, 4], [0.12, 0.11, 0.99], 60, rams), { knee: [36, 6] }], [0.71, pike([-23, 107, -14], [0.11, 0.10, 0.99], 66, push), { knee: [34, 16] }]],
-          step: gather(14, 11, 25) },
+          point: 1, keys: [[0.10, pike([-25, 96, -45], [0.14, 0.12, 0.985], 84, { ...cocks, s: [0.08, -0.40, 0.08] }), { knee: [18, 50] }], [0.31, pike([-23, 101, -31], [0.14, 0.12, 0.985], 79, { ...drive, s: [0.14, -0.40, 0.04] }), { knee: [26, 30] }], [0.45, pike([-17, 114, 2], [0.14, 0.12, 0.985], 60, { ...lunge, hr: [0.18, -0.16, 0], s: [0.18, -0.44, 0.02] }), { knee: [52, 4] }], [0.52, pike([-17, 115, 3], [0.14, 0.12, 0.985], 60, { ...lunge, hr: [0.18, -0.16, 0], s: [0.17, -0.44, 0.02] }), { knee: [54, 4] }], [0.73, pike([-20, 106, -9], [0.14, 0.11, 0.985], 60, eased), { knee: [40, 16] }]],
+          step: step(22, 0.45, 11, 25) },
       ],
     };
+    // He is too near for the point: a shaft cannot run back as far as that, and the iron would come out behind him. With the same time to the hit he does something else.
+    // At arm's length he shoves with the shaft, point up, both hands and his whole weight behind it; further off (the pike only) he lifts the point over the other's shoulder and
+    // beats the wood down on it (lay: it lies on the shoulder, 04yz-act.js). near: which blow at the distance m, in cm, instead of a thrust
+    const nearer = (S, hold, lead, ways) => [
+      { only: /^$/, butt: 1, // the butt: the right foot goes through, hips and right shoulder come round with it, the front hand pulls the shaft back over the left shoulder and the rear one drives the end of it into him
+        keys: [[0.08, hold([-29, 94, -5], [0.36, 0.76, 0.56], 54, { ...cocks, el: 0, er: 0.2, hr: [0.02, -0.66, 0], s: [0.04, -0.30, 0.04] }), { knee: [12, 48] }], [0.28, hold([-17, 90, 25], [0.42, 0.90, 0.10], 53, { hr: [0.06, -0.24, 0], s: [0.10, -0.22, 0.02], hd: [-0.12, 0, 0], el: 0, er: 0 }), { knee: [26, 40] }], [0.45, hold([0, 116, 50], [0.42, 0.68, -0.60], 51, { ...meets2, hr: [0.17, 0.28, 0], s: [0.33, 0.12, 0], hd: [-0.21, 0, 0], el: -0.15, er: 0 }), { knee: [16, 52] }], [0.54, hold([2, 118, 52], [0.43, 0.66, -0.62], 51, { ...meets2, hr: [0.19, 0.32, 0], s: [0.38, 0.14, 0], hd: [-0.22, 0, 0], el: -0.15, er: 0 }), { knee: [18, 54] }], [0.76, hold([-18, 98, 24], [0.30, 0.92, 0.24], 54, { ...calm, hr: [0.05, -0.10, 0], el: 0, er: 0 }), { knee: [30, 34] }]],
+        step: pass(36, 13, -8, 0.57) },
+      { only: /^$/, lay: 1, // over his shoulder and down
+        keys: [[0.10, hold([-24, 99, -26], [0.28, 0.62, 0.73], 66, { ...cocks, el: 0, hr: [-0.05, -0.70, 0], s: [-0.10, -0.34, 0.06] }), { knee: [10, 52] }], [0.29, hold([-21, 104, -8], [0.12, 0.64, 0.76], 62, { ...drive, el: 0, s: [0.04, -0.38, 0.04] }), { knee: [34, 20] }], [0.45, hold([-16, 110, 8], [0.12, 0.30, 0.95], 54, { ...lunge, s: [0.27, -0.30, 0.02] }), { knee: [60, 6] }], [0.56, hold([-16, 107, 9], [0.12, 0.28, 0.955], 54, { ...lunge, hr: [0.22, -0.16, 0], s: [0.31, -0.28, 0.02] }), { knee: [66, 8] }], [0.76, hold([-21, 106, -8], [0.12, 0.40, 0.91], 62, eased), { knee: [40, 18] }]],
+        step: step(24, 0.45, 12, 25) },
+    ].slice(0, ways).map((B) => ((S.leads ??= [])[S.blows.length] = B.butt ? lead : [0.085, 0.02], S.blows.push(B) - 1));
+    { const [a, b] = nearer(knFights.pike, pike, [0.05, 0.02], 2), [c] = nearer(knFights.spear, spear, [0.05, 0.02], 1); knFights.pike.near = (m) => m < 165 ? a : m < 246 ? b : -1, knFights.spear.near = (m) => m < 150 ? c : -1; }
+    // While somebody stands as near as that he does not hold the point past him either: the shaft stands steep before him, both hands ready to strike with the butt (close: this guard, arm: so near)
+    for (const [S, hold, arm] of [[knFights.pike, pike, 165], [knFights.spear, spear, 150]]) S.arm = arm, S.close = S.guards.push(G(hold([-23, 96, 8], [0.32, 0.88, 0.35], 55, { ...feet(12, 23), hr: [0.03, -0.50, 0], s: [0.08, -0.26, 0.04], hd: [-0.13, 0, 0], el: 0, er: 0 }), [32, 22])) - 1, S.not = [null, null, null, /./];
     // Halberd and bill. Slanting before him, blade up; levelled; over the right shoulder with the right hand near the iron, to chop
     knFights.halberd = {
-      keen: 104,
+      keen: 104, over: 12, drop: 7, gives: 1,
       leads: [[0.05, 0.02], [0.085, 0.045], [0.115, 0.08]],
       guards: [
         G({ ...feet(13, 21), hr: [0.02, -0.40, 0], s: [0.03, -0.18, 0], hd: [-0.13, 0, 0], ...pole([-25, 95, 11], [0.40, 0.79, 0.46], 50, { sl: -46, el: 0 }) }),
@@ -381,28 +404,37 @@
         G({ ...feet(13, 22), hr: [0.02, -0.46, 0], s: [0.02, -0.22, 0], hd: [-0.12, 0, 0], ...hew(-12, [-24, 137, 13], [-0.50, 0.76, -0.41], -58, { el: 0 }) }),
       ],
       blows: [
-        { // the chop: the right foot goes through with the iron. The front hand slides down to the rear one as it falls
-          keys: [[-0.05, hew(-6, [-26, 160, -6], [-0.46, 0.46, -0.76], -52, { ...wound, er: 0.3, el: 0 }), { knee: [22, 27] }], [0.25, hew(-8, [-21, 168, 14], [-0.42, 0.58, -0.70], -52, { ...draws2, er: 0.3, el: 0 }), { knee: [30, 34] }], [0.45, hew(-26, [0, 132, 55], [-0.26, 0.26, 0.93], -62, { ...meets2, s: [0.20, 0.02, 0], el: 0.2 }), { knee: [42, 30] }], [0.52, hew(-28, [2, 118, 55], [-0.32, -0.02, 0.947], -64, { ...meets2, hr: [0.10, 0.30, 0], s: [0.28, 0.04, 0], el: 0.2 }), { knee: [46, 36] }], [0.66, hew(-28, [1, 106, 52], [-0.50, -0.20, 0.84], -64, { ...turns2, hr: [0.10, 0.30, 0], s: [0.32, 0.06, 0], el: 0.2 }), { knee: [48, 40] }], [0.75, hew(-20, [-4, 114, 50], [-0.60, 0.38, 0.70], -60, { ...calm, hr: [0.06, 0.10, 0], s: [0.18, 0.06, 0], el: 0.3 }), { knee: [40, 30] }], upright],
-          step: pass(38, 13) },
+        { // the chop: the right foot goes far through with the iron, and all of him bows into it: the rear leg long, the front knee deep, the hands end low before the belly. The front hand slides down to the rear one as it falls
+          keys: [[-0.05, hew(-6, [-26, 160, -6], [-0.46, 0.46, -0.76], -52, { ...wound, er: 0.3, el: 0 }), { knee: [20, 30] }], [0.25, hew(-8, [-21, 170, 12], [-0.42, 0.58, -0.70], -52, { ...draws2, er: 0.3, el: 0 }), { knee: [24, 40] }], [0.45, hew(-26, [-3, 118, 47], [-0.24, 0.45, 0.86], -62, { ...meets2, hr: [0.15, 0.28, 0], s: [0.30, 0.02, 0], hd: [-0.17, 0, 0], el: 0.1 }), { knee: [8, 56] }], [0.52, hew(-28, [-1, 104, 48], [-0.30, 0.16, 0.94], -64, { ...meets2, hr: [0.18, 0.32, 0], s: [0.38, 0.04, 0], hd: [-0.17, 0, 0], el: 0.1 }), { knee: [8, 62] }], [0.66, hew(-28, [-1, 96, 46], [-0.46, -0.10, 0.88], -64, { ...turns2, hr: [0.17, 0.32, 0], s: [0.38, 0.06, 0], hd: [-0.15, 0, 0], el: 0.1 }), { knee: [16, 58] }], [0.75, hew(-20, [-4, 110, 48], [-0.60, 0.38, 0.70], -60, { ...calm, hr: [0.08, 0.10, 0], s: [0.20, 0.06, 0], el: 0.3 }), { knee: [32, 36] }], upright],
+          step: pass(46, 13, -14) },
         { // the thrust with the spike
-          point: 1, keys: [[0.10, pole([-25, 104, -46], [0.13, 0.07, 0.99], 85, draw), back], [0.31, pole([-23, 109, -28], [0.13, 0.07, 0.99], 76, push), { knee: [32, 14] }], [0.45, pole([-16, 116, 3], [0.14, 0.06, 0.99], 60, rams), fore], [0.51, pole([-16, 116, 4], [0.14, 0.05, 0.99], 60, rams), { knee: [44, 6] }], [0.70, pole([-23, 107, -14], [0.13, 0.13, 0.98], 64, push), { knee: [34, 14] }]],
-          step: step(20, 0.3, 11, 24) },
-        { // round from the right at the height of the neck: he steps out to the left and turns with it
-          keys: [[0.08, hew(-10, [-30, 135, 9], [-0.80, 0.42, -0.42], -54, { ...wound, hr: [-0.03, -0.60, 0.02], s: [-0.02, -0.40, 0], el: 0.5 }), back], [0.29, hew(-12, [-20, 134, 27], [-0.80, 0.56, -0.20], -54, { ...drives, hr: [0.05, -0.18, 0], s: [0.04, -0.34, 0], el: 0.3 }), { knee: [28, 18] }], [0.45, hew(-24, [-1, 131, 55], [-0.36, 0.52, 0.775], -62, { ...lands, h: [6, 0, 12], hr: [0.08, 0.20, 0], s: [0.14, 0.08, 0], el: 0 }), fore], [0.52, hew(-24, [5, 129, 55], [-0.28, 0.52, 0.807], -62, { ...lands, h: [7, 0, 12], hr: [0.08, 0.28, 0], s: [0.14, 0.18, 0], el: 0 }), { knee: [42, 8] }], [0.68, hew(-20, [6, 127, 51], [-0.30, 0.55, 0.78], -60, { ...past, h: [8, 0, 12], hr: [0.08, 0.36, 0], s: [0.10, 0.36, 0], el: 0 }), { knee: [38, 12] }], upright],
-          step: out(9, 9, 13, 22) },
+          point: 1, keys: [[0.10, pole([-25, 103, -46], [0.13, 0.07, 0.99], 83, cocks), { knee: [10, 48] }], [0.31, pole([-23, 108, -31], [0.13, 0.07, 0.99], 79, drive), { knee: [26, 30] }], [0.45, pole([-17, 114, 3], [0.13, 0.06, 0.99], 60, lunge), { knee: [58, 4] }], [0.51, pole([-17, 114, 6], [0.13, 0.05, 0.99], 60, lunge), { knee: [60, 4] }], [0.72, pole([-19, 107, -9], [0.17, 0.13, 0.98], 58, eased), { knee: [42, 14] }]],
+          step: step(28, 0.4, 11, 24) },
+        { // round from the right at the height of the neck: he steps out to the left, far, and goes down into that knee while hips and breast turn with the iron
+          keys: [[0.08, hew(-10, [-30, 135, 9], [-0.80, 0.42, -0.42], -54, { ...wound, hr: [-0.03, -0.60, 0.02], s: [-0.02, -0.40, 0], el: 0.5 }), { knee: [10, 46] }], [0.29, hew(-12, [-20, 132, 27], [-0.80, 0.52, -0.30], -54, { ...drives, hr: [0.08, -0.18, 0], s: [0.08, -0.34, 0], el: 0.4 }), { knee: [36, 18] }], [0.45, hew(-24, [0, 121, 51], [-0.36, 0.38, 0.85], -62, { ...lands, hr: [0.15, 0.20, 0], s: [0.25, 0.08, 0], hd: [-0.20, 0, 0], el: 0 }), { knee: [56, 5] }], [0.52, hew(-24, [3, 119, 49], [-0.28, 0.36, 0.89], -62, { ...lands, hr: [0.16, 0.28, 0], s: [0.27, 0.18, 0], hd: [-0.20, 0, 0], el: 0 }), { knee: [60, 5] }], [0.68, hew(-20, [6, 118, 50], [-0.30, 0.40, 0.866], -60, { ...past, hr: [0.12, 0.36, 0], s: [0.20, 0.36, 0], hd: [-0.12, 0, 0], el: 0 }), { knee: [50, 10] }], upright],
+          step: out(20, 9, 13, 24) },
       ],
     };
     // The glaive of the samurai: beside the ear, trailing low behind him, before the middle; long flowing cuts
     knFights.glaive = {
-      keen: 114,
+      keen: 114, over: 16, drop: 3, gives: 1,
       leads: [[0.05, 0.02], [0.115, 0.08], [0.085, 0.045]],
       guards: [
         G({ ...feet(12, 22), hr: [0.01, -0.50, 0], s: [0.01, -0.22, 0], hd: [-0.12, 0, 0], ...hew(-8, [-25, 143, 10], [-0.40, 0.86, -0.32], -54, { el: 0, er: 0.2 }) }),
         G({ ...feet(13, 24), ...side, ...pole([-21, 93, -24], [0.16, 0.22, 0.962], 62, { sl: -48, el: 0.4 }) }, [30, 20]),
         G({ ...feet(13, 21), hr: [0.02, -0.40, 0], s: [0.03, -0.18, 0], hd: [-0.13, 0, 0], ...pole([-25, 95, 11], [0.40, 0.79, 0.46], 50, { sl: -42, el: 0 }) }),
       ],
-      blows: [knFights.halberd.blows[0], knFights.halberd.blows[2], knFights.halberd.blows[1]],
+      blows: [
+        { // the chop: the right foot goes through with the iron. The front hand slides down to the rear one as it falls. Lighter than with a halberd: the glaive is light
+          keys: [[-0.05, hew(-6, [-26, 160, -6], [-0.46, 0.46, -0.76], -52, { ...wound, er: 0.3, el: 0 }), { knee: [22, 27] }], [0.25, hew(-8, [-21, 168, 14], [-0.42, 0.58, -0.70], -52, { ...draws2, er: 0.3, el: 0 }), { knee: [30, 34] }], [0.45, hew(-26, [0, 132, 55], [-0.26, 0.26, 0.93], -62, { ...meets2, s: [0.20, 0.02, 0], el: 0.2 }), { knee: [42, 30] }], [0.52, hew(-28, [2, 118, 55], [-0.32, -0.02, 0.947], -64, { ...meets2, hr: [0.10, 0.30, 0], s: [0.28, 0.04, 0], el: 0.2 }), { knee: [46, 36] }], [0.66, hew(-28, [1, 106, 52], [-0.50, -0.20, 0.84], -64, { ...turns2, hr: [0.10, 0.30, 0], s: [0.32, 0.06, 0], el: 0.2 }), { knee: [48, 40] }], [0.75, hew(-20, [-4, 114, 50], [-0.60, 0.38, 0.70], -60, { ...calm, hr: [0.06, 0.10, 0], s: [0.18, 0.06, 0], el: 0.3 }), { knee: [40, 30] }], upright],
+          step: pass(38, 13) },
+        { // round from the right at the height of the neck: he steps out to the left and turns with it
+          keys: [[0.08, hew(-10, [-30, 135, 9], [-0.80, 0.42, -0.42], -54, { ...wound, hr: [-0.03, -0.60, 0.02], s: [-0.02, -0.40, 0], el: 0.5 }), back], [0.29, hew(-12, [-20, 134, 27], [-0.80, 0.56, -0.20], -54, { ...drives, hr: [0.05, -0.18, 0], s: [0.04, -0.34, 0], el: 0.3 }), { knee: [28, 18] }], [0.45, hew(-24, [-1, 131, 55], [-0.36, 0.52, 0.775], -62, { ...lands, h: [6, 0, 12], hr: [0.08, 0.20, 0], s: [0.14, 0.08, 0], el: 0 }), fore], [0.52, hew(-24, [5, 129, 55], [-0.28, 0.52, 0.807], -62, { ...lands, h: [7, 0, 12], hr: [0.08, 0.28, 0], s: [0.14, 0.18, 0], el: 0 }), { knee: [42, 8] }], [0.68, hew(-20, [6, 127, 51], [-0.30, 0.55, 0.78], -60, { ...past, h: [8, 0, 12], hr: [0.08, 0.36, 0], s: [0.10, 0.36, 0], el: 0 }), { knee: [38, 12] }], upright],
+          step: out(9, 9, 13, 22) },
+        knFights.halberd.blows[1],
+      ],
     };
+    knFights.halberd.near = knFights.glaive.near = (m) => m < 145 ? 0 : -1; // (too near for the spike: he chops)
     // Monks: the staff turns about its middle, first one end comes, then the other
     knFights.staff = {
       leads: [[0.10, 0.045], [0.13, 0.045], [0.10, 0.045]],
@@ -419,8 +451,8 @@
           keys: [[0.10, shaft([-26, 96, 0], [0.50, 0.70, 0.51], 40, { ...wound, el: 0 }), back], [0.30, shaft([-20, 96, 18], [0.48, 0.80, 0.36], 38, { ...drives, el: 0 }), { knee: [28, 20] }], [0.45, shaft([-7, 110, 50], [0.54, 0.62, -0.57], 36, { ...lands, s: [0.06, 0.24, 0], el: 0.2 }), fore], [0.52, shaft([-3, 116, 52], [0.54, 0.50, -0.68], 36, { ...lands, s: [0.04, 0.30, 0], el: 0.25 }), { knee: [38, 8] }], [0.70, shaft([-16, 102, 34], [0.46, 0.86, 0.10], 38, { ...calm, el: 0.1 }), home]],
           step: beside(11, 12, 13, 17) },
         { // the thrust
-          point: 1, keys: [[0.10, shaft([-24, 106, -26], [0.12, 0.10, 0.99], 66, draw), back], [0.31, shaft([-22, 108, -9], [0.11, 0.08, 0.99], 57, { ...push, s: [0.08, -0.30, 0.10] }), { knee: [28, 16] }], [0.45, shaft([-18, 114, 21], [0.10, 0.08, 0.99], 41, rams), fore], [0.51, shaft([-18, 114, 22], [0.10, 0.07, 0.99], 41, rams), { knee: [40, 8] }], [0.70, shaft([-21, 106, 6], [0.14, 0.24, 0.96], 48, push), home]],
-          step: step(8, 0.40, 12, 18) },
+          point: 1, keys: [[0.10, shaft([-24, 106, -28], [0.12, 0.10, 0.99], 66, { ...cocks, s: [-0.02, -0.36, 0.08] }), { knee: [12, 44] }], [0.31, shaft([-22, 108, -22], [0.11, 0.08, 0.99], 62, { ...drive, s: [0.08, -0.36, 0.08], el: 0.8 }), { knee: [26, 28] }], [0.45, shaft([-16, 113, 14], [0.13, 0.08, 0.99], 46, { ...lunge, el: 0.4 }), { knee: [50, 5] }], [0.51, shaft([-16, 113, 15], [0.10, 0.07, 0.99], 46, lunge), { knee: [52, 5] }], [0.70, shaft([-21, 106, 4], [0.14, 0.24, 0.96], 50, eased), home]],
+          step: step(18, 0.40, 12, 18) },
       ],
     };
     // Villagers have not learned it: feet too close, everything from the arms, and the blow drags them along
@@ -541,17 +573,20 @@
         keys: [[0, heavy(-23, { ...runs, hr: [0.05, -0.46, 0], s: [0.06, -0.38, 0], g: [-25, 130, 11], d: [-0.80, 0.42, -0.43] }), { knee: [28, 24] }], [0.27, heavy(-21, { ...drives, hr: [0.06, -0.26, 0], s: [0.10, -0.40, 0], g: [-23, 130, 26], d: [-0.95, 0.22, -0.22] }), { knee: [46, 24] }], [0.45, heavy(-19, { ...lands, h: [5, 0, 12], hr: [0.09, 0.16, 0], s: [0.20, -0.20, 0], g: [4, 125, 57], d: [-0.30, 0.06, 0.952] }), { knee: [56, 12] }], [0.52, heavy(-19, { ...lands, h: [6, 0, 12], hr: [0.09, 0.24, 0], s: [0.20, -0.02, 0], g: [10, 124, 57], d: [0, 0.06, 1] }), { knee: [56, 12] }], [0.68, heavy(-19, { ...past, h: [6, 0, 12], hr: [0.07, 0.24, 0], s: [0.14, 0.12, 0], g: [15, 126, 46], d: [0.46, 0.24, 0.85] }), { knee: [46, 14] }], [0.86, heavy(-24, { ...calm, g: [2, 116, 38], d: [0.34, 0.76, 0.55] }), home]] },
     ], [0.05, 0.02]);
     // Long shafts run half side-on, or the front arm would not reach: the hips look ahead, where the legs go, the breast is turned away. They come down level, and nobody leaps with them
-    const bears = { h: [0, 0, 2], hr: [0.05, -0.38, 0], s: [0.10, -0.50, 0.08], hd: [-0.14, 0, 0], el: 0.6, er: 0.5 }, digs = { ...rams, hr: [0.11, -0.45, 0], s: [0.25, -0.26, 0.04] };
+    const bears = { h: [0, 0, 2], hr: [0.05, -0.38, 0], s: [0.10, -0.50, 0.08], hd: [-0.14, 0, 0], el: 0.6, er: 0.5 }, digs = { ...rams, hr: [0.11, -0.45, 0], s: [0.25, -0.26, 0.04] }, into = { ...lunge, s: [0.22, -0.46, 0.02] }; // into: the hit of a thrust told anew (hits). Run, leap and shock are the owner's favourite and stay as they were, to the digit
     const hedge = (shaft, low) => [
       { how: 5, often: low ? 0.6 : 0.5, home: 0, point: 1, step: reach(34, -24, 11), // the points come on as one, and every man puts his weight behind his own
+        hits: [[0.45, shaft([-17, 113, 3], [0.13, 0.03, 0.99], 60, into), { knee: [50, 8] }], [0.52, shaft([-17, 112, -1], [0.13, 0.02, 0.99], 60, into), { knee: [54, 8] }]],
         keys: [[0, shaft([-24, 107, -36], [0.12, 0.05, 0.99], 79, bears), { knee: [28, 24] }], [0.31, shaft([-23, 109, -29], [0.12, 0.04, 0.99], 77, { ...push, s: [0.16, -0.36, 0.06] }), { knee: [40, 18] }], [0.45, shaft([-16, 116, 3], [0.13, 0.03, 0.99], 60, digs), { knee: [50, 8] }], [0.52, shaft([-16, 116, 4], [0.13, 0.02, 0.99], 60, digs), { knee: [54, 8] }], [0.73, shaft([-22, 107, -20], [0.12, 0.05, 0.99], 67, push), { knee: [40, 14] }]] },
       { how: 5, often: low ? 0.4 : 0.5, home: 1, point: 1, step: reach(32, -22, 11), // the same from lower down
+        hits: [[0.45, shaft([-17, 114, 3], [0.13, 0.1, 0.99], 60, { ...into, s: [0.20, -0.42, 0.02] }), { knee: [44, 8] }], [0.52, shaft([-17, 114, -1], [0.13, 0.1, 0.99], 60, { ...into, s: [0.20, -0.42, 0.02] }), { knee: [46, 8] }]],
         keys: [[0, shaft([-24, 102, -35], [0.13, 0.10, 0.986], 78, { ...bears, s: [0.14, -0.54, 0.08] }), { knee: [30, 26] }], [0.31, shaft([-23, 104, -28], [0.12, 0.10, 0.99], 76, { ...push, s: [0.14, -0.36, 0.06] }), { knee: [42, 20] }], [0.45, shaft([-16, 116, 3], [0.13, 0.1, 0.99], 60, { ...digs, s: [0.18, -0.26, 0.04] }), { knee: [44, 8] }], [0.52, shaft([-16, 117, 4], [0.13, 0.1, 0.99], 60, { ...digs, s: [0.18, -0.26, 0.04] }), { knee: [46, 8] }], [0.72, shaft([-22, 106, -20], [0.12, 0.10, 0.99], 67, push), { knee: [38, 16] }]] }];
     clash(knFights.spear, hedge(spear), [0.085, 0.045]), clash(knFights.pike, hedge(pike, 1), [0.085, 0.02]);
     const hews = () => [
       { how: 4, often: 0.72, home: 0, step: reach(38, -8), // he steps through with the chop
         keys: [[0, hew(-8, [-25, 150, 9], [-0.48, 0.62, -0.62], -54, { ...runs, hr: [0.05, -0.32, 0], s: [0.05, -0.24, 0], er: 0.25, el: 0 }), { knee: [26, 24] }], [0.25, hew(-8, [-21, 167, 14], [-0.42, 0.58, -0.70], -52, { ...draws2, er: 0.3, el: 0 }), { knee: [34, 30] }], [0.45, hew(-26, [0, 132, 55], [-0.26, 0.26, 0.93], -62, { ...meets2, hr: [0.08, 0.20, 0], s: [0.22, 0.02, 0], el: 0.2 }), { knee: [50, 24] }], [0.52, hew(-28, [2, 118, 55], [-0.32, -0.02, 0.947], -64, { ...meets2, hr: [0.10, 0.24, 0], s: [0.30, 0.04, 0], el: 0.2 }), { knee: [54, 28] }], [0.66, hew(-28, [1, 106, 52], [-0.50, -0.20, 0.84], -64, { ...turns2, hr: [0.10, 0.28, 0], s: [0.32, 0.06, 0], el: 0.2 }), { knee: [50, 34] }], [0.75, hew(-20, [-4, 114, 50], [-0.60, 0.38, 0.70], -60, { ...calm, hr: [0.06, 0.10, 0], s: [0.18, 0.06, 0], el: 0.3 }), { knee: [42, 28] }], upright] },
       { how: 5, often: 0.28, home: 1, point: 1, step: reach(34, -22, 11), // the spike
+        hits: [[0.45, pole([-17, 114, 3], [0.13, 0.06, 0.99], 60, into), { knee: [50, 8] }], [0.52, pole([-17, 113, -1], [0.13, 0.05, 0.99], 60, into), { knee: [54, 8] }]],
         keys: [[0, pole([-24, 106, -36], [0.14, 0.08, 0.987], 79, bears), { knee: [28, 24] }], [0.31, pole([-23, 109, -28], [0.13, 0.07, 0.99], 76, push), { knee: [40, 18] }], [0.45, pole([-16, 116, 3], [0.14, 0.06, 0.99], 60, digs), { knee: [50, 8] }], [0.52, pole([-16, 116, 4], [0.14, 0.05, 0.99], 60, digs), { knee: [54, 8] }], [0.72, pole([-22, 106, -20], [0.13, 0.13, 0.98], 65, push), { knee: [38, 14] }]] }];
     clash(knFights.halberd, hews(), [0.05, 0.02]), clash(knFights.glaive, hews(), [0.05, 0.02]);
     // ----- To receive them -----
@@ -867,6 +902,8 @@
     if (H.id[i] === g.id && H.t[i] > (d.hurtAt ?? -1)) { d.hurtAt = H.t[i]; d.hurtX = H.x[i] * c - H.z[i] * s, d.hurtZ = H.x[i] * s + H.z[i] * c, d.hurtF = H.f[i]; if (now - H.t[i] < 0.4) { knJolt(d, d.hurtX, d.hurtZ, d.hurtF * (d.met > 0.6 ? 0.55 : 1)); if (d.met > 0.6 && d.offItem) d.jolt[27] -= 70 * d.hurtF; } /* (the shield is knocked back) */ }
     if (g.recoil && g.recoil !== d.recoilAt) d.recoilAt = g.recoil, now - g.recoil < 0.3 && knJolt(d, 0, -1, 1.1);
     const w = g.swing;
-    if (w && !w.spent && w.to != null && m?.attack != null) { const j = w.to & 4095; W.id[j] = w.to, W.t[j] = now, W.b[j] = m.attack, W.by[j] = d; }
+    // (where he stands in this picture, for those who strike at him, and the man he strikes at himself: knMeets, 04yz-act.js. He stays "his" till the next blow)
+    const p = actor.position; d.atX = p.x, d.atY = p.y, d.atZ = p.z, knFolk[i] = d;
+    if (w && !w.spent && w.to != null && m?.attack != null) { const j = w.to & 4095, e = knFolk[j]; W.id[j] = w.to, W.t[j] = now, W.b[j] = m.attack, W.by[j] = d, d.his = e !== null && e.who === w.to ? e : null; }
     d.threat = W.id[i] === g.id && now - W.t[i] < 0.12 && now >= W.t[i] ? W.b[i] : -1;
   }

@@ -56,20 +56,22 @@
   // (d.foe, d.stop; d.foeX: how far beside his nose). It is enough to look six times a second, and when a blow begins: then it is the man it is meant for.
   function knPoint(d, g, W, X, Z, sn, cs, i0, j0, game) {
     const dt = knCrowd.dt;
-    if ((d.war || 0) < 0.05) { d.behind = d.stop = 0; return; }
+    if ((d.war || 0) < 0.05) { d.behind = d.stop = d.close = 0; return; }
     const w = g.swing, aim = w && !w.spent ? w.to : 0; if ((knCrowd.tick + g.id) % 10 === 0 || d.ahead == null || aim && d.foeAt !== w.at) {
-      if (aim) d.foeAt = w.at; let ahead = 0, side = 0, foe = 0, off = 0, sure = false; const P = W.pos;
+      if (aim) d.foeAt = w.at; let ahead = 0, side = 0, foe = 0, off = 0, sure = false, of = 0, tail = 9; const P = W.pos;
       for (let i = i0 - 1; i <= i0 + 1; i++) for (let j = j0 - 1; j <= j0 + 1; j++) for (let men = 1; men >= 0; men--) for (let e = (men ? W.men : W.mounts)[knCell(i, j)]; e >= 0; e = W.next[e]) {
         const ex = P[e * 4] - X, ez = P[e * 4 + 1] - Z, f = ex * sn + ez * cs, l = ex * cs - ez * sn, m = Math.abs(l);
-        if (aim && W.id[e] === aim) { foe = Math.max(0.2, Math.sqrt(ex * ex + ez * ez) - (men ? 0 : 0.2)), off = m < 0.5 ? l : 0 /* (he is still turning to him) */, sure = true; continue; }
+        if (aim && W.id[e] === aim) { foe = Math.max(0.2, Math.sqrt(ex * ex + ez * ez) - (men ? 0 : 0.2)), off = m < 0.5 ? l : 0 /* (he is still turning to him) */, sure = true, of = aim; continue; }
+        if (f < -0.2 && f > -1.2 && m < 0.36 && men && -f < tail && (W.team[e] === g.team || game.friendly(W.team[e], g.team))) tail = -f; // (who stands close behind him: so far he can give ground, knGives)
         if (f < 0.2 || f > 2.1 || m > 0.42) continue;
         if (W.team[e] === g.team || game.friendly(W.team[e], g.team)) { if (men && f > 0.25 && f < 1.7) { const w = knStep(1.7, 1.3, f) * knStep(0.42, 0.28, m); w > ahead && (ahead = w, side = l); } }
-        else if (!sure) { const q = f - (men ? 0 : 0.2); q > 0.2 && q < 1.9 && m < 0.36 && (!foe || q < foe) && (foe = q, off = l); }
+        else if (!sure) { const q = f - (men ? 0 : 0.2); q > 0.2 && q < 1.9 && m < 0.36 && (!foe || q < foe) && (foe = q, off = l, of = W.id[e]); }
       }
-      d.ahead = ahead, ahead && (d.beside = side / d.cm), d.mark = foe / d.cm, d.markX = off / d.cm;
+      d.ahead = ahead, ahead && (d.beside = side / d.cm), d.mark = foe / d.cm, d.markOf = of, d.tail = tail / d.cm, d.markX = off / d.cm;
     }
     const q = Math.min(1, dt * 5), u = Math.min(1, dt * (d.mark ? 13 : 5));
     d.behind = (d.behind || 0) + (d.ahead - (d.behind || 0)) * q, d.stop = (d.stop || 0) + ((d.mark ? 1 : 0) - (d.stop || 0)) * u;
+    if (d.fight?.arm) d.close += knClamp((d.mark > 0 && d.mark < d.fight.arm + (d.close > 0.5 ? 12 : 0) && !(d.cx != null && d.cx[cxRest] === 0) ? 1 : 0) - d.close, -dt * 2.6, dt * 2.6); // (at arm's length: the shaft goes up. Not in a charge)
     if (d.mark) d.stop < 0.05 || !d.foe ? (d.foe = d.mark, d.foeX = d.markX) : (d.foe += (d.mark - d.foe) * u, d.foeX += (d.markX - d.foeX) * u);
   }
   // The feet of a man who is shoved aside or turns on the spot stay where they are until he lifts them
