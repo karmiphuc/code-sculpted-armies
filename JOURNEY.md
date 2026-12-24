@@ -24,7 +24,7 @@ Each remark became a measurement with a limit, and a tool now checks every soldi
 
 ![Eight scenes comparing weapon holds and shots, with before above after in each scene](skills/code-sculpted-armies/references/journey/holds.jpg)
 
-Walking and running follow the joint curves of real people, blows start in the hips, and there are six ways to fall. A blind critic chose the new holds in 13 of 18 pairs. Pike and spear thrusts were not among them: the elbows still stand out too far.
+Walking and running follow the joint curves of real people, blows start in the hips, and there are six ways to fall. A first blind critic liked the new pike and spear thrusts no better than the old ones, so they were rebuilt from the feet up. The next critic chose the new version in 15 of 18 pairs.
 
 ## Town halls
 
