@@ -20,11 +20,15 @@ Each column follows the same troop type, cropped and scaled to a similar size. T
 
 Astra’s original halls appear above the current versions. The originals were captured in older, darker lighting, so compare the rooflines, entrances and towers in each age.
 
+![Eight scenes showing weapon holds and shots before and after version 2.0.0](skills/code-sculpted-armies/references/journey/holds.jpg)
+
+In 2.0.0, soldiers grip poles nearer the butt, lead cuts with the blade edge and fire from the weapon. Each scene shows the earlier pose above and the new one below.
+
 The [full journey](JOURNEY.md) follows four cultures.
 
 ## The skill
 
-To build on the kit and judge new work at game distance, use the [skill for Claude Code and Codex](skills/code-sculpted-armies/SKILL.md). Fighting stances and movement are still unfinished.
+To build on the kit and judge new work at game distance, use the [skill for Claude Code and Codex](skills/code-sculpted-armies/SKILL.md). Version 2.0.0 revises how soldiers hold their weapons, move, strike, shoot and fall, and adds poses for a charge.
 
 ![French halberdier before and after an agent used the skill](skills/code-sculpted-armies/references/example/halberdier-before-and-after.jpg)
 

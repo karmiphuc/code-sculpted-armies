@@ -10,11 +10,21 @@ Claude Opus 5.6 was asked to make the troops easier to tell apart in battle. In 
 
 ![Four versions of the Japan soldiers](skills/code-sculpted-armies/references/journey/japan-soldiers.jpg)
 
-The third row gave the soldiers human proportions and real costume. That was the right direction, but the armour and cloth ran together in the dark at play height. Opus kept the proportions and, over many rounds of owner feedback, brought back light, colour and clear outlines. Look at the Roman legionary’s tall shield and the Fjord archer’s red hood in the bottom row. Both help identify the figure at a glance. That bottom row is the benchmark baseline.
+The third row gave the soldiers human proportions and real costume. That was the right direction, but the armour and cloth ran together in the dark at play height. Opus kept the proportions and, over many rounds of owner feedback, brought back light, colour and clear outlines. Look at the Roman legionary’s tall shield and the Fjord archer’s red hood in the bottom row. Both help identify the figure at a glance. The benchmark baseline now shows the costumes from that row in the new holds.
 
 ![Four versions of the Rome soldiers](skills/code-sculpted-armies/references/journey/rome-soldiers.jpg)
 
 ![Four versions of the Fjord soldiers](skills/code-sculpted-armies/references/journey/fjord-soldiers.jpg)
+
+## Hands and blades
+
+After the look was approved, the owner spotted faults the tools had missed. Halberds struck with the flat, soldiers gripped poles too near the middle, a free hand hung empty beside the weapon, and gunners fired from the belly. The blades were already shaped correctly. The fixes were in the poses.
+
+Each remark became a measurement with a limit, and a tool now checks every soldier. At impact, the halberd’s edge went from 67 degrees off to 1 or 2 degrees off. At rest, 164 of 245 soldiers used to have an empty hand beside the weapon. Now none do.
+
+![Eight scenes comparing weapon holds and shots, with before above after in each scene](skills/code-sculpted-armies/references/journey/holds.jpg)
+
+Walking and running follow the joint curves of real people, blows start in the hips, and there are six ways to fall. A blind critic chose the new holds in 13 of 18 pairs. Pike and spear thrusts were not among them: the elbows still stand out too far.
 
 ## Town halls
 
