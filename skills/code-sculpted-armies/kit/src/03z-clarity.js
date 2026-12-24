@@ -72,18 +72,20 @@
       float s=skin.z/255.;
       if(s>.003){
         mat4 q=knBone(base+skin.y);
-        float j=max(skin.x,skin.y);
+        float j=max(skin.x,skin.y),k=0.;
         if(j<25.5){
           // half the share is half the turn, however far the joint is bent
           float e=1.5-.5*(dot(m[0].xyz,q[0].xyz)+dot(m[1].xyz,q[1].xyz)+dot(m[2].xyz,q[2].xyz));
+          // a bent elbow (6, 9) shows its point and a bent knee (12, 15) its cap: the bone stands out on the outer side (see knClear, 04z)
+          if(j==6.||j==9.||j==12.||j==15.){float g=4.*s*(1.-s),z=position.z-knPivots[int(j+.5)].z;k=min(e,1.)*g*(j<10.?.30*g*clamp(z,-4.,0.):.20*clamp(z,0.,4.5));}
           s+=s*(1.-s)*(1.-2.*s)*.35*e/(1.-.27*min(e,2.));
         }
         m=m*(1.-s)+q*s;
         if(j<25.5){
           mat3 a=mat3(m),c=mat3(cross(a[1],a[2]),cross(a[2],a[0]),cross(a[0],a[1]));
-          float k=sqrt(max(dot(a[0],c[0]),.04));
-          mat3 r=(a+c/k)/(1.+k);
-          m=mat4(vec4(r[0],0.),vec4(r[1],0.),vec4(r[2],0.),vec4(m[3].xyz+(a-r)*knPivots[int(j+.5)],1.));
+          float l=sqrt(max(dot(a[0],c[0]),.04));
+          mat3 r=(a+c/l)/(1.+l);
+          m=mat4(vec4(r[0],0.),vec4(r[1],0.),vec4(r[2],0.),vec4(m[3].xyz+(a-r)*knPivots[int(j+.5)]+r[2]*k,1.));
         }
       }
       float w=skin.x>16.5&&skin.x<20.5?skin.x:s>.003?skin.y:0.;
@@ -91,7 +93,7 @@
       if(w>16.5&&w<18.5){
         mat4 h=knBone(base);
         float t=smoothstep(.75,.2,abs(h[1].y));
-        if(t>0.){float k=1.-.5*t*smoothstep(94.,70.,position.y),g=dot(vec4(h[0].y,h[1].y,h[2].y,h[3].y),vec4(0.,94.,0.,1.))-13.;m[0].y*=k,m[1].y*=k,m[2].y*=k,m[3].y=g+(m[3].y-g)*k;}
+        if(t>0.){float k=1.-.35*t*smoothstep(94.,45.,position.y),g=dot(vec4(h[0].y,h[1].y,h[2].y,h[3].y),vec4(0.,94.,0.,1.))-13.;m[0].y*=k,m[1].y*=k,m[2].y*=k,m[3].y=g+(m[3].y-g)*k;}
       }
       #ifndef KN_SHADOW
       if(w>16.5&&w<20.5)m[3].xyz+=knClear(base,m,w);
@@ -319,7 +321,7 @@
         #include <opaque_fragment>
         gl_FragColor.a=24.+floor(vKi.y+.5);`);
   };
-  Y4.customProgramCacheKey = () => "crownvale-men-18";
+  Y4.customProgramCacheKey = () => "crownvale-men-20";
 
   // Shadows need the same bones.
   var knShadow = null;
@@ -331,7 +333,7 @@
       s.vertexShader = s.vertexShader.replace("#include <batching_pars_vertex>", "#include <batching_pars_vertex>\n#define KN_SHADOW\n" + knSkinCode)
         .replace("#include <begin_vertex>", "vec4 kI=knInst();vec3 transformed=(knSkin(kI.x)*vec4(knWave(knPoint(),vec3(extra.y>.5?-1.:1.,0.,0.),kI.z),1.)).xyz;");
     };
-    knShadow.customProgramCacheKey = () => "crownvale-men-shadow-14";
+    knShadow.customProgramCacheKey = () => "crownvale-men-shadow-16";
     return knShadow;
   }
 

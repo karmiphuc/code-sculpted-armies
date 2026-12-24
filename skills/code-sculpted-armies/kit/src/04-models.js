@@ -2938,7 +2938,11 @@ function workerModel(data){
   }
   function to(i, e, t, n = 0, s = 0, r = false, o = false, a = 0, f = null, c = e === "walk" ? 0 : 1) {
     let d = l0.get(i);
-    if (d?.kn) return knMove(d, e, t, n, s, r, o, a, f);
+    if (d?.kn) {
+      // A walker who gets no new pose in this picture stays where the last one was drawn: his planted foot must not go with him
+      const p = i.position, q = i.rotation; d.owed && (q.y += d.owed, d.owed = 0), d.slip && !d.spec && knShove(d, i);
+      knMove(d, e, t, n, s, r, o, a, f) === 1 && Math.abs(p.x - d.drawnX) + Math.abs(p.z - d.drawnZ) < 0.15 ? (d.owed = q.y - d.drawnA, p.x = d.drawnX, p.z = d.drawnZ, q.y = d.drawnA) : (d.drawnX = p.x, d.drawnZ = p.z, d.drawnA = q.y); return;
+    }
     if (!d || d.fall) return;
     let { c: u, body: l, left: h, right: p, head: A, mount: m, grip: x } = d, b = f ? f.attack ?? -1 : e === "attack" ? (s + zi) % 1 : -1, w = f?.locomotion ?? (e === "walk" || e === "carry" ? 1 : 0), y = f?.hit ?? a, g = f?.guard ?? 0;
     if (d.engine) return qT(d, n, t, b, w, y, c);
@@ -3288,7 +3292,7 @@ function workerModel(data){
               let U = (D - 0.59) / 0.41;
               for (let H = 0; H < 3; H++) n(d + Math.sin(H * 2.1) * U * 0.41, I + 0.03 + U * 0.29, u + Math.cos(H * 2.1) * U * 0.41, (v ? 1.25 : 0.7) * Math.sin(Math.PI * U), 11703399);
             }
-            D >= 1 && (this.view.actors || l0.get(y)?.kn ? x.still = trStill(y) : (x.actor = JT(y), x.baked = true, a.add(x.actor)));
+            D >= 1 && (this.view.actors || l0.get(y)?.kn ? (x.still = trStill(y), knLies(y, d, u, c.at)) : (x.actor = JT(y), x.baked = true, a.add(x.actor)));
           }
           this.view.actors && trBury(this.view, x, p, P);
           if(x.baked&&P>0)soShade(x.actor,P);P < 0.98 && t(d, u, (v ? 2.1 : T.mounted ? 1.52 : 1.17) * (1 - P), I + 0.01);

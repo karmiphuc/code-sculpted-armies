@@ -2141,25 +2141,23 @@ class CvAir {
   this.tint.setXYZW(i,c.r,c.g,c.b,Math.min(1,alpha));this.mesh.count++
  }
  // Adapted from the reviewed, guided Qwen wake. Compute constants once per shot.
- wake(p,t){
-  const dx=p.tx-p.x,dz=p.tz-p.z,L=Math.hypot(dx,dz)
+ wake(p,t,way){
+  const dx=p.tx-way.x,dz=p.tz-way.z,L=Math.hypot(dx,dz)
   if(L<.01||t<=0||!this.visible(p.x,p.z)||!this.visible(p.tx,p.tz))return
   const bolt=p.flight==='bolt',powder=p.volley,span=Math.min((bolt?.96:1.35)/L,.28)
-  const height=bolt?.46*Ie(L/6,.09,1.42):p.stone?.88:powder?.15:2.64
   // The bolt mesh extends behind its moving anchor. Start at the fletching.
-  const incline=p.ty-p.high+4*(1-2*t)*height
-  const tail=bolt?(.4+.36*t)*Math.min(1.8,L*.75)/Math.hypot(L,incline):0
+  const incline=p.ty-way.y+(1-2*t)*way.by
+  const tail=bolt?.74*Math.min(1.8,L*.75)/Math.hypot(L,incline):0
   if(bolt)for(let j=1;j<5;j++){
    const k=t-tail*j/5
-   if(k<0||!this.visible(p.x+k*dx,p.z+k*dz))return
+   if(k<0||!this.visible(way.x+k*dx,way.z+k*dz))return
   }
   const color=bolt?0xe0caa3:powder?0xb5aca0:0xd2b898
   for(let i=0;i<10;i++){
    const f=(i+.5)/10,s=t-tail-f*span
    if(s<0)break
-   const x=p.x+s*dx,z=p.z+s*dz
+   const at=mzAt(way,p,s),x=at[0],y=at[1],z=at[2]
    if(!this.visible(x,z))break
-   const y=p.high+(p.ty-p.high)*s+height*(bolt?4*s*(1-s):Math.sin(Math.PI*s))
    const width=bolt?.18+.095*f:powder?.26+.36*f:.29+.22*f
    const alpha=(bolt?.43:powder?.52:.46)*Math.pow(1-f,.68)
    this.puff(x,y,z,width,width*.87,i*2.3+p.id,color,alpha)
@@ -2315,15 +2313,16 @@ class CvAir {
     return o.frustumCulled = false, o.count = 0, o;
   }
   var eb = new Ei(), T0 = new St(), P6 = new ie();
-  function nb(i, e, t, n, s) {
-    let r = e.tx - e.x, o = e.tz - e.z, a = Math.sqrt(r * r + o * o), f = e.x + r * t, c = e.z + o * t, d = e.flight === "bolt", u = (d ? 0.46 : e.flight === "dart" ? 0.9 : 1.12) * Ie(a / 6, 0.09, 1.42), l = e.high * (1 - t) + e.ty * t + 4 * t * (1 - t) * u, h = e.ty - e.high + 4 * (1 - 2 * t) * u, p = i.missiles;
+  // e: the shot, t: how much of its way is behind it, v: the way (mzWay, 05n-shots.js)
+  function nb(i, e, t, n, s, v) {
+    let k = 1 - 2 * t, r = e.tx - v.x + v.bx * k, o = e.tz - v.z + v.bz * k, a = Math.sqrt(r * r + o * o), P = mzAt(v, e, t), f = P[0], l = P[1], c = P[2], d = e.flight === "bolt", h = e.ty - v.y + v.by * k, p = i.missiles;
     if (p.count >= p.instanceMatrix.count) return;
     eb.set(-Math.atan2(h, a), Math.atan2(r, o), 0, "YXZ");
     // From afar an arrow is drawn larger than life, close by it has its true size
     let w = 57 / i.heightPx, A = Ie(w * (1 + 0.22 * Ie(w * 1.4 - 0.6, 0, 1)), 0.42, 3.4) * (d ? 1.95 - 0.9 * Ie(1.6 - w, 0, 1) : 1), m = (d ? 1.8 - 1.0 * Ie(1.6 - w, 0, 1) : e.flight === "dart" ? 1.32 : 1) * Ie(0.35 + 0.6 * w, 0.52, 1);
     T0.makeRotationFromEuler(eb), T0.scale(P6.set(A, A, Math.min(m, a * 0.75)));
-    let x = 0.36 * Math.min(m, a * 0.75) * t / Math.max(0.01, Math.hypot(a, h));
-    T0.setPosition(f - x * r, l - x * h, c - x * o), p.setMatrixAt(p.count++, T0), d && t < 0.2 && s(e.x, e.high, e.z, 0.22 + t, 9995370), d && n(f, l, c, 0.03 * A, 0xb59a72);
+    let x = 0.36 * Math.min(m, a * 0.75) * (e.flight === "dart" ? t : 1) / Math.max(0.01, Math.hypot(a, h)); // an arrow leaves with its tip at the bow, a dart with its middle in the hand
+    T0.setPosition(f - x * r, l - x * h, c - x * o), p.setMatrixAt(p.count++, T0), d && t < 0.2 && s(v.x, v.y, v.z, 0.22 + t, 9995370), d && n(f, l, c, 0.03 * A, 0xb59a72);
   }
   // Civilian forecourt: use the existing fog-tinted one-mesh budget. Stone
   // tops are shallow, broken around the edges and never participate in picking.
@@ -3333,7 +3332,7 @@ const CVTownKit=(()=>{
         (!T || S !== T.userData.stage) && (T && T.removeFromParent(), T = ya(g.kind, v.faction, E0(v), S % 10, g.variant, g.vrk || 0, g.kind==="villager"&&workerFemale(r.options.seed,g.id), g.id), this.actors || knLoosen(T, 1 + g.team), T.userData.stage = S, T.traverse((de) => {
           de.isMesh && (de.castShadow = true, de.receiveShadow = true);
         }), T.userData.entity = g.id, T.rotation.y = g.angle, this.actors || this.scene.add(T), this.models.set(g.id, T)), T.visible = true;
-        let I = T.userData.motion ??= { tick: -1, previous: 0, locomotion: 0 }, P = g.x - g.px, k = g.z - g.pz, L = Math.hypot(P, k), F = te[g.kind].mounted, D = te[g.kind].role === "Siege", U = g.action === "walk" || g.action === "carry", H = Ie(L / (te[g.kind].speed * 0.088), 0, 1), q = U && (!g.post || Jt(g.kind)) ? Ie(L / 0.035, 0, 1) * (0.52 + 0.48 * H) : 0, Y = I.tick < 0 || Math.abs(r.ticks - I.tick) > 3;
+        let I = T.userData.motion ??= { tick: -1, previous: 0, locomotion: 0, aimUp: null, aimOff: 0 }, P = g.x - g.px, k = g.z - g.pz, L = Math.hypot(P, k), F = te[g.kind].mounted, D = te[g.kind].role === "Siege", U = g.action === "walk" || g.action === "carry", H = Ie(L / (te[g.kind].speed * 0.088), 0, 1), q = U && (!g.post || Jt(g.kind)) ? Ie(L / 0.035, 0, 1) * (0.52 + 0.48 * H) : 0, Y = I.tick < 0 || Math.abs(r.ticks - I.tick) > 3;
         if (I.tick !== r.ticks) {
           let de = I.tick === r.ticks - 1 && !Y && U;
           I.prevX = de ? I.dx : P, I.prevZ = de ? I.dz : k, I.dx = P, I.dz = k, I.tick = r.ticks;
@@ -3359,10 +3358,11 @@ const CVTownKit=(()=>{
         } else g.swing?.mobile || (I.aimYaw = 0);
         let Oe = g.blocked != null && o - g.blocked < 0.39 ? Math.sin(ir * Ie((o - g.blocked) / 0.39, 0, 1)) : 0;
         I.guard = Math.max(Oe, ps(g,r) ? 0.55 : 0);
-        let pe = g.walk - (U ? L * (1 - t) : 0), pt = po(r, g) && !us(r, r.get(g.post));
+        let pe = g.walk - (U ? L * (1 - t) : 0) - (kr ? kr.back : 0), pt = po(r, g) && !us(r, r.get(g.post));
         pt !== !!T.userData.stoneCrew && (bf(T, pt), T.userData.stoneCrew = pt);
         knHeed(T, g);
         let nt = Ko(g), B = g.recoil ? Math.sin(ir * Ie((o - g.recoil) / 0.35, 0, 1)) : 0;
+        mzAim(this, T, g, I);
         if (I.hit = Math.max(B, Math.sin(ir * Ie((o - g.hit) / 0.28, 0, 1)) * (Oe ? 0.27 : 0.62)), to(T, g.action, o + g.id * 1.6, pe, Ie(1 - g.cd / te[g.kind].interval, 0, 1), ps(g,r), nt, B, I, g.kind === "trebuchet" ? Ie((g.setup || 0) - (g.setting || 0) * (1 - t) * 0.1 / (g.setting > 0 ? rc : oc), 0, 1) : 1), !F && I.landed && U && n > 0 && !Y && !g.post && !g.climb && !D && this.inFrame(g, 0)) {
           let de = w[F ? 1 : 0], oe = this.project(T.position).x / this.width;
           de.x += oe, de.n++;
@@ -3375,29 +3375,30 @@ const CVTownKit=(()=>{
       }
       this.actors?.finish(), this.missiles.count = 0, this.impacts.draw(this, m, A);
       for (let g of r.projectiles) {
-        let T = tb(g, t), v = r.get(g.to), S = Hu(r, g, v);
+        let T = tb(g, t), v = r.get(g.to), S = Hu(r, g, v), G = mzWay(this, g, S, T);
         if (T > 0.6 && r.visible[Le(g.tx, g.tz)] && (!v && !g.to || v?.type === "unit" && r.seen(v) && $(v, { x: g.tx, z: g.tz }) > 0.75 ** 2) && (S = { ...S, ty: S.ty * (1 - ((T - 0.6) / 0.4) ** 2) }), !!r.visible[Le(S.x + (S.tx - S.x) * T, S.z + (S.tz - S.z) * T)]) {
-          if(S.big && !qg.has(g)) this.air.wake(S,T);
+          if(S.big && !qg.has(g)) this.air.wake(S,T,G);
           if (!S.volley && !S.stone && (!S.big || S.flight === "bolt") && S.flight !== "sling") {
-            nb(this, S, T, x, m);
+            nb(this, S, T, x, m, G);
             continue;
           }
           if (S.stone || S.flight === "sling" || S.big && !S.volley) {
             if (a < this.stones.instanceMatrix.count) {
               Si.makeRotationY(T * 11);
-              let I = S.stone ? 0.12 : S.big ? 0.177 : 0.056;
-              Si.scale(Yl.set(I, I * 0.92, I * 1.09)), Si.setPosition(S.x + (S.tx - S.x) * T, S.high * (1 - T) + S.ty * T + Math.sin(T * ir) * (S.stone ? 0.88 : S.big ? 2.64 : 0.74), S.z + (S.tz - S.z) * T), this.stones.setMatrixAt(a++, Si), S.big && A(Si.elements[12], Si.elements[14], 0.48 + 0.22 * T);
+              let I = S.stone ? 0.12 : S.big ? 0.177 : 0.056, P = mzAt(G, S, T);
+              Si.scale(Yl.set(I, I * 0.92, I * 1.09)), Si.setPosition(P[0], P[1], P[2]), this.stones.setMatrixAt(a++, Si), S.big && A(Si.elements[12], Si.elements[14], 0.48 + 0.22 * T);
             }
             continue;
           }
           if(S.big && S.volley){
-            x(S.x+(S.tx-S.x)*T,S.high*(1-T)+S.ty*T+.15*Math.sin(T*ir),S.z+(S.tz-S.z)*T,.078,0x544b42);
+            const P=mzAt(G,S,T);x(P[0],P[1],P[2],.078,0x544b42);
             continue;
           }
           for (let I = 0; I < (S.volley ? 6 : S.big ? 1 : 5); I++) {
             let P = T - I * 0.012;
             if (P < 0) break;
-            x(S.x + (S.tx - S.x) * P, S.high * (1 - P) + S.ty * P + Math.sin(P * ir) * (S.volley ? 0.15 : S.big ? 3 : 1.1), S.z + (S.tz - S.z) * P, S.volley ? 0.061 - I * 9e-3 : S.big ? 0.136 : 0.046 - I * 6e-3, S.volley ? 16765296 : S.big ? 5324085 : r.hostile(0, S.team) ? 16744034 : 16771986);
+            const k = mzAt(G, S, P);
+            x(k[0], k[1], k[2], S.volley ? 0.061 - I * 9e-3 : S.big ? 0.136 : 0.046 - I * 6e-3, S.volley ? 16765296 : S.big ? 5324085 : r.hostile(0, S.team) ? 16744034 : 16771986);
           }
         }
       }
