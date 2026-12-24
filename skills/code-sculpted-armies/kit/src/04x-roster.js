@@ -133,8 +133,9 @@
   }
   // A pelt over the shoulders: ragged below, thick at the neck
   function knPelt(p, hex = 0x5a4636, { low = 132, rag = 1.3 } = {}) {
-    p.use("fur", hex).on((x, y) => [2, 3, knStep(150, 157, y)]);
-    p.loft([[low, 23.4, 17.2, 18, -1.8], [low + 7, 24, 17.2, 18.8, -1.8], [146, 20.4, 14.4, 16.4, -1.8], [151, 14.2, 11.6, 13.4, -1.5], [155.4, 9.6, 9.4, 10.6, -0.8]], { seg: 18, fold: (th, t) => Math.sin(th * 9 + 1) * 0.8 + (t < 0.1 ? Math.sin(th * 13) * rag : 0) });
+    // It rides up with a lifted arm (knCowlBone), and lies clear of the coat at the neck
+    p.use("fur", hex).on(knCowlBone);
+    p.loft([[low, 23.4, 17.2, 18, -1.8], [low + 7, 24, 17.5, 18.9, -1.8], [146, 20.9, 15.3, 17.2, -1.8], [151, 15.0, 12.5, 14.2, -1.5], [155.4, 9.6, 9.4, 10.6, -0.8]], { seg: 18, fold: (th, t) => Math.sin(th * 9 + 1) * 0.8 + (t < 0.1 ? Math.sin(th * 13) * rag : 0) });
   }
   // A broad band of cloth from the left shoulder to the right hip, tied there: a bold sign of the army on undyed clothes
   function knSash(p, { mat = "wool", hex = 1, dye = 1, off = 3, wide = 4.2, tail = 1 } = {}) {

@@ -109,11 +109,13 @@
     // Some blows are struck from a rearing horse; nobody shoots from one
     const up = b >= 0 && !s.trunk && !s.pace && !d.bow && !d.xbow && !d.gun && w < 0.3 && knHash(d.seed * 3 + (d.blow || 0) * 29) < 0.22 ? Math.sin(Math.PI * knClamp(b / 0.92)) : 0; d.rear = knMix(d.rear ?? 0, Math.max(up, 0), dt ? knSoft(dt * 10) : 1);
     const rear = d.rear * 0.62;
+    // In a fight a horse does not stand like a monument: it sets its feet apart and anew, throws its head, and goes with the blow of its rider
+    const stir = (1 - w) * d.war * (1 - d.brace) * big, hew = b >= 0 && stir > 0 ? Math.sin(Math.PI * knClamp((b - 0.12) / 0.7)) * stir : 0, side0 = Math.sin(T7 * 0.83) * stir, surge = b >= 0 && stir > 0 ? (knStep(0.20, 0.46, b) - knStep(0.55, 1, b)) * stir : 0;
     // Trunk
-    const breath = Math.sin(T7 * 1.5) * 0.25, bob = (G[8] * c2(0.47) + G[10] * c1(0.92) - G[13]) * w * big + breath - hit * 3 - brake * 5 - rest * 0.8, pitch = (G[9] * c2(0.2) + G[11] * c1(0.70)) * w * big - brake * 0.07 + hit * 0.03 - rear, roll = -lean + wild * 0.010 + (d.seed & 1 ? 1 : -1) * rest * 0.016 + knWave(d.phase - 0.25) * 0.016 * w * (1 - run);
+    const breath = Math.sin(T7 * 1.5) * 0.25, bob = (G[8] * c2(0.47) + G[10] * c1(0.92) - G[13]) * w * big + breath - hit * 3 - brake * 5 - rest * 0.8, pitch = (G[9] * c2(0.2) + G[11] * c1(0.70)) * w * big - brake * 0.07 + hit * 0.03 - rear + 0.035 * hew, roll = -lean + 0.022 * side0 + wild * 0.010 + (d.seed & 1 ? 1 : -1) * rest * 0.016 + knWave(d.phase - 0.25) * 0.016 * w * (1 - run);
     const flex = (-G[12] * c1(0.92) * w - brake * 0.12 - rear * 0.25) * big;
-    knTilt(R0, pitch, 0, roll), knTilt(T0, flex, -bend * 0.05, 0), knMul(R1, R0, T0);
-    pF[0] = wild * 1.2 - Math.sin(roll) * J[0][1], pF[1] = J[0][1] * (1 - 0.5 * lean * lean) + bob - Math.sin(pitch) * 25, pF[2] = J[0][2];
+    knTilt(R0, pitch, 0.03 * side0, roll), knTilt(T0, flex, -bend * 0.05 - 0.07 * Math.sin(T7 * 0.71 + 2) * stir, 0), knMul(R1, R0, T0);
+    pF[0] = wild * 1.2 + 3 * side0 - Math.sin(roll) * J[0][1], pF[1] = J[0][1] * (1 - 0.5 * lean * lean) + bob - 3.5 * stir - 1.5 * hew - Math.sin(pitch) * 25, pF[2] = J[0][2] + 5 * surge + 2 * Math.sin(T7 * 1.27) * stir;
     if (rear > 0.001) { // the body turns over the hind feet
       const e = Math.min(1, rear * 6); knGo(U, knNought, R0, J[0], J[1]);
       U[0] += J[1][0] + pF[0], U[1] += J[1][1] - 17 * rear, U[2] += J[1][2] - 3 - 10 * rear; for (let i = 0; i < 3; i++) pF[i] += (U[i] - pF[i]) * e;
@@ -123,10 +125,10 @@
     const proud = s.proud ?? 0, nod = (0.040 * c2(0.10) * (1 - run) + 0.075 * c1(0.74) * run) * w * big, still = 1 - w, war = d.war, out = run * 0.10 + gal * 0.16, tuck = proud * (0.6 * still + 0.55 * war + 0.35) - gal * 0.5 + brake * 0.8;
     if (s.trunk) knSpine(d, 0.02 + nod * 0.6, 0, 0, 0.05 * Math.sin(t * 0.7 + d.seed) + nod * 0.5 - (b >= 0 ? 0.25 * Math.sin(Math.PI * b) : 0), look * 0.4 + bend * 0.1, 0, 0.25 * Math.sin(t * 1.3 + d.seed) + 0.2, 0, 0.05 + 0.08 * Math.sin(t * 1.1 + d.seed) - (b >= 0 ? 0.9 * Math.sin(Math.PI * b) : 0), 0.03 + 0.10 * Math.sin(t * 0.9 + 1) - (b >= 0 ? 0.55 * Math.sin(Math.PI * b) : 0), 0.14 * Math.sin(t * 0.8 + d.seed), 0.10 * knWave(d.phase - 0.25) * w);
     else {
-      const down = stoop * 0.32 + out + nod + rear * 0.35 + hit * 0.10 + toss * 0.10 - 0.05 * tuck, wander = look + bend * 0.17;
+      const down = stoop * 0.32 + out + nod + rear * 0.35 + hit * 0.10 + toss * 0.10 - 0.05 * tuck + (0.20 * hew + 0.08 * Math.sin(T7 * 2.3) * Math.max(0, Math.sin(T7 * 0.9))) * stir, wander = look + bend * 0.17 + 0.12 * Math.sin(T7 * 1.1 + 1) * stir;
       knSpine(d, down * 0.45 - pitch * 0.30, down * 0.32 + 0.04 * tuck, down * 0.23 + 0.10 * tuck, -down * 0.95 - pitch * 0.35 + 0.16 * tuck + toss * 0.22 + rear * 0.10 + 0.02 * Math.sin(T7 * 1.3), wander, -bend * 0.04,
         0.75 * Math.max(d.rush, war * 0.7, d.rear) + 0.15 * run + 0.12 * Math.sin(T7 * 0.9), Math.sin(Math.floor(T7 / 1.7) * 2.4) * 0.8 * (1 - war),
-        0.04 + 0.10 * w + 0.42 * run * w + 0.22 * gal + 0.12 * d.rear + (d.capar ? 0.16 + 0.5 * Math.max(d.cloth?.[2] || 0, d.cloth?.[3] || 0) : 0), 0.05 * run + 0.12 * c1(0.2) * run * w + 0.04 * c2(0.3) * w, Math.sin(t * 1.9 + d.seed) * (0.09 + 0.16 * Math.max(0, Math.sin(t * 0.5 + d.seed))) - bend * 0.10, 0.10 * Math.sin(d.phase * knTau - 0.8) * w);
+        0.04 + 0.10 * w + 0.40 * run * w + 0.26 * gal + 0.10 * c1(0.05) * run * w + 0.12 * d.rear + (d.capar ? 0.16 + 0.5 * Math.max(d.cloth?.[2] || 0, d.cloth?.[3] || 0) : 0), -0.20 * run * w + 0.20 * c1(0.25) * run * w + 0.04 * c2(0.3) * w, Math.sin(t * 1.9 + d.seed) * (0.09 + 0.16 * Math.max(0, Math.sin(t * 0.5 + d.seed))) - bend * 0.10, 0.10 * Math.sin(d.phase * knTau - 0.8) * w);
     }
     // Legs
     const stride = d.step / d.cm, u = G[4], half = stride * u * 0.5;
@@ -148,6 +150,10 @@
       const free = Math.min(11, Math.abs(z) * w * (1 - w) * 0.9 + (p < u ? (d.slip || 0) * Math.min(1, Math.abs(1 - 2 * p / u) * 1.6) * w : 0)); // from stride to stand and back a hoof is set down anew, it does not slide
       z = (z + under) * w, y = ro + (y - ro) * w + free, tip = tip * w + free * 0.03;
       let x = L.rest[0] * (1 - 0.22 * run * w) + lean * 4;
+      if (stir > 0.02 && !s.trunk) { // (every second or two one foot after the other is set down somewhere else)
+        const e = T7 / (1.5 + 0.9 * d.sway) + l * 0.27, m = Math.floor(e), f = knStep(0, 0.20, e - m), h0 = knHash(d.seed * 3 + m * 29 + l * 7 - 29), h1 = knHash(d.seed * 3 + m * 29 + l * 7), g = Math.min(1, 7 * f * (1 - f)) * stir, a = knStep(0.30, 0.74, f);
+        z += (h0 + (h1 - h0) * a - 0.5) * (front ? 20 : 9) * stir, x += k * (1 + 5 * (h1 * a + h0 * (1 - a))) * stir, y += 8 * g, tip += 0.35 * g;
+      }
       if (front) { if (paw && k === (d.seed & 2 ? 1 : -1)) { const q = Math.max(0, Math.sin(T7 * 4.2)); y += paw * (7 + 13 * q), z += paw * (6 + 12 * Math.cos(T7 * 4.2)), tip += paw * (0.34 + 0.56 * q); /* the toe scrapes, not the flat hoof */ } }
       else {
         // The hind legs step under the body one after the other when the horse is held back or rises
@@ -171,9 +177,14 @@
     F[3] += (0.02 + 0.05 * gal - 0.03 * c1(0.60) * run) * w, F[6] += (0.04 + 0.13 * gal + 0.045 * c1(0.55) * run) * w + rear * 0.55 - brake * 0.16, F[8] += lean * 0.25, F[9] -= 0.03 * w, F[7] += bend * 0.03, F[10] += bend * 0.10;
     if (d.rear > 0.01) { const r = d.rear; /lance|spear|pole/.test(d.style) ? (F[22] -= 4 * r, F[23] += 10 * r, F[24] += 15 * r, F[26] += 0.45 * r) : (F[22] -= 11 * r, F[23] += 24 * r, F[24] -= 6 * r, F[25] -= 0.45 * r, F[26] += 0.75 * r); } // over the neck of a rearing horse he strikes from high
     // Who shoots to the side turns his chest and his eyes that way
-    if (d.aim && F[42] > 0.01 && (d.bow || d.xbow || d.gun)) { const a = knClamp(d.aim, -1.5, 1.5) * F[42]; F[7] += knClamp(a, d.bow ? -0.62 : -0.35, 1.25), F[10] += knClamp(a, -1.0, 1.4);
+    if (d.aim && F[42] > 0.01 && (d.bow || d.xbow || d.gun)) { const a = knClamp(d.aim, -1.5, 1.5) * F[42]; F[7] += knClamp(a, d.bow ? -0.45 : -0.35, 1.25), F[10] += knClamp(a, -1.0, 1.4);
       // Shooting to the right the chest stays behind: the drawing hand passes outside the ear and the elbow stays low
       if (d.bow && a < -0.3) { const q = knClamp((-0.3 - a) / 0.9) * d.war; F[22] -= 9 * q, F[24] += 9 * q, F[41] *= 1 - 0.8 * q; } }
+    // The rider strikes with hips and back: he draws away, rises in the stirrups and comes round with the blow
+    if (b >= 0 && !s.trunk && !d.bow && !d.xbow && !d.gun) {
+      const q = 1 - w * 0.5, back = knStep(0, 0.24, b) * knStep(0.44, 0.28, b), on = knStep(0.28, 0.47, b) * knStep(1, 0.62, b), turn = d.long ? 0 : 0.20;
+      d.lifts = 2.4 * (knStep(0.05, 0.28, b) - knStep(0.32, 0.55, b)) * q, F[4] -= 0.7 * back * turn * q, F[7] -= back * turn * q, F[6] += (d.long ? 0 : 0.03 * on - 0.06 * back) * q, F[9] -= 0.05 * on * q, F[10] += 1.4 * back * turn * q;
+    } else d.lifts = 0;
     d.strap && (F[30] += 24 * Math.max(0, F[6] - 0.14)); // a man who bends into his blow keeps the shield off his thigh
     F[23] += (1.2 * c2(0.6) * (1 - run) + 1.8 * c1(0.05) * run) * w, F[30] += (0.8 * c2(0.62) * (1 - run) + 1.2 * c1(0.08) * run) * w;
   }
@@ -186,7 +197,7 @@
     const l0 = knLen(R[0], R[1], R[2]), l1 = knLen(R[3], R[4], R[5]), l2 = knLen(R[6], R[7], R[8]); for (let i = 0; i < 3; i++) R[i] /= l0, R[3 + i] /= l1, R[6 + i] /= l2;
     (d.saddleR ??= new Float32Array(9)).set(R);
     const pitch = -Math.asin(knClamp(R[7], -1, 1)), roll = Math.asin(knClamp(R[1], -1, 1));
-    knTilt(d.seatR ??= new Float32Array(9), pitch * 0.5, 0, roll * 0.9), knTo(d.seatP ??= new Float32Array(3), P), d.seatP[1] += (d.ridden === 2 ? 1 : 0) + (0.8 + 0.8 * c2(0.35)) * (1 - run) * w + (1.2 + 0.7 * c1(0.98)) * run * w;
+    knTilt(d.seatR ??= new Float32Array(9), pitch * 0.5, 0, roll * 0.9), knTo(d.seatP ??= new Float32Array(3), P), d.seatP[1] += (d.lifts || 0) + (d.ridden === 2 ? 1 : 0) + (0.8 + 0.8 * c2(0.35)) * (1 - run) * w + (1.2 + 0.7 * c1(0.98)) * run * w;
     // The old names: the first joint of the mount as the saddle sees it
     knGo(d.seatO ??= new Float32Array(3), P, R, J[0], s.seat);
   }

@@ -1,6 +1,5 @@
   // ----- From pose to bones -----
   var knKs_ = Array.from({ length: 14 }, () => new Float32Array(3)), knKw_ = new Float32Array(9), knKa_ = new Float32Array(9), knKi_ = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
-  var knLeg1 = Math.hypot(0.6, 42, 0.5), knLeg2 = Math.hypot(0.4, 41.5, 1.5);
   function knCols(M, X, Y, Z) { M[0] = X[0], M[1] = X[1], M[2] = X[2], M[3] = Y[0], M[4] = Y[1], M[5] = Y[2], M[6] = Z[0], M[7] = Z[1], M[8] = Z[2]; return M; }
   function knTurn(o, R, x, y, z) { o[0] = R[0] * x + R[3] * y + R[6] * z, o[1] = R[1] * x + R[4] * y + R[7] * z, o[2] = R[2] * x + R[5] * y + R[8] * z; return o; }
   // How a hand holds: a bare fist, an open arm, the string of a bow, a grip whose knuckles follow an edge
@@ -20,23 +19,50 @@
   }
   // What the solver has to know about this man's gear, once
   var knBars = { pike: [-124, 248], spear: [-98, 143], halberd: [-106, 139], bill: [-104, 142], glaive: [-94, 142], banner: [-98, 240], staff: [-92, 81], crozier: [-92, 98], greataxe: [-38, 104], maul: [-42, 103], zweihander: [-37, 128], odachi: [-32, 108], greatsword: [-20, 100], sword: [-13, 84], sacred: [-13, 92], saber: [-9, 82], shortsword: [-11, 57], axe: [-15, 57], mace: [-14, 54], club: [-14, 60], javelin: [-52, 76], dart: [-40, 60], tool: [-30, 52], handgun: [-39, 88], crossbow: [-40, 53], arbalest: [-40, 53], repeater: [-40, 53] };
+  var knLongCloth = /^(dune|fjord) |^jade (herald|guard|halberdier|arbalest|pavise|champion|ironmonk)$|^rome (halberdier|archer)$| (herald|falconer)$/; // whose mail, robe or coat hangs below the knee
+  var knLongShoes = /^(vale|spain|france) champion$|^(vale|france) vanguard$|^(spain|france) mauler$/; // plate over the toes
   function knKnow(d) {
     const s = d.style.replace("r-", ""), c = d.c;
     d.haft = s === "two" && ["maul", "greataxe"].includes(c.prop) ? -17 : 0; // both hands at the end of a long haft
     d.bar = d.mainItem ? knBars[c.prop] || null : null, d.hilt = Math.min(-19, (d.bar?.[0] ?? -30) + 11);
-    d.bow = s === "bow", d.poled = ["pike", "pole", "spear", "lance", "push"].includes(s), d.over = s === "spear" || s === "throw", d.robe = c.kind === "monk" || c.kind === "abbot", d.blade = ["one", "dual", "two", "tool", "baton"].includes(s);
+    d.hawk = s.endsWith("falcon"), d.bow = s === "bow", d.poled = ["pike", "pole", "spear", "lance", "push"].includes(s), d.over = s === "spear" || s === "throw", d.robe = c.kind === "monk" || c.kind === "abbot", d.blade = ["one", "dual", "two", "tool", "baton"].includes(s);
+    // What is his own (see gaOwn, gaHeavy, gaToe)
+    const own = (n) => knHash(d.seed * 7 + n * 131) * 2 - 1, armour = te[c.kind]?.armor ?? 1;
+    d.load = knBurden[s] || knBurden.one, d.tread ??= new Float32Array(64), d.tread.set([1 + 0.16 * own(1), 1 + 0.18 * own(2), 0.022 * own(3), 0.13 + 0.06 * own(4), 1 + 0.12 * own(5), 0.10 * own(6)], gaOwn), d.tread[gaAhead] = d.tread[gaCos] = d.tread[gaHaste] = 1;
+    d.tread[gaHeavy] = knClamp((armour - 0.5) / 4.5) * (d.robe ? 0 : 1), d.tread[gaPlod] = Math.max(["pike", "pole", "two", "banner", "gun"].includes(s) ? 0.20 : 0, armour > 2.5 ? 0.20 : 0, c.kind === "villager" ? 0.25 : 0), d.tread[gaCloth] = c.female ? 1.3 : d.robe ? 1.2 : knLongCloth.test(c.faction + " " + c.kind) ? 1 : 0, d.tread[gaToe] = knLongShoes.test(c.faction + " " + c.kind) ? 5 : c.faction === "france" ? 4 : 0; // (toe: what his plate or pointed shoes are longer than a foot)
+    d.eyes = (knHash(d.seed * 23 + 3) - 0.5) * 0.5; // (every man looks a little another way)
     d.strap = d.offItem && !d.slung && knStrapped(c) && d.pieces.some((q) => /^shield/.test(q.piece.key)) ? 1 : 0, d.known = 1;
+    // Which blows and guards he has, how long a blow lasts and how long he waits from one to the next
+    d.fight = knFights.of(d), d.way = d.fight && d.fight === knFights.katana ? "katana" : d.style, d.shots = knShots.of(d), d.span = ja(c.kind) / zi, d.every = te[c.kind]?.interval ?? 1.2;
+    if (d.way === "katana" && /axe|mace|club/.test(c.prop)) d.haft = 6; // both fists on a short haft: the front one goes up a little, so that the rear one has wood under it
+    if (d.fight) d.blows = d.fight.blows.map((_, i) => i).filter((i) => { const B = d.fight.blows[i]; return !B.not?.test(c.prop) && (!B.only || B.only.test(c.prop)); }), d.guards = d.fight.guards.map((_, i) => i).filter((i) => !d.fight.not?.[i]?.test(c.prop)), d.onGuard = d.guards[d.seed % d.guards.length];
+    // Everything a man gets in the course of his life is set here once, for all in the same order: the engine is a fifth quicker when all men have one shape
+    d.blows ??= null, d.guards ??= null, d.onGuard ??= 0, d.next ??= null, d.wasGuard ??= null, d.nextGuard ??= 0, d.turnGuard ??= 0, d.guardNo ??= 0, d.blow ??= 0, d.leisure ??= 1, d.setOff ??= -9, d.lifts ??= 0, d.drawnX ??= 0, d.drawnZ ??= 0, d.drawnA ??= 0, d.owed ??= 0, d.sure ??= 0, d.puff ??= 0, d.pant ??= 0, d.liftZ ??= 0, d.sight ??= null, d.nocked ??= null, d.jolt ??= null, d.jolted ??= 0, d.crestX ??= 0, d.cuts ??= 0, d.cx ??= null, d.charges ??= 0, d.ahead ??= null, d.behind ??= 0, d.beside ??= 0, d.mark ??= 0, d.stop ??= 0, d.foe ??= 0;
   }
+  // Where the hand is that has nothing to hold: thumb in the belt, on the buckle, on the strap across the breast, at the sheath
+  var knFreeHand = [[17, 101, 17, -0.55, 0.05, 0.83], [8, 103, 21, -0.85, 0.05, 0.52], [5, 121, 23, -0.80, 0.30, 0.52], [21, 101, 13, -0.35, 0.10, 0.93]];
+  // The same in a fight with a knife or a short sword: on the strap, closed before the breast, at the sheath. A fist out in the air beside the weapon looks empty
+  var knFreeWar = [[5, 121, 23, -0.80, 0.30, 0.52], [12, 127, 22, -0.72, 0.42, 0.55], [21, 101, 13, -0.35, 0.10, 0.93]], knFreeWhirl = [34, 111, 48, 0.45, -0.2, 0.86];
+  // The blow and the guard a man goes on to: number n of his fight
+  function knBlowOf(d, n) { return d.blows[Math.floor(knHash(d.seed + n * 17) * d.blows.length)]; }
+  function knGuardOf(d, n) { return d.guards[Math.floor(knHash(d.seed * 5 + n * 41) * d.guards.length)]; }
+  var knJoin = new Float32Array(3), knJoinE = new Float32Array(3), knQuick = 1 /* 1 in a blow: the arms go at full speed */, knHung = false; // the turn of the pelvis is worked out already (knMove)
+  function knFar_(a) { if (a !== knSwing) knSwing = a, knSwingC = Math.cos(a), knSwingS = Math.sin(a); }
+  // The edge of the main weapon: forward on an upright one, down on a levelled one (knEdgeOf, 04yx-fight.js). A roll turns it over
+  function knEdgeAt(o, D, roll) { knEdgeOf(o, D, knKw_); if (roll) { const X = knCross(knKs_[10], D, o), c = Math.cos(roll), s = Math.sin(roll); o[0] = o[0] * c + X[0] * s, o[1] = o[1] * c + X[1] * s, o[2] = o[2] * c + X[2] * s; } }
+  var knSame = (o, a) => { o[0] = a[0], o[1] = a[1], o[2] = a[2]; }; // (three numbers: quicker than set)
   function knSolve(d, F) {
     d.known || knKnow(d);
-    knMemo = d.fall ? null : d.memo ??= new Float32Array(12), knSwing = d.dt > 0 ? d.dt * 14 : 0;
+    knMemo = d.fall ? null : d.memo ??= new Float32Array(12), knFar_(d.dt > 0 ? d.dt * (knQuick > 0.99 ? 14 : 7) : 0), knSwingE = knQuick > 0.99 || d.toil > 0.5 || !(d.dt > 0) ? 1 : knEase(d.dt, 16);
     const B = d.B, J = knJoint, [R0, R1, R2, R3, R4, T0, T1] = knR, [p0, p1, p2, p3, p4, SL, SR, G, D, E, X, C, N, U] = knKs_;
-    knEuler(R0, F[3], F[4], F[5]);
+    knHung ? knHung = false : knEuler(R0, F[3], F[4], F[5]);
     if (d.seatR) { const q = d.seatP, r = d.seatR; knMul(T0, r, R0), R0.set(T0), knTurn(p0, r, F[0], F[1], F[2]), p0[0] += q[0], p0[1] += q[1], p0[2] += q[2]; }
     else p0[0] = F[0], p0[1] = 94 + F[1], p0[2] = F[2];
     knPut(B, 0, R0, p0, J[0]);
-    knEuler(T0, F[6] * 0.45, F[7] * 0.42, F[8] * 0.45), knMul(R1, R0, T0), knGo(p1, p0, R0, J[1], J[0]), knPut(B, 1, R1, p1, J[1]);
-    knEuler(T0, F[6] * 0.55, F[7] * 0.58, F[8] * 0.55), knMul(R2, R1, T0), knGo(p2, p1, R1, J[2], J[1]), knPut(B, 2, R2, p2, J[2]);
+    // The spine takes a bend and spreads it over its length. Upright it is hollow at the small of the back and round between the shoulders
+    const hollow = d.seatR || d.fall ? 0 : 0.085 * Math.max(0, 1 - Math.abs(F[6]) * 2.2);
+    knEuler(T0, F[6] * 0.45 - hollow, F[7] * 0.42, F[8] * 0.45), knMul(R1, R0, T0), knGo(p1, p0, R0, J[1], J[0]), knPut(B, 1, R1, p1, J[1]);
+    knEuler(T0, F[6] * 0.55 + hollow, F[7] * 0.58, F[8] * 0.55), knMul(R2, R1, T0), knGo(p2, p1, R1, J[2], J[1]), knPut(B, 2, R2, p2, J[2]);
     knEuler(R4, F[9], F[10], F[11]);
     d.fall && (knMul(T0, R2, R4), R4.set(T0));
     // The neck shares the turn of the head
@@ -47,24 +73,18 @@
     knEuler(T0, d.crest || 0, 0, d.crestX || 0), knMul(T1, R4, T0), knGo(X, p4, R4, J[25], J[4]), knPut(B, 25, T1, X, J[25]);
     // The frame in which the weapon is held: the chest, or the world when a man takes aim
     const ws = F[42], bow = d.bow, slid = F[43] + d.haft;
-    if (ws > 0.001) { knEuler(T0, d.aimUp || 0, d.aim || 0, 0); for (let i = 0; i < 9; i++) knKw_[i] = R2[i] * (1 - ws) + T0[i] * ws; } else knKw_.set(R2);
+    if (ws > 0.001) { knEuler(T0, d.aimUp || 0, d.aim || 0, 0); for (let i = 0; i < 9; i++) knKw_[i] = R2[i] * (1 - ws) + T0[i] * ws; } else for (let i = 0; i < 9; i++) knKw_[i] = R2[i];
     U[0] = F[22], U[1] = F[23], U[2] = F[24], knGo(G, p2, knKw_, U, J[2]), knUnit(knTurn(D, knKw_, F[25], F[26], F[27]));
     if (d.grip) G.set(d.grip), D[0] = 1, D[1] = D[2] = 0;
     // No point and no butt goes into the earth: the bar tips up in the fist, or the fist comes up with it
     if (d.bar && !d.seatR && !d.grip) {
       const lo = d.bar[0] - slid, hi = d.bar[1] - slid, a = G[1] + D[1] * lo, b = G[1] + D[1] * hi, e = 1.5 - Math.min(a, b);
       if (e > 0) {
-        const end = a < b ? lo : hi; let t = D[1] + e / end;
-        if (Math.abs(D[1]) > 0.9 || Math.abs(t) > 0.98) G[1] += e;
-        else { const w = Math.sqrt((1 - t * t) / Math.max(0.02, 1 - D[1] * D[1])); D[0] *= w, D[2] *= w, D[1] = t; }
+        const end = a < b ? lo : hi, up = e * knStep(0.25, 0.97, Math.abs(D[1])); let t = knClamp(D[1] + (e - up) / end, -0.98, 0.98); // (the steeper it hangs, the more the fist has to come up)
+        G[1] += Math.max(up, e - (t - D[1]) * end);
+        { const w = Math.sqrt((1 - t * t) / Math.max(0.02, 1 - D[1] * D[1])); D[0] *= w, D[2] *= w, D[1] = t; }
       }
     }
-    // The edge leads: forward on an upright weapon, down on a levelled one. A roll turns it over.
-    const edgeOf = (o, D, roll) => {
-      X[0] = knKw_[0], X[1] = knKw_[1], X[2] = knKw_[2], knCross(o, X, D);
-      const w = 0.3 * knDot(X, D) * knDot(X, D); o[0] += knKw_[6] * w, o[1] += knKw_[7] * w, o[2] += knKw_[8] * w, q = knDot(o, D), o[0] -= D[0] * q, o[1] -= D[1] * q, o[2] -= D[2] * q, knUnit(o);
-      if (roll) { knCross(X, D, o); const c = Math.cos(roll), s = Math.sin(roll); for (let i = 0; i < 3; i++) o[i] = o[i] * c + X[i] * s; }
-    };
     // Shield, bow or second weapon: C the fist, N where its face looks, U its upper end
     U[0] = F[29], U[1] = F[30], U[2] = F[31], knGo(C, p2, knKw_, U, J[2]), knUnit(knTurn(N, knKw_, F[32], F[33], F[34]));
     knTurn(U, knKw_, 0, 1, 0), q = knDot(U, N), U[0] -= N[0] * q, U[1] -= N[1] * q, U[2] -= N[2] * q, knUnit(U), knCross(X, U, N);
@@ -82,7 +102,8 @@
       }
     }
     knShoulder(SL, 1, p2, R2, F[36] > 0.5 ? G : C);
-    const both = F[36], lifted = d.lift;
+    // While the free hand goes to the shaft, or leaves it, it turns from the way it hangs to the way it grips
+    const both = F[36], lifted = d.lift, joins = both > 0.001 && both < 0.999 && (d.offItem === 0 || d.offBack) && !bow && !d.fall;
     // The left arm of a man with a shield, a bow, a bird or nothing
     if (both < 0.999) {
       if (d.strap && !d.offBack && !d.fall) {
@@ -92,24 +113,23 @@
         for (let i = 0; i < 3; i++) y[i] = X[i] * cb - U[i] * sb, p3[i] = C[i] + y[i] * 18.4 - SL[i];
         let a = knDot(p3, N);
         { // would the fist be inside the chest? then the shield turns to the side
-          const e = Math.max(0, knArm1 * knArm1 - knDot(p3, p3) + a * a), s = Math.sqrt(e) - a, l = knArm2 + knPalm - 3; let fx = 0, fz = 0;
+          const e = knArm1 * knArm1 - knDot(p3, p3) + a * a, s = Math.sqrt((e + Math.sqrt(e * e + 3600)) * 0.5) - a, l = knArm2 + knPalm - 3; let fx = 0, fz = 0;
           for (let i = 0; i < 3; i++) { const v = p3[i] + N[i] * s - y[i] * l; fx += R2[i] * v, fz += R2[6 + i] * v; }
           fx = (fx + 17.4) / 26, fz /= 23; const m = 1 - Math.sqrt(fx * fx + fz * fz);
           if (m > 0) { const c = Math.cos(m * 1.3), n = Math.sin(m * 1.3); for (let i = 0; i < 3; i++) { const v = N[i]; N[i] = v * c + X[i] * n, X[i] = X[i] * c - v * n, y[i] = X[i] * cb - U[i] * sb, p3[i] = C[i] + y[i] * 18.4 - SL[i]; } a = knDot(p3, N); }
         }
-        const e = knDot(p3, p3) - a * a; let s = -a, w = 1;
-        if (e < knArm1 * knArm1) s += Math.sqrt(knArm1 * knArm1 - e); else w = knArm1 / Math.sqrt(e);
-        for (let i = 0; i < 3; i++) p3[i] = SL[i] + (p3[i] - N[i] * a) * w + N[i] * (a + s), C[i] = p3[i] - y[i] * (knArm2 + knPalm);
-        p4.set(U), knArm(B, 1, SL, C, U, 0, R2, { strap: 1, at: p3 });
+        const e = knDot(p3, p3) - a * a, j = knArm1 * knArm1 - e, s = Math.sqrt((j + Math.sqrt(j * j + 3600)) * 0.5), w = knArm1 / Math.sqrt(e + s * s); // (without a corner where the wood is as far off as the arm is long)
+        for (let i = 0; i < 3; i++) p3[i] = SL[i] + (p3[i] + N[i] * (s - a)) * w, C[i] = p3[i] - y[i] * (knArm2 + knPalm);
+        knSame(p4, U), knArm(B, 1, SL, C, U, 0, R2, { strap: 1, at: p3 });
         // the forearm carries the wood with it
         q = knDot(N, y), N[0] -= y[0] * q, N[1] -= y[1] * q, N[2] -= y[2] * q, knUnit(N), knCross(X, N, y);
         for (let i = 0; i < 3; i++) U[i] = X[i] * cb - y[i] * sb, C[i] += y[i] * 3 + N[i];
         knCross(X, U, N);
         // the fist closes round its strap, across the forearm
         knCross(E, y, N), knDot(E, U) < 0 && (E[0] = -E[0], E[1] = -E[1], E[2] = -E[2]), knHand(B, 1, knHt_, y, E);
-      } else knArm(B, 1, SL, C, U, F[40], R2, d.fall ? knLimp(d.fall.eL, d.fall.held, R2) : d.offItem === 0 && !bow ? knLoose : knFist), d.fall && knLimped(d.fall.eL, R2), knCross(X, U, N);
+      } else joins || knArm(B, 1, SL, C, U, F[40], R2, d.fall ? knLimp(d.fall.eL, d.fall.held, R2) : d.offItem === 0 && !bow ? knLoose : knFist), d.fall && knLimped(d.fall.eL, R2), knCross(X, U, N);
     }
-    if (d.offBack) knBackItem(d, p2, R2, 22, d.offBack); else { p1.set(C), lifted && (p1[1] += lifted, p1[2] += d.liftZ || 0), knPut(B, 22, knCols(T1, X, U, N), p1, J[22]); }
+    if (d.offBack) knBackItem(d, p2, R2, 22, d.offBack); else { knSame(p1, C), lifted && (p1[1] += lifted, p1[2] += d.liftZ || 0), knPut(B, 22, knCols(T1, X, U, N), p1, J[22]); }
     // Bow: the string and the arrow. The hand that draws hooks the string, the arrow lies on the bow fist.
     if (bow) {
       // the string breaks where the fingers and the nock of the arrow are, a hand above its middle
@@ -117,28 +137,31 @@
       for (let i = 0; i < 3; i++) p1[i] = E[i] = C[i] - N[i] * back + U[i] * up;
       // The tips of the limbs hang on this bone too (knBow): it grows shorter along the bow as the string comes back, and they come together
       const c = 1 - 0.36 * F[38]; T1[3] *= c, T1[4] *= c, T1[5] *= c, knPut(B, 23, T1, p1, J[23]);
-      for (let i = 0; i < 3; i++) G[i] += (E[i] - G[i]) * held, D[i] = U[i];
+      // The arrow is off: the string is gone at once, the hand goes on from where it had it
+      const o = d.nocked ??= new Float32Array(3), slow = d.dt > 0 ? Math.exp(-d.dt * 9) * (1 - knStep(0.3, 0.9, held)) : 0; for (let i = 0; i < 3; i++) o[i] += ((E[i] - G[i]) * held - o[i]) * (1 - slow), G[i] += o[i];
+      for (let i = 0; i < 3; i++) D[i] = U[i];
     }
     knShoulder(SR, -1, p2, R2, G);
     if (both > 0.001) {
       // Both hands on the shaft: if the left cannot come to it, the shaft comes to the left
       let at = F[37];
       E[0] = SL[0] - G[0], E[1] = SL[1] - G[1], E[2] = SL[2] - G[2];
-      const along = knDot(E, D), far = Math.sqrt(Math.max(0, knDot(E, E) - along * along)), R = 55;
-      if (far > R - 1) { const t = (1 - (R - 1) / far) * both; for (let i = 0; i < 3; i++) G[i] += (E[i] - D[i] * along) * t; }
-      const half = Math.sqrt(Math.max(1, R * R - far * far)); at = knClamp(at, along - half, along + half), at = F[37] > 0 ? Math.max(11, at) : Math.min(-11, at);
-      edgeOf(E, D, F[28]), knArm(B, -1, SR, G, D, F[41], R2, knGrip(E, d.poled ? 0.8 : 0.5, 0));
+      const along = knDot(E, D), R = 55; let far = Math.sqrt(Math.max(0, knDot(E, E) - along * along));
+      if (far > R - 4) { const t = (1 - (R - 4) / far) * both; for (let i = 0; i < 3; i++) G[i] += (E[i] - D[i] * along) * t; far *= 1 - t; }
+      const half = Math.sqrt(Math.max(1, R * R - far * far)), least = along - half + 6, most = along + half - 6, off = 11 * knStep(0.45, 0.85, both) /* (never on the right fist; on its way past it the hand is free) */; at = at > most ? most + 6 - 6 * Math.exp((most - at) / 6) : at < least ? least - 6 + 6 * Math.exp((at - least) / 6) : at /* (the hand comes to the end of its reach ever more slowly) */, at = F[37] > 0 ? Math.max(off, at) : Math.min(-off, at);
+      knEdgeAt(E, D, F[28]), knArm(B, -1, SR, G, D, F[41], R2, knGrip(E, d.poled ? 0.8 : 0.5, 0));
       p1[0] = G[0] + D[0] * at, p1[1] = G[1] + D[1] * at, p1[2] = G[2] + D[2] * at;
       if (both < 0.999) { p1[0] = C[0] + (p1[0] - C[0]) * both, p1[1] = C[1] + (p1[1] - C[1]) * both, p1[2] = C[2] + (p1[2] - C[2]) * both; }
-      p3.set(knHy_), knArm(B, 1, SL, p1, D, F[40], R2, knGrip(E, d.poled ? 0.8 : 0.5, 0)), knHy_.set(p3);
-    } else edgeOf(E, D, F[28]), knArm(B, -1, SR, G, D, F[41], R2, d.fall ? knLimp(d.fall.eR, d.fall.held, R2) : bow ? knString : knGrip(E, 0.5, d.over && F[28] > 1.57 ? 1 : 0)), d.fall && knLimped(d.fall.eR, R2);
+      let W = D, V = E; if (joins) { W = knJoin, V = knJoinE /* (a copy: the weapon itself needs its edge at full length, or it is pressed as flat as paper) */; for (let i = 0; i < 3; i++) W[i] = U[i] * (1 - both) + D[i] * both, V[i] = E[i] * both; knUnit(W); }
+      knSame(p3, knHy_), knArm(B, 1, SL, p1, W, F[40], R2, knGrip(V, (d.poled || d.xbow || d.gun ? 0.1 : 0.5) * both, 0)), knSame(knHy_, p3);
+    } else knEdgeAt(E, D, F[28]), knArm(B, -1, SR, G, D, F[41], R2, d.fall ? knLimp(d.fall.eR, d.fall.held, R2) : bow ? knString : knGrip(E, 0.5, d.over && F[28] > 1.57 ? 1 : 0)), d.fall && knLimped(d.fall.eR, R2);
     // In the hand the arrow points down the line it will fly
     if (bow) { for (let i = 0; i < 3; i++) p3[i] = G[i] + (p1[i] - G[i]) * Math.min(1, held * 1.7); knCols(T1, X, U, N), knPut(B, 24, T1, p3, J[24]); }
     if (d.mainBack) knBackItem(d, p2, R2, 21, d.mainBack);
     else {
-      // The edge of a blade lies under the knuckles, so the wrist turns it
-      if (d.blade && both < 0.5) { const y = knHy_, s = knDot(y, D); for (let i = 0; i < 3; i++) E[i] = E[i] * 0.35 - (y[i] - D[i] * s); q = knDot(E, D), E[0] -= D[0] * q, E[1] -= D[1] * q, E[2] -= D[2] * q, knUnit(E); }
-      knCross(X, D, E); if (slid) for (let i = 0; i < 3; i++) p1[i] = G[i] - D[i] * slid; else p1.set(G); knPut(B, 21, knCols(T1, X, D, E), p1, J[21]);
+      // The edge of a blade lies under the knuckles, so the wrist turns it. In a fight the blow knows better (knKeen)
+      if (d.blade && both < 0.5) { const y = knHy_, s = knDot(y, D); const w = d.war || 0, m = 0.35 + 0.65 * w, n = 1 - w; for (let i = 0; i < 3; i++) E[i] = E[i] * m - (y[i] - D[i] * s) * n; q = knDot(E, D), E[0] -= D[0] * q, E[1] -= D[1] * q, E[2] -= D[2] * q, knUnit(E); }
+      knCross(X, D, E); if (slid) for (let i = 0; i < 3; i++) p1[i] = G[i] - D[i] * slid; else knSame(p1, G); knPut(B, 21, knCols(T1, X, D, E), p1, J[21]);
       if (d.xbow) { // string and bolt on the stock
         const y = 27 - 25 * F[38], b = 2 - F[43]; p1[0] = G[0] + D[0] * (y + b - 2) + E[0] * 1.6, p1[1] = G[1] + D[1] * (y + b - 2) + E[1] * 1.6, p1[2] = G[2] + D[2] * (y + b - 2) + E[2] * 1.6, knPut(B, 23, T1, p1, J[23]), p1[0] = G[0] + D[0] * b + E[0] * 1.6, p1[1] = G[1] + D[1] * b + E[1] * 1.6, p1[2] = G[2] + D[2] * b + E[2] * 1.6, knPut(B, 24, T1, p1, J[24]);
       }
@@ -149,7 +172,7 @@
       E[0] = -d.windX, E[1] = 0.25, E[2] = -d.windZ, q = E[0] * x[0] + E[1] * x[1] + E[2] * x[2], E[0] -= x[0] * q, E[1] -= x[1] * q, E[2] -= x[2] * q, knUnit(E), U.set(x), knCross(X, U, E), p1[0] = B[o + 3], p1[1] = B[o + 7], p1[2] = B[o + 11], knPut(B, 24, knCols(T1, X, U, E), p1, J[24]);
     }
     // Legs
-    let hi = 0, lo = 0, fh = 0, fl = 0, rh = 0, rl = 0;
+    let hi = 0, lo = 0, fh = 0, fl = 0, fm = 9, hm = 9, rh = 0, rl = 0;
     for (const k of [1, -1]) {
       const i = k > 0 ? 11 : 14, f = k > 0 ? 12 : 17, S = knKs_[5], T = knKs_[6];
       knGo(S, p0, R0, J[i], J[0]);
@@ -160,23 +183,23 @@
         for (let c = 0; c < 3; c++) { const v = T1[4] * -8 + T1[7] * (c === 0 ? 19 : c === 1 ? -5 : 8) + T1[1] * (c === 2 ? 4 : 0); y = Math.min(y, v, v + T1[1] * -4); }
         T[1] = Math.max(T[1], (knFloor ?? 0) - y);
       }
-      if (d.fall) knChain(B, i, S, T, knLeg1, knLeg2, R0[6] + R0[0] * 0.4 * k, R0[7] + R0[1] * 0.4 * k, R0[8] + R0[2] * 0.4 * k, 1, J, knManBind);
+      if (d.fall) knChain(B, i, S, T, knLeg1, knLeg2, knMix(Math.sin(yaw) + k * 0.10, R0[6] + R0[0] * 0.4 * k, d.fall.foot), knMix(0.05, R0[7] + R0[1] * 0.4 * k, d.fall.foot), knMix(Math.cos(yaw), R0[8] + R0[2] * 0.4 * k, d.fall.foot), 1, J, knManBind);
       else knChain(B, i, S, T, knLeg1, knLeg2, Math.sin(yaw) + (d.seatR ? k * 0.62 : k * 0.10), d.seatR ? 0.35 : 0.05, Math.cos(yaw), 1, J, knManBind);
       // How far the thigh swings forward, seen from the hips
       const sy = Math.sin(F[4]), cy = Math.cos(F[4]), sw = d.seatR ? Math.atan2(knKe_[2] - S[2], S[1] - knKe_[1]) : Math.atan2((knKe_[2] - S[2]) * cy + (knKe_[0] - S[0]) * sy, Math.max(4, S[1] - knKe_[1]));
-      if (d.fall) { const a = knKe_[0] - S[0], b = knKe_[1] - S[1], c = knKe_[2] - S[2], w = Math.atan2(a * R0[6] + b * R0[7] + c * R0[8], Math.max(4, -(a * R0[3] + b * R0[4] + c * R0[5]))); fh = Math.max(fh, w), fl = Math.min(fl, w); }
+      if (d.fall) { const a = knKe_[0] - S[0], b = knKe_[1] - S[1], c = knKe_[2] - S[2], w = Math.atan2(a * R0[6] + b * R0[7] + c * R0[8], Math.max(4, -(a * R0[3] + b * R0[4] + c * R0[5]))); fh = Math.max(fh, w), fl = Math.min(fl, w), fm = Math.min(fm, w), hm = Math.min(hm, Math.max(0, sw)); }
       hi = Math.max(hi, sw), lo = Math.min(lo, sw);
-      if (d.robe) { const a = Math.atan2((T[2] - S[2]) * cy + (T[0] - S[0]) * sy, Math.max(9, S[1] - T[1])); rh = Math.max(rh, a), rl = Math.min(rl, a); }
-      knEuler(T0, F[f + 3], F[f + 4], 0), d.seatR ? (knMul(T1, d.seatR, T0), knPut(B, i + 2, T1, T, J[i + 2])) : d.fall ? (knMul(T1, R0, T0), knPut(B, i + 2, T1, T, J[i + 2])) : knPut(B, i + 2, T0, T, J[i + 2]);
+      if (d.robe || !d.seatR && !d.fall && d.tread[gaCloth]) { const a = Math.atan2((T[2] - S[2]) * cy + (T[0] - S[0]) * sy, Math.max(9, S[1] - T[1])); rh = Math.max(rh, a), rl = Math.min(rl, a); }
+      knEuler(T0, F[f + 3], F[f + 4], 0), d.seatR ? (knMul(T1, d.seatR, T0), knPut(B, i + 2, T1, T, J[i + 2])) : d.fall ? (knMul(T1, R0, T0), knMid(T1, T0, T1, d.fall.foot), knPut(B, i + 2, T1, T, J[i + 2])) /* standing, his soles belong to the ground, lying to his legs */ : knPut(B, i + 2, T0, T, J[i + 2]);
     }
     // Skirts follow the leading and the trailing thigh, the cloak falls behind and lags. A long robe hangs from the knee to the shin.
-    if (d.robe) hi = Math.max(hi * 0.72, rh * 0.8) + 0.05, lo = Math.min(lo * 0.72, rl * 0.8) - 0.05;
+    if (d.robe) hi = Math.max(hi * 0.72, rh * 0.8) + 0.05, lo = Math.min(lo * 0.72, rl * (d.fall ? 0.8 : 0.82 + 0.22 * d.tread[gaJog])) - 0.05; else lo = Math.min(lo, rl * 0.45); // (a long coat is kicked up by the heel)
     knGo(p1, p0, R0, J[17], J[0]);
     if (d.fall) { // from hanging upright to lying round the man
-      const g = d.fall.limp, most = 1.0;
+      const g = d.fall.limp, most = 1.6, KQ = 0.25; { const m = Math.max(0, fm) * KQ; fl = Math.max(fl, m), lo = Math.max(lo, hm * KQ); }
       // Cloth does not stretch: where one thigh is far before the other the seams at the sides hold front and back together
       { const a = hi - lo - most, b = fh - fl - most; a > 0 && (hi -= a * 0.45, lo += a * 0.55), b > 0 && (fh -= b * 0.45, fl += b * 0.55); }
-      knEuler(T0, -hi * 0.97, F[4], 0), knEuler(R3, -fh * 0.97, 0, 0), knMul(T1, R0, R3), knMid(T0, T0, T1, g), knPut(B, 17, T0, p1, J[17]);
+      knEuler(T0, -hi * 0.97, F[4], 0), knEuler(R3, -fh * 0.95, 0, 0), knMul(T1, R0, R3), knMid(T0, T0, T1, g), knPut(B, 17, T0, p1, J[17]);
       knEuler(T0, -lo * 0.97, F[4], 0), knEuler(R3, -fl * 0.97, 0, 0), knMul(T1, R0, R3), knMid(T0, T0, T1, g), knPut(B, 18, T0, p1, J[18]);
     } else knEuler(T0, -hi * (d.seatR ? 0.72 : 0.97), F[4], 0), knPut(B, 17, T0, p1, J[17]), knEuler(T0, d.seatR ? 0.2 - lo * 0.8 : -lo * 0.97, F[4], 0), knPut(B, 18, T0, p1, J[18]);
     if (d.cape) {
@@ -215,78 +238,73 @@
     knMul(T1, R2, T0), knGo(P, p2, R2, X, knJoint[2]), knPut(d.B, bone, T1, P, knJoint[bone]);
   }
 
-  // ----- Feet -----
-  // A foot that carries weight stays where it stands. When the pose asks for another place it lifts, steps and is put down.
-  // Between strides of a walk the gait has the feet, and hands them over when the man stops.
-  // How the ankle travels when the sole rolls over the toes (tip > 0) or the heel
-  var knRollY = (a) => a > 0 ? 21 * Math.sin(a) - 8.5 * (1 - Math.cos(a)) : -6.6 * Math.sin(a) - 8.5 * (1 - Math.cos(a)), knRollZ = (a) => a > 0 ? 21 * (1 - Math.cos(a)) + 8.5 * Math.sin(a) : 8.5 * Math.sin(a) - 6.6 * (1 - Math.cos(a));
-  function knTread(d, F, w, dt) {
-    const s = d.tread ??= new Float32Array(16), free = d.tread2 !== 1 || dt < 0 || w > 0.45;
-    knKeepFeet(d);
-    for (let f = 0; f < 2; f++) {
-      const i = f ? 17 : 12, o = f * 8, x = F[i], z = F[i + 2], y = F[i + 4];
-      if (free) s[o] = x, s[o + 1] = z, s[o + 2] = y, s[o + 3] = -1;
-      else {
-        // a foot never stays behind further than a long step
-        const ox = x - s[o], oz = z - s[o + 1], gone = Math.sqrt(ox * ox + oz * oz); if (gone > 34) { const q = 1 - 34 / gone; s[o] += ox * q, s[o + 1] += oz * q; }
-        const dx = x - s[o], dz = z - s[o + 1], far = Math.sqrt(dx * dx + dz * dz) + Math.abs(y - s[o + 2]) * 9;
-        if (s[o + 3] < 0 && far > 3 && (s[(1 - f) * 8 + 3] < 0 || far > 13)) s[o + 3] = 0, s[o + 4] = s[o], s[o + 5] = s[o + 1], s[o + 6] = s[o + 2], s[o + 7] = far;
-        if (s[o + 3] >= 0) {
-          const t = s[o + 3] = Math.min(1, s[o + 3] + dt / (0.15 + 0.004 * Math.min(40, s[o + 7]))), q = t * t * (3 - 2 * t);
-          s[o] = s[o + 4] + (x - s[o + 4]) * q, s[o + 1] = s[o + 5] + (z - s[o + 5]) * q, s[o + 2] = s[o + 6] + (y - s[o + 6]) * q, F[i + 1] += Math.sin(Math.PI * t) * (2.6 + 0.13 * Math.min(45, s[o + 7])), F[i + 3] += Math.sin(Math.PI * t) * 0.10;
-          t >= 1 && (s[o + 3] = -1);
-        }
-      }
-      F[i] = s[o], F[i + 2] = s[o + 1], F[i + 4] = s[o + 2];
-      // A raised heel turns the foot over its ball, a raised toe over the heel
-      const tip = F[i + 3], u = 1 - w;
-      F[i + 1] += knRollY(tip) * u, F[i + 2] += knRollZ(tip) * u;
+  // ----- A weapon laid on its mark -----
+  // How far up the weapon points in the pose with which this trade aims
+  function knAimPose(M) { const a = M.aim, k = a[39] ? 32 : 25; return M.lay ??= Math.asin(a[k + 1] / (Math.hypot(a[k], a[k + 1], a[k + 2]) || 1)); }
+  // Arms and weapon turn together, up by u and to his left by a, about the cheek where string and butt lie; back and head go with them. A dart turns in the hand alone
+  function knAimOn(d, F, u, a) {
+    const c = Math.cos(u), s = Math.sin(u), C = Math.cos(a), S = Math.sin(a), held = d.style !== "throw", w = F[42];
+    if (w < 0.01) return;
+    for (let k = held ? 22 : 25; k < 35; k += k === 25 ? 4 : 3) {
+      const at = k === 22 || k === 29, x = F[k] + (at ? 7 : 0), y0 = F[k + 1] - (at ? 152 : 0), z0 = F[k + 2] - (at ? 5 : 0), y = y0 * c + z0 * s, z = z0 * c - y0 * s, X = x * C + z * S - (at ? 7 : 0), Y = y + (at ? 152 : 0), Z = z * C - x * S + (at ? 5 : 0);
+      F[k] += (X - F[k]) * w, F[k + 1] += (Y - F[k + 1]) * w, F[k + 2] += (Z - F[k + 2]) * w;
+      if (!held) return;
     }
-    d.tread2 = 1;
+    d.bow ? F[35] -= 0.2 * u * w : F[22] += 11 * Math.abs(u) * w; // (the upper string stays clear of his brow, the left forearm out of the way of the right one)
+    F[6] -= 0.35 * u * w * Math.max(0, 1 - Math.abs(d.aim || 0)), F[9] -= 0.7 * u * w, F[10] += 0.6 * a * w, F[7] += 0.3 * a * w;
   }
 
   // ----- One frame of one soldier -----
   var knClock = new Map(), knClockNext = new Map(), knWind = { x: 0.8, z: 0.35 };
-  function knKeys(keys, b, out) {
-    let i = 0;
-    while (i < keys.length - 2 && b > keys[i + 1][0]) i++;
-    const [a, P] = keys[i], [c, Q] = keys[i + 1], t = knClamp((b - a) / (c - a)), blow = i === 1, e = blow ? t * t * (1.6 - 0.6 * t) : i === 0 ? t * (2 - t) : t * t * (3 - 2 * t);
-    // hips and shoulders go ahead of the hands
-    const u = blow ? knClamp(t * 1.5) : t, lead = blow ? u * u * (3 - 2 * u) : e;
-    for (let k = 0; k < knN; k++) out[k] = P[k] + (Q[k] - P[k]) * (k < 9 ? lead : e);
-  }
-  var knLerp = (o, P, t) => { if (t > 0) for (let k = 0; k < knN; k++) o[k] += (P[k] - o[k]) * t; };
+  var knLerp = (o, P, t) => { if (t > 0.999) o.set(P); else if (t > 0.001) for (let k = 0; k < knN; k++) o[k] += (P[k] - o[k]) * t; };
   var knHash = (n) => { let s = Math.imul(n ^ 0x5bd1e995, 0x2c1b3c6d); s ^= s >>> 13, s = Math.imul(s, 0x297a2d39); return ((s ^ (s >>> 16)) >>> 0) / 4294967296; };
   var knSharp = false, knCoarse = false; // true while the camera is so close that the fine figures are drawn; so far away that a man is 40 dots high
+  // What a follower catches up in dt seconds at this rate. All men of one picture ask for the same few numbers
+  var knEased = new Float64Array(64).fill(-1), knEaseDt = -1;
+  function knEase(dt, rate) { if (dt !== knEaseDt) knEaseDt = dt, knEased.fill(-1); const v = knEased[rate]; return v < 0 ? knEased[rate] = 1 - Math.exp(-dt * rate) : v; }
   function knMove(d, action, t, dist, s, brace, charge, hit0, f) {
     if (d.fall) return;
-    const c = d.c, M = knMoves[d.style], b = f ? f.attack ?? -1 : action === "attack" ? (s + zi) % 1 : -1, w = f?.locomotion ?? (action === "walk" || action === "carry" ? 1 : 0), hit = f?.hit ?? hit0 ?? 0, guard = f?.guard ?? 0;
+    const c = d.c, M = knMoves[d.way || d.style], b = f ? f.attack ?? -1 : action === "attack" ? (s + zi) % 1 : -1, w = f?.locomotion ?? (action === "walk" || action === "carry" ? 1 : 0), hit = f?.hit ?? hit0 ?? 0, guard = f?.guard ?? 0;
     // Some thirty poses a second are enough for men who only stand and breathe, and from far away for walkers: there a step
     // moves a foot by about one dot between two pictures (not so for a trotting horse). Blows, blocks and shots are shown in full,
     // but not where a man is only some forty dots high.
-    if (f && (knCoarse || b < 0 && hit < 0.01 && guard < 0.01) && !f.climbing && !d.guard && d.known && !d.loose && t > d.last && t - d.last < 0.026 && (w < 0.01 || !knSharp && !(d.spec && d.v > 1)) && (action === "idle" || action === "walk" || action === "carry" || action === "attack" && (knCoarse || !M.aim)) && !brace === !d.was) { if (d.beat ??= d.seed & 1) d.beat = 0; else { f.landed = false; return; } }
+    if (f && (knCoarse || b < 0 && hit < 0.01 && guard < 0.01 && !(d.jolted > 0.7)) && !f.climbing && !d.guard && d.known && !d.loose && t > d.last && t - d.last < 0.026 && (w < 0.01 || !knSharp && !(d.spec && d.v > 1)) && (action === "idle" || action === "walk" || action === "carry" || action === "attack" && (knCoarse || !M.aim)) && !brace === !d.was) { if (d.beat ??= d.seed & 1) d.beat = 0; else { f.landed = false; return 1; } }
     d.was = !!brace;
-    const step = t - (d.last ?? t), live = f && d.last != null && step >= 0 && step < 0.4, dt = d.dt = live ? step : 0, k7 = live ? 1 - Math.exp(-dt * 7) : 1, fight = action === "attack" || b >= 0 ? 1 : 0, work = action === "gather" || action === "build" ? 1 : 0, heal = action === "heal" ? 1 : 0;
+    const step = t - (d.last ?? t), live = f && d.last != null && step >= 0 && step < 0.4, dt = d.dt = live ? step : 0, k7 = live ? knEase(dt, 7) : 1, e6 = knEase(dt, 6), fight = action === "attack" || b >= 0 ? 1 : 0, work = action === "gather" || action === "build" ? 1 : 0, heal = action === "heal" ? 1 : 0;
     d.last = t;
     // How far and how fast
     const gone = d.dist == null ? 0 : dist - d.dist, moved = gone >= 0 && gone < 1.2 ? gone : 0;
     d.dist = dist;
-    if (dt > 0) d.v = knMix(d.v ?? 0, moved / dt, 1 - Math.exp(-dt * 6)); else d.v ??= w * (d.spec ? 2.4 : 1.7);
-    const v = d.v, on = d.spec;
-    d.step = on ? knClamp(0.75 + 0.38 * v, 0.85, 2.2) * (d.mount === "elephant" ? 0.92 : 1) : knClamp(0.60 + 0.35 * v, 0.72, 1.62) * d.big;
-    if (d.phase == null) d.phase = d.seed * 0.618 + dist / d.step; else if (f) d.phase += moved / d.step; else d.phase = d.seed * 0.618 + dist / d.step;
-    // A company keeps step
+    if (dt > 0) d.v = knMix(d.v ?? 0, moved / dt, e6); else d.v ??= w * (d.spec ? 2.4 : 1.7);
+    let v = d.v; const on = d.spec; on || d.known || knKnow(d); const W = d.tread, C = d.cx != null && d.cx[cxRest] === 0 ? d.cx : null, fresh = b >= 0 && (d.lastB == null || d.lastB < 0 || b < d.lastB - 0.2), comes = C !== null && cxComes(d, C, b, dt, fresh), rush = C !== null ? C[cxRush] : 0, take = C !== null ? C[cxTake] : 0; // (04yza-clash.js)
+    let pace = 0, going = false;
+    if (on) d.step = knClamp(0.75 + 0.38 * v, 0.85, 2.2) * (d.mount === "elephant" ? 0.92 : 1);
+    else {
+      const fast = dt > 0 ? moved / dt : v, off = comes ? false : f ? W[gaGoing] ? w > 0.18 && v > 0.06 : w > 0.3 && (moved > 0 || !live) : w > 0.5;
+      // The figure is at full speed from one picture to the next: so are his legs, while his weight (gaHeft) comes after
+      if (live && off && !W[gaGoing]) d.v = v = Math.max(v, fast * 0.9); W[gaHeft] = live && W[gaHeft] >= 0 ? W[gaHeft] + (fast - W[gaHeft]) * e6 : fast;
+      // Walk or jog? The speed decides, and who does the one keeps to it until he is clearly too fast or too slow for it
+      pace = v / d.big, going = off, W[gaJogs] = pace - W[gaPlod] > (W[gaJogs] ? knWalkTo : knJogFrom) ? 1 : 0, W[gaJog] = !live ? W[gaJogs] : off && !W[gaGoing] ? W[gaJogs] || 0.6 * knStep(1.4, 1.7, pace) : off ? knMix(W[gaJog], W[gaJogs], e6) : W[gaJog];
+      d.step = (W[gaJog] < 0.998 ? knPaceSize(0, pace) * (1 - W[gaJog]) : 0) + (W[gaJog] > 0.002 ? knPaceSize(1, pace) * W[gaJog] : 0), d.step *= d.cm * d.big * d.wide;
+      live && going && !W[gaGoing] && (knSetOff(d, pace), W[gaStop] = 0, d.setOff = t, f.lastFoot = Math.floor(d.phase * 2)); live && !going && W[gaGoing] && !comes && knBrake(d, pace); W[gaStop] > 0 && (W[gaStop] = fight && b >= 0 ? 0 : Math.max(0, W[gaStop] - dt)); W[gaGoing] = going ? 1 : 0;
+      { const e = live ? knEase(dt, 18) : 1, g = going ? 1 : 0; W[gaGo1] = knMix(W[gaGo1], g, e), W[gaGo] = knMix(W[gaGo], W[gaGo1], e), W[gaGo] < 0.002 && !going && (W[gaGo] = 0); }
+      // Which way he goes, seen from the way he looks: aside and back as well
+      if (d.slip && moved > 0 && dt > 0) { const x = d.slip.x, z = d.slip.z, l = Math.sqrt(x * x + z * z); if (l > 0.05 && (W[gaWay] || x * x > 0.01 * z * z || z < 0)) { const e = knEase(dt, 7), a = knMix(W[gaWay], x / l, e), c = knMix(W[gaAhead], z / l, e), n = Math.sqrt(a * a + c * c) || 1; W[gaWay] = a / n, W[gaAhead] = c / n; } }
+    }
+    if (d.phase == null) d.phase = d.seed * 0.618 + dist / d.step; else if (f) d.phase += moved / d.step * (!on && t - d.setOff < 0.7 ? 1 + 0.22 * d.sway : 1) /* (at first he takes shorter steps, one more than the other) */; else d.phase = d.seed * 0.618 + dist / d.step;
+    // A company keeps step, as far as men do who were never drilled
     if (f && w > 0.6 && !on && d.band && dt > 0) {
       const now = d.phase * knTau, m = knClockNext.get(d.band) || [0, 0], old = knClock.get(d.band);
       m[0] += Math.cos(now), m[1] += Math.sin(now), knClockNext.set(d.band, m);
-      if (old && Math.hypot(old[0], old[1]) > 1.5) { let e = Math.atan2(old[1], old[0]) - now + (d.sway - 0.5) * 0.5; e -= Math.round(e / knTau) * knTau, d.phase += knClamp(e / knTau, -0.25, 0.25) * dt * 1.7; }
+      if (old && Math.hypot(old[0], old[1]) > 1.5) { let e = Math.atan2(old[1], old[0]) - now + (d.sway - 0.5) * 3.4; e -= Math.round(e / knTau) * knTau, d.phase += knClamp(e / knTau, -0.10, 0.10) * dt * 1.4; }
     }
     if (f) { const foot = Math.floor(d.phase * 2); f.landed = f.lastFoot != null && foot > f.lastFoot && w > 0.34 && moved > 0, f.lastFoot = foot; }
-    const war = d.war = knMix(d.war ?? fight, Math.max(fight, brace ? 1 : 0, guard > 0.3 ? 1 : 0), d.bow && !fight && live ? 1 - Math.exp(-dt * 3) : k7), march = d.march = knMix(d.march ?? w * (1 - war), w * (1 - war * 0.9), live ? 1 - Math.exp(-dt * 9) : 1), Q = knQ;
+    const war = d.war = knMix(d.war ?? fight, Math.max(fight, brace || rush > 0 || take > 0 ? 1 : 0, guard > 0.3 ? 1 : 0), !fight && live ? knEase(dt, d.bow ? 3 : !brace && d.fight && w < 0.3 ? 2 : 7) : live && d.poled ? knEase(dt, 6) /* (a long shaft is not swung about like a sword) */ : k7), march = d.march = knMix(d.march ?? w * (1 - war), w * (1 - war * 0.9), live ? knEase(dt, 9) : 1), Q = knQ;
     d.brace = knMix(d.brace ?? 0, brace ? 1 : 0, k7), d.rush = knMix(d.rush ?? 0, charge ? 1 : 0, k7), d.toil = knMix(d.toil ?? work, work, k7), d.pray = knMix(d.pray ?? heal, heal, k7);
     // Standing: weight goes from leg to leg, eyes wander
-    const stand = M.stand[d.seed % M.stand.length], T = t + d.seed * 7.31, lean = Math.sin(T * 0.33), side = Math.sign(lean) * knStep(0.15, 0.75, Math.abs(lean)), easy = (1 - w) * (1 - war) * (1 - d.toil);
-    Q.set(stand);
+    const stand = M.stand[d.seed % M.stand.length], T = t + d.seed * 7.31, lean = Math.sin(T * 0.33), easy = (1 - (on ? w : march)) * (1 - war) * (1 - d.toil);
+    const armed = war * (1 - march * 0.4), full = armed > 0.999; // (on guard nothing is seen of how he stands and marches)
+    full || march > 0.999 || Q.set(stand);
     // Nobody stands for minutes like a post: now and then a man takes up another way to stand, one foot after the other
     d.stood = easy > 0.6 ? (d.stood || 0) + dt : 0;
     if (d.stood > 0 && M.stand.length > 1) {
@@ -297,124 +315,157 @@
         for (let k = 0; k < knN; k++) Q[k] = knMix(Q[k], N[k], k > 11 && k < 17 ? a : k > 16 && k < 22 ? b : m);
         // a weapon turned end for end goes round by the outside, not through the man
         const S = M.stand[(d.seed + i) % n], o = Math.sin(Math.PI * m) * knStep(0.75, -0.3, S[25] * N[25] + S[26] * N[26] + S[27] * N[27]);
-        Q[22] -= 4 * o, Q[24] += 5 * o, Q[25] -= 0.85 * o, Q[27] += 0.35 * o;
+        Q[22] -= 4 * o, Q[24] += 5 * o, Q[25] -= 0.85 * o, Q[27] += 0.35 * o, S[37] * N[37] < 0 && S[36] * N[36] > 0.5 && knChangeHands(Q, S[37], N[37], m);
         if (!on) Q[13] += 4 * Math.sin(Math.PI * a), Q[18] += 4 * Math.sin(Math.PI * b);
       }
     }
-    if (!on) Q[0] += side * 3.4 * easy, Q[1] -= Math.abs(side) * 0.5 * easy, Q[5] += side * 0.055 * easy, Q[8] -= side * 0.075 * easy, Q[side > 0 ? 19 : 14] += 5 * Math.abs(side) * easy, Q[side > 0 ? 17 : 12] += (side > 0 ? -3 : 3) * Math.abs(side) * easy;
+    // One leg carries: the pelvis stands over it, drops on the free side and the spine brings the shoulders back over the foot. The free knee hangs loose
+    let bears = 0;
+    if (!on) bears = knClamp(Q[0] * 0.42 + lean * 1.1, -1, 1), bears *= 1.5 - 0.5 * bears * bears, Q[0] += bears * 3.0 * easy, Q[5] += bears * 0.055 * easy, Q[8] -= bears * 0.085 * easy, Q[4] += bears * 0.05 * easy, Q[7] -= bears * 0.03 * easy, Q[bears > 0 ? 19 : 14] += 4 * Math.abs(bears) * easy, Q[bears > 0 ? 17 : 12] -= 2 * bears * easy;
     const beat = Math.floor(T / 3.1), glance = (knHash(beat + d.seed * 31) - 0.5) * 1.5, held = knHash(beat * 7 + d.seed) > 0.45 ? 1 : 0;
-    d.gaze = knMix(d.gaze ?? 0, glance * held * (1 - w * 0.75) * (1 - fight), live ? 1 - Math.exp(-dt * 4.5) : 1);
-    knLerp(Q, M.march, march), war > 0.001 && knLerp(Q, M.ready, war * (1 - march * 0.4)), M.brace && knLerp(Q, M.brace, d.brace), M.charge && knLerp(Q, M.charge, Math.max(d.rush, war * 0.55 * w));
+    d.gaze = knMix(d.gaze ?? 0, glance * held * (1 - w * 0.75) * (1 - war), live ? knEase(dt, 5) : 1);
+    full || knRegrip(Q, M.marches ? M.marches[(d.seed * 7 + (d.seed >> 3)) % M.marches.length] : M.march, march);
+    // The enemy is near and it is not his turn yet: he makes himself ready
+    if (!full && d.fight?.wait) { const near = knClamp(((d.alert || 0) - 0.02) * 1.02) * (1 - d.toil) * (1 - march * 0.7); near > 0.01 && knRegrip(Q, d.fight.wait, near); }
+    war > 0.001 && knRegrip(Q, d.fight ? knGuardNow(d, dt, t) : M.ready, armed), d.fight && war < 0.98 && war > 0.02 && (Q[36] < 0.5 || d.poled) && (Q[24] += (Q[36] < 0.5 ? 40 : 26) * war * (1 - war)) /* a weapon goes up and down in front of him, not past his ribs */, M.brace && knRegrip(Q, d.fight?.brace || M.brace, d.brace), M.charge && knLerp(Q, M.charge, Math.max(d.rush, war * 0.55 * w));
+    if (C !== null && (take > 0.001 || rush > 0.001) && d.fight) cxPoses(d, Q, C, take, rush, going);
     // Blows
-    const ranged = M.aim, fresh = b >= 0 && (d.lastB == null || d.lastB < 0 || b < d.lastB - 0.2);
+    const ranged = M.aim;
     if (fresh) d.blow = (d.blow || 0) + 1;
     d.lastB = b;
-    let quick = 0;
+    let quick = 0, blow = 0, lands = 0, D = null;
     d.since = b >= 0 ? 0 : (d.since ?? 9) + dt;
     if (ranged) {
-      const bow = d.style.endsWith("bow") && !d.xbow, tail = fight ? knClamp(d.since / d.rest) : 1;
-      let shot = 1, L = knF;
-      const seq = (P, R, e) => { L.set(P), knLerp(L, R, knStep(0, 1, e)); }, clear = (e) => { e > 0 && e < 1 && (e = Math.sin(e * Math.PI), L[22] -= 5 * e, L[24] += 15 * e); } /* the butt goes round the belly */, grab = d.hipQuiver ? M.reachLow : M.reach, way = d.hipQuiver ? M.midLow : M.mid;
+      // One table from shot to shot (knForgeShot, 04yx-fight.js): b is his place in it, after the blow the share of the time until the next one
+      const bow = d.style.endsWith("bow") && !d.xbow, tail = fight ? knClamp(d.since / d.rest) : 1, x = b >= 0 ? b : 1 + tail;
+      let shot = 1;
       if (fight) {
-        if (bow) {
-          if (b >= 0 && b < zi) seq(M.nock, M.aim, 0.86 + 0.14 * b / zi), L[38] = 0.86 + 0.14 * knStep(0, 0.3, b);
-          else if (b >= 0) { const q = (b - zi) / (1 - zi); shot = 0, q < 0.45 ? (L.set(M.loose)) : seq(M.loose, grab, (q - 0.45) / 0.5), d.P && (d.P[39] = 0); }
-          else if (tail < 0.12) seq(grab, grab, 1), shot = 0; else if (tail < 0.22) seq(grab, way, (tail - 0.12) / 0.10); else if (tail < 0.36) seq(way, M.nock, (tail - 0.22) / 0.14); else seq(M.nock, M.aim, 0.86 * knClamp((tail - 0.36) / (0.5 + 0.14 * d.sway)));
-        } else {
-          if (b >= 0 && b < zi) seq(M.ready, M.aim, 0.6 + 0.4 * b / (zi * 0.6)); else if (b >= 0) { const q = (b - zi) / (1 - zi); shot = 0, q < 0.16 ? seq(M.aim, M.kick, q / 0.16) : (seq(M.kick, M.down, (q - 0.25) / 0.6), clear((q - 0.25) / 0.6)), L[38] = 0; }
-          else if (tail < 0.30) shot = 0, seq(M.down, M.pull, d.gun ? 0.5 - 0.5 * Math.cos(tail * 70) : tail / 0.28); else if (tail < 0.55) seq(M.pull, M.ready, (tail - 0.30) / 0.25), clear((tail - 0.30) / 0.25); else seq(M.ready, M.aim, (tail - 0.55) / 0.4);
-          d.xbow && tail >= 0.30 && b < 0 && (L[38] = 1);
-        }
-        knLerp(Q, L, d.style[0] === "r" ? 1 : 1 - 0.9 * march), quick = 1;
+        shot = b >= 0 ? b < zi ? 1 : 0 : tail < (bow ? 0.12 : 0.62) ? 0 : 1;
+        if (b >= zi && d.P) d.P[38] = 0, d.P[39] = 0; // (a string does not come home slowly)
+        const r = d.style[0] === "r"; knShowShot(d.shots, knShotAt(d, x), Q, r ? 1 : (1 - 0.9 * march) * knStep(0, 0.55, war)), quick = b >= 0 || r ? 1 : knStep(0.75, 1, war);
       }
       d.shot = fight ? shot : d.xbow ? 1 : war > 0.5 ? 1 : 0;
-      d.aim = knMix(d.aim || 0, (f?.aimYaw || 0), live ? 1 - Math.exp(-dt * 12) : 1);
-    } else if (b >= 0 && M.moves.length) {
-      const keys = M.moves[Math.floor(knHash(d.seed + (d.blow || 0) * 17) * M.moves.length)];
-      knKeys(keys, b, knF);
-      const env = knStep(0, 0.12, b) * (1 - knStep(0.86, 1, b)), legs = 1 - march;
-      for (let k = 0; k < knN; k++) Q[k] += (knF[k] - Q[k]) * env * (k < 22 && k > 11 ? legs : 1);
-      quick = 1;
+      d.aim = knMix(d.aim || 0, (f?.aimYaw || 0), live ? knEase(dt, 12) : 1);
+      // As long as he aims, and again when the weapon comes up for the next shot, it lies on the mark (mzAim, 05n-shots.js)
+      const lay = !fight || f?.aimUp == null ? 0 : x < 0.52 ? 1 : knStep(0.95, 0.55, x) + knStep(1.78, 1.97, x);
+      d.layUp = knMix(d.layUp || 0, lay && lay * (f.aimUp - knAimPose(M)), live ? knEase(dt, 14) : 1), d.layOff = knMix(d.layOff || 0, lay && lay * f.aimOff, live ? knEase(dt, 14) : 1);
+    } else if (d.fight) {
+      // How long until the next blow? The simulation counts in tenths of a second, he counts on in between
+      let u = b; W[gaHaste] = 1;
+      if (b >= 0) d.wait = null;
+      else if (fight && s > 0 && w < 0.3 && !(C !== null && C[cxPend])) { const left = (1 - s) * d.every; d.wait = d.wait == null ? left : Math.max(left - 0.1, Math.min(left, d.wait - dt)), u = -Math.max(0, d.wait) / d.span; } else d.wait = null, u = -9;
+      if (u > -knBefore) {
+        const n = (d.blow || 0) + (b < 0 ? 1 : 0), first = C !== null && C[cxHit] > 0, k = first ? C[cxBlow] : knBlowOf(d, n), B = first ? d.fight.blows[k].home : d.fight.after ?? knGuardOf(d, n);
+        d.cuts = d.fight.keen && !d.fight.blows[k].point ? 1 : 0, blow = knStep(-knBefore, -knBefore + 0.15, u), D = knBlowTable(d.fight, k, first ? 0 : d.onGuard, B), lands = D.far, knShowBlow(D, u, Q, blow, 1 - march), quick = 1, W[gaHaste] = 1 - 0.26 * blow; // (in a blow the feet are quicker)
+        b >= 0 && (d.next = B);
+      }
+      if (b < 0 && d.next != null) d.onGuard = d.next, d.next = null, d.wasGuard = null, d.nextGuard = t + (d.fight.after != null ? 0.2 : 2.5 + 4 * d.sway);
+      d.leisure = u < -knBefore ? knClamp((-knBefore - u) * 3) : 0;
     }
     if (d.style === "throw" || d.style === "sling") d.shot = b < 0 ? (fight ? d.since > d.rest * 0.35 : 1) : b < 0.43 ? 1 : 0;
-    if (d.style === "sling" && fight) { const a = t * 15 + d.seed, sw = b >= 0 && b > 0.4 ? Math.max(0, 1 - (b - 0.4) * 3) : 1; Q[22] = -23 + Math.cos(a) * 5 * sw, Q[23] = 184 - 56 * (1 - sw), Q[24] = 8 + Math.sin(a) * 5 * sw + 34 * (1 - sw), Q[25] = -Math.cos(a), Q[26] = 0.20, Q[27] = -Math.sin(a); }
-    if (d.style.endsWith("falcon")) { const q = b < 0 ? 0 : knStep(0.18, 0.46, b) * (1 - knStep(0.62, 1, b)); d.lift = q ? q * 62 : 0, d.liftZ = q * 150; }
+    if (d.style === "sling" && fight && w < 0.5) knWhirl(d, Q, t, b), quick = b >= 0 ? 1 : knStep(0.75, 1, war), blow = b < 0 ? 0 : 1;
+    if (d.hawk) { const q = b < 0 ? 0 : knStep(0.18, 0.46, b) * (1 - knStep(0.62, 1, b)); d.lift = q ? q * 62 : 0, d.liftZ = q * 150; }
     // Work: long, heavy strokes
     if (d.toil > 0.01 && M.lift) {
-      const q = (t * 1.04 % 1 + 1) % 1, L = knF; q < 0.30 ? (L.set(M.hit), knLerp(L, M.lift, knStep(0, 0.29, q))) : q < 0.575 ? (L.set(M.lift), knLerp(L, M.hit, knStep(0.36, 0.575, q) ** 1.6)) : L.set(M.hit);
+      const q = (t * 1.04 % 1 + 1) % 1, L = knF; let e = q < 0.30 ? knStep(0, 0.29, q) : q < 0.575 ? 1 - knStep(0.36, 0.575, q) ** 1.6 : 0; L.set(M.hit), knLerp(L, M.lift, e), e *= 1 - e, L[26] += 2.4 * e, L[24] += 36 * e; // (the iron goes up and over, not past his hip)
       knLerp(Q, L, d.toil), quick = 1;
     }
-    d.pray > 0.01 && M.heal && knLerp(Q, M.heal, d.pray);
-    // Low pass: weight in every change of pose
-    const P = d.P ??= Float32Array.from(Q), rate = d.P0 ? live ? 1 - Math.exp(-dt * (quick ? 30 : d.bow && war > 0.03 ? 5 : 9)) : 1 : 1; // after the last shot a bow sinks, it does not drop
-    d.P0 = 1;
-    for (let k = 0; k < knN; k++) P[k] += (Q[k] - P[k]) * rate;
-    const F = knF; F.set(P);
+    d.pray > 0.01 && M.heal && (knLerp(Q, M.heal, d.pray), knHealing(d, Q, t, d.pray));
+    // Weight in every change of pose: it gathers speed and comes to rest, one filter after the other. A blow brings its own timing and gets one quick filter only
+    const P = d.P ??= new Float32Array(knN * 2); // what he shows, then the first filter
+    const F = knF;
+    if (d.P0 && d.fight && d.fight.keen) { let w = Math.round((P[28] - Q[28]) / knTau) * knTau; w && (P[28] -= w, P[28 + knN] -= w), w = Math.round((P[35] - Q[35]) / knTau) * knTau, w && (P[35] -= w, P[35 + knN] -= w); } // (an edge that went all the way round is where it was)
+    if (!d.P0 || !live) { for (let k = 0; k < knN; k++) F[k] = P[k] = P[k + knN] = Q[k]; d.P0 = 1; }
+    else if (quick === 1) { d.sure = Math.min(1, (d.sure || 0) + dt * 7); const r = 1 - Math.exp(-dt * (24 + 170 * d.sure * d.sure)); /* (from wherever he is he falls in with the blow, then nothing holds it back) */ for (let k = 0; k < knN; k++) { const q = P[k + knN] = Q[k]; F[k] = P[k] += (q - P[k]) * r; } if (!on && march < 0.01) for (let k = 12; k < 22; k++) if (k !== 15 && k !== 20) F[k] = P[k] = Q[k]; }
+    else { d.sure = 0; const r = knEase(dt, (d.bow && war > 0.03 && !fight ? 9 : 16) + Math.round(24 * quick)); /* after the last shot a bow sinks, it does not drop */ for (let k = 0; k < knN; k++) { const n = P[k + knN] += (Q[k] - P[k + knN]) * r; F[k] = P[k] += (n - P[k]) * r; } }
+    // A weapon that is turned end for end (point down in front of him, point up on the way) goes round by the outside: straight through, the wrist would have to snap over
+    if (quick < 1 && !on) { const n = Math.sqrt(F[25] * F[25] + F[26] * F[26] + F[27] * F[27]); if (n < 0.9) { const k = (0.9 - n) * (0.9 - n) * 1.5; F[25] -= 0.95 * k, F[27] += 0.55 * k; } }
+    // From the hip to the shoulder a javelin goes round by the outside: straight up, the fist would pass through his armpit
+    if (d.style === "throw" && blow < 0.99 && F[23] > 98 && F[23] < 160) { const x = (F[23] - 98) / 62, a = 4 * x * (1 - x) * (1 - blow); F[22] -= 9 * a, F[24] += 24 * a; }
     // The poses tell where the middle of a strapped shield goes. A shield held by its grip hangs lower on the way; an empty hand stays by the body.
     if (!on && !d.strap && (d.style === "one" || d.style === "spear" || d.style === "throw" || d.style === "sling")) {
-      const g = knStep(10, 34, F[31]);
+      const g = d.offItem ? knStep(10, 34, F[31]) : war;
       if (d.offItem) F[30] -= 16 * (1 - g) + 3 * g, F[31] += 2 * (1 - g), F[35] = 0;
-      else F[29] = knMix(29, 21, g), F[30] = knMix(91, 112, g), F[31] = knMix(9, 24, g), F[32] = knMix(0.1, 0.45, g), F[33] = knMix(-0.35, -0.2, g), F[34] = knMix(0.93, 0.86, g), F[35] = 0;
+      else { const k = d.fight === knFights.dart ? 1 - war : 1 /* (a javelin needs the free arm too) */, whirl = d.style === "sling", o = knFreeHand[(d.seed >> 1) % knFreeHand.length], w = whirl ? knFreeWhirl : knFreeWar[(d.seed >> 1) % knFreeWar.length]; for (let i = 0; i < 6; i++) F[29 + i] += (o[i] + (w[i] - o[i]) * g - F[29 + i]) * k; F[35] = 0; if (d.brace > 0.01 && d.style === "one" && F[36] < 0.98) { const e = d.brace * (1 - blow) * (1 - F[36]); F[22] += (-25 - F[22]) * e, F[23] += (101 - F[23]) * e, F[24] += (30 - F[24]) * e, F[25] += (0.12 - F[25]) * e, F[26] += (0.42 - F[26]) * e, F[27] += (0.90 - F[27]) * e, F[1] -= 3 * e, F[6] += 0.08 * e; } /* (nothing to hide behind: he crouches, his blade low before the hip) */ }
     }
     // The right hand of a man with a great axe slides along the haft, a sword gives no more than its hilt
     if (d.style === "two" && F[36] > 0) { if (d.haft) F[43] += Math.max(0, -F[37] + d.haft); else F[37] = Math.max(F[37], d.hilt); }
-    // Breath, flinch, raised guard
-    const breath = Math.sin(T * 1.7);
-    F[6] += 0.010 * breath - 0.20 * hit, F[7] += 0.12 * hit, F[23] += 0.5 * breath, F[30] += 0.4 * breath, F[2] -= 5 * hit, F[1] -= 3 * hit, F[9] += 0.012 * breath + 0.08 * hit, F[10] += d.gaze;
-    if (guard > 0.01 && (d.style === "one" || d.style === "spear" || d.style === "r-one")) { const g = Math.min(1, guard * 1.4); F[29] += (4 - F[29]) * g, F[30] += (126 - F[30]) * g, F[31] += (39 - F[31]) * g, F[32] *= 1 - g, F[33] += 0.15 * g, F[34] += (1 - F[34]) * g, F[1] -= 4 * g; }
+    // Breath, deep and fast for a while after a fight; the raised guard
+    const puff = d.puff = on || !(dt > 0) ? d.puff || 0 : fight ? Math.min(1, (d.puff || 0) + dt * 0.10) : (d.puff || 0) * (1 - knEase(dt, 1) * 0.16), deep = 1 + 2.6 * puff * (1 - war), breath = Math.sin(T * 1.7 + (d.pant = (d.pant || 0) + dt * 2.6 * puff));
+    F[6] += 0.010 * breath * deep, F[23] += 0.5 * breath * deep, F[30] += 0.4 * breath * deep, F[9] += 0.012 * breath * deep, F[10] += d.gaze + d.eyes * (1 - 0.7 * war), on || (F[7] += (d.gaze + d.eyes * 0.5) * 0.20 * easy, F[4] += d.gaze * 0.07 * easy);
+    if (guard > 0.01 && (d.style === "one" || d.style === "spear" || d.style === "r-one")) { const g = Math.min(1, guard * 1.4); F[29] += (4 - F[29]) * g, F[30] += (126 - F[30]) * g, F[31] += (39 - F[31]) * g, F[32] *= 1 - g, F[33] += 0.15 * g, F[34] += (1 - F[34]) * g, F[1] -= 2 * g; }
     // Behind a comrade the long weapon goes over his shoulder
     if (d.behind > 0.01 && d.long && !on) {
       const q = d.behind * war * knStep(0.80, 0.45, Math.abs(F[26])), close = 1 - Math.min(1, Math.abs((d.beside || 0) + 27) / 18);
       F[23] += (159 + 9 * close - F[23]) * q, F[26] += (0.05 + 0.15 * close) * q, F[41] += (0.45 - F[41]) * q, F[40] += (0.10 - F[40]) * q;
     }
-    // The point goes to the enemy and not far out of his back: the shaft slides back through the fists, then the arms give
+    // The iron goes to the enemy and not far out of his back. In a thrust the arms stay bent, then the shaft (as much of it from the wind-up on as will be too long at the hit, or the point would not move at all) slides back through the fists, but never till they hold it in the
+    // middle; what is still too long goes past his side. In a cut it is the blade that has to meet him, not the spike: first the hands slide, then the arms give
     if (d.stop > 0.01 && d.foe && d.bar && !on && F[27] > 0.6) {
-      const out = Math.max(0, F[2] + F[24] + F[27] * (d.bar[1] - F[43] - d.haft) - d.foe) * d.stop * war, back = Math.min(out, d.bar[1] > 200 ? 75 : 42);
-      F[43] += back / F[27], F[24] -= Math.min(24, (out - back) * 0.5);
+      const cut = blow > 0.5 && d.cuts, two = F[36] > 0.5, now = F[2] + 30 * (F[3] + F[6]) + F[24] + F[27] * ((cut ? d.fight.keen + 8 : d.bar[1]) - F[43] - d.haft), out = Math.max(0, (blow > 0 && !cut && D ? knMix(now, lands + d.bar[1], blow) : now) - d.foe) * d.stop * war, slide = !two ? 34 : cut ? 24 : d.bar[1] > 200 ? 78 : 42;
+      const arms = Math.min(cut ? Math.max(0, out - slide) : out, cut ? 16 : Math.max(0, F[24] + (two ? 34 : 24)), 24), back = Math.min(out - arms, slide), left = out - arms - back;
+      F[24] -= arms, F[43] += back / F[27]; if (left > 3 && !cut) { const x = F[22] + F[25] / F[27] * (d.foe - F[24]) - d.foeX, to = x < 0 ? -32 : 32; (to - x) * to > 0 && (F[25] += (to - x) / (d.foe - F[24]) * Math.min(1, left / 16)); }
     }
-    // Nobody who waits for his moment stands like a statue
-    if (!on && war > 0.05 && w < 0.5) {
-      const q = war * (1 - w) * (b < 0 ? 1 : 0.35), a = Math.sin(T * 2.1), c = Math.sin(T * 1.37 + 1), e = Math.sin(T * 3.3 + 2);
-      F[0] += 1.8 * a * q, F[2] += 1.5 * c * q, F[1] -= (0.6 + 0.7 * e) * q, F[7] += 0.035 * c * q, F[6] += 0.02 * a * q, F[22] += 0.9 * c * q, F[23] += 1.6 * a * q, F[24] += 1.2 * e * q, F[25] += 0.018 * e * q, F[26] += 0.022 * c * q, F[30] += 1.3 * c * q, F[31] += 1.0 * a * q;
+    if (!on && war > 0.05 && w < 0.5) knRestless(d, F, t, war * (1 - w) * (b < 0 ? 1 : 0.3), d.fight ? d.leisure ?? 1 : ranged ? 0 : 1);
+    // Someone strikes at him: the shield goes to meet the blow, a man without one leans away from it
+    if (d.met > 0.01 || d.threat >= 0) {
+      const p = d.threat, m = p >= 0 && (b < 0 || b > 0.62) && !(f && f.climbing) ? knStep(0.12, 0.27, p) * knStep(0.92, 0.60, p) : 0; d.met = live ? knMix(d.met || 0, m, knEase(dt, m > d.met ? 32 : 9)) : m; // (up in a tenth of a second, down slowly)
+      const g = d.met * (1 - blow * 0.8);
+      if (d.offItem && !d.bow && !d.xbow && !d.offBack && d.style !== "dual") F[29] += (6 - F[29]) * g, F[30] += (148 - F[30]) * g, F[31] += (38 - F[31]) * g, F[32] += (0.06 - F[32]) * g, F[33] += (0.28 - F[33]) * g, F[34] += (0.96 - F[34]) * g, on || (F[1] -= 6 * g, F[6] += 0.10 * g, F[9] += 0.10 * g); // (he ducks behind it)
+      else F[6] -= 0.10 * g, on || (F[2] -= 5 * g, F[1] -= 1.5 * g), F[7] -= 0.08 * g;
     }
+    d.jolted > 0 && dt > 0 && knShaken(d, F, dt), W && W[gaReel] > 0 && dt > 0 && knReel(d, F, dt, (1 - blow) * (1 - march));
     // Walking and running
-    const ph = d.phase * knTau;
-    if (!on && w > 0.002) {
-      const run = knStep(1.75, 2.6, v), u = knMix(0.60, 0.42, run), S = d.step / d.cm, arm = 1 - war;
-      F[1] += (-3.6 - 1.6 * run + (1.7 + 1.6 * run) * Math.cos(ph * 2 + 0.5)) * w, F[0] += Math.sin(ph + 0.9) * 2.3 * w, F[5] += Math.sin(ph + 0.9) * 0.045 * w, F[4] += Math.sin(ph) * 0.12 * w, F[7] -= Math.sin(ph) * 0.26 * w * (F[36] > 0.5 ? 0.4 : 1), F[6] += (0.05 + 0.15 * run) * w, F[3] += 0.05 * w, F[9] -= 0.02 * w;
-      // Hands swing against the feet; loads sway
-      F[24] -= Math.sin(ph) * (4 + 6 * run) * w * arm * (d.style === "two" || d.style === "gun" ? 0.15 : 1), F[23] += Math.cos(ph * 2) * 1.0 * w, F[31] += Math.sin(ph) * (5 + 6 * run) * w * arm * (F[36] > 0.5 ? 0 : d.strap ? 0.2 : 1), F[30] += Math.cos(ph * 2 + 1) * 1.0 * w, F[25] += Math.sin(ph + 0.4) * 0.035 * w, F[27] += Math.cos(ph * 2) * 0.03 * w;
-      for (const k of [1, -1]) {
-        const i = k > 0 ? 12 : 17; let p = (d.phase + (k > 0 ? 0 : 0.5)) % 1; p < 0 && (p += 1);
-        let z, y = 0, tip;
-        if (p < u) { const q = p / u; z = S * u * (0.5 - q), tip = -0.34 * (1 - knStep(0, 0.16, q)) + 0.74 * knStep(0.60, 1, q); }
-        else { const q = (p - u) / (1 - u), e = q * q * (3 - 2 * q); z = S * u * (e - 0.5), y = Math.sin(Math.PI * Math.pow(q, 0.75)) * (7 + 17 * run), tip = knMix(0.74, -0.34, knStep(0.05, 0.85, q)); }
-        // The ankle rises over the ball of the foot, sinks over the heel
-        y += knRollY(tip), z += knRollZ(tip);
-        F[i] += (k * 7.6 - F[i]) * w, F[i + 1] += (8.5 + y - F[i + 1]) * w, F[i + 2] += (z + 2 - F[i + 2]) * w, F[i + 3] += (tip - F[i + 3]) * w, F[i + 4] += (k * 0.08 - F[i + 4]) * w;
+    const ph = d.phase * knTau, s1 = w > 0 || W && W[gaGo] > 0 ? Math.sin(ph) : 0, c1 = w > 0 || W && W[gaGo] > 0 ? Math.cos(ph) : 1, s2 = 2 * s1 * c1, c2 = 2 * c1 * c1 - 1;
+    if (on) F[6] -= 0.10 * hit, knRide(d, F, w, t, hit, b);
+    else {
+      const go = W[gaGo];
+      if (go > 0.004) knPaceRead(pace, W[gaJog], d.phase), knStride(d, F, go, pace, war * (1 - 0.7 * rush) /* (in the charge the arms swing again) */, s1, c1), rush > 0 && (F[1] += (0.8 * W[gaHeavy] - 1.75 * war) * rush * go);
+      if (dt > 0) {
+        // He leans into the start, and when his feet stop his weight comes after them. In a turn he leans inwards and looks where he goes
+        const x = knSpring(W, gaLean, knClamp(moved / dt - W[gaHeft], -1.7, 1.7) * (moved > 0 ? 0.125 : 0.19), 1.6, 0.55, dt), turn = (d.sinA * W[gaCos] - d.cosA * W[gaSin]) / dt || 0, lie = knSpring(W, gaLie, knClamp(turn * v * 0.09, -0.12, 0.12) * go, 1.3, 0.8, dt);
+        W[gaWheel] = knMix(W[gaWheel], knClamp(turn, -3, 3), knEase(dt, 9));
+        W[gaLag] = knClamp((W[gaLag] + (W[gaHeft] * dt - moved) * 96 / d.big) * (1 - knEase(dt, 12)), -12, 12); // his hips come after the figure (in units), and swing on when it stops
+        if (W[gaStop] > 0) { const k = knStep(0, 0.4, W[gaStop]) * (1 - W[gaGo]); F[1] -= 7 * k, F[2] += 5 * k; } // (he sinks into the leg that stops him)
+        F[2] += W[gaLag], F[3] += 0.3 * x, F[6] += 0.7 * x, F[1] -= 20 * Math.abs(x), F[5] -= lie * 0.3, F[8] -= lie * 0.6, F[10] += lie * 1.6;
       }
+      W[gaCos] = d.cosA, W[gaSin] = d.sinA, W[gaStay] = v > 0.2 ? Math.min(0.6, knDown * d.step / v) : 0;
+      const look = F[4] + F[7]; F[10] = Math.max(look - 1.18, Math.min(look + 1.18, F[10])); // no neck turns further against the chest
+      comes ? cxStride(d, F, C, live ? dt : -1) : knTread(d, F, going, live ? dt : -1, moved);
+      // The pelvis rides as high as the legs allow, and at ease the leg that carries is straight
+      const R = knEuler(knR[0], F[3], F[4], F[5]), l = !going && !comes || W[3] < 0, m = !going && !comes || W[15] < 0; knHung = true, knHips(F, R);
+      if (easy > 0.01 && go < 0.99 && !d.grip && d.style !== "push") F[1] += (knLower(knHipOver(0, bears < 0 ? knMix(knLegStood, knLegLoose, -bears) : knLegStood), knHipOver(1, bears > 0 ? knMix(knLegStood, knLegLoose, bears) : knLegStood)) - F[1]) * easy * (1 - go);
+      // On guard he stands springy, not in a chair: the pelvis rides so high that the leg that is stretched most has its knee bent a little. In a blow he may go as deep as the blow wants
+      const poise = d.fight ? 0 : war * (1 - blow) * (1 - go) * (1 - d.toil);
+      if (poise > 0.01) { const h = knLower(knHipOver(0, knLegGuard), knHipOver(1, knLegGuard))  - 5 * d.brace; h > F[1] && (F[1] += (h - F[1]) * poise); }
+      // (a leg that is about to leave the ground does not pull him down: its heel comes up)
+      if (live && !going && blow < 0.01 && F[1] > W[gaTall]) F[1] = W[gaTall] + (F[1] - W[gaTall]) * knEase(dt, 9 + (5 * easy | 0)); // (he straightens up slowly, however soon his legs would let him)
+      W[gaTall] = F[1], l && knHeel(d, F, 0), m && knHeel(d, F, 1);
+      const most = l ? knHipOver(0, knLegMost) + (going ? knLate(d.phase) : 0) : 99, much = m ? knHipOver(1, knLegMost) + (going ? knLate(d.phase + 0.5) : 0) : 99, h = most < much ? most : much; h < F[1] + 1.5 && (F[1] = knLower(F[1], h, 0.05));
+      W[gaTall] > F[1] + 0.5 && (W[gaTall] = F[1] + 0.5);
+      l || knReach(F, 0), m || knReach(F, 1);
     }
-    on ? knRide(d, F, w, t, hit, b) : knTread(d, F, w, live ? dt : -1);
     // Ladders and stone-throwing on the wall
     const climb = f?.climbing;
     d.mainBack = climb && !["one", "dual"].includes(d.style) ? 1 : 0, d.offBack = d.slung ? 2 : climb && c.shield ? 2 : 0;
     if (climb) {
       const a = Math.sin(dist * 6.5), up = (k) => 158 + 16 * k * a;
-      F.set(knRest), F[2] = -4, F[6] = 0.12, F[9] = -0.45, F[1] = -4, F[22] = -14, F[23] = up(1), F[24] = 34, F[25] = 1, F[26] = 0.05, F[27] = 0, F[29] = 14, F[30] = up(-1), F[31] = 34, F[32] = 0, F[33] = 0, F[34] = 1, F[35] = Math.PI / 2;
+      knHung = false, F.set(knRest), F[2] = -4, F[6] = 0.12, F[9] = -0.45, F[1] = -4, F[22] = -14, F[23] = up(1), F[24] = 34, F[25] = 1, F[26] = 0.05, F[27] = 0, F[29] = 14, F[30] = up(-1), F[31] = 34, F[32] = 0, F[33] = 0, F[34] = 1, F[35] = Math.PI / 2;
       F[12] = 11, F[13] = 26 - 18 * a, F[14] = 16, F[15] = 0.1, F[17] = -11, F[18] = 26 + 18 * a, F[19] = 16, F[20] = 0.1;
     }
     if (d.guard) {
       const q = b < 0 ? 0.54 : b < zi ? b + 1 - zi : b - zi, down = 1 - knStep(0.04, 0.33, q), stoop = knStep(0, 0.26, q) - knStep(0.29, 0.54, q), raise = knStep(0.58, 0.84, q) - knStep(0.84, 1, q);
-      F[6] = 0.12 + 0.75 * stoop - 0.30 * raise + 0.35 * down * (1 - stoop), F[1] = -3 - 16 * stoop, F[22] = -15, F[23] = 118 - 34 * stoop + 52 * raise - 14 * down, F[24] = 32 - 14 * raise + 14 * down, F[25] = 1, F[26] = 0, F[27] = 0, F[36] = 1, F[37] = 30, F[42] = 0, d.stone = q >= 0.27;
+      knHung = false, F[6] = 0.12 + 0.75 * stoop - 0.30 * raise + 0.35 * down * (1 - stoop), F[1] = -3 - 16 * stoop, F[22] = -15, F[23] = 118 - 34 * stoop + 52 * raise - 14 * down, F[24] = 32 - 14 * raise + 14 * down, F[25] = 1, F[26] = 0, F[27] = 0, F[36] = 1, F[37] = 30, F[42] = 0, d.stone = q >= 0.27;
     }
     d.bearAt != null && !climb && !d.guard && knBear(d, F, dt); // he carries the standard of the company: 04yzz-stance.js
     d.flag && (d.windX = knWind.x * d.cosA - knWind.z * d.sinA, d.windZ = knWind.x * d.sinA + knWind.z * d.cosA - v * w * 0.85);
     if (d.cape) {
-      const a = 0.05 + (on ? 0.42 : 0.08) + (0.06 + 0.09 * v) * w + 0.03 * Math.sin(ph * 2) * w + 0.012 * Math.sin(T * 1.1), g = live ? 1 - Math.exp(-dt * 6) : 1;
-      d.capeA = knMix(d.capeA ?? a, Math.max(a, F[6] * -0.4 + 0.05), g), d.capeB = knMix(d.capeB ?? a, a * 1.25 + 0.05 * Math.sin(ph * 2 - 1) * w, g * 0.6), d.capeS = 0.05 * Math.sin(ph + 0.8) * w;
+      const a = 0.05 + (on ? 0.42 : 0.08) + (0.06 + 0.09 * v) * w + 0.03 * s2 * w + 0.012 * Math.sin(T * 1.1), g = live ? e6 : 1;
+      d.capeA = knMix(d.capeA ?? a, Math.max(a, F[6] * -0.4 + 0.05), g), d.capeB = knMix(d.capeB ?? a, a * 1.25 + 0.05 * (0.5403 * s2 - 0.8415 * c2) * w, g * 0.6), d.capeS = 0.05 * (0.6967 * s1 + 0.7174 * c1) * w;
     }
-    const cg = 0.05 * Math.sin(ph * 2) * w + 0.03 * Math.sin(T * 1.3) - 0.10 * w; d.crest = knMix(d.crest ?? cg, cg, live ? 0.3 : 1);
-    knSolve(d, F), on && knMounted(d), d.F ??= new Float32Array(knN), d.F.set(F), d.loose && knShed(d);
+    const cg = 0.05 * s2 * w + 0.03 * Math.sin(T * 1.3) - 0.10 * w; d.crest = knMix(d.crest ?? cg, cg, live ? 0.3 : 1);
+    ranged ? (d.layUp || d.layOff) && knAimOn(d, F, d.layUp, d.layOff) : d.style === "throw" && f?.aimUp != null && b > 0.2 && b < 0.7 && knAimOn(d, F, (f.aimUp + 0.10) * knStep(0.25, 0.42, b) * knStep(0.7, 0.5, b), f.aimOff * knStep(0.25, 0.42, b) * knStep(0.7, 0.5, b));
+    knQuick = quick, knSolve(d, F), knQuick = 1, on && knMounted(d), d.F ??= new Float32Array(knN), d.F.set(F), d.loose && knShed(d);
   }
 
   // ----- Falling -----
@@ -425,23 +476,6 @@
     knUnit(Y); const q = knDot(X, Y); for (let i = 0; i < 3; i++) X[i] -= Y[i] * q;
     return knUnit(X), knCross(Z, X, Y), knCols(O, X, Y, Z);
   }
-  var knFallKeys = (() => {
-    const R = new Float32Array(9);
-    // A leg told by the bend of hip and knee, as seen from the hips, and how far it is spread
-    const leg = (h, hr, k, hip, knee, out, pitch, yaw) => {
-      knEuler(R, ...hr); const a = Math.sin(out) * k, c = Math.cos(out), q = hip - knee, x = 9 * k + a * (42 + 41.5 * Math.cos(knee)), y = -2 - c * (42 * Math.cos(hip) + 41.5 * Math.cos(q)), z = 42 * Math.sin(hip) + 41.5 * Math.sin(q);
-      return [h[0] + R[0] * x + R[3] * y + R[6] * z, 94 + h[1] + R[1] * x + R[4] * y + R[7] * z, h[2] + R[2] * x + R[5] * y + R[8] * z, pitch, yaw * k];
-    };
-    const K = (set) => { for (const k of ["fl", "fr"]) if (set[k].length === 6) { const [a, b, c, e, f] = set[k]; set[k] = leg(set.h, set.hr, k === "fl" ? 1 : -1, a, b, c, e, f); } return knPose(knRest, set); };
-    return [
-      // The knees give, the hands reach for the ground, then the face meets it
-      [[0.30, K({ h: [2, -30, 2], hr: [0.22, 0.1, 0], s: [0.50, 0.15, 0.1], hd: [0.45, 0, 0], fl: [12, 9, 6, 0.1, 0.2], fr: [-12, 16, -30, 0.8, -0.2], g: [-31, 100, 26], o: [29, 100, 28], n: [0.4, 0.2, 0.9] })], [0.56, K({ h: [2, -54, 8], hr: [0.55, 0.15, 0.05], s: [0.45, 0.2, 0.1], hd: [0.2, 0.2, 0], fl: [12, 12, -36, 1.0, 0.1], fr: [-12, 11, -40, 1.1, -0.1], g: [-30, 118, 42], o: [27, 118, 44], n: [0.3, 0.5, 0.8] })], [0.80, K({ h: [3, -82, 4], hr: [1.53, 0.2, 0.05], s: [0.03, 0.05, 0], hd: [-0.15, 0.85, 0], fl: [-0.02, 0.06, 0.16, 1.05, 0.5, 0], fr: [0.05, 0.55, 0.30, 1.25, 0.5, 0], g: [-40, 156, 12], d: [0.3, 1, 0.1], o: [38, 116, 10], n: [0.2, 0.2, 1] })]],
-      // Struck back, flat on the back, one knee up
-      [[0.22, K({ h: [0, -8, -12], hr: [-0.22, 0, 0], s: [-0.36, -0.2, 0], hd: [0.4, 0, 0], fl: [12, 14, 20, -0.35, 0.2], fr: [-12, 8.5, -6, 0, -0.3], g: [-40, 122, 28], o: [40, 124, 28], n: [0.4, -0.3, 0.8] })], [0.52, K({ h: [0, -48, -32], hr: [-0.90, 0.05, 0.05], s: [-0.1, -0.1, 0], hd: [0.45, 0, 0], fl: [13, 20, 24, -0.3, 0.2], fr: [-13, 10, 16, 0.4, -0.2], g: [-50, 126, 14], o: [50, 126, 16], n: [0.5, 0, 0.8] })], [0.78, K({ h: [0, -82, -30], hr: [-1.53, 0.1, 0], s: [0.03, 0, 0.06], hd: [0.06, 0.5, 0], fl: [0.04, 0.10, 0.22, 0.35, 0.6, 0], fr: [0.72, 1.35, 0.16, 0.75, 0.2, 0], g: [-50, 128, 0], d: [0.3, -0.2, 1], o: [42, 104, 2], n: [0.2, 0.3, 0.9] })]],
-      // Spun round and down on the side, knees drawn up a little
-      [[0.28, K({ h: [-5, -18, -3], hr: [0.05, 0.45, 0.28], s: [0.2, 0.45, 0.2], hd: [0.3, 0.3, 0.2], fl: [14, 9, 10, 0, 0.3], fr: [-10, 8.5, -8, 0, 0], g: [-34, 98, 22], o: [22, 110, 30], n: [0.6, 0, 0.8] })], [0.56, K({ h: [-10, -52, -4], hr: [0.12, 0.8, 0.85], s: [0.2, 0.25, 0.12], hd: [0.2, 0.1, 0.1], fl: [20, 12, 14, 0.3, 0.6], fr: [8, 9, -8, 0.3, 0.4], g: [-32, 112, 30], o: [14, 112, 34], n: [0.6, 0.1, 0.8] })], [0.80, K({ h: [-14, -75, -2], hr: [0.10, 0.95, 1.46], s: [0.22, 0.05, 0.10], hd: [0.15, 0, 0.32], fl: [0.78, 1.15, -0.08, 0.5, 0, 0], fr: [0.40, 0.80, 0.02, 0.6, 0, 0], g: [-6, 146, 40], d: [0.2, 0.6, 0.8], o: [6, 112, 36], n: [0.5, 0.1, 0.8] })]],
-    ];
-  })();
   // What touches the ground first when a man lies down: bone, point, thickness of flesh and coat
   var knLying = [[0, 8, 94, 0, 12], [0, -8, 94, 0, 12], [1, 0, 110, 0, 12], [2, 9, 131, 0, 13], [2, -9, 131, 0, 13], [5, 17.4, 142.4, -1, 9.3], [8, -17.4, 142.4, -1, 9.3], [4, 0, 172, 1, 11.5]];
   // The bone goes with a hand as if it were still held
@@ -462,7 +496,7 @@
     const B = d.B, u = knClamp(e);
     if (!d.fall) {
       // Where arms and hands are at this moment, told from the chest
-      const s = d.fall = { from: Float32Array.from(d.F || knRest), kind: (d.seed + variant) % 3, side: (d.seed >> 2) & 1 ? 1 : -1, B0: Float32Array.from(B), yaw: (d.sway - 0.5) * 1.1 }, A = s.from, J = knJoint, W = knManBind, S = B, X = knV[4], Y = knV[5], Z = knV[6];
+      const s = d.fall = { from: Float32Array.from(d.F || knRest), side: (d.seed >> 2) & 1 ? 1 : -1, B0: Float32Array.from(B), yaw: (d.sway - 0.5) * 1.1 }, A = s.from, J = knJoint, W = knManBind, S = B, X = knV[4], Y = knV[5], Z = knV[6];
       const at = (b, p) => [0, 4, 8].map((r) => S[b * 12 + r] * p[0] + S[b * 12 + r + 1] * p[1] + S[b * 12 + r + 2] * p[2] + S[b * 12 + r + 3]), turn = (b, v) => [0, 4, 8].map((r) => S[b * 12 + r] * v[0] + S[b * 12 + r + 1] * v[1] + S[b * 12 + r + 2] * v[2]), chest = (v) => [0, 1, 2].map((c) => S[24 + c] * v[0] + S[28 + c] * v[1] + S[32 + c] * v[2]), less = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], p2 = at(2, J[2]);
       for (const k of [1, -1]) {
         const i = k > 0 ? 5 : 8, T = at(i + 2, J[i + 2]), y = turn(i + 2, W.subarray((i + 2) * 9 + 3, (i + 2) * 9 + 6)), z = turn(i + 2, W.subarray((i + 2) * 9 + 6, (i + 2) * 9 + 9)), g = chest(less(T.map((v, c) => v - y[c] * knPalm), p2)), D = chest(z);
@@ -471,22 +505,17 @@
         if (k < 0) A.set(g, 22), A.set(D, 25);
         else { const q = D[1] < 0 ? -1 : 1, n = [-D[0] * D[1], 1 - D[1] * D[1], -D[2] * D[1]]; Math.hypot(...n) < 0.05 && (n[0] = 0, n[1] = -D[2], n[2] = D[1]), A.set(g, 29), A.set(n, 32), A[35] = q < 0 ? Math.PI : 0; }
       }
-      A[36] = A[38] = A[39] = A[42] = 0, A[40] = A[41] = 0;
+      A[36] = A[38] = A[39] = A[42] = 0, A[40] = A[41] = 0, knFallPlan(d, s, variant);
     }
     const s = knFalling = d.fall;
     d.shot = 0, d.mainBack = 0, d.offBack = d.slung || d.bear > 0.5 ? 2 : 0, d.lift = 0, d.stone = false;
-    const F = knF, keys = knFallKeys[d.spec ? 1 : s.kind], ease = (t) => t * t * (2.2 - 1.2 * t);
-    let a = 0, A = s.from, i = 0;
-    while (i < 2 && u > keys[i][0]) a = keys[i][0], A = keys[i][1], i++;
-    const q = knClamp((u - a) / (keys[i][0] - a)), f = i === 2 ? ease(q) : i === 0 ? q * (2 - q) * 0.6 + q * 0.4 : q;
-    for (let k = 0; k < knN; k++) F[k] = A[k] + (keys[i][1][k] - A[k]) * f;
-    F[36] = F[38] = F[39] = F[42] = F[43] = 0, F[40] = F[41] = 0, s.held = 1 - knStep(0, 0.34, u), s.limp = knStep(0.02, 0.45, u); F[43] = s.from[43] * (1 - knStep(0.1, 0.6, u)); // the fist does not jump along the shaft
-    s.sink = 1 - Math.exp(-9 * Math.max(0, u - (s.at || 0))), s.at = u;
+    const F = knF; knFallPose(s, u, F);
+    s.held = 1 - knStep(0, 0.34, u), s.limp = knStep(0.02, 0.45, u), F[43] = s.from[43] * (1 - knStep(0.1, 0.6, u)); // the fist does not jump along the shaft
+    s.sink = 1 - Math.exp(-9 * Math.max(0, u - (s.at || 0))), s.at = u, s.foot = d.spec ? 1 : knStep(0.22, 0.55, u);
     // A hand that was above the head comes down in front of the shoulder, not through it
     for (const [h, x] of [[22, -1], [29, 1]]) { const o = knStep(165, 185, s.from[h + 1]) * Math.sin(Math.PI * knStep(0, 0.6, u)); F[h] += 6 * x * o, F[h + 2] += 15 * o; }
     // A great sword or a great axe stood before his breast: it goes out to his right as he goes down, not through him
-    if (d.style === "two" || d.style === "tool") { const o = knStep(0, 0.16, u) * (1 - knStep(0.4, 0.95, u)); F[22] -= 11 * o, F[24] += 18 * o, F[25] += 0.4 * o, F[27] -= 0.4 * o; }
-    F[1] += Math.sin(Math.PI * knStep(0.80, 1, u)) * 1.6;
+    if (d.style === "two" || d.style === "tool" || d.style === "pole" || d.style === "pike" || d.style === "staff") { const o = knStep(0, 0.16, u) * (1 - knStep(0.4, 0.95, u)); F[22] -= 11 * o, F[24] += 18 * o, F[25] += 0.4 * o, F[27] -= 0.4 * o; }
     // A rider throws up his arm: the weapon goes out to the side, not through the neck of his horse
     if (d.spec) { const o = knStep(0, 0.14, u), D = d.long ? knOut2 : knOut1; for (let r = 0; r < 3; r++) F[25 + r] = knMix(F[25 + r], D[r], o), F[22 + r] = knMix(F[22 + r], knOutG[r], o * (1 - knStep(0.3, 0.6, u))); }
     const haft = d.haft, bar = d.bar; d.haft = 0, d.bar = null, knFloor = 0;
@@ -494,13 +523,28 @@
     const rest = () => {
       knSolve(d, F); let up = 0;
       for (const [b, x, y, z, r] of knLying) { const o = b * 12 + 4; up = Math.max(up, knFloor + r - 2.6 - (B[o] * x + B[o + 1] * y + B[o + 2] * z + B[o + 3])); }
-      up > 0.05 && (F[1] += up, knSolve(d, F));
+      F[1] += up;
+      // Limp hands hang on from their forearms, wherever the pose holds them, and lie on the grass, not in it
+      if (s.limp > 0.01) {
+        const X = knV[4], Y = knV[5], w = s.limp;
+        for (const k of [1, -1]) {
+          const e = (k > 0 ? 6 : 9) * 12, h = e + 12, J = knJoint[k > 0 ? 7 : 10], E = knJoint[k > 0 ? 6 : 9], at = (o, j, r) => B[o + r * 4] * j[0] + B[o + r * 4 + 1] * j[1] + B[o + r * 4 + 2] * j[2] + B[o + r * 4 + 3], to = (v, O) => { for (let c = 0; c < 3; c++) O[c] = B[24 + c] * v[0] + B[28 + c] * v[1] + B[32 + c] * v[2]; return O; };
+          for (let r = 0; r < 3; r++) Y[r] = at(h, J, r) - at(e, E, r);
+          knUnit(Y); const low = knFloor + 4.5 - Math.min(at(h, J, 1), at(h, J, 1) + Y[1] * 9) - up, g = k > 0 ? 29 : 22;
+          to(Y, X); const a = X[0], b = X[1], c = X[2];
+          if (low > 0) { X[0] = 0, X[1] = low, X[2] = 0, to(X.slice(), X); for (let i = 0; i < 3; i++) F[g + i] += X[i]; }
+          // (the way the fist points, square to the forearm)
+          if (k < 0) { const q = (F[25] * a + F[26] * b + F[27] * c) * w; F[25] -= a * q, F[26] -= b * q, F[27] -= c * q; const l = Math.hypot(F[25], F[26], F[27]) || 1; F[25] /= l, F[26] /= l, F[27] /= l; }
+          else { let y = F[33], n0 = F[32], n2 = F[34], D0 = n0 * y, D1 = y * y - 1, D2 = n2 * y; const v = Math.hypot(D0, D1, D2) || 1, f = F[35] > 1.57 ? 1 : -1; D0 *= f / v, D1 *= f / v, D2 *= f / v; const q = (D0 * a + D1 * b + D2 * c) * w; D0 -= a * q, D1 -= b * q, D2 -= c * q; const l = Math.hypot(D0, D1, D2) || 1; D0 /= l, D1 /= l, D2 /= l; const m = Math.hypot(D0 * D1, 1 - D1 * D1, D2 * D1); if (m > 0.05) F[32] = -D0 * D1 / m, F[33] = (1 - D1 * D1) / m, F[34] = -D2 * D1 / m, F[35] = D1 < 0 ? Math.PI : 0; }
+        }
+      }
+      (up > 0.05 || s.limp > 0.01) && knSolve(d, F);
     };
     if (d.spec) {
       knTopple(d, s, u);
       // The rider goes over the side
-      const m = -s.side, g = knStep(0.16, 0.80, u), R = d.fallR ??= new Float32Array(9), P = d.fallP ??= new Float32Array(3), h = s.seatP;
-      knEuler(R, 0, m * 0.45 * g, 0), P[0] = knMix(h[0], m * knThrow, g), P[1] = knMix(h[1], 94, g) + Math.sin(Math.PI * g) * 22, P[2] = knMix(h[2], 6, g); // clear of the hooves
+      const m = -s.side, g = knStep(0.12, 0.70, u), q = knClamp((u - 0.14) / 0.54), R = d.fallR ??= new Float32Array(9), P = d.fallP ??= new Float32Array(3), h = s.seatP;
+      knEuler(R, 0, m * 0.45 * g, -m * 1.4 * knStep(0.08, 0.40, u) * knStep(0.82, 0.58, u)), P[0] = knMix(h[0], m * knThrow, g), P[1] = knMix(h[1], 94, q * q) + Math.sin(Math.PI * knClamp((u - 0.08) / 0.45)) * 9 /* (he is thrown and drops, shoulder first; he does not float) */, P[2] = knMix(h[2], 6, g); // clear of the hooves
       const seat = d.seatR; d.seatR = null, d.fall.on = 1, knFloor = 94 - P[1];
       for (const k of [1, -1]) { const j = k > 0 ? 12 : 17; F[j + 1] = knMix(20, F[j + 1], g); }
       rest(), d.seatR = seat;
@@ -519,11 +563,17 @@
     };
     // What a rider lets go of falls on its own side: beyond him, or behind the back of the horse. Nothing crosses the horse.
     const ride = d.spec ? -s.side : 0, near = ride > 0;
-    d.mainItem && drop(21, 10, ride ? [near ? -140 : d.long ? -196 : -178, d.long ? 2.4 : 2, d.long ? -30 : 22] : [-42, d.long ? 2.4 : 2, d.long ? -20 : 26], [0.35 * s.side, 0.004, d.long ? 0.94 : 0.8], d.xbow ? [0.05, 1, 0] : [d.flatEdge ? 0.9 : 0.05, 0.05, -0.3], d.long ? 0.05 : 0.20, 0.70, bar ? bar[0] : d.style === "sling" ? -50 : -16, bar ? bar[1] : 72, d.xbow ? 36 : 3);
-    d.offItem && !d.slung && drop(22, d.strap ? 6 : 7, ride ? [near ? 196 : 142, d.round ? 0.5 : 2.5, -8] : [d.round ? 60 : 48, d.round ? 0.5 : 2.5, -8], [0.5, d.round ? 0.08 : 0.02, 0.86], d.round ? [0.05, 1, 0] : [0.95, 0.02, -0.4], 0.24, 0.74, d.bow ? -76 : d.round ? -36 : -14, d.bow ? 76 : d.round ? 36 : 40, d.round ? 24 : 3);
+    d.mainItem && drop(21, 10, ride ? [near ? -140 : d.long ? -196 : -178, d.long ? 2.4 : 2, d.long ? -30 : 22] : [s.main[0], d.long ? 2.4 : 2, s.main[1] - (d.long ? 40 * s.main[3] : 0)], ride ? [0.35 * s.side, 0.004, d.long ? 0.94 : 0.8] : [s.main[2], 0.004, s.main[3]], d.xbow ? [0.05, 1, 0] : ride ? [d.flatEdge ? 0.9 : 0.05, 0.05, -0.3] : [s.main[3], 0.05, -s.main[2]], d.long ? 0.05 : 0.20, ride ? 0.70 : 0.60, bar ? bar[0] : d.style === "sling" ? -50 : -16, bar ? bar[1] : 72, d.xbow ? 36 : d.c.prop === "maul" ? 11 : 3);
+    d.offItem && !d.slung && drop(22, d.strap ? 6 : 7, ride ? [near ? 196 : 142, d.round ? 0.5 : 2.5, -8] : [s.off[0], d.round ? 0.5 : 2.5, s.off[1]], ride ? [0.5, d.round ? 0.08 : 0.02, 0.86] : [s.off[2], d.round ? 0.08 : 0.02, s.off[3]], d.round ? [0.05, 1, 0] : [0.95, 0.02, -0.4], ride ? 0.10 : d.strap ? 0.28 : 0.20, ride ? 0.60 : 0.62, d.bow ? -76 : d.round ? -36 : -14, d.bow ? 76 : d.round ? 36 : 40, d.round ? 24 : 3);
     if (d.style.endsWith("bow") && !d.xbow) for (const b of [23]) { const o = 22 * 12, y = knV[8]; for (let r = 0; r < 3; r++) y[r] = B[o + 3 + r * 4] - B[o + 2 + r * 4] * 13; for (let r = 0; r < 12; r++) B[b * 12 + r] = B[o + r]; for (let r = 0; r < 3; r++) B[b * 12 + 3 + r * 4] = y[r]; }
     if (d.xbow) { const o = 21 * 12; for (let r = 0; r < 12; r++) B[23 * 12 + r] = B[o + r]; for (let r = 0; r < 3; r++) B[23 * 12 + 3 + r * 4] += B[o + 1 + r * 4] * 27 + B[o + 2 + r * 4] * 1.6; }
     if (d.flag) { const o = (d.flag === 21 ? 21 : 22) * 12; for (let r = 0; r < 12; r++) B[24 * 12 + r] = B[o + r]; }
+    // The falcon leaves the fist and settles in the grass near his master
+    if (d.hawk) {
+      const o = 22 * 12, S = s.hawk ??= Float32Array.from(s.B0.subarray(o, o + 12)), q = knStep(0.04, 0.80, u), e = knStep(0, 0.3, u), P = knV[7]; if (d.spec) for (let r = 0; r < 12; r++) S[r] = u < 0.03 ? B[o + r] : S[r];
+      knEuler(knR[7], 0.25 * Math.sin(Math.PI * q), 0.8 * s.side * q, 0.5 * Math.sin(Math.PI * q)); for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) B[o + r * 4 + c] = knMix(S[r * 4 + c], knR[7][c * 3 + r], e);
+      P[0] = ride ? near ? 170 : 130 : s.off[0] * 1.25, P[1] = 26, P[2] = ride ? 10 : s.off[1] * 1.2; for (let r = 0; r < 3; r++) B[o + 3 + r * 4] = knMix(S[3 + r * 4], P[r], q) + (r === 1 ? 70 * Math.sin(Math.PI * q) : 0);
+    }
     d.loose && knShed(d);
   }
   // bone = move(R, P) after its own matrix, about the standing point (0, 94, 0)

@@ -120,7 +120,9 @@
     function splints(p, { hex = black, cloth = [0x3a322b, 0], trim = 0, from = 0.95 } = {}) {
       for (const k of xe) {
         p.use("linen", ...cloth), knEastTube(p, k, false, from, 1.95, 1.0, { seg: 9 }), p.use("lacquer", hex), knEastTube(p, k, false, 1.22, 1.86, 1.8, { seg: 10, arc: [k * Math.PI / 2 - 1.5, k * Math.PI / 2 + 1.5], thick: p.far ? 0 : 0.6 });
-        const [x, y, z] = knLimbAt(k, false, 1); p.on(k > 0 ? 5 : 8, k > 0 ? 6 : 9, 0.5), p.ball(x + k * 2.6, y, z, 4.0, 4.4, 4.4, 8, 5);
+        // The plate lies on the sleeve, whatever its width, and takes the bend with it
+        const lie = Math.max(1.6, ...(p.limbs || []).filter((q) => q.k === k && !q.leg).map((q) => q.r.reduce((m, r, v) => Math.abs(q.T[v / q.W | 0] - 1) < 0.17 && Math.sin(q.th[v % q.W]) * k > 0.6 ? Math.max(m, r) : m, 0) - knAlong(knArmR, 1)));
+        const bend = knArmBone(k); p.on((a, b) => { const q = bend(a, b); return [q[0], q[1], knMix(q[2], 0.5, 0.6)]; }).grid(p.seg(6, 3), p.far ? 1 : 3, (s, t, o) => { const u = s * 2 - 1, w = t * 2 - 1; [o.x, o.y, o.z] = knEastLimb(k, false, 1 + w * 0.15 * (1 - 0.3 * u * u), k * Math.PI / 2 + u * 0.72 * (1 - 0.3 * w * w), lie + 0.3 + 0.9 * (1 - 0.5 * u * u - 0.5 * w * w)); }, { thick: p.far ? 0 : 0.5, flip: true });
         if (trim) p.use("gild", trim), knEastTube(p, k, false, 1.20, 1.26, 2.5, { seg: 9, step: 0.1 }), p.far || knEastTube(p, k, false, 1.82, 1.88, 2.4, { seg: 9, step: 0.1 });
         if (!p.far) { p.use(trim ? "gild" : "steel", trim || iron); for (const a of [-0.8, 0, 0.8]) p.on(knArmBone(k)).tube([1.28, 1.55, 1.8].map((t) => knEastLimb(k, false, t, k * Math.PI / 2 + a, 2.5)), [[0.7, 0.35]], { seg: 4, cap: "" }); }
       }

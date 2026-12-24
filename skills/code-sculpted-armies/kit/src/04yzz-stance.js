@@ -5,54 +5,63 @@
   // Three or four ways to stand for every trade; a company never stands like one man. Riders keep their own (04y-motion.js).
   {
     const M = knMoves, K = (o) => knPose(knRest, o), up = Math.PI;
-    knRest.set(knPose(knRest, { g: [-25.5, 88.5, 8], o: [25.5, 89, 8], n: [0.06, -0.30, 0.95] }));
-    // An arm with nothing in the hand hangs beside the thigh. Thumb in the belt, hand on the hip: two more ways to have it free.
-    const empty = { o: [25.5, 89, 8], n: [0.06, -0.30, 0.95] }, belt = { o: [17, 101, 17], n: [-0.55, 0.05, 0.83] };
+    knRest.set(knPose(knRest, { hd: [-0.12, 0, 0], /* chin up: a head that hangs looks beaten, and from above it is all hat */ g: [-25.5, 88.5, 8], o: [25.5, 89, 8], n: [0.06, -0.30, 0.95] }));
+    // the owner: no open empty hand beside a weapon. Who can has both hands on it, also at rest and on the march: the shaft comes before him, or lies on the shoulder with its end in
+    // both fists, so that no arm has to cross the breast. Where one hand is enough the other has a place of its own: thumb in the belt, on the buckle, on the strap across the breast.
+    const belt = { o: [17, 101, 17], n: [-0.55, 0.05, 0.83] }, strap = { o: [5, 121, 23], n: [-0.80, 0.30, 0.52] }, buckle = { o: [8, 103, 21], n: [-0.85, 0.05, 0.52] }, two = (ld, o) => ({ lh: 1, ld, ...o });
     const face = { o: [22, 124, 35], n: [0.16, 0.30, 0.94], ol: -0.06 }, front = { o: [16, 118, 31], n: [0.16, 0.26, 0.95], ol: 0 }, wide = { o: [32, 125, 25], n: [0.57, 0.28, 0.77], ol: -0.14 }, go = { o: [26, 124, 28], n: [0.48, 0.24, 0.84], ol: -0.08 };
     // Which leg is free, and how far it is put out
     const easyL = { fl: [15, 8.5, 9, 0, 0.42], fr: [-9, 8.5, -3, 0, -0.26], h: [-2, -1.8, 0], hr: [0, -0.05, -0.04], s: [0.03, 0.04, 0.05] }, easyR = { fl: [9, 8.5, -2, 0, 0.24], fr: [-15, 8.5, 9, 0, -0.44], h: [2, -1.8, 0], hr: [0, 0.05, 0.04], s: [0.03, -0.04, -0.05] }, set = { fl: [13, 8.5, 5, 0, 0.30], fr: [-13, 8.5, -4, 0, -0.36] };
-    // Half turned to his right, eyes to the front: a shaft before the middle of the breast stands beside the face
-    const half = { ...easyL, hr: [0, -0.24, -0.04], s: [0.03, -0.12, 0.05], fl: [14, 8.5, 11, 0, 0.16], fr: [-10, 8.5, -4, 0, -0.62] };
-    const use = (name, stand, march) => { M[name] = { ...M[name], stand: stand.map(K), march: K(march) }; };
+    // march: one way to carry it, or a list of ways; every man keeps to his own
+    const use = (name, stand, march) => { const ways = (Array.isArray(march) ? march : [march]).map(K); M[name] = { ...M[name], stand: stand.map(K), march: ways[0], marches: ways }; };
     // Sword, axe, mace: on the shoulder; upright before it; drawn, the point lowered and away from the leg; out to the side
     const one = [{ ...easyL, g: [-25, 112, 20], d: [-0.05, 0.86, -0.51], ...face }, { ...set, g: [-28, 101, 24], d: [-0.30, 0.89, 0.34], rl: 0.7, ...front }, { ...easyR, g: [-30, 93, 18], d: [-0.66, -0.56, 0.50], ...face }, { ...easyL, g: [-29, 98, 21], d: [-0.62, 0.66, 0.43], rl: 0.6, ...wide }];
-    use("one", one, { g: [-28, 110, 21], d: [-0.12, 0.88, -0.45], ...go }), use("baton", one, { g: [-28, 110, 21], d: [-0.12, 0.88, -0.45], ...go });
+    const oneGo = [{ g: [-27, 109, 27], d: [-0.12, 0.84, -0.53], rl: 0.5, ...go }, { g: [-30, 99, 24], d: [-0.24, 0.88, 0.41], rl: 0.7, ...go, o: [24, 122, 31] }, { g: [-31, 92, 16], d: [-0.44, -0.50, 0.75], ...go, o: [27, 126, 26] }];
+    use("one", one, oneGo), use("baton", one, oneGo);
     // Two blades: one up, the other hangs ready
     use("dual", [{ ...set, g: [-27, 106, 22], d: [-0.32, 0.90, 0.30], rl: 0.8, o: [26, 110, 20], n: [0.10, 0.50, 0.86], ol: 0.10 }, { ...easyL, g: [-25, 112, 20], d: [-0.08, 0.84, -0.52], o: [27, 98, 20], n: [0.30, -0.42, 0.86], ol: -0.75 }, { ...easyR, g: [-29, 93, 15], d: [-0.66, -0.56, 0.50], o: [27, 104, 26], n: [0.10, -0.36, 0.93], ol: -0.40 }],
-      { g: [-26, 112, 19], d: [-0.14, 0.86, -0.49], o: [26, 110, 20], n: [0.10, 0.48, 0.87], ol: 0.12 });
-    // Great blades and axes: on the shoulder; held upright; across the body in both hands; the point on the ground, hands on the end
-    use("two", [{ ...easyL, g: [-17, 125, 25], d: [-0.16, 0.82, -0.55], rl: 0.9, lh: 0, ...belt }, { ...set, g: [-23, 106, 25], d: [-0.20, 0.95, 0.22], rl: 0.9, lh: 0, ...empty }, { ...easyR, g: [-10, 115, 28], d: [-0.50, 0.85, 0.16], rl: 0.6, lh: 1, ld: -34 }, { ...set, g: [-1, 97, 35], d: [0.02, -0.998, 0.05], lh: 1, ld: -13, s: [0.08, 0, 0] }],
-      { g: [-17, 126, 25], d: [-0.12, 0.82, -0.56], rl: 0.9, lh: 0, ...empty });
-    // A shaft stands beside the head, its butt on the ground: held low, held high and leaned on, in both hands
-    use("pole", [{ ...easyL, g: [-29, 96, 17], d: [-0.02, 1, 0.01], lh: 0, ...empty }, { ...half, g: [-1, 97, 31], d: [0.03, 1, 0.02], lh: 1, ld: 34 }, { ...easyR, g: [-27, 128, 20], d: [0.03, 1, -0.03], lh: 0, ...belt, s: [0.05, -0.05, -0.05] }, { ...set, g: [-27, 104, 19], d: [-0.06, 0.985, 0.14], lh: 0, ...belt }],
-      { g: [-23, 113, 20], d: [-0.10, 0.94, -0.33], lh: 0, ...empty });
-    use("pike", [{ ...half, g: [-1, 98, 31], d: [0.02, 1, 0.01], lh: 1, ld: 34, sl: -18 }, { ...easyL, g: [-26, 110, 18], d: [-0.01, 1, -0.02], lh: 0, sl: -16, ...empty }, { ...easyL, g: [-26, 132, 20], d: [0.01, 1, -0.02], lh: 0, sl: 0, ...belt, s: [0.05, -0.04, 0.03] }],
-      { g: [-22, 110, 20], d: [-0.03, 0.995, -0.10], lh: 0, ...empty, sl: -18 });
+      [{ g: [-26, 110, 25], d: [-0.14, 0.84, -0.53], o: [26, 108, 24], n: [0.10, 0.48, 0.87], ol: 0.12 }, { g: [-30, 94, 16], d: [-0.44, -0.50, 0.75], o: [27, 98, 20], n: [0.30, -0.42, 0.86], ol: -0.75 }, { g: [-29, 100, 24], d: [-0.24, 0.88, 0.41], rl: 0.8, o: [27, 104, 26], n: [0.10, -0.36, 0.93], ol: -0.40 }]);
+    // Great blades and axes: on the shoulder, both fists on the end; held upright; across the body; the point on the ground, the hands on the end
+    use("two", [two(-27, { ...easyL, g: [-5, 123, 21], d: [-0.36, 0.86, -0.36], rl: 0.9 }), two(-25, { ...set, g: [-3, 108, 33], d: [-0.22, 0.95, 0.22], rl: 0.9 }), two(-34, { ...easyR, g: [-10, 115, 28], d: [-0.50, 0.85, 0.16], rl: 0.6 }), two(-19, { ...set, g: [1, 95, 32], d: [-0.10, -0.985, 0.10], rl: 1.3, s: [0.05, 0, -0.03] })],
+      [two(-27, { g: [-6, 129, 22], d: [-0.38, 0.86, -0.34], rl: 0.9 }), two(-26, { g: [-3, 119, 33], d: [-0.24, 0.95, 0.16], rl: 1.1 }), two(-28, { g: [-8, 127, 22], d: [-0.48, 0.80, -0.36], rl: 1.1 })]);
+    // A long sword without a shield (the men of Japan): two fists on the grip, or the left hand at the sheath
+    M.katana = M.one; use("katana", [two(-14, { ...easyL, g: [-4, 118, 27], d: [-0.42, 0.80, -0.43], rl: 0.5 }), two(-14, { ...set, g: [2, 99, 34], d: [-0.02, 0.52, 0.85] }), { ...easyR, g: [-30, 93, 18], d: [-0.66, -0.56, 0.50], ...belt }, two(-14, { ...easyL, g: [-2, 94, 32], d: [-0.42, -0.52, 0.74] })],
+      [two(-14, { g: [-4, 119, 27], d: [-0.42, 0.80, -0.43], rl: 0.5 }), { g: [-31, 92, 16], d: [-0.44, -0.50, 0.75], ...belt }, two(-14, { g: [-1, 108, 33], d: [-0.26, 0.92, 0.30], rl: 0.6 })]);
+    // A shaft stands before him, its butt on the ground, and both hands have it, one above the other; or slanting across him, the iron over one shoulder or the other; or he leans
+    // on it, both fists high. The iron is turned so that its broad side is seen. On the march: on the shoulder, slanting, or carried upright. The shaft goes by before the
+    // middle of his breast: neither arm has to come across it
+    use("pole", [two(35, { ...easyL, g: [-2, 95, 33], d: [0.12, 0.99, 0.03], rl: 1.2, sl: 2 }), two(47, { ...set, g: [-18, 90, 19], d: [0.45, 0.86, 0.25], rl: 1.1, sl: 10 }), two(33, { ...easyR, g: [-1, 103, 33], d: [0.09, 1, 0], rl: 1.3, sl: 9, s: [0.05, -0.03, -0.04] }), two(-38, { ...set, g: [-10, 130, 26], d: [-0.36, 0.93, -0.06], rl: 1.0, sl: 46 })],
+      [two(-36, { g: [-8, 130, 19], d: [-0.37, 0.88, -0.30], rl: 1.0, sl: -56 }), two(48, { g: [-18, 93, 21], d: [0.43, 0.89, 0.17], rl: 1.1, sl: -40 }), two(36, { g: [-2, 100, 33], d: [0.11, 0.99, -0.10], rl: 1.2, sl: -62 })]);
+    use("pike", [two(36, { ...set, g: [-2, 96, 33], d: [0.08, 1, 0.02], sl: -27 }), two(34, { ...easyL, g: [-1, 104, 33], d: [0.06, 1, 0], sl: -19 }), two(33, { ...easyR, g: [-1, 106, 33], d: [0.05, 1, 0.01], sl: -16, s: [0.05, -0.04, 0.03] })],
+      [two(36, { g: [-2, 99, 33], d: [0.08, 0.99, -0.10], sl: -86 }), two(-36, { g: [-8, 131, 20], d: [-0.33, 0.92, -0.20], sl: -78 }), two(36, { g: [-3, 100, 31], d: [0.11, 0.985, -0.14], sl: -82 })]);
     use("spear", [{ ...easyL, g: [-29, 98, 17], d: [-0.02, 1, 0.01], ...face }, { ...set, g: [-28, 103, 19], d: [-0.05, 1, 0.05], ...front }, { ...easyR, g: [-27, 124, 20], d: [0.03, 1, -0.02], ...face, s: [0.05, -0.05, -0.04] }, { ...easyL, g: [-29, 100, 18], d: [-0.07, 0.99, 0.10], ...wide }],
-      { g: [-24, 112, 18], d: [-0.10, 0.94, -0.33], ...go });
+      { g: [-25, 111, 25], d: [-0.10, 0.92, -0.38], ...go });
     // the owner: a bow is level until he shoots. It hangs by its grip in the long left arm as one carries a pail: the stave by the thigh, the
     // string outside, so that the D of bow and string lies open to the sky and the camera above sees a bow and not a stick. The upper limb
     // looks forward and a little up: so the bows of a file pass over one another. It rises when he nocks (M.bow in 04y-motion.js).
     // ol: how far the stave is turned out of the upright, half a turn / 2 is level.
-    const flat = { g: [-28, 90, 11], d: [0, 0.2, 1] };
-    use("bow", [{ ...easyL, ...flat, o: [31, 90, 10], n: [-0.97, -0.20, 0.05], ol: 1.36 }, { ...easyR, ...flat, o: [32, 93, 15], n: [-0.95, -0.28, 0.14], ol: 1.44 }, { ...set, ...flat, o: [32, 90, 5], n: [-0.96, -0.16, -0.14], ol: 1.50 }, { ...easyR, o: [34, 103, 16], n: [-0.96, -0.26, -0.06], ol: 1.26, g: [-17, 101, 17], d: [0.55, 0.05, 0.83] }],
-      { ...flat, g: [-29, 97, 15], er: 0.35, o: [32, 95, 11], n: [-0.95, -0.24, 0.10], ol: 1.34 });
+    // His right hand has nothing to hold: thumb in the belt, on the strap of the quiver, on the buckle
+    const thumb = { g: [-17, 101, 17], d: [0.55, 0.05, 0.83] }, sling = { g: [-6, 121, 23], d: [0.80, 0.30, 0.52] }, clasp = { g: [-8, 103, 21], d: [0.85, 0.05, 0.52] };
+    use("bow", [{ ...easyL, ...thumb, o: [31, 90, 10], n: [-0.97, -0.20, 0.05], ol: 1.36 }, { ...easyR, ...sling, o: [32, 93, 15], n: [-0.95, -0.28, 0.14], ol: 1.44 }, { ...set, ...clasp, o: [32, 90, 5], n: [-0.96, -0.16, -0.14], ol: 1.50 }, { ...easyR, o: [34, 103, 16], n: [-0.96, -0.26, -0.06], ol: 1.26, ...thumb }],
+      [{ ...thumb, o: [32, 95, 11], n: [-0.95, -0.24, 0.10], ol: 1.34 }, { ...sling, o: [34, 101, 17], n: [-0.96, -0.26, -0.04], ol: 1.26 }, { ...clasp, o: [31, 91, 8], n: [-0.97, -0.18, -0.10], ol: 1.46 }]);
     // In the saddle it lies across the thighs before his belt, the hand on it from above; it never sticks out to the left
     { const R = M["r-bow"], low = R.stand[0], ride = (o) => knPose(low, { g: [-27, 105, 25], d: [0.35, -0.15, 0.92], er: 0.12, el: 0.2, ...o }); R.stand = [{ o: [-4, 114, 36], n: [0.60, 0, 0.80], ol: -1.40 }, { o: [-7, 114, 37], n: [0.50, 0.10, 0.86], ol: -1.45 }, { o: [-4, 114, 36], n: [0.36, 0.25, 0.92], ol: -1.52 }].map(ride), R.march = ride({ o: [-5, 114, 36], n: [0.52, 0.06, 0.85], ol: -1.44 }); }
     // the owner: a crossbow points to the ground until he aims. Slanting before the thighs in both hands; by the tiller in the right hand,
-    // outside the leg, where the bow is seen from behind too: so he marches. The cross of stock and bow is turned to the sky. The gun keeps its muzzle up.
-    const bolt = { rl: -1.2, sl: -13, lh: 1, dr: 1 }, trail = { g: [-33, 102, 17], d: [-0.35, -0.88, 0.32], sl: -30, rl: 3.3, lh: 0, ...empty };
-    use("xbow", [{ ...easyR, ...bolt, g: [-12.4, 110, 32], d: [0.68, -0.52, 0.52], rl: 2.7, ld: 26, er: 0.2 }, { ...easyL, ...bolt, ...trail }, { ...set, ...bolt, g: [-9, 114, 29], d: [0.36, -0.78, 0.50], rl: 3.0, ld: 23 }, { ...easyR, ...bolt, ...trail, d: [-0.28, -0.92, 0.27], ...belt }],
-      { ...bolt, ...trail });
-    use("gun", [{ ...easyR, g: [-20, 105, 24], d: [0.72, 0.62, 0.31], rl: up, sl: -13, lh: 1, ld: 25 }, { ...easyL, g: [-25, 106, 17], d: [-0.02, 0.94, -0.34], rl: up, sl: -13, lh: 0, ...empty }, { ...set, g: [-17, 110, 26], d: [0.52, 0.80, 0.30], rl: up, sl: -13, lh: 1, ld: 24 }],
-      { g: [-16, 126, 26], d: [-0.10, 0.80, -0.59], rl: up, sl: -13, lh: 0, ...empty });
+    // outside the leg, where the bow is seen from behind too, the other thumb in the belt: so some march. The cross of stock and bow is turned to the sky. The gun keeps its muzzle up.
+    const bolt = { rl: -1.2, sl: -13, lh: 1, dr: 1 }, trail = { g: [-33, 102, 17], d: [-0.35, -0.88, 0.32], sl: -30, rl: 3.3, lh: 0, ...belt };
+    use("xbow", [{ ...easyR, ...bolt, g: [-11, 114, 31], d: [0.50, -0.78, 0.37], rl: 2.8, ld: 25, er: 0.2 }, { ...easyL, ...bolt, g: [-2, 112, 33], d: [0.18, -0.90, 0.40], rl: 3.1, ld: 24, er: 0.1 }, { ...set, ...bolt, g: [-9, 115, 31], d: [0.36, -0.83, 0.43], rl: 3.0, ld: 23 }, { ...easyR, ...bolt, ...trail, d: [-0.28, -0.92, 0.27], ...belt }],
+      [{ ...bolt, g: [-8, 113, 33], d: [0.46, -0.78, 0.42], rl: 2.8, ld: 24, er: 0.2 }, { ...bolt, g: [-4, 112, 33], d: [0.28, -0.86, 0.42], rl: 3.0, ld: 23, er: 0.1 }, { ...bolt, ...trail, g: [-34, 105, 20], d: [-0.42, -0.83, 0.37] }]);
+    // At rest the gun stands on its butt beside his right leg, the right hand on the barrel, the thumb of the other in the belt: both hands on it before the belly look like folded arms
+    use("gun", [{ ...easyR, g: [-32, 105, 20], d: [-0.06, 1, 0.02], rl: up, sl: 65, lh: 0, ...belt }, two(-19, { ...easyL, g: [-4, 120, 26], d: [-0.32, 0.86, -0.38], rl: up, sl: -6 }), two(28, { ...set, g: [-17, 108, 26], d: [0.52, 0.80, 0.30], rl: up, sl: -13 })],
+      [two(-21, { g: [-4, 119, 24], d: [-0.31, 0.85, -0.42], rl: up, sl: -13 }), two(24, { g: [-13, 107, 28], d: [0.60, 0.77, 0.20], rl: up, sl: -13 }), two(-21, { g: [-5, 118, 24], d: [-0.42, 0.82, -0.38], rl: up, sl: -13 })]);
     use("sling", [{ ...easyL, g: [-29, 98, 22], d: [0, 1, 0.1], ...face }, { ...easyR, g: [-25, 106, 24], d: [0, 1, 0.1], ...wide }, { ...set, g: [-27, 101, 25], d: [0, 1, 0.1], ...front }], { g: [-28, 101, 21], d: [0, 1, 0.1], ...go });
     // the owner: a javelin is carried underhand. The arm hangs, the hand has it by the middle, it lies level at the hip and points forward
-    use("throw", [{ ...easyL, g: [-29, 90, 9], d: [0.02, 0.07, 1], sl: 12, ...face }, { ...set, g: [-30, 88, 5], d: [-0.05, -0.10, 0.99], sl: 12, ...front }, { ...easyR, g: [-28, 93, 15], d: [0.08, 0.16, 0.98], sl: 12, ...face }], { g: [-29, 92, 9], d: [0.02, 0.09, 0.99], sl: 12, ...go });
-    use("falcon", [{ ...easyL, d: [0, 0, 1], o: [18, 118, 32], n: [-0.2, 0, 1] }, { ...easyR, g: [-17, 101, 17], d: [0.55, 0.05, 0.83], o: [20, 121, 30], n: [-0.1, 0, 1] }], { g: [-26, 98, 13], d: [0, 0, 1], o: [19, 118, 31], n: [-0.2, 0, 1] });
-    use("banner", [{ ...easyL, g: [-26, 104, 20], d: [0.0, 1, 0.02], ...empty }, { ...half, g: [-1, 104, 31], d: [0.03, 0.99, 0.05], lh: 1, ld: 29 }, { ...set, g: [-26, 126, 21], d: [0.02, 1, 0], ...belt }], { g: [-26, 108, 23], d: [0.02, 0.985, 0.12], ...empty });
-    use("staff", [{ ...easyL, g: [-27, 108, 19], d: [0.01, 1, 0.01], ...empty }, { ...easyR, g: [-26, 114, 20], d: [-0.02, 1, 0.03], ...empty }, { ...set, s: [0.03, -0.20, 0], g: [-3, 104, 30], d: [0.02, 1, 0.0], lh: 1, ld: 27, er: 0.3, el: 0.12 }], { g: [-25, 110, 21], d: [0.0, 0.99, 0.12], ...empty });
-    use("tool", [{ ...easyL, g: [-22, 114, 21], d: [-0.12, 0.82, -0.56], ...empty }, { ...easyR, g: [-26, 90, 12], d: [-0.20, -0.58, 0.79], ...belt }], { g: [-22, 113, 20], d: [-0.12, 0.82, -0.56], ...empty });
+    use("throw", [{ ...easyL, g: [-29, 90, 9], d: [0.02, 0.07, 1], sl: 12, ...face }, { ...set, g: [-30, 88, 5], d: [-0.05, -0.10, 0.99], sl: 12, ...front }, { ...easyR, g: [-28, 93, 15], d: [0.08, 0.16, 0.98], sl: 12, ...face }], [{ g: [-29, 92, 9], d: [0.02, 0.09, 0.99], sl: 12, ...go }, { g: [-31, 95, 13], d: [-0.05, 0.13, 0.99], sl: 16, ...go, o: [24, 122, 31] }, { g: [-28, 90, 7], d: [0.06, -0.02, 1], sl: 8, ...go, o: [27, 126, 26] }]);
+    use("falcon", [{ ...easyL, ...clasp, o: [18, 118, 32], n: [-0.2, 0, 1] }, { ...easyR, g: [-17, 101, 17], d: [0.55, 0.05, 0.83], o: [20, 121, 30], n: [-0.1, 0, 1] }], { ...thumb, o: [19, 118, 31], n: [-0.2, 0, 1] });
+    use("banner", [two(34, { ...easyL, g: [-2, 98, 33], d: [0.08, 1, 0.02] }), two(34, { ...easyR, g: [-1, 104, 33], d: [0.06, 1, 0.02] }), two(32, { ...set, g: [0, 113, 34], d: [0.05, 1, 0] })], two(34, { g: [-2, 103, 35], d: [0.06, 0.985, -0.15], sl: -50 }));
+    // A monk has his staff before him, or goes with it in the right hand and the left one on his breast
+    use("staff", [two(33, { ...easyL, g: [-1, 98, 33], d: [0.09, 1, 0.01] }), two(31, { ...easyR, g: [0, 109, 34], d: [0.07, 1, 0.03] }), { ...set, g: [-29, 116, 24], d: [-0.02, 1, 0.04], ...strap }], [{ g: [-25, 109, 27], d: [0.0, 0.99, 0.12], ...strap }, two(44, { g: [-17, 98, 22], d: [0.43, 0.88, 0.18] }), { g: [-26, 106, 27], d: [-0.02, 0.99, 0.10], ...buckle }]);
+    use("tool", [two(-21, { ...easyL, g: [-4, 120, 24], d: [-0.34, 0.86, -0.38] }), two(-19, { ...easyR, g: [-2, 104, 33], d: [-0.16, 0.95, 0.27] })], [two(-21, { g: [-4, 121, 24], d: [-0.34, 0.86, -0.38] }), two(-21, { g: [-3, 108, 32], d: [-0.28, 0.92, 0.28] })]);
   }
 
   // ===== The standard in the fist of its bearer =====

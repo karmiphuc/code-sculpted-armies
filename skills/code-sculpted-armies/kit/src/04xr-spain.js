@@ -21,15 +21,15 @@
       if (below === "bare") p.use("skin", o.skin), xe.forEach((k) => knLimb(p, k, true, 0.9, 2.0, 0.1, { seg: 8 }));
       else p.use("wool", wrap), xe.forEach((k) => knLimb(p, k, true, 0.9, 1.95, 0.5, { seg: 9, folds: 0.2 }));
       if (below === "wrap" && !p.far) { p.use("leather", 0x4a3020); for (const k of xe) for (const d of xe) p.on(knLegBone(k)).tube(Array.from({ length: 9 }, (_, i) => { const t = knMix(1.84, 1.18, i / 8), a = d * i / 8 * 5.4, q = knLimbAt(k, true, t), r = knAlong(knLegR, t) + 1.0; return [q[0] + Math.sin(a) * r, q[1], q[2] + Math.cos(a) * r]; }), 0.5, { seg: 4, cap: "" }); }
-      p.use(...use); for (const k of xe) knLimb(p, k, true, 0.02, 1.16, 1.1, { seg: 10, folds: 0.6, bag, seed: k * 2 });
+      p.use(...use); for (const k of xe) knLimb(p, k, true, 0.02, 1.16, 1.1, { seg: 10, folds: 0.6, bag, seed: k * 2, hip: 0.09 });
       knRump(p, 1), S.feet(p, boot, { high: 1.88 });
     }
     // Paned hose: full cloth under loose bands, a band of lace at the foot. Shorter and flatter than a ball
     function panes(p, { use = team, under = pale, lace = 1, puff = 5.4, to = 0.66 } = {}) {
       const r = (t) => 1.2 + puff * Math.pow(Math.sin(Math.PI * knClamp((t + 0.16) / (to + 0.20))), 0.7), n = p.far ? 5 : 8;
       for (const k of xe) {
-        p.use(...under), knLimb(p, k, true, -0.05, to, r, { seg: 12, step: 0.12, folds: 0.5, seed: k, shade: (t, th) => p.far ? 1 : 0.72 + 0.28 * Math.abs(Math.sin(th * n / 2)) });
-        p.use(...use); for (let i = 0; i < n; i++) { const a = (i + 0.5) / n * knTau; knLimb(p, k, true, -0.05, to, (t) => r(t) + 0.9, { seg: p.far ? 2 : 3, step: 0.14, arc: [a - knTau / n * 0.33, a + knTau / n * 0.33] }); }
+        p.use(...under), knLimb(p, k, true, -0.05, to, r, { seg: 12, step: 0.12, hip: 0.07, folds: 0.5, seed: k, shade: (t, th) => p.far ? 1 : 0.72 + 0.28 * Math.abs(Math.sin(th * n / 2)) });
+        p.use(...use); for (let i = 0; i < n; i++) { const a = (i + 0.5) / n * knTau; knLimb(p, k, true, -0.05, to, (t) => r(t) + 0.9, { seg: p.far ? 2 : 3, step: 0.14, hip: 0.07, arc: [a - knTau / n * 0.33, a + knTau / n * 0.33] }); }
         p.use(...use), knLimb(p, k, true, to - 0.03, to + 0.07, 2.2, { seg: 9 }), lace && !p.far && S.cuff(p, k, true, to - 0.02, to + 0.06, 2.5, ROW, "edge");
       }
       knRump(p, 1.6);
@@ -104,8 +104,8 @@
     }
     // The collar of steel stands low, so that the chin is free above it
     function collar(p, { hex = P.steel, trim = P.gold } = {}) {
-      p.use("steel", hex), p.on((x, y) => [2, 3, knStep(149, 156, y)]), p.loft([[143.5, 15.6, 13.0, 12.8, -0.8], [147.4, 13.6, 11.6, 12.0, -0.9], [150.8, 9.9, 9.4, 10.0, -0.7], [154.4, 9.0, 9.2, 9.4, -0.3]], { seg: 15, thick: 0.6 });
-      trim && (p.use("gild", trim), p.loft([[153.7, 9.6, 9.8, 10.0, -0.3], [155.0, 9.7, 9.9, 10.1, -0.3]], { seg: 14, thick: 0.4 }), p.far || p.loft([[143.0, 16.1, 13.5, 13.3, -0.8], [144.4, 15.5, 13.0, 12.9, -0.8]], { seg: 15, thick: 0.4 }));
+      p.use("steel", hex), p.on((x, y) => [2, 3, knStep(149, 156, y)]), p.loft([[143.5, 15.6, 13.0, 12.8, -0.8], [147.4, 13.8, 11.8, 12.3, -0.9], [150.8, 10.9, 10.3, 11.0, -0.7], [154.4, 9.4, 9.5, 9.8, -0.3]], { seg: 15, thick: 0.6 });
+      trim && (p.use("gild", trim), p.loft([[153.7, 9.9, 10.0, 10.3, -0.3], [155.0, 9.9, 10.1, 10.3, -0.3]], { seg: 14, thick: 0.4 }), p.far || p.loft([[143.0, 16.1, 13.5, 13.3, -0.8], [144.4, 15.5, 13.0, 12.9, -0.8]], { seg: 15, thick: 0.4 }));
     }
     // Plates of the arm over cloth, and the shoulder
     function arms(p, { hex = P.steel, trim = P.gold, s = 0.96, upper = 1, hand = 0 } = {}) { xe.forEach((k) => (knArmour(p, k, { hex, trim, upper, hand }), knPauldron(p, k, { hex, trim, s, lames: 3 }))); }

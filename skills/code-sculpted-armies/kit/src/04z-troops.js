@@ -50,7 +50,8 @@
       const I = thin(W, H, (i, j) => P[j * W + i]), J = thin(H, W, (j, i) => P[j * W + i]);
       // A sheet that has lost its second face, or a thin bar that has become a strip, is as bright from behind as it was
       const lined = thick >= 1.3 || this.mid && opt.back, flat = this.mat < 32 && !lined && (thick > 0 || this.outward && !closed || closed && I.length < 4), draw = () => super.grid(I.length - 1, J.length - 1, (s, t, o, i, j) => { const p = P[J[j] * W + I[i]]; o.x = p.x, o.y = p.y, o.z = p.z, o.shade = p.shade, o.ao = p.ao, o.flutter = p.flutter, o.u = p.u, o.v = p.v; }, { ...opt, thick: lined ? thick : 0 });
-      return flat ? this.hang(4, draw) : draw();
+      flat ? this.hang(4, draw) : draw();
+      return this.sheet.I = I, this.sheet.J = J, this;
     }
     tube(points, radii, o = {}) {
       const big = Array.isArray(radii) ? Math.max(...radii.flat()) : radii;
@@ -68,7 +69,7 @@
     box(x, y, z, w, h, d) { const k = 1 + this.thicker; return super.box(x, y, z, w < 5 ? w * k : w, h < 5 ? h * k : h, d < 5 ? d * k : d); }
     // As in KnPen, but of one size in all levels
     blade(rows) {
-      const wide = 1.08 * (1 + this.thicker), thick = 1.4 * (1 + 0.5 * this.thicker);
+      const wide = 1.08 * (1 + this.thicker), thick = 1.4 * (1 + 2 * this.thicker); // (seen on its edge a blade would be gone at the distance of play)
       for (const [a, b] of [[0, 1], [1, 2], [2, 3], [3, 4]]) this.grid(1, rows.length - 1, (s, t, o, i, j) => {
         const [y, w, h, dz = 0] = rows[j], k = (i ? b : a) % 4;
         o.x = k === 0 ? h * thick : k === 2 ? -h * thick : 0, o.z = dz + (k === 1 ? -w : k === 3 ? w : 0) * wide, o.y = y;
@@ -224,6 +225,8 @@
       big: mount ? 1 : look.big, wide: mount ? 1 : look.wide, cm: mount === "elephant" ? knScaleBeast : mount ? knScaleHorse : knScaleFoot, sway: look.sway, jp: look.jp, bearer: look.bearer, slung: look.back ? 1 : 0,
       xbow: look.style === "xbow", gun: look.style === "gun", hipQuiver: look.hip, flag: look.style === "banner" ? 21 : look.bearer ? 22 : look.pennon ? 21 : 0, cape: 1,
       rest: Math.max(0.3, (kind?.interval || 1.2) - ja(c.kind) / zi), lift: 0, shot: 1, crest: 0, aim: 0, guard: null, fall: null, loose: null, carry: false, pieces: [], windX: 0, windZ: -1, cosA: 1, sinA: 0,
+      // What only a battle gives him. All men must have the same fields in the same order, or the engine looks each of them up anew: a pose was a quarter dearer in a battle
+      stop: 0, behind: 0, ahead: 0, beside: 0, mark: 0, markX: 0, foe: 0, foeX: 0, foeAt: 0, met: 0, threat: -1, wait: null, hurtAt: -1, hurtX: 0, hurtZ: 0, hurtF: 0, recoilAt: 0, jolts: 0, jolted: 0, way: undefined, cuts: 0, layUp: 0, layOff: 0, beat: undefined, ownFlag: undefined, bearAt: null, bearUp: 0, bear: undefined, bearing: undefined, mood: undefined,
     };
     for (const q of look.list) {
       let piece = knPieces.get(q.key);
@@ -232,7 +235,8 @@
       d.pieces.push({ piece, shot: !!q.shot, hand: /^(arm|bow|xbow|gun|sling|falcon|banner|standard|shield|axe2|bolt|arrow)/.test(q.key) });
     }
     const keys = look.list.map((q) => q.key.split("/")[0]);
-    d.mainItem = keys.includes("arm") || keys.includes("xbow") || keys.includes("gun") || keys.includes("banner") || keys.includes("sling") ? 1 : 0, d.offItem = keys.some((k) => ["shield", "axe2", "standard", "bow"].includes(k)) ? 1 : 0;
+    d.mainItem = keys.includes("arm") || keys.includes("xbow") || keys.includes("gun") || keys.includes("banner") || keys.includes("sling") ? 1 : 0, d.offItem = keys.some((k) => ["shield", "axe2", "standard", "bow"].includes(k)) ? 1 : 0, d.pack = c.kind === "pathfinder" || !!look.back || keys.includes("back") && (look.style === "gun" || look.style === "throw" || c.faction === "japan" && /^(monk|samurai|pikeman)$/.test(c.kind)); // (too much on his back to lie on it)
+    if (d.style === "spear" && !d.offItem) d.style = "pole"; // (in Japan nobody has a shield: then both hands take the shaft)
     d.round = ["round", "buckler", "rodela", "kite", "heater", "tower", "pavise", "scutum", "jade"].includes(c.shield) ? 1 : 0, d.long = ["pike", "spear", "pole", "lance", "banner", "staff", "throw"].includes(look.style) ? 1 : 0, d.flatEdge = c.prop === "axe" || c.prop === "greataxe" ? 1 : 0;
     if (c.kind === "villager") { let pack = knPieces.get("pack"); pack || knPieces.set("pack", pack = { key: "pack", build: knPack, body: 0 }); d.pieces.push({ piece: pack, pack: true }); }
     return l0.set(actor, d), d;
@@ -302,9 +306,16 @@
   function knClear(m, B, i, j, w, x, y, z) {
     const c = i > 16 && i < 21 ? i : w > 0.003 ? j : 0, o = knCo;
     o[0] = o[1] = o[2] = 0;
+    const t = i > j ? i : j;
+    if (w > 0.003 && (t === 6 || t === 9 || t === 12 || t === 15)) { // a bent elbow shows its point and a bent knee its cap: the bone stands out on the outer side, as in the shader (knSkin, 03z)
+      const a = i * 12, b = j * 12, e = 1.5 - 0.5 * (B[a] * B[b] + B[a + 1] * B[b + 1] + B[a + 2] * B[b + 2] + B[a + 4] * B[b + 4] + B[a + 5] * B[b + 5] + B[a + 6] * B[b + 6] + B[a + 8] * B[b + 8] + B[a + 9] * B[b + 9] + B[a + 10] * B[b + 10]);
+      const g = 4 * w * (1 - w), q = z - knJoint[t][2], k = Math.min(e, 1.0) * g * (t < 10 ? 0.30 * g * Math.max(Math.min(q, 0), -4) : 0.20 * Math.min(Math.max(q, 0), 4.5));
+      o[0] = m[2] * k, o[1] = m[6] * k, o[2] = m[10] * k;
+      return o;
+    }
     if (c === 17 || c === 18) { // the skirt of a man who lies sinks down on his legs
       const t = knSmooth(0.75, 0.2, Math.abs(B[5]));
-      if (t > 0) { const k = 1 - 0.5 * t * knSmooth(94, 70, y), g = B[5] * 94 + B[7] - 13; m[4] *= k, m[5] *= k, m[6] *= k, m[7] = g + (m[7] - g) * k; }
+      if (t > 0) { const k = 1 - 0.35 * t * knSmooth(94, 45, y), g = B[5] * 94 + B[7] - 13; m[4] *= k, m[5] *= k, m[6] *= k, m[7] = g + (m[7] - g) * k; }
     }
     if (c < 17 || c > 20 || y > (c > 18 ? 148 : 94)) return o;
     const cape = c > 18, gap = cape ? 1.6 : 1 + 0.3 * Math.max(0, Math.hypot(x * 0.77, z) - 13), ex = x * (cape ? 0.45 : 0.8), ez = z + (cape ? 0 : 1), px = m[0] * x + m[1] * y + m[2] * z + m[3], py = m[4] * x + m[5] * y + m[6] * z + m[7], pz = m[8] * x + m[9] * y + m[10] * z + m[11];
@@ -444,10 +455,11 @@
   // Seen from above a span of 40 a man is some twenty dots high, and a foot moves by one dot in a twentieth of a second. There
   // each man gets a new pose in every third picture (knMove itself leaves out every second one already at a span of 20). His
   // place on the ground still moves in every picture, and the men take turns.
-  var knFrameNo = 0, knSeldom = false;
+  var knFrameNo = 0, knSeldom = false, knPosed = 0, knMen = 0; // knMen: how many men have been in view lately
   {
     const move = knMove;
     knMove = function (d, action, t, dist, s, brace, charge, hit0, f) {
+      f && knPosed++;
       if (knSeldom && f && d.known && !d.fall && !d.loose && !d.guard && !f.climbing && t > d.last && t - d.last < 0.058 && (knFrameNo + d.seed) % 3) return void (f.landed = false);
       return move(d, action, t, dist, s, brace, charge, hit0, f);
     };
@@ -455,7 +467,12 @@
   function trBegin(view, ui, time) {
     const a = view.actors, span = view.view.span, px = view.gl.getContext().drawingBufferHeight / span, high = 1080 / span;
     a && (a.px = high);
-    knRoomBegin(time), knNow.value = time, knOpen.value = knClamp((span - 6) / 13, 0, 1), knCalm.value = knStep(70, 28, px), knPix.value = 152 / px, knBolden.value = 16 * knGrown(span), knPauseEnd(), knWeigh(view.quality), knSharp = high > 62, knCoarse = high < 54, knSeldom = high < 27, knFrameNo++;
+    knRoomBegin(time), knNow.value = time, knOpen.value = knClamp((span - 6) / 13, 0, 1), knCalm.value = knStep(70, 28, px), knPix.value = 152 / px, knBolden.value = 16 * knGrown(span), knPauseEnd(), knWeigh(view.quality), knFrameNo++;
+    // How often a man gets a new pose follows the real dots of the screen (which shape he wears does not) and the crowd. Blows and shots
+    // come first: a skirmish moves in every picture at every usual zoom, and in a great battle the walkers are the ones who save time.
+    knMen += (knPosed - knMen) * 0.1, knPosed = 0;
+    const crowd = knClamp((knMen - 220) / 180, 0, 1);
+    knSharp = px > knMix(44, 90, crowd), knCoarse = px < knMix(38, 50, crowd), knSeldom = px < 27;
     [knClock, knClockNext] = [knClockNext, knClock], knClockNext.clear();
     knWind.x = 0.8 + 0.25 * Math.sin(time * 0.37), knWind.z = 0.35 + 0.35 * Math.sin(time * 0.23 + 1);
     a && knAhead(high);
@@ -503,11 +520,12 @@
   // Before the pose: what the soldier knows about himself this frame
   function knHeed(actor, g) {
     const d = l0.get(actor);
-    d?.kn && (d.band = g.band ? g.team * 100000 + (+g.band || 0) : 0, d.carry = g.action === "carry", d.cosA = Math.cos(actor.rotation.y), d.sinA = Math.sin(actor.rotation.y), d.spec || knShove(d, actor));
+    d?.kn && (d.band = g.band ? g.team * 100000 + (+g.band || 0) : 0, d.carry = g.action === "carry", d.cosA = Math.cos(actor.rotation.y), d.sinA = Math.sin(actor.rotation.y), d.spec || knShove(d, actor), knFeels(d, g, actor), cxHeed(d, g, actor));
   }
   function knShow(view, g, actor) {
     const d = l0.get(actor), chosen = view.trMarks.chosen(g) ? 1 : 0;
     if (d?.engine) { const aim = d.bridge && g.action === "attack" ? view.game.get(g.swing?.to || g.focus || g.target) : null; d.assault = !!aim && aim.type !== "unit", engDress(d, knPxNow), knLoad += d.tris || 0; }
+    d?.cx && !d.cx[cxRest] && cxSoil(view, actor, d);
     view.actors && (d?.kn ? knDraw(view.actors, actor, 1 + g.team, chosen) : (view.actors.state = chosen, view.actors.draw(actor, 1 + g.team), view.actors.state = 0));
   }
   // The men behind an engine hold its push bar. at: the point on the bar in the world, or null when there is no room for him.

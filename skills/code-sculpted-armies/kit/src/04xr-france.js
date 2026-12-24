@@ -195,10 +195,10 @@
         const S = knJoint[k > 0 ? 5 : 8], bone = k > 0 ? 5 : 8;
         p.at(S[0] - k * 0.8, S[1] + 1.4, S[2], 0, 0, k * 0.14, () => {
           const f = (a, t, o, out = 0) => { const sn = Math.sin(a), cs = Math.cos(a), side = Math.max(0, sn), R = (sn < 0 ? 8.2 : 8.2 + 2.0 * side) + 3.6 * Math.abs(cs) ** 1.6 + (cs < 0 ? 0.8 * -cs : 0), r = R * s * Math.pow(Math.cos(t * PI / 2), 0.62) + 0.9 * (1 - t) ** 8 + out; o.x = k * (1.0 + sn * r), o.y = s * (5.0 * Math.pow(Math.sin(t * PI / 2), 0.8) - 0.6 - (9.0 * side ** 1.3 + 3.4 * Math.abs(cs) ** 2) * Math.pow(1 - t, 1.5)) + out * t, o.z = cs * r; };
-          p.on(2, bone, 0.42), p.use("steel", hex), p.grid(p.seg(18, 8), p.far ? 3 : 7, (u, t, o) => f(k * (-PI + u * knTau), t, o), { thick: 0.8 });
+          p.on(knPlateBone(k, 0.42)), p.use("steel", hex), p.grid(p.seg(18, 8), p.far ? 3 : 7, (u, t, o) => f(k * (-PI + u * knTau), t, o), { thick: 0.8 });
           const m = p.far ? 9 : 20; p.use(trim ? "brass" : "steel", trim || P.edge), p.tube(Array.from({ length: m + 1 }, (_, i) => { const o = {}; f(-PI + i / m * knTau, 0, o, 0.1); return [o.x, o.y, o.z]; }), [[0.75, 0.75]], { seg: 5, cap: "" });
           if (wall) p.use("steel", hex), p.grid(p.far ? 4 : 9, p.far ? 1 : 3, (u, t, o) => { const a = (u - 0.5) * 2.1, h = wall * (k > 0 ? 1 : 0.62) * (1 - 0.55 * Math.abs(u - 0.5) ** 1.5 * 2.8); o.x = -k * (3.4 + 1.0 * t * t) + k * (1 - Math.cos(a)) * 6.5, o.y = 3.2 + h * t, o.z = Math.sin(a) * 9.6; }, { thick: 0.8 });
-          p.on(2, bone, 0.80); for (const i of [0, 1]) p.use("steel", hex), p.grid(p.seg(9, 6), 1, (u, t, o) => { const a = PI / 2 + (u - 0.5) * PI * 1.1, r = (10.0 - i * 1.0 + (1 - t) * 0.7) * s; o.x = k * (0.8 + Math.sin(a) * r * 0.94), o.y = (-7.0 - i * 3.8 - 4.8 * (1 - t) + 2.4 * Math.abs(u - 0.5) * 2) * s, o.z = Math.cos(a) * r; }, { thick: 0.7, flip: k < 0 });
+          p.on(knPlateBone(k, 0.80)); for (const i of [0, 1]) p.use("steel", hex), p.grid(p.seg(9, 6), 1, (u, t, o) => { const a = PI / 2 + (u - 0.5) * PI * 1.1, r = (10.0 - i * 1.0 + (1 - t) * 0.7) * s; o.x = k * (0.8 + Math.sin(a) * r * 0.94), o.y = (-7.0 - i * 3.8 - 4.8 * (1 - t) + 2.4 * Math.abs(u - 0.5) * 2) * s, o.z = Math.cos(a) * r; }, { thick: 0.7, flip: k < 0 });
         });
       },
       // The shoulder of France: many narrow plates close to the arm, each edged with gold, and a gilt roundel before the armpit
@@ -207,7 +207,7 @@
         p.at(S[0] - k * 0.6, S[1] + 0.8, S[2], 0, 0, k * 0.16, () => {
           // Each plate is a hoop from breast to back, lying over the next one below
           const hoop = (i, u, t, o, out = 0) => { const e = (i + t * -1.18 + 1) / L, b = -0.42 + 1.95 * e, a = (u - 0.5) * PI * knMix(0.92, 1.24, e), r = 9.6 - (k > 0 ? 1.5 : 1.0) * e + (t < 0.5 ? 0.35 : 0) + out, up = Math.cos(b), ou = Math.sin(b); o.x = k * (ou * r * Math.cos(a) * 0.98 + 0.6), o.y = (up * r * 0.72 * Math.cos(a) - (k > 0 ? 6.4 : 7.6) * Math.max(0, e - 0.62)) * s - 1.4 - 1.6 * (1 - Math.cos(a)), o.z = Math.sin(a) * r * 1.04; };
-          for (let i = 0; i < L; i++) p.on(2, bone, 0.30 + 0.58 * i / L), p.use("steel", hex), p.grid(p.seg(12, 6), p.far ? 1 : 2, (u, t, o) => hoop(i, u, t, o), { thick: 0.7, flip: k < 0 }), trim && (p.level || i === L - 1) && (p.use("brass", trim), p.grid(p.seg(12, 6), 1, (u, t, o) => hoop(i, u, t * 0.24, o, 0.45), { thick: 0.35, flip: k < 0 }));
+          for (let i = 0; i < L; i++) p.on(knPlateBone(k, 0.30 + 0.58 * i / L)), p.use("steel", hex), p.grid(p.seg(12, 6), p.far ? 1 : 2, (u, t, o) => hoop(i, u, t, o), { thick: 0.7, flip: k < 0 }), trim && (p.level || i === L - 1) && (p.use("brass", trim), p.grid(p.seg(12, 6), 1, (u, t, o) => hoop(i, u, t * 0.24, o, 0.45), { thick: 0.35, flip: k < 0 }));
         });
         disc && (p.on(2, bone, 0.25), p.at(k * 16.4, 137.4, 12.4, 0.10, k * 0.42, 0, () => { p.use("steel", hex), p.grid(p.far ? 7 : 14, p.far ? 1 : 2, (s2, t, o) => { const a = s2 * knTau, r = t * 5.2; o.x = Math.cos(a) * r, o.y = Math.sin(a) * r, o.z = 1.6 - t * t * 1.5; }, { thick: 0.6, flip: true }), p.use("brass", trim || P.brass), p.tube(Array.from({ length: p.far ? 8 : 15 }, (_, i) => { const a = i / (p.far ? 7 : 14) * knTau; return [Math.cos(a) * 5.2, Math.sin(a) * 5.2, 0.2]; }), 0.62, { seg: 5, cap: "" }), p.ball(0, 0, 1.7, 1.5, 1.5, 0.8, 7, 4); }));
       },

@@ -27,6 +27,12 @@
     return [flap, x > 0 ? knB.thighL : knB.thighR, side * 0.96 * knSmooth(92, 80, y)];
   };
   var knArmBone = (k) => { const a = k > 0 ? 5 : 8, S = knJoint[a], d = [0.242 * k, -0.970]; return (x, y) => { const s = ((x - S[0]) * d[0] + (y - S[1]) * d[1]) / 28.45; return s < 0.34 ? [2, a, knSmooth(-10.4, 9.6, (x * k - 17.4) * 0.75 - (y - 142.4) * 0.66)] : s < 1.4 ? [a, a + 1, knSmooth(0.80, 1.20, s)] : [a + 1, a + 2, knSmooth(1.76, 2.04, s)]; }; };
+  // Plate on the shoulder goes with the sleeve under it, so a lifted arm does not come through it: each corner takes the share of the
+  // cloth that lies `lay` cm deeper. stiff: how far it keeps to one share instead, as a plate that does not bend
+  var knPlateBone = (k, share = 0.4, stiff = 0.25, lay = 3.6) => {
+    const a = k > 0 ? 5 : 8, S = knJoint[a], f = knArmBone(k);
+    return (x, y) => { const dx = x - S[0], dy = y - S[1], q = Math.max(0, 1 - lay / Math.max(1, Math.hypot(dx, dy))), b = f(S[0] + dx * q, S[1] + dy * q); return b[0] === 2 ? [2, a, knMix(b[2], share, stiff)] : [2, a, knMix(1, share, stiff * 0.5)]; };
+  };
   var knLegBone = (k) => { const a = k > 0 ? 11 : 14; return (x, y) => y > 70 ? [0, a, knSmooth(101, 84, y)] : y > 30 ? [a, a + 1, knSmooth(58, 42, y)] : [a + 1, a + 2, knSmooth(14, 6, y)]; };
 
   // ----- The body under the clothes -----
@@ -67,18 +73,21 @@
   }
   // A sleeve, a trouser leg or a tube of plate from t0 to t1 (0 shoulder or hip, 1 elbow or knee, 2 wrist or ankle).
   // An arm that begins at 0 or above it gets the head of a sleeve. bag: how much wider the cloth is than the limb. flesh: how much of the limb it shows
-  function knLimb(p, k, leg, t0, t1, off, { seg = 9, step = 0.2, folds = 0, bag = 0, thick = 0, flat = 1, arc = null, seed = 0, shade = null, flesh = null } = {}) {
+  function knLimb(p, k, leg, t0, t1, off, { seg = 9, step = 0.2, folds = 0, bag = 0, thick = 0, flat = 1, arc = null, seed = 0, shade = null, flesh = null, hip = 0 } = {}) {
     // One that also ends above 0.35 is a cap: a wing, a lame or a short sleeve that lies on the shoulder, and nothing but the head of a sleeve
     const T = [], cap = !leg && t0 < 0 && t1 <= 0.35, head = !leg && t0 < 0.05 && t1 > 0.35;
     if (head) { for (const q of p.far ? [0, 0.42, 0.76] : [0, 0.18, 0.36, 0.52, 0.68, 0.84]) T.push(q - 1); t0 = 0.3; }
     if (cap) { const e = Math.min(0.999, Math.max(0.3, t1 / 0.3)); for (const q of p.far ? [0, 0.5, 1] : [0, 0.22, 0.44, 0.64, 0.82, 1]) T.push(q * e - 1); t1 > 0.31 && T.push(t1); }
+    // hip: rings this close where wide breeches bend over the seat, in the close cut
+    const from = hip && leg && !p.far && t1 > 0.5 ? 0.44 : t0; for (let i = 0, m = Math.round((from - t0) / hip) || 0; i < m; i++) T.push(t0 + (from - t0) * i / m);
     // Rings stand close together at the elbow and the knee, so a bent limb is round
-    const hinge = (p.far ? [0.84, 1, 1.16] : [0.80, 0.86, 0.92, 0.97, 1.03, 1.08, 1.14, 1.20]).filter((t) => t > t0 + 0.05 && t < t1 - 0.05), run = (a, b, first) => { const m = Math.max(1, Math.round((b - a) / (p.far ? step * 1.9 : step))); for (let i = first ? 0 : 1; i <= m; i++) T.push(a + (b - a) * i / m); };
-    if (cap); else if (hinge.length > 1) run(t0, hinge[0], 1), T.push(...hinge.slice(1)), run(hinge.at(-1), t1, 0);
-    else { const m = Math.max(2, Math.round((t1 - t0) / (p.far ? step * 1.9 : step))); for (let i = 0; i <= m; i++) T.push(t0 + (t1 - t0) * i / m); }
+    const hinge = (p.far ? [0.84, 1, 1.16] : [0.80, 0.86, 0.92, 0.97, 1.03, 1.08, 1.14, 1.20]).filter((t) => t > from + 0.05 && t < t1 - 0.05), run = (a, b, first) => { const m = Math.max(1, Math.round((b - a) / (p.far ? step * 1.9 : step))); for (let i = first ? 0 : 1; i <= m; i++) T.push(a + (b - a) * i / m); };
+    if (cap); else if (hinge.length > 1) run(from, hinge[0], 1), T.push(...hinge.slice(1)), run(hinge.at(-1), t1, 0);
+    else { const m = Math.max(2, Math.round((t1 - from) / (p.far ? step * 1.9 : step))); for (let i = 0; i <= m; i++) T.push(from + (t1 - from) * i / m); }
     const n = T.length - 1, R = leg ? knLegR : knArmR, o2 = typeof off === "function" ? off : () => off, A = arc || [-Math.PI, Math.PI], full = flesh ?? knClamp(1 - bag * 0.22, 0.25, 1);
     p.on(leg ? knLegBone(k) : knArmBone(k));
-    const draw = () => p.grid(p.seg(seg + (bag > 1.2 ? 3 : 0), 5), n, (s, q, o, i, j) => {
+    const cols = p.seg(seg + (bag > 1.2 ? 3 : 0), 5), W = cols + 1, far = new Float32Array(W * (n + 1));
+    const draw = () => p.grid(cols, n, (s, q, o, i, j) => {
       const h = leg ? -1 : T[j] < 0 ? T[j] + 1 : T[j] < 0.3 ? T[j] / 0.3 /* a ring this high lies on the head of the sleeve too */ : -1, t = h < 0 ? T[j] : h * 0.3, th = A[0] + (A[1] - A[0]) * s, e = knSmooth(0.2, 0, Math.abs(t - 1)), sn = Math.sin(th), cs = Math.cos(th), u = knClamp((t - t0) / (t1 - t0));
       // Loose cloth is widest above its lower end, where it hangs over the band that holds it
       let r = knAlong(R, t) + knBrawn(leg, k, t, th) * full + o2(t, th) + bag * (leg ? Math.pow(Math.sin(Math.PI * Math.pow(u, 1.35)), 0.8) * (1 + 0.16 * Math.sin(th * 4 + seed * 2.3 + u * 2)) : Math.sin(Math.PI * u) * (1 - 0.35 * Math.max(0, cs)));
@@ -94,10 +103,51 @@
         return;
       }
       const [x, y, z] = knLimbAt(k, leg, t), sx = sn * r;
+      far[j * W + i] = r;
       o.x = x + sx * (leg ? 1 : 0.970), o.y = y + (leg ? 0 : sx * 0.242 * k), o.z = z + cs * r * flat;
     }, { thick, flip: true });
     // Cloth on a limb has its folds from the light
-    return thick || arc || step < 0.1 || t1 - T[0] < 0.35 ? draw() : p.hang(leg ? 6 : 5, draw);
+    thick || arc || step < 0.1 || t1 - T[0] < 0.35 ? draw() : p.hang(leg ? 6 : 5, draw);
+    return p.frame || p.sheet.H < 2 || knTuck(p, k, leg, T, A, W, far, flat, thick), p;
+  }
+  // Draw one corner of a tube on a limb in, to r cm from its middle
+  function knDrawIn(p, q, i, j, r) {
+    const v = j * q.W + i, e = q.r[v] - r, th = q.th[i], at = [q.base + v]; if (e <= 0) return;
+    q.r[v] = r;
+    // Its lining and its edges go with it, in the order in which grid (04u) makes them
+    if (q.lined) { const n = q.W * q.H, b = q.base + 2 * n; at.push(q.base + n + v), j || at.push(b + 2 * i, b + 2 * i + 1), j === q.H - 1 && at.push(b + 2 * (q.W + i), b + 2 * (q.W + i) + 1), i || at.push(b + 4 * q.W + 2 * j, b + 4 * q.W + 2 * j + 1), i === q.W - 1 && at.push(b + 4 * q.W + 2 * (q.H + j), b + 4 * q.W + 2 * (q.H + j) + 1); }
+    for (const a of at) p.P[a * 3] -= Math.sin(th) * e * (q.leg ? 1 : 0.970), q.leg || (p.P[a * 3 + 1] -= Math.sin(th) * e * 0.242 * q.k), p.P[a * 3 + 2] -= Math.cos(th) * e * q.flat;
+  }
+  // A dome of plate over the elbow or the knee: the cloth under it is drawn in, plates are not, so its edge is whole and no cloth comes through it
+  function knDome(p, k, leg, x, y, z, a, b, c, nu, nv) {
+    p.ball(x, y, z, a, b, c, nu, nv);
+    for (const q of p.limbs || []) if (q.k === k && q.leg === leg && !q.stiff) for (let j = 0; j < q.H; j++) {
+      const [X, Y, Z] = knLimbAt(k, leg, q.T[j]), dx = (X - x) / a, dz = (Z - z) / c, m = 1 - ((Y - y) / b) ** 2; if (q.T[j] < 0.5 || m <= 0) continue;
+      for (let i = 0; i < q.W; i++) { const u = Math.sin(q.th[i]) / a, w = Math.cos(q.th[i]) / c, A = u * u + w * w, B = u * dx + w * dz, D = B * B - A * (dx * dx + dz * dz - m), r = D > 0 ? (Math.sqrt(D) - B) / A : 0; r > knAlong(leg ? knLegR : knArmR, 1) && q.r[j * q.W + i] < r + 3.4 && knDrawIn(p, q, i, j, r * 0.90 - 0.6); } // under its flat faces too
+    }
+  }
+  // Layers on one limb lie on each other. Two tubes with different corners come through each other in patches that flicker as he
+  // moves, so the one that lies below (hose in a boot, a sleeve in a bracer) is pressed under the other. Only corners move, none is added
+  function knTuck(p, k, leg, T0, A, W0, far, flat, thick) {
+    // The corners that this level kept: th round the limb, T along it, r from its middle
+    const { base, W, H, lined } = p.sheet, I = p.sheet.I || Array.from({ length: W }, (_, i) => i), J = p.sheet.J || Array.from({ length: H }, (_, j) => j), L = p.limbs ??= [], low = leg ? -1 : 0.3, tau = Math.PI * 2;
+    const N = { k, leg, flat, base, W, H, lined, way: Math.sign(A[1] - A[0]), wide: Math.abs(A[1] - A[0]) > 2.2, thick: lined ? thick : 0, stiff: thick > 0, th: I.map((i) => A[0] + (A[1] - A[0]) * i / (W0 - 1)), T: J.map((j) => T0[j]), r: J.flatMap((j) => I.map((i) => far[j * W0 + i])) };
+    // How far the sheet q stands from the middle of the limb at t and th, on its flat faces. 0: it is not there
+    const reach = (q, t, th) => {
+      const { T, W } = q, m = T.length - 1; if (t < T[0] || t > T[m]) return 0;
+      const s = (((th - q.th[0]) * q.way % tau) + tau) % tau; if (s > Math.abs(q.th[W - 1] - q.th[0]) + 1e-6) return 0;
+      let j = 0, c = 0; while (j < m - 1 && T[j + 1] < t) j++; if (T[j] < low) return 0;
+      while (c < W - 2 && Math.abs(q.th[c + 1] - q.th[0]) < s) c++;
+      const f = s - Math.abs(q.th[c] - q.th[0]), d = Math.abs(q.th[c + 1] - q.th[c]), chord = (j) => { const a = q.r[j * W + c], b = q.r[j * W + c + 1]; return a * b * Math.sin(d) / Math.max(1e-3, a * Math.sin(f) + b * Math.sin(d - f)); }, a = chord(j);
+      return Math.max(0, a + (chord(j + 1) - a) * knClamp((t - T[j]) / Math.max(1e-6, T[j + 1] - T[j])));
+    }, each = (q, over, fn) => { for (let j = 0; j < q.H; j++) if (q.T[j] >= low) for (let i = 0; i < q.W; i++) { const R = reach(over, q.T[j], q.th[i]); R && fn(i, j, R); } };
+    const press = (q, over) => each(q, over, (i, j, R) => knDrawIn(p, q, i, j, R - over.thick - 0.3));
+    for (const O of L) {
+      if (O.k !== k || O.leg !== leg || !O.wide && !N.wide) continue;
+      let under = 0, all = 0; N.wide ? each(O, N, (i, j, R) => { all++, O.r[j * O.W + i] < R && under++; }) : each(N, O, (i, j, R) => { all++, N.r[j * W + i] > R && under++; });
+      if (all) under * 5 >= all ? N.wide && press(O, N) : O.wide && press(N, O); // what he puts on later lies on top, unless it is clearly below
+    }
+    L.push(N);
   }
 
   // How cloth falls: gathered under the belt, deeper towards the hem, soft creases over the chest. Returns the push outward in cm.
@@ -310,7 +360,7 @@
         const v = q * 2 - 1, w = knMix(w0, w1, Math.sin(t * Math.PI / 2)), a = v * w, u = knMix(u0, u1, t) - (rows > 2 ? 0.16 : 0.10) * t * v * v, crest = keel * Math.exp(-((a / 0.20) ** 2)) * Math.sin(Math.PI * Math.min(1, t * 1.15) * 0.86);
         on(o, u, a, out + crest + more + 0.55 * knSmooth(0.80, 1, t) + 0.35 * knSmooth(0.16, 0, t) * (rows > 2 ? 1 : 0)), o.shade = 1 - 0.16 * knSmooth(0.8, 0.93, t) * (t < 0.99 ? 1 : 0);
       };
-      p.on(2, bone, share), p.use(mat, hex, dye), p.grid(cols, p.far ? Math.ceil(rows / 2) : rows, (q, t, o) => shape(q, t, o, 0), { thick: 0.6, flip: k < 0 });
+      p.on(knPlateBone(k, share)), p.use(mat, hex, dye), p.grid(cols, p.far ? Math.ceil(rows / 2) : rows, (q, t, o) => shape(q, t, o, 0), { thick: 0.6, flip: k < 0 });
       trim && u0 > 0 && !(p.far && rows < 3) && (p.use("brass", trim), p.grid(cols, 1, (q, t, o) => shape(q, knMix(rows > 2 ? 0.88 : 0.68, 1, t), o, 0.35), { thick: 0.35, flip: k < 0 }));
     };
     for (let i = lames - 1; i >= 0; i--) plate(0.86 + i * 0.30, 1.30 + i * 0.30, 1.72 - i * 0.08, 1.62 - i * 0.10, -0.45 - i * 0.35, 0.50 + 0.14 * i, p.far ? 1 : 2);
@@ -324,7 +374,7 @@
     const under = (t) => (p.sleeves || []).reduce((m, f) => Math.max(m, f(t)), 0) + 0.95;
     upper && knLimb(p, k, false, 0.30, 0.84, (t) => Math.max(2.3, under(t)), { seg: 12, step: 0.18, thick: 0.6 }), lower && knLimb(p, k, false, 1.18, 1.94, (t) => Math.max(2.6 - 0.8 * knSmooth(1.35, 1.85, t), under(t)), { seg: 12, step: 0.19, thick: 0.6 });
     const [x, y, z] = knLimbAt(k, false, 1), b = k > 0 ? 5 : 8;
-    if (elbow) p.on(b, b + 1, 0.5), p.ball(x + k * 0.8, y, z - 1.8, 6.6, 6.6, 7.2, 9, 5), p.at(x + k * 5.4, y, z + 0.6, 0, k * Math.PI / 2, 0, () => p.grid(6, 2, (s, t, o) => { const a = s * 2 * Math.PI, r = t * 6.4; o.x = Math.cos(a) * r, o.y = Math.sin(a) * r * 1.1, o.z = 1.4 - t * t * 2.2; }, { thick: 0.6, flip: true })), trim && (p.use("brass", trim), p.ball(x + k * 7, y, z + 0.6, 0.9, 1.5, 1.5, 6, 4));
+    if (elbow) p.on(b, b + 1, 0.5), knDome(p, k, false, x + k * 0.8, y, z - 1.8, 6.6, 6.6, 7.2, 9, 5), p.at(x + k * 5.4, y, z + 0.6, 0, k * Math.PI / 2, 0, () => p.grid(6, 2, (s, t, o) => { const a = s * 2 * Math.PI, r = t * 6.4; o.x = Math.cos(a) * r, o.y = Math.sin(a) * r * 1.1, o.z = 1.4 - t * t * 2.2; }, { thick: 0.6, flip: true })), trim && (p.use("brass", trim), p.ball(x + k * 7, y, z + 0.6, 0.9, 1.5, 1.5, 6, 4));
     if (hand) p.use(mat, hex, dye), p.at(...knLimbAt(k, false, 2), 0, 0, k * 0.245, () => {
       p.on(knArmBone(k)), p.loft([[-1.6, 3.9, 4.4], [1.4, 4.1, 4.4], [5, 5.0, 5.2], [9.4, 6.5, 6.7]], { seg: 10, thick: 0.6 }), p.on(b + 2);
       // knuckle plate and three rows of finger plates, each over the next
@@ -336,7 +386,7 @@
     p.use(mat, hex, dye);
     thigh && knLimb(p, k, true, 0.34, 0.88, 2.1, { seg: 9, step: 0.18, arc: [-2.0, 2.0], thick: 0.7 }), shin && knLimb(p, k, true, 1.12, 1.95, (t, th) => 2.5 - 1.2 * knSmooth(1.28, 1.12, t) - 0.8 * knSmooth(1.4, 1.85, t) + 1.0 * knSmooth(1.86, 1.95, t) + 0.9 * knSmooth(1.12, 1.34, t) * Math.exp(-((th / 0.22) ** 2)), { seg: 12, step: 0.14, thick: 0.6 }), p.far || (p.use("leather", knPot.dark), [1.3, 1.7].forEach((t) => knLimb(p, k, true, t, t + 0.05, 3.1, { seg: 9, arc: [1.2, 5.08] })));
     const [x, y, z] = knLimbAt(k, true, 1), b = k > 0 ? 11 : 14;
-    if (knee) p.use(mat, hex, dye), p.on(b, b + 1, 0.5), p.ball(x, y - 0.2, z + 2.7, 7.6, 7.3, 7.3, 10, 6), p.at(x + k * 6.2, y - 0.6, z, 0, k * Math.PI / 2, 0, () => p.grid(6, 2, (s, t, o) => { const a = s * 2 * Math.PI, r = t * 5.2; o.x = Math.cos(a) * r, o.y = Math.sin(a) * r, o.z = 1.6 - t * t * 2.4; }, { thick: 0.6, flip: true })), trim && (p.use("brass", trim), knLimb(p, k, true, 0.80, 0.86, 2.6, { seg: 9, arc: [-2, 2] }));
+    if (knee) p.use(mat, hex, dye), p.on(b, b + 1, 0.5), knDome(p, k, true, x, y - 0.2, z + 2.7, 7.6, 7.3, 7.3, 10, 6), p.at(x + k * 6.2, y - 0.6, z, 0, k * Math.PI / 2, 0, () => p.grid(6, 2, (s, t, o) => { const a = s * 2 * Math.PI, r = t * 5.2; o.x = Math.cos(a) * r, o.y = Math.sin(a) * r, o.z = 1.6 - t * t * 2.4; }, { thick: 0.6, flip: true })), trim && (p.use("brass", trim), knLimb(p, k, true, 0.80, 0.86, 2.6, { seg: 9, arc: [-2, 2] }));
     if (foot) p.use(mat, hex, dye), p.on(b + 2), p.at(k * 10.2, 0, 0, 0, k * 0.1, 0, () => { for (let i = 0; i < (p.far ? 1 : 4); i++) p.grid(6, 1, (s, t, o) => { const a = (s - 0.5) * Math.PI, q = p.far ? t : (i + t * 1.12) / 4, z = -2 + 26 * q, h = knMix(11.4, 6.0, knSmooth(0, 0.75, q)) - (q > 0.85 ? (q - 0.85) * 14 : 0), w = 5.3 + Math.sin(q * Math.PI) * 0.9 - (q > 0.85 ? (q - 0.85) * 14 : 0); o.x = Math.sin(a) * w, o.y = 0.6 + Math.cos(a) * h, o.z = z; }, { flip: true, thick: 0.5 }); });
   }
   function knGorget(p, { hex = knPot.steel, mat = "steel", hi = 158, trim = null } = {}) {
@@ -364,11 +414,12 @@
   // What lies over both shoulders (a gugel, a pelt, a collar of mail) follows them out to the arms and rides up with them.
   // knShoulderAt: half the breadth of a clothed man at a height
   function knShoulderAt(y) { const T = [[126, 24.6], [133, 25.2], [138, 24.9], [142, 23.4], [145, 20.6], [147.5, 16.6], [150, 12.4], [153, 9], [158, 7.4]]; let i = 0; while (i < T.length - 2 && T[i + 1][0] < y) i++; const t = knClamp((y - T[i][0]) / (T[i + 1][0] - T[i][0])); return T[i][1] + (T[i + 1][1] - T[i][1]) * t; }
-  var knCowlBone = (x, y) => y > 148 ? [2, 3, knSmooth(149, 157, y)] : [2, x > 0 ? knB.armL : knB.armR, 0.45 * knSmooth(9, 25, Math.abs(x)) * knSmooth(150, 139, y)];
+  // A cape over the shoulders lies on the sleeve and goes with it, so a high elbow does not break through its back; its middle stays on the breast
+  var knCowlSide = [knPlateBone(1, 0.45, 0.2, 5), knPlateBone(-1, 0.45, 0.2, 5)], knCowlBone = (x, y) => { if (y > 148) return [2, 3, knSmooth(149, 157, y)]; const b = knCowlSide[x > 0 ? 0 : 1](x, y); return [2, b[1], b[2] * 0.80 * knSmooth(5, 21, Math.abs(x)) * knSmooth(152, 140, y)]; };
   // The gugel: a hood with a shoulder cape, worn up or thrown back
   function knMantle(p, mat, hex, dye, { low = 134, off = 3.4, dag = 0 } = {}) {
     const m = off - 3.4, u = 0.7 + 0.8 * Math.max(0, (p.sleeves || []).reduce((v, f) => Math.max(v, f(0.12)), 0) - 1) /* a sleeve of mail or a padded one under it */, row = (y, f, b, z, e = 0) => [y, knShoulderAt(y) + 2.3 + m * 0.5 + e + u, f + m * 0.6 + u * 0.7, b + m * 0.6 + u * 0.7, z];
-    p.use(mat, hex, dye), p.on(knCowlBone), p.hang(2, () => p.loft([row(low, 15.8, 15.2, -0.9, 0.9), row(low + (143 - low) * 0.42, 16.5, 15.9, -0.9), row(143, 15.6, 15.8, -1.0), row(147, 13.8, 14.6, -1.1), [150.3, 13.0, 11.0, 12.6, -1.2], [153.2, 9.4, 8.8, 9.8, -0.8], [156, 8.2, 8.4, 8.8, -0.5], [156.4, 7.4, 7.6, 8.0, -0.5], [154.6, 5.9, 5.8, 6.3, -0.2]], { seg: 22, smooth: 2, square: 2.3, fold: (th, t) => (Math.sin(th * 8 + 1) * 0.55 + Math.sin(th * 13 + 2) * 0.35) * (1 - t) ** 1.5 + (dag && t < 0.05 ? Math.sin(th * 16) * dag : 0) }));
+    p.use(mat, hex, dye), p.on(knCowlBone), p.hang(2, () => p.loft([row(low, 15.8, 15.2, -0.9, 0.9), row(low + (143 - low) * 0.42, 16.5, 15.9, -0.9), row(143, 15.6, 15.8, -1.0), row(147, 13.8, 14.6, -1.1), [150.3, 13.0 + m * 0.9, 11.0 + m * 0.9, 12.6 + m * 0.9, -1.2], [153.2, 9.4 + m * 0.6, 8.8 + m * 0.6, 9.8 + m * 0.6, -0.8], [156, 8.2, 8.4, 8.8, -0.5], [156.4, 7.4, 7.6, 8.0, -0.5], [154.6, 5.9, 5.8, 6.3, -0.2]], { seg: 22, smooth: 2, square: 2.3, fold: (th, t) => (Math.sin(th * 8 + 1) * 0.55 + Math.sin(th * 13 + 2) * 0.35) * (1 - t) ** 1.5 + (dag && t < 0.05 ? Math.sin(th * 16) * dag : 0) }));
   }
 
   // ----- Things on the back -----

@@ -69,7 +69,7 @@
     M.pole.brace = K(M.pole.ready, { h: [0, -21, 1], hr: [0.03, -0.46, 0], g: [-22, 95, -12], d: [0.11, 0.40, 0.91], ld: 50, s: [0.16, -0.30, 0], hd: [0.05, -0.10, 0] });
     // The pike lies level at the ribs, the right hand far behind on it
     make("pike", [{ g: [-23, 108, 19], d: [0.02, 1, 0.0], lh: 0, sl: -18, ...empty }, { g: [-26, 110, 17], d: [-0.01, 1, -0.02], lh: 0, sl: -16, ...empty }],
-      { ...war, ...edge, h: [0, -9, -3], g: [-23, 116, -17], d: [0.11, 0.06, 0.99], lh: 1, ld: 52 }, { g: [-20, 110, 20], d: [-0.02, 0.995, -0.10], lh: 0, sl: -18, ...empty },
+      { ...war, ...edge, h: [0, -9, -3], g: [-23, 115, -10.5], d: [0.11, 0.06, 0.99], lh: 1, ld: 49 }, { g: [-20, 110, 20], d: [-0.02, 0.995, -0.10], lh: 0, sl: -18, ...empty },
       (r) => [cut(r, { ...drawn, g: [-24, 118, -25], d: [0.11, 0.04, 0.99], ld: 54, er: 0.15 }, { ...drive, g: [-19, 122, 19], d: [0.09, 0.0, 1], ld: 37 }, { ...drive, h: [1, -13, 11], g: [-20, 120, 7], d: [0.10, 0.02, 0.99], ld: 43 }, [0.22, 0.45, 0.60])]);
     M.pike.brace = K(M.pike.ready, { h: [0, -23, 1], hr: [0.03, -0.46, 0], g: [-22, 100, -13], d: [0.11, 0.42, 0.90], ld: 50, s: [0.17, -0.30, 0], hd: [0.05, -0.10, 0] });
     make("spear", [{ g: [-28, 101, 15], d: [0.01, 1, 0.01], ...low }, { g: [-27, 102, 17], d: [-0.03, 1, 0.03], ...low, s: [0.05, -0.05, 0] }],
@@ -96,39 +96,39 @@
     const up = Math.PI, shoulder = { ...archer, hr: [0.02, -0.62, 0], s: [0.05, -0.44, 0], fl: [9, 8.5, 21, 0, -0.10], fr: [-9, 8.5, -20, 0, -1.15] };
     make("xbow", [{ g: [-21, 106, 27], d: [0.62, 0.40, 0.68], rl: up, sl: -13, lh: 1, ld: 24, dr: 1 }, { g: [-18, 110, 27], d: [0.45, 0.72, 0.53], rl: up, sl: -13, lh: 1, ld: 22, dr: 1 }],
       { ...shoulder, g: [-19, 130, 28], d: [0.12, -0.16, 0.98], rl: up, sl: -13, lh: 1, ld: 26, dr: 1 }, { g: [-19, 111, 28], d: [0.42, 0.76, 0.50], rl: up, sl: -13, lh: 1, ld: 19, dr: 1 }, () => []);
-    M.xbow.aim = K(M.xbow.ready, { g: [-14, 147, 32], d: [0.03, 0.05, 1], hd: [0.05, -0.04, -0.16], er: 0.35, h: [0, -4, 0] });
-    M.xbow.kick = K(M.xbow.aim, { g: [-15, 150, 25], d: [0.03, 0.13, 0.99], s: [-0.04, -0.48, 0], dr: 0 });
+    M.xbow.aim = K(M.xbow.ready, { g: [-10, 148, 35.5], d: [0.06, 0.05, 1], hd: [0.05, -0.04, -0.16], er: 0.22, h: [0, -4, 0] });
+    M.xbow.kick = K(M.xbow.aim, { g: [-11, 150, 25], d: [0.03, 0.13, 0.99], s: [-0.04, -0.48, 0], dr: 0 });
     M.xbow.down = K(knRest, { h: [0, -19, -9], hr: [0.22, 0, 0], s: [0.55, 0, 0], hd: [0.42, 0, 0], g: [-2, 88, 15], d: [0.05, -0.97, 0.22], ws: 1, rl: up, sl: -13, lh: 1, ld: 23, dr: 0, fl: [8, 8.5, 18, 0, 0.1], fr: [-13, 8.5, -8, 0, -0.4] });
     M.xbow.pull = K(M.xbow.down, { h: [0, -7, -6], hr: [0.10, 0, 0], s: [0.32, 0, 0], hd: [0.28, 0, 0], g: [-2, 85, 17], sl: -26, dr: 1 });
     make("gun", [{ g: [-17, 106, 25], d: [0.48, 0.77, 0.42], rl: up, sl: -13, lh: 1, ld: 26 }, { g: [-27, 106, 16], d: [0.0, 0.93, -0.36], rl: up, sl: -13, lh: 0, ...empty }],
       { ...shoulder, g: [-19, 128, 25], d: [0.12, 0.06, 0.99], rl: up, sl: -13, lh: 1, ld: 32 }, { g: [-16, 130, 27], d: [-0.08, 0.76, -0.65], rl: up, sl: -13, lh: 0, ...empty }, () => []);
-    M.gun.aim = K(M.gun.ready, { g: [-14, 146, 30], d: [0.03, 0.03, 1], hd: [0.05, -0.04, -0.16], er: 0.35, h: [0, -4, 0] });
-    M.gun.kick = K(M.gun.aim, { g: [-15, 150, 22], d: [0.03, 0.17, 0.98], s: [-0.10, -0.52, 0] });
+    M.gun.aim = K(M.gun.ready, { g: [-10, 147, 34.5], d: [0.06, 0.03, 1], hd: [0.05, -0.04, -0.16], er: 0.35, h: [0, -4, 0] });
+    M.gun.kick = K(M.gun.aim, { g: [-9, 150, 22], d: [0.07, 0.17, 0.98], s: [-0.10, -0.52, 0] });
     M.gun.down = K(knRest, { h: [0, -4, -2], s: [0.16, 0.1, 0], hd: [0.30, 0, 0], g: [-3, 80, 34], d: [0.05, 0.99, 0.08], rl: up, lh: 1, ld: 46, sl: 16 });
     M.gun.pull = K(M.gun.down, { ld: 32, s: [0.22, 0.1, 0] });
     make("sling", [{ g: [-29, 92, 10], d: [0, 1, 0.1], ...low }], { ...war, g: [-26, 146, 8], d: [0, 1, 0.1], ...guard }, { g: [-29, 100, 14], d: [0, 1, 0.1], ...side }, () => []);
-    make("falcon", [{ g: [-29, 90, 10], d: [0, 0, 1], o: [18, 118, 33], n: [-0.2, 0, 1] }], { h: [0, -3, 0], g: [-29, 94, 13], d: [0, 0, 1], o: [15, 126, 39], n: [-0.1, 0, 1], hr: [0.02, -0.12, 0], fl: [11, 8.5, 12, 0, 0.1], fr: [-11, 8.5, -12, 0, -0.5] }, { g: [-29, 100, 14], d: [0, 0, 1], o: [19, 118, 31], n: [-0.2, 0, 1] },
+    make("falcon", [{ g: [-29, 90, 10], d: [0, 0, 1], o: [18, 118, 33], n: [-0.2, 0, 1] }], { h: [0, -3, 0], g: [-14, 109, 24], d: [0.7, 0.1, 0.7], o: [15, 126, 39], n: [-0.1, 0, 1], hr: [0.02, -0.12, 0], fl: [11, 8.5, 12, 0, 0.1], fr: [-11, 8.5, -12, 0, -0.5] }, { g: [-29, 100, 14], d: [0, 0, 1], o: [19, 118, 31], n: [-0.2, 0, 1] },
       (r) => [cut(r, { o: [15, 108, 28], s: [0.10, -0.2, 0], h: [0, -7, -4] }, { o: [10, 148, 50], s: [-0.06, 0.15, 0], h: [0, -3, 4] }, { o: [12, 142, 47], s: [0, 0.1, 0] })]);
     // the owner: elbow up, forearm at a right angle to the upper arm. The upper arm lies back from the shoulder at its own height, the forearm
     // stands on it, the hand is by the ear and the shaft level. Then the foot, the hips and the breast go, the elbow after them, the hand last.
     make("throw", [{ g: [-29, 90, 9], d: [0.02, 0.07, 1], sl: 12, ...low }], { ...war, hr: [0.02, -0.46, 0], s: [0.02, -0.34, -0.03], fr: [-12, 8.5, -21, 0, -1.0], g: [-32, 175, -27], d: [0.08, 0.05, 1], sl: 12, rl: up, er: 0.5, ...guard }, { g: [-29, 92, 9], d: [0.02, 0.09, 0.99], sl: 12, ...side },
       (r) => [cut(r, { ...back, h: [-3, -10, -14], hr: [-0.04, -0.62, 0], s: [-0.14, -0.50, -0.06], g: [-37, 174, -27], d: [0.09, 0.07, 0.99], rl: up, er: 0.55, o: [6, 136, 40] }, { ...lunge, h: [2, -13, 15], s: [0.26, 0.46, 0.04], g: [-28, 171, 50], d: [0.03, -0.02, 1], rl: up, er: 0.55, o: [28, 131, 14], n: [0.85, 0, 0.5] }, { ...lunge, h: [2, -17, 15], s: [0.44, 0.64, 0], g: [6, 110, 48], d: [0.4, -0.4, 0.82], rl: up, o: [29, 131, 11], n: [0.9, 0, 0.4] }, [0.24, 0.43, 0.62])]);
     make("banner", [{ g: [-26, 104, 19], d: [0.0, 1, 0.02], ...empty, n: [0.1, -0.35, 0.93] }, { g: [-1, 104, 30], d: [0.03, 0.99, 0.05], lh: 1, ld: 28 }], { ...war, h: [0, -4, 0], g: [-10, 107, 28], d: [0.05, 0.99, 0.08], lh: 1, ld: 30 }, { g: [-26, 108, 22], d: [0.02, 0.99, 0.12], lh: 0, ...empty },
-      (r) => [cut(r, { ...back, g: [-16, 110, 22], d: [0.04, 0.98, -0.10], lh: 1, ld: 30 }, { ...lunge, hr: [0.10, -0.24, 0], s: [0.22, -0.12, 0], g: [-15, 114, 32], d: [0.30, 0.86, 0.40], lh: 1, ld: 30 }, { ...lunge, hr: [0.10, -0.24, 0], s: [0.22, -0.12, 0], g: [-15, 112, 32], d: [0.30, 0.87, 0.38], lh: 1, ld: 30 })]);
+      (r) => [cut(r, { ...back, g: [-16, 110, 24], d: [0.24, 0.95, 0.20], lh: 1, ld: 30 }, { ...lunge, hr: [0.10, -0.24, 0], s: [0.22, -0.12, 0], g: [-15, 114, 32], d: [0.30, 0.86, 0.40], lh: 1, ld: 30 }, { ...lunge, hr: [0.10, -0.24, 0], s: [0.22, -0.12, 0], g: [-15, 112, 32], d: [0.30, 0.87, 0.38], lh: 1, ld: 30 })]);
     make("staff", [{ g: [-28, 108, 17], d: [0.01, 1, 0.01], ...empty }, { g: [-27, 110, 18], d: [-0.02, 1, 0.03], ...empty, s: [0.05, 0.06, 0] }], { h: [0, -3, 0], ws: 1, g: [-14, 110, 29], d: [0.20, 0.91, 0.36], er: 0.3, lh: 1, ld: 30, o: [20, 124, 36], n: [0, -0.5, 0.8], hr: [0, -0.25, 0], s: [0.06, -0.15, 0], fl: [11, 8.5, 12, 0, 0.1], fr: [-11, 8.5, -12, 0, -0.5] }, { g: [-27, 110, 21], d: [0.0, 0.99, 0.12], ...empty },
       (r) => [cut(r, { ...back, hr: [-0.02, -0.40, 0], s: [-0.06, -0.24, 0], g: [-16, 116, 22], d: [0.04, 0.95, -0.30], lh: 1, ld: 30 }, { ...lunge, hr: [0.10, -0.34, 0], s: [0.22, -0.16, 0], g: [-22, 116, 20], d: [0.16, 0.22, 0.96], lh: 1, ld: 34 }, { ...lunge, hr: [0.10, -0.34, 0], s: [0.32, -0.12, 0], g: [-22, 112, 18], d: [0.16, 0.06, 0.99], lh: 1, ld: 34 })]);
-    M.staff.heal = K(M.staff.ready, { lh: 0, ws: 0, s: [-0.05, 0, 0], hd: [-0.12, 0, 0], g: [-28, 128, 22], d: [0.02, 1, 0.03], o: [22, 154, 38], n: [0, -0.2, 0.98] });
+    M.staff.heal = K(M.staff.ready, { lh: 0, ws: 0, s: [-0.05, 0, 0], hd: [-0.12, 0, 0], g: [-29, 99, 24], d: [0.02, 1, 0.03], o: [22, 154, 38], n: [0, -0.2, 0.98] });
     make("tool", [{ g: [-26, 112, 18], d: [-0.16, 0.80, -0.58], ...empty }, { g: [-29, 90, 11], d: [-0.08, -0.60, 0.80], ...empty }], { ...war, h: [0, -4, 0], g: [-17, 122, 27], d: [-0.30, 0.93, 0.05], lh: 1, ld: -22 }, { g: [-26, 112, 18], d: [-0.16, 0.80, -0.58], ...empty },
       (r) => [cut(r, { ...back, g: [-20, 162, 4], d: [-0.08, 0.36, -0.93], lh: 1, ld: -20 }, { ...lunge, hr: [0.10, -0.12, 0], s: [0.34, -0.16, 0], g: [0, 126, 47], d: [-0.04, 0.10, 0.99], lh: 1, ld: -20 }, { ...lunge, hr: [0.10, -0.12, 0], s: [0.44, -0.12, 0], g: [4, 100, 45], d: [-0.02, -0.5, 0.87], lh: 1, ld: -20 })]);
     // The crew of an engine: arms straight against the bar, weight in the legs
     const shove = { h: [0, -10, -5], hr: [0.12, 0, 0], s: [0.32, 0, 0], hd: [0.02, 0, 0], lh: 1, ld: 26, fl: [9, 8.5, 12, 0, 0.1], fr: [-10, 8.5, -24, 0.42, -0.2] };
     make("push", [{ ...shove, h: [0, -4, -2], hr: [0.04, 0, 0], s: [0.20, 0, 0] }], shove, shove, (r) => [cut(r, { h: [0, -6, -10], s: [0.14, 0, 0] }, { h: [0, -14, 2], s: [0.44, 0, 0], hd: [0.1, 0, 0] }, { h: [0, -10, -2], s: [0.36, 0, 0] })]);
-    M.tool.lift = K(M.tool.ready, { h: [-1, -4, -7], s: [-0.10, -0.28, 0], hd: [0.2, 0.08, 0], hr: [0.03, -0.40, 0], g: [-19, 162, 5], d: [-0.08, 0.40, -0.91], lh: 1, ld: -20, er: 0.2 });
+    M.tool.lift = K(M.tool.ready, { h: [-1, -4, -7], s: [-0.10, -0.28, 0], hd: [0.2, 0.08, 0], hr: [0.03, -0.40, 0], g: [-16, 162, 9], d: [-0.44, 0.44, -0.78], lh: 1, ld: -20, er: 0.2 });
     M.tool.hit = K(M.tool.ready, { h: [0, -19, 3], hr: [0.14, -0.20, 0], s: [0.52, -0.10, 0], hd: [0.32, 0, 0], g: [-1, 98, 48], d: [0.05, -0.30, 0.95], lh: 1, ld: -20 });
     // Riders
     const seat = { h: [0, 0, 0], hr: [0, 0, 0], s: [0.02, 0, 0], hd: [-0.06, 0, 0] }, rideShield = { o: [24, 128, 24], n: [0.72, 0.04, 0.70] };
     for (const [name, m] of Object.entries({ ...M })) {
-      const f = (P, more) => { const q = K(P, more); q[0] = q[1] = q[2] = 0, q[3] *= 0.3, q[4] *= 0.35, q[5] = 0; return q; };
+      const f = (P, more) => { const q = K(P, more); q[0] = q[1] = q[2] = 0, q[3] *= 0.3; const y = q[4], a = name === "bow" ? 0.26 : 0.35; q[4] = y * a, q[7] += y * (0.35 - a), q[5] = 0; return q; }; // (an archer turns in the waist: his thighs lie on the horse)
       M["r-" + name] = { stand: m.stand.map((P) => f(P, seat)), ready: f(m.ready, {}), march: f(m.march, seat), moves: m.moves.map((k) => k.map(([t, P]) => [t, P && f(P, {})])), ...Object.fromEntries(["aim", "loose", "reach", "reachLow", "mid", "midLow", "nock", "kick", "down", "pull", "brace", "heal"].filter((k) => m[k]).map((k) => [k, f(m[k], {})])) };
     }
     const R = M["r-one"], ride = (set, k = rideShield) => K(knRest, { ...seat, ...k, ...set });
@@ -141,8 +141,8 @@
     // An arrow is laid on over the neck of the horse, not through it. The upper limb leans a little to his right: it never goes out to the left
     for (const k of ["ready", "nock", "reach", "reachLow", "mid", "midLow"]) { const P = M["r-bow"][k]; M["r-bow"][k] = K(P, { o: [P[29] + 2, P[30] + 8, P[31] - 3], n: [-0.12, -0.08, 0.99], ol: -0.3 }); }
     M["r-lance"] = { stand: [ride({ g: [-34, 112, 14], d: [-0.05, 0.99, 0.08] }), ride({ g: [-33, 115, 15], d: [-0.08, 0.99, -0.02] })], march: ride({ g: [-33, 113, 14], d: [-0.07, 0.985, -0.12] }), ready: ride({ g: [-31, 119, 9], d: [0.08, 0.34, 0.94], s: [0.14, -0.1, 0] }) };
-    M["r-lance"].charge = ride({ g: [-29, 122, 8], d: [0.14, 0.0, 0.99], s: [0.32, -0.12, 0], hd: [-0.06, 0.05, 0], o: [17, 130, 32], n: [0.5, 0.05, 0.86], ws: 1 });
-    const L = M["r-lance"]; L.moves = [cut(L.charge, { g: [-31, 124, -6], s: [0.12, -0.32, 0] }, { g: [-24, 126, 26], d: [0.08, -0.05, 1], s: [0.40, 0.12, 0] }, { g: [-26, 123, 16], d: [0.10, -0.06, 0.99], s: [0.36, 0.05, 0] })];
+    M["r-lance"].charge = ride({ g: [-31, 118, 8], d: [0.14, 0.0, 0.99], s: [0.32, -0.12, 0], hd: [-0.06, 0.05, 0], o: [17, 130, 32], n: [0.5, 0.05, 0.86], ws: 1 });
+    const L = M["r-lance"]; L.moves = [cut(L.charge, { g: [-35, 118, -16], d: [0.13, 0.02, 0.99], s: [0.02, -0.52, 0], er: 0.35 }, { g: [-24, 121, 41], d: [0.07, -0.07, 1], s: [0.42, 0.26, 0] }, { g: [-28, 118, 20], d: [0.10, -0.06, 0.99], s: [0.36, 0.06, 0] }) /* (from the saddle: drawn back with the shoulder, driven through with the trunk) */];
     M["r-spear"] = { ...L, stand: [ride({ g: [-34, 114, 14], d: [-0.04, 1, 0.02] })] }, M["r-pole"] = { ...L, stand: [ride({ g: [-34, 114, 14], d: [-0.04, 1, 0.02] })] };
     M.lance = M["r-lance"];
     for (const n of ["bow", "xbow", "gun"]) for (const k of ["stand", "march"]) { const q = M["r-" + n]; k === "stand" ? q.stand = q.stand.map((P) => K(P, { hr: [0, 0, 0] })) : 0; }
@@ -178,11 +178,11 @@
   }
   var knT = new Float32Array(9);
   function knPutFrame(B, i, X, Y, Z, p, J, F, f) { // new axes X Y Z against the bind axes F
-    const R = knT;
-    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) R[c * 3 + r] = X[r] * F[f + c] + Y[r] * F[f + 3 + c] + Z[r] * F[f + 6 + c];
+    const R = knT, x0 = X[0], x1 = X[1], x2 = X[2], y0 = Y[0], y1 = Y[1], y2 = Y[2], z0 = Z[0], z1 = Z[1], z2 = Z[2];
+    for (let c = 0; c < 9; c += 3, f++) { const a = F[f], b = F[f + 3], e = F[f + 6]; R[c] = x0 * a + y0 * b + z0 * e, R[c + 1] = x1 * a + y1 * b + z1 * e, R[c + 2] = x2 * a + y2 * b + z2 * e; }
     knPut(B, i, R, p, J);
   }
-  var knUnit = (v) => { const l = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) || 1; v[0] /= l, v[1] /= l, v[2] /= l; return v; }, knCross = (o, a, b) => { const x = a[1] * b[2] - a[2] * b[1], y = a[2] * b[0] - a[0] * b[2], z = a[0] * b[1] - a[1] * b[0]; o[0] = x, o[1] = y, o[2] = z; return o; }, knDot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  var knUnit = (v) => { const x = v[0], y = v[1], z = v[2], q = x * x + y * y + z * z, l = q > 0 ? 1 / Math.sqrt(q) : 1; v[0] = x * l, v[1] = y * l, v[2] = z * l; return v; }, knCross = (o, a, b) => { const x = a[1] * b[2] - a[2] * b[1], y = a[2] * b[0] - a[0] * b[2], z = a[0] * b[1] - a[1] * b[0]; o[0] = x, o[1] = y, o[2] = z; return o; }, knDot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   // Two bones from S to T. pole: where the joint points. sign +1 knee, -1 elbow or hock. T is pulled in when out of reach.
   var knKx_ = new Float32Array(3), knKy_ = new Float32Array(3), knKz_ = new Float32Array(3), knKe_ = new Float32Array(3), knKd_ = new Float32Array(3);
   // While a man falls no joint goes into the earth: knees and elbows turn aside. knFloor: height of the ground, null: none.
@@ -233,7 +233,7 @@
   // elbow. edge: where the knuckles would like to look. flat: what the forearm should lie across (D for a bar, the face of a
   // shield for a strap), pull how strongly. turned: thumb towards the butt. The grip G gives way when it is out of reach.
   // Leaves the elbow in knHe_, the wrist in knHt_ and the hand's own up in knHy_.
-  var knMemo = null, knSwing = 0; // how far an elbow may swing round between two pictures, 0: as far as it likes
+  var knMemo = null, knSwing = 0, knSwingC = 1, knSwingS = 0, knSwingE = 1; // how far an elbow may swing round between two pictures, 0: as far as it likes (C, S: its cosine and sine), and the share of its way it goes in one
   function knArm(B, k, S, G, D, up, R, { edge = null, flat = D, pull = 0.6, turned = 0, strap = 0, at = null, was = null, ww = 0 } = {}) {
     const i = k > 0 ? 5 : 8, T = knHt_, Y = knHy_, E = knHe_, d = knHd_, p = knHp_, l1 = knArm1, l2 = knArm2, F = knManBind, W = knElbowMap;
     let px = 0, pz = 0, q, l, y0 = 9, y1 = 0, y2 = 0;
@@ -300,8 +300,9 @@
       const m = o + 6, x = M[m], y = M[m + 1], z = M[m + 2], w = knKe_;
       if (knSwing > 0 && x * x + y * y + z * z > 0.5) {
         w[0] = R[0] * x + R[3] * y + R[6] * z, w[1] = R[1] * x + R[4] * y + R[7] * z, w[2] = R[2] * x + R[5] * y + R[8] * z, q = knDot(w, d), w[0] -= d[0] * q, w[1] -= d[1] * q, w[2] -= d[2] * q, knUnit(w);
-        if (knDot(w, p) < Math.cos(knSwing)) {
-          const u = knCross(knKy_, d, w), c = Math.cos(knSwing), s = knDot(u, p) < 0 ? -Math.sin(knSwing) : Math.sin(knSwing);
+        if (knSwingE < 1 && knDot(w, p) > -0.7) { const e = knSwingE; p[0] = w[0] + (p[0] - w[0]) * e, p[1] = w[1] + (p[1] - w[1]) * e, p[2] = w[2] + (p[2] - w[2]) * e, knUnit(p); }
+        if (knDot(w, p) < knSwingC) {
+          const u = knCross(knKy_, d, w), c = knSwingC, s = knDot(u, p) < 0 ? -knSwingS : knSwingS;
           p[0] = w[0] * c + u[0] * s, p[1] = w[1] * c + u[1] * s, p[2] = w[2] * c + u[2] * s;
         }
       }
@@ -318,7 +319,7 @@
     q = knDot(X, u) / Math.max(0.08, 1 + bx * u[0] + by * u[1] + bz * u[2]), X[0] -= (bx + u[0]) * q, X[1] -= (by + u[1]) * q, X[2] -= (bz + u[2]) * q;
     q = knDot(X, H) < -0.6 ? 0.25 : 0.8, X[0] = X[0] * q + H[0], X[1] = X[1] * q + H[1], X[2] = X[2] * q + H[2], q = knDot(X, u), X[0] -= u[0] * q, X[1] -= u[1] * q, X[2] -= u[2] * q, knUnit(X), knCross(w, X, u), knPutFrame(B, i, X, u, w, S, knJoint[i], F, f);
     // the hand
-    if (strap) Z.set(D); else turned ? (Z[0] = -D[0], Z[1] = -D[1], Z[2] = -D[2]) : Z.set(D);
+    q = turned && !strap ? -1 : 1, Z[0] = D[0] * q, Z[1] = D[1] * q, Z[2] = D[2] * q;
     q = knDot(Z, Y), Z[0] -= Y[0] * q, Z[1] -= Y[1] * q, Z[2] -= Y[2] * q, knUnit(Z), knCross(X, Y, Z), knPutFrame(B, i + 2, X, Y, Z, T, knJoint[i + 2], F, f + 18);
     // the forearm, half way between hinge and hand
     q = knDot(X, v), X[0] -= v[0] * q, X[1] -= v[1] * q, X[2] -= v[2] * q, knUnit(X), q = knDot(X, H) < -0.7 ? 0.3 : 0.9;

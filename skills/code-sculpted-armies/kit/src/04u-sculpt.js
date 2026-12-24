@@ -67,7 +67,9 @@
       pts.forEach(put);
       for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) face(base + j * W + i, base + j * W + i + 1, base + (j + 1) * W + i + 1, base + (j + 1) * W + i, flip);
       // A lining of the same cloth is not worth its triangles in the smallest figures: there the sheet shows its own back
+      this.sheet = { base, W, H: nv + 1, lined: false, I: null, J: null }; // where the last sheet lies in the list of corners (see knTuck, 04v)
       if (!thick || this.mass && !back) return this;
+      this.sheet.lined = true;
       const N = pts.map((_, k) => {
         const i = k % W, j = k / W | 0, a = pts[j * W + Math.max(0, i - 1)], b = pts[j * W + Math.min(nu, i + 1)], c = pts[Math.max(0, j - 1) * W + i], d = pts[Math.min(nv, j + 1) * W + i];
         const ux = b.x - a.x, uy = b.y - a.y, uz = b.z - a.z, vx = d.x - c.x, vy = d.y - c.y, vz = d.z - c.z, x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = (Math.hypot(x, y, z) || 1) * (flip ? -1 : 1);
