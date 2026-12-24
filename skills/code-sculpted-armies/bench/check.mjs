@@ -1,4 +1,4 @@
-// The measured half of the bar, about 40 seconds, without a browser. Compares a kit with the approved baseline.
+// The measured half of the bar, about a minute and a half, without a browser. Compares a kit with the approved baseline.
 //
 //   node bench/check.mjs [--kit DIR] [--shots DIR]     --shots: the folder shoot.mjs wrote for this kit. Without it light and buildings are not measured
 //   node bench/check.mjs --save                        writes a new baseline. Only when the owner has approved the new state
@@ -64,6 +64,21 @@ async function measure() {
     now[`${group}: cm of fault for each pose`] = +perPose
     now[`${group}: faults over 10 cm`] = +over
   }
+
+  // What the owner saw and no tool did became limits of their own
+  const broken = async (...args) => {
+    const { text } = await tool(...args)
+    const found = [...text.matchAll(/BROKEN LIMITS[^:]*: (\d+)|(\d+) limits broken/g)]
+    if (!found.length && !/No limit broken/.test(text)) die(`${args[0]} did not finish:\n${text.slice(-2000)}`)
+    return found.reduce((sum, m) => sum + +(m[1] ?? m[2]), 0)
+  }
+  const [edges, ...moves] = await Promise.all([
+    broken('tools/look/edge.mjs'),
+    ...[1, 2, 3].map((n) => broken('tools/look/anatomy.mjs', `part=${n}/3`)),
+  ])
+  now['limits broken: edges, grips, free hands, muzzles'] = edges
+  now['limits broken: arms'] = await broken('tools/look/arms.mjs')
+  now['limits broken: movement'] = moves.reduce((sum, n) => sum + n, 0)
 
   if (shots) {
     for (const [realm, v] of Object.entries(readJson(lightFile))) {

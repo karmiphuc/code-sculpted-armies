@@ -1,4 +1,4 @@
-# The model benchmark: tasks, version 1
+# The model benchmark: tasks, version 2
 
 You are being compared with other AI models. This folder is a clean copy of a skill: read `SKILL.md` and follow it. Work only in `kit/` of this folder.
 

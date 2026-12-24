@@ -5,7 +5,7 @@
 //   node bench/shoot.mjs OUTDIR --realms rome --build barracks                 one building at age 4 from four sides
 //
 // men     every kind on foot, up to eight in a picture: REALM-men, REALM-men2 ...
-// ready   eight kinds, weapons ready       horse   five kinds of rider
+// ready   eight kinds, on guard             horse   five kinds of rider
 // army    four armies of four realms       town    sixteen buildings of a realm at age 4
 //
 // Each man has a fixed number, and his face and dress come from it. So two runs show the same men, and what differs is your work.
@@ -21,6 +21,7 @@ const SETS = ['men', 'ready', 'horse', 'army', 'town']
 const RIDER =
   /scout|rider|lancer|knight|cataph|serg|gend|conq|horse|drag|sunl|camel|wind(?!bow)|huss|outr|leph|pala|marsh|chariot|mamel|mamluk/i
 const FACING = 0.53 // towards the camera
+const ACTIONS = { idle: 'idle', ready: 'attack' } // on guard: the game calls it attack, also before the first blow
 const SCENE = { map: 'river', realms: REALMS, time: 20 }
 const TALL = { width: 2200, height: 1520 }
 const WIDE = { width: 1920, height: 1080 }
@@ -107,7 +108,10 @@ async function lineUp(realm, line, gap, act, turn = 0) {
     const place = i * 4 + (act === 'ready' ? 200 : 0)
     await run(stage.nextNumber, 1e6 + team(realm) * 1e5 + roster[realm].indexOf(kind) * 1000 + place)
     const right = (i - (line.length - 1) / 2) * gap
-    await s.put([{ team: team(realm), kind, r: right, d: 0, v: i % 4, a: FACING + turn, act, rank: 0 }], false)
+    await s.put(
+      [{ team: team(realm), kind, r: right, d: 0, v: i % 4, a: FACING + turn, act: ACTIONS[act], rank: 0 }],
+      false,
+    )
   }
 }
 
