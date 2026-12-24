@@ -72,7 +72,7 @@ Needs Node 20, Python 3, Chrome and `playwright-core` 1.66.0 (`npm install` in t
 
 ## What the bar does not cover
 
-Since version 2 the bar covers how men hold their weapons, walk, strike, shoot and fall. A blind critic preferred the new version in 13 of 18 pairs, the old one in 4, with one tie. No picture got more than 3 of 5. Its weakest point is the two-handed thrust of pike and spear, with both elbows out like wings. `kit/docs/ART.md`, "Hands, edges, muzzles", says how it is done and lists what is still weak. The kit has the poses for a charge, but its rules do not start one: `node tools/look/clash.mjs` stages it. Skirts still stretch and plumes sink into the ground in falls.
+Since version 2 the bar covers how men hold their weapons, walk, strike, shoot and fall. A blind critic preferred the new version in 15 of 18 pairs, the old one in 2, with one tie. Its weakest point is a pikeman with a foe at arm's length. `kit/docs/ART.md`, "Hands, edges, muzzles", says how it is done and lists what is still weak. The kit has the poses for a charge, but its rules do not start one: `node tools/look/clash.mjs` stages it. Skirts still stretch and plumes sink into the ground in falls.
 
 ## The weakest points of the bar itself
 
