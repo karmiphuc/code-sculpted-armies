@@ -83,7 +83,9 @@ function hull(P, O, U, { step = 5, n = 16, keep = 0.96 } = {}) {
 }
 
 // ----- One soldier, ready to be measured -----
-export function fit(game, realm, kind, { seed = 7, near = true } = {}) {
+// MAN=2 in the environment: another man of the same kind. Look at 2 too: every second spearman has a shield
+export const MAN = +(process.env.MAN || 7)
+export function fit(game, realm, kind, { seed = MAN, near = true } = {}) {
   const { G, T, X } = game, actor = G.make(realm, kind, seed), d = G.rig(actor); if (d.spec) X('knWears')(d)
   const J = T.J, bn = T.B, H = d.spec ? X('knH') : null
   const Jb = d.spec ? d.spec.joint : null, joint = (b) => (b >= 26 ? Jb[b - 26] : J[b])
@@ -361,7 +363,7 @@ export function pose(F, act, put) {
     const range = F.mainRange ??= (() => { let lo = 0, hi = 0; for (let v = 0; v < F.total; v++) if (F.part[v] === 'weapon' && F.A[v] === main) lo = min(lo, F.P[v * 3 + 1]), hi = max(hi, F.P[v * 3 + 1]); return [lo, hi] })(), long = d.long || /two|tool|push/.test(d.style) && !/sword|odachi|katana/i.test(d.c.prop || '')
     const reach = (p, lo, hi) => { const q = unturnPoint(B, main, p), y = clamp(q[1], lo, hi); return hypot(q[0], q[1] - y, q[2]) }
     if (holdsMain(d) && !d.c.crew) {
-      const stock = d.gun || d.xbow, g = reach(PR, long || stock ? range[0] : -9, long ? range[1] * 0.8 : stock ? max(6, range[1] * 0.35) : 5); g * cm > 2.5 && put('grips', 'right palm off its weapon', d.c.prop, g * cm, PR)
+      const stock = d.gun || d.xbow, g = reach(PR, long || stock ? range[0] : -9, long ? range[1] * 0.8 : stock ? (d.gun && abs(B[main * 12 + 5]) > 0.93 ? range[1] * 0.9 /* it stands on its butt: he has it by the barrel */ : max(6, range[1] * 0.35)) : 5); g * cm > 2.5 && put('grips', 'right palm off its weapon', d.c.prop, g * cm, PR)
       if (both) { const lo = range[0], hi = long || d.xbow || d.gun ? range[1] * 0.85 : 4, h = reach(PL, lo, hi); h * cm > 3 && put('grips', 'left palm off the shaft', d.c.prop, h * cm, PL); const a = unturnPoint(B, main, PL)[1], b = unturnPoint(B, main, PR)[1]; abs(a - b) < 8 && put('grips', 'both fists on one spot', d.c.prop, (9 - abs(a - b)) * cm, PL) }
     }
     if (bow) {

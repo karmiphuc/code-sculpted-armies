@@ -4,6 +4,7 @@
 //   ACT    any movement of clip.mjs. "stands" gives every way this trade has to stand
 //   PHASE  0 to n-1, default the middle. "*" gives every phase, 0/3/5 these
 //   n=8 phases   turns=0/35/90/180 one row for each: 0 he faces the viewer, 35 a little to his right hand side, 180 his back   pitch=0.35 (0.765: the game's camera, 1.45: from above)
+//   trail=1 the way of the weapon's point (yellow), of the fist (red) and of the pelvis (blue) up to this moment: one dot every 60th of a second, so wide gaps are fast
 //   cell=220x300   zoom=1   up=88 middle of the picture in cm   far=1 the coarse cut   seed=7   src=DIR
 import fs from 'node:fs'
 import path from 'node:path'
@@ -15,7 +16,7 @@ const args = process.argv.slice(2), opt = Object.fromEntries(args.filter((a) => 
 const [cw, ch] = (opt.cell || '220x300').split('x').map(Number), turns = (opt.turns || '0/35/90/180').split('/').map(Number), pitch = +(opt.pitch || 0.35), N = +(opt.n || 8), game = openGame(opt.src || 'src'), S = 2
 const dyes = { vale: 0x2f58a8, fjord: 0xa02c28, dune: 0xc98a1e, jade: 0x1f7a52, japan: 0x4b2f7a, france: 0x27438f, spain: 0xb0481e, rome: 0x18757a }, lin = (v) => Math.pow(v / 255, 2.2)
 if (opt.js) game.X(opt.js)
-const men = []
+const men = [], trails = new Map()
 for (const w of words) {
   const [realm, kind, act, phase = String(N >> 1), seed = opt.seed || 7] = w.split(':'), d = game.G.rig(game.G.make(realm, kind, +seed)), acts = act === 'stands' ? game.G.acts(d).filter((a) => a.startsWith('stand')) : [act]
   for (const a of acts) for (const p of phase === '*' ? Array.from({ length: N }, (_, i) => i) : phase.split('/').map(Number)) men.push({ realm, kind, act: a, phase: p, seed: +seed })
@@ -27,6 +28,11 @@ men.forEach((m, col) => {
   const F = fit(game, m.realm, m.kind, { seed: m.seed, near: opt.far !== '1' }), { d } = F
   try { game.G.play(F.actor, m.act, N, (n) => { if (n === m.phase) throw 'here' }, null) } catch (e) { if (e !== 'here') throw e }
   place(F, d.B, F.V)
+  let trail = null
+  if (opt.trail) { // played once more from the start, 60 pictures a second
+    const key = [m.realm, m.kind, m.act, m.seed].join(); trail = trails.get(key)
+    if (!trail) { const H = fit(game, m.realm, m.kind, { seed: m.seed }), e = H.d; let all = 0; game.G.play(H.actor, m.act, 4, () => {}, (dt) => { all += dt }); const n = Math.round(all * 60), q = fit(game, m.realm, m.kind, { seed: m.seed }), D = q.d, bar = game.X('knBars')[D.c.prop] || [0, 70], P = []; const at = (i, p) => { const k = i * 12, B = D.B; return [0, 4, 8].map((r) => B[k + r] * p[0] + B[k + r + 1] * p[1] + B[k + r + 2] * p[2] + B[k + r + 3]) }; game.G.play(q.actor, m.act, n, (i, p) => P.push([p, at(21, [0, bar[1], 0]), at(21, [0, 0, 0]), at(0, [0, 94, 0]), at(22, [0, 0, 0])]), null); trails.set(key, trail = P) }
+  }
   const V = F.V, dye = dyes[m.realm], D = [lin(dye >> 16), lin(dye >> 8 & 255), lin(dye & 255)], big = d.spec ? (d.spec.trunk ? 430 : 300) : 205, k = ch * S / big * +(opt.zoom || 1), up = +(opt.up || (d.spec ? 120 : 88))
   const colour = new Float32Array(F.total * 3)
   for (const e of F.pieces) { const C = e.g.C; for (let v = 0; v < e.g.A.length; v++) { const q = C[v * 4 + 3], o = (e.at + v) * 3; for (let c = 0; c < 3; c++) colour[o + c] = C[v * 4 + c] * (1 - q + q * D[c]) } }
@@ -49,6 +55,9 @@ men.forEach((m, col) => {
         deep[o] = z, img[o * 3] = cr[0], img[o * 3 + 1] = cr[1], img[o * 3 + 2] = cr[2]
       }
     }
+    if (trail) for (const [p, ...Q] of trail) { if (p > (m.phase + 0.5) / N + 1e-6) break
+      Q.slice(0, +opt.trail > 1 ? 4 : 3).forEach((q, i) => { const c = [[1, 0.8, 0.05], [1, 0.08, 0.05], [0.1, 0.5, 1], [0.1, 0.9, 0.3]][i], y = q[1] - up, rx = q[0] * ca + q[2] * sa, rz = q[2] * ca - q[0] * sa, X = Math.round(x0 + rx * k), Y = Math.round(y0 - (y * cp - rz * sp) * k), w = 2
+        for (let b1 = -w; b1 <= w; b1++) for (let a1 = -w; a1 <= w; a1++) { const X1 = X + a1, Y1 = Y + b1; if (X1 < l || X1 > r || Y1 < t || Y1 > b) continue; const o = (Y1 * W + X1) * 3; img[o] = c[0], img[o + 1] = c[1], img[o + 2] = c[2] } }) }
   })
 })
 // Dark where a surface lies far behind its neighbour: arms stand out from the chest

@@ -31,6 +31,16 @@ Run them inside the kit folder: `node tools/look/man.mjs ...`. The first lines o
 | `look/wardrobe.mjs` | **no browser:** faults and triangles of every suit |
 | `look/clip.mjs` | **no browser:** what is broken or cuts through, all soldiers, all movements |
 | `look/arms.mjs` | **no browser:** how weapons are held |
+| `look/edge.mjs` | **no browser:** does the edge lead, where are the hands, is one empty, does each shot leave the weapon |
+| `look/muzzle.mjs` | **no browser:** the part of edge.mjs that watches shots in real fights |
+| `look/anatomy.mjs` | **no browser:** does he move like a man: angles, speeds, planted feet |
+| `look/body.mjs` | **no browser:** girths, bent joints, lower cloth that comes through |
+| `look/holds.mjs` | the moment a blow lands or a shot is first seen, caught in real fights |
+| `look/clash.mjs` | two companies run at each other: the leap, the brace, the shock, as a sheet or a film |
+| `look/holds.py` | lays two runs of holds.mjs into one sheet (Pillow) |
+| `look/film.mjs` | a battle on contact sheets, or as a film (ffmpeg) |
+| `look/reel.mjs` | soldiers in movement, two versions above each other, as a film (ffmpeg) |
+| `battle/field.mjs` | small fights by the rules, used by muzzle.mjs |
 | `look/inside.mjs` | finds shapes whose faces look inwards |
 | `look/gauge.mjs` | the measuring code behind clip, sketch and arms |
 | `look/play.mjs` | puts a soldier through a movement; used by the gauge |
