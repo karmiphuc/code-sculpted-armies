@@ -1,5 +1,22 @@
 # Changes
 
+## 3.1.0, 25 December 2026
+
+What version 3 left open. Costumes, colours, light and all buildings stay as they were, except for the shield of the cataphract.
+
+- **No big shield on a rider's back.** The cataphract wears a small round shield strapped to his left upper arm. It was the owner's idea, and it beat every attempt to hang the big one better: about 1 cm in his body and horse for each pose, before 5.9 (33 in version 2).
+- **Shields in a rider's hand** stay aside of the horse's neck.
+- **Halberds, bills and glaives at rest** slant to the left, so that shaft and blade pass beside the head and not before the face.
+- **Falls.** What a man drops keeps clear of his chest, neck, legs and coat. The depth of weapons and shields in falling men went from 1.28 to 0.43 cm.
+- **Long weapons in a crowd** dodge sooner. In the same battle of 600, strikes that pass through somebody fell from 11 to 6 of 100 for spears and from 8 to 6 for pikes. The battle has only about a hundred spear strikes, so take that as a direction.
+- **Samurai** costs 80 food and 57 gold in the rules, before 76 and 53.
+
+Not yet good:
+- Blind critics, each new to the pictures: the cataphract won all three of his pairs against version 3. Halberdiers and samurai won all four pairs from the front and lost all four from behind at an angle, where the shaft now passes behind the head. Leaning it forward clears the head there and puts the blade before the chest again. Two steeper holds were tried first and turned down.
+- A shield still cuts the shin of a man who drops to his knees, up to 8 cm. A knight's pommel sits 3 cm in his cuff.
+- Crossbows do not give way to neighbours.
+- `anatomy.mjs` over all soldiers breaks 19 small limits, all of them older than version 3: knees that turn too fast as a man sets off, and a foot that slides 2.5 cm as a villager stops.
+
 ## 3.0.0, 25 December 2026
 
 Weapons keep out of bodies, and a new samurai. Other costumes, colours, light and all buildings stay as they were.

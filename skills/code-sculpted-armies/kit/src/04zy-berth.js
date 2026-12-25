@@ -7,7 +7,7 @@
   var gvMost = 8, gvYaws = [0, 9, -9, 18, -18, 30, -30, 45, -45].map((a) => a / 57.3), gvUps = [0, 10, 22, 38, 55].map((a) => a / 57.3), gvPost = new Float32Array(gvMost * 3 * 5), gvN = 0, gvU = new Float32Array(3);
   // All his fields at once and in one order (knKnow): added one by one, in another order on every man, they made each pose of everybody a third dearer
   function gvKnow(d) {
-    d.gvL = null, d.gvM = d.gvAsk = d.gvBeat = d.gvN = 0, d.gvBlow = d.gvFor = -1, d.gvKind = 0, d.gvX = d.gvZ = d.gvY = d.gvUp = d.gvToY = d.gvToUp = d.gvLean = 0, d.gvG = d.gvW = undefined, d.gvS = new Float32Array(18), d.gvN = gvTurns++ & 3;
+    d.gvL = null, d.gvM = d.gvAsk = d.gvBeat = d.gvN = 0, d.gvBlow = d.gvFor = -1, d.gvKind = 0, d.gvX = d.gvZ = d.gvY = d.gvUp = d.gvToY = d.gvToUp = d.gvLean = 0, d.gvG = d.gvW = undefined, d.gvS = new Float32Array(18), d.gvN = gvTurns++ & 3, d.gvBroad = d.pieces.some((q) => /^tack.*"(trapper|bard)":[1-9]/.test(q.piece.key)) ? 20 : 15; // (half as thick as the neck of his horse, with its cloth)
   }
   // Who stands within reach of it? Asked seven times a second (idle men: three times). x, z: where he stands in the picture
   function gvLook(d, g, W, X, Z, i0, j0, game) {
@@ -55,12 +55,12 @@
     const e = Math.min(Math.atan2(D[1], h) + up, Math.max(1.42, Math.atan2(D[1], h))), k = Math.cos(e) / h; return o[0] = x * k, o[1] = Math.sin(e), o[2] = z * k, o;
   }
   function gvTurn(d, G, D, slid) {
-    const live = d.dt > 0, still = !d.gvM || d.style === "banner" || d.march > 0.6 || d.meets > 0.6 || d.mainBack;
+    const live = d.dt > 0, still = !d.gvM || d.style === "banner" || d.march > 0.6 || d.meets > 0.6 || d.mainBack, long = d.bar[1] - d.bar[0] > 120; // (spear, pike and halberd look twice as often in a blow, dodge faster and sooner; a sword that dodges like that misses its man)
     let yaw = d.gvY, up = d.gvUp;
     if (still) d.gvToY = d.gvToUp = 0;
-    else if (live && (d.gvAsk || d.blow !== d.gvBlow || d.lastB >= 0 && (d.gvBeat = d.gvBeat + 1) % 4 === 0)) {
+    else if (live && (d.gvAsk || d.blow !== d.gvBlow || d.lastB >= 0 && (d.gvBeat = d.gvBeat + 1) % (long ? 2 : 4) === 0)) {
       d.gvAsk = 0, d.gvBlow = d.blow, gvPosts(d);
-      const lo = d.bar[0] - slid, hi = d.bar[1] - slid, floor = Math.min(1, G[1] + D[1] * lo, G[1] + D[1] * hi), o = gvU, hits = d.lastB >= 0 ? 2.2 : 1, all = gvInside(G[0], G[1], G[2], D[0], D[1], D[2], lo, hi, floor);
+      const lo = d.bar[0] - slid, hi = d.bar[1] - slid, floor = Math.min(1, G[1] + D[1] * lo, G[1] + D[1] * hi), o = gvU, hits = d.lastB < 0 ? long ? 0.62 : 1 : long ? 0.75 : 2.2, all = gvInside(G[0], G[1], G[2], D[0], D[1], D[2], lo, hi, floor);
       let best = all, a = 0, b = 0;
       if (all > 3) for (const u of gvUps) for (const y of gvYaws) {
         const toll = ((y < 0 ? -y : y) * 16 + u * 13) * hits - (y === d.gvToY && u === d.gvToUp ? 5 : 0); if (toll >= best || !u && !y) continue;
@@ -69,7 +69,7 @@
       d.gvToY = a, d.gvToUp = b;
     }
     if (yaw === 0 && up === 0 && !d.gvToY && !d.gvToUp) return;
-    const e = live ? knEase(d.dt, d.lastB >= 0 ? 12 : 7) : 0; yaw += (d.gvToY - yaw) * e, up += (d.gvToUp - up) * e;
+    const e = live ? knEase(d.dt, d.lastB >= 0 ? long ? 20 : 12 : long ? 9 : 7) : 0; yaw += (d.gvToY - yaw) * e, up += (d.gvToUp - up) * e;
     !d.gvToY && !d.gvToUp && Math.abs(yaw) + up < 0.004 && (yaw = up = 0), d.gvY = yaw, d.gvUp = up;
     gvAim(gvU, D, yaw, up), D[0] = gvU[0], D[1] = gvU[1], D[2] = gvU[2];
   }
@@ -146,29 +146,53 @@
     }
   }
   // ----- A shield on the back -----
-  // It lies on the cloak and not in it: it hangs from the same shoulders, leans out with the cloth and holds it down. On a horse it rides above the croup.
+  // It lies on the cloak and not in it: it hangs from the same shoulders, leans out with the cloth and holds it down.
   function gvWood(d) { if (d.gvW !== undefined) return d.gvW; const slung = d.slung; d.slung = false; try { return d.gvW = knWoodOf(d); } finally { d.slung = slung; } }
   var gvR = [new Float32Array(9), new Float32Array(9)], gvP = [new Float32Array(3), new Float32Array(3)];
   function gvOnBack(d, R, p2, R2, cape) { // R: how the cloak hangs; p2, R2: the chest
     const [T, M] = gvR, [X, P] = gvP, W = gvWood(d), h = W === null ? 30 : (W[2] - W[3]) / 2; knEuler(T, 0, Math.PI, 0.12), X[0] = 0, X[1] = 124, X[2] = -14;
-    if (d.seatR) X[1] = Math.max(122, 92 + h), X[2] -= 0;
-    if (cape) X[2] -= (d.seatR ? 1.5 : 4) + h * Math.max(0, R[3] * R2[6] + R[4] * R2[7] + R[5] * R2[8]); // (its upper rim stays behind the shoulders, however far the cloak stands off)
+    if (cape) X[2] -= 4 + h * Math.max(0, R[3] * R2[6] + R[4] * R2[7] + R[5] * R2[8]); // (its upper rim stays behind the shoulders, however far the cloak stands off)
     knMul(M, R, T), knGo(P, p2, R2, X, knJoint[2]), knPut(d.B, 22, M, P, knJoint[22]);
+  }
+  // The owner's idea: a rider who needs both hands wears a small shield strapped to his left shoulder. It goes with the upper arm and never comes near the horse
+  function gvOnArm(d, R2) {
+    const B = d.B, [, M] = gvR, [N, P] = gvP, Y = gvU, a = knJoint[5], b = knJoint[6]; let q = 0;
+    for (let r = 0; r < 3; r++) { const o = 60 + r * 4, s = B[o] * a[0] + B[o + 1] * a[1] + B[o + 2] * a[2] + B[o + 3], e = B[o] * b[0] + B[o + 1] * b[1] + B[o + 2] * b[2] + B[o + 3]; Y[r] = s - e, P[r] = s + (e - s) * 0.42, N[r] = R2[r] * 0.95 - R2[6 + r] * 0.30; }
+    knUnit(Y), q = knDot(N, Y); for (let r = 0; r < 3; r++) N[r] -= Y[r] * q; knUnit(N);
+    const X = gvG; knCross(X, Y, N); for (let r = 0; r < 3; r++) P[r] += N[r] * 5; knPut(B, 22, knCols(M, X, Y, N), P, knJoint[22]);
+  }
+  // A shield (or a bow) before a rider goes out to his left until it is clear of the neck of his horse. C its middle, X and U its axes, w: how much of it
+  var gvRing = Array.from({ length: 10 }, (_, i) => [Math.cos(i * 0.6283), Math.sin(i * 0.6283)]);
+  function gvNeck(d, C, X, U, N, w) {
+    const W = d.bow ? null : gvWood(d), B = d.B, L = d.seatR, J = d.spec.joint; let most = 0;
+    if ((W !== null || d.bow) && w > 0 && B[knH.neck * 12 + 5] !== 0) {
+      const E = gvEnds; for (let i = 0; i < 4; i++) { const b = i === 0 ? knH.fore : knH.neck + i - 1, o = b * 12, j = J[b - knBones1]; for (let r = 0; r < 3; r++) E[i * 3 + r] = B[o + r * 4] * j[0] + B[o + r * 4 + 1] * j[1] + B[o + r * 4 + 2] * j[2] + B[o + r * 4 + 3]; }
+      const deep = W === null ? 0 : 7, wide = W === null ? 0 : W[1] * 0.96, tall = W === null ? 58 : (W[2] - W[3]) * 0.48;
+      for (const [c, s] of gvRing) {
+        const px = C[0] + N[0] * deep + X[0] * c * wide + U[0] * s * tall, py = C[1] + N[1] * deep + X[1] * c * wide + U[1] * s * tall, pz = C[2] + N[2] * deep + X[2] * c * wide + U[2] * s * tall;
+        for (let i = 0; i < 9; i += 3) {
+          const ux = E[i + 3] - E[i], uy = E[i + 4] - E[i + 1], uz = E[i + 5] - E[i + 2], t = knClamp(((px - E[i]) * ux + (py - E[i + 1]) * uy + (pz - E[i + 2]) * uz) / (ux * ux + uy * uy + uz * uz || 1)), x = px - E[i] - ux * t, y = py - E[i + 1] - uy * t, z = pz - E[i + 2] - uz * t, a = x * L[0] + y * L[1] + z * L[2], q = 1 - (x * x + y * y + z * z - a * a) / (d.gvBroad * d.gvBroad * 2.4); // (narrow and tall)
+          if (q > 0) most = Math.max(most, d.gvBroad * Math.sqrt(q) - a);
+        }
+      }
+      most = Math.min(most, 24) * w;
+    }
+    const e = d.dt > 0 ? knEase(d.dt, 10) : 1, m = d.gvLean += (most - d.gvLean) * e; if (m > 0.05) for (let r = 0; r < 3; r++) C[r] += L[r] * m;
   }
   // ----- What a falling man lets go of -----
   // It slips off his limbs and comes to lie beside them. bone 21 his weapon, 22 his shield
-  var gvLimbs = [[11, 12, 10.6, 8.6], [12, 13, 8.4, 6], [14, 15, 10.6, 8.6], [15, 16, 8.4, 6], [0, 2, 14, 15], [5, 6, 6.6, 6], [6, 7, 6, 5], [8, 9, 6.6, 6], [9, 10, 6, 5]], gvEnds = new Float32Array(26 * 3), gvSpots = new Float32Array(26 * 3);
+  var gvLimbs = [[11, 12, 10.6, 8.6], [12, 13, 8.4, 6], [14, 15, 10.6, 8.6], [15, 16, 8.4, 6], [0, 2, 14, 16], [2, 3, 16, 11], [3, 4, 10, 11], [5, 6, 6.6, 6], [6, 7, 6, 5], [8, 9, 6.6, 6], [9, 10, 6, 5]], gvEnds = new Float32Array(26 * 3), gvSpots = new Float32Array(26 * 3);
   function gvSlips(d, s, bone) {
     const B = d.B, E = gvEnds, Q = gvSpots, b = bone * 12; let n = 0;
     const add = (x, y) => { for (let r = 0; r < 3; r++) Q[n * 3 + r] = B[b + r * 4] * x + B[b + r * 4 + 1] * y + B[b + r * 4 + 3]; n++; };
-    if (bone === 22) { const W = d.round || d.strap ? gvWood(d) : null; if (W === null) return; const h = (W[2] + W[3]) / 2, v = (W[2] - W[3]) / 2; add(W[0], h); for (let i = 0; i < 16; i++) { const k = i & 1 ? 0.92 : 0.55; add(W[0] + W[1] * k * Math.cos(i * 0.3927), h + v * k * Math.sin(i * 0.3927)); } }
+    if (bone === 22) { const W = d.round || d.strap ? gvWood(d) : null; if (W === null) return; const h = (W[2] + W[3]) / 2, v = (W[2] - W[3]) / 2; if (d.round) { add(W[0], h); for (let i = 0; i < 16; i++) { const k = i & 1 ? 0.95 : 0.55; add(W[0] + W[1] * k * Math.cos(i * 0.3927), h + v * k * Math.sin(i * 0.3927)); } } else for (let i = 0; i < 25; i++) add(W[0] + W[1] * 0.46 * (i % 5 - 2), h + v * 0.48 * ((i / 5 | 0) - 2)); }
     else { const bar = d.bar || knBars[d.c.prop]; if (!bar || d.xbow || d.gun) return; for (let i = 0; i < 20; i++) add(0, bar[0] + (bar[1] - bar[0]) * i / 19); }
     for (const [i, j] of gvLimbs) for (const k of [i, j]) { const J = knJoint[k], o = k * 12; for (let r = 0; r < 3; r++) E[k * 3 + r] = B[o + r * 4] * J[0] + B[o + r * 4 + 1] * J[1] + B[o + r * 4 + 2] * J[2] + B[o + r * 4 + 3]; }
     const O = s["o" + bone] ??= new Float32Array(3), mx = Q[(n >> 1) * 3], mz = Q[(n >> 1) * 3 + 2];
-    for (let round = 0; round < 5; round++) {
+    for (let round = 0; round < 10; round++) {
       let deep = 0.4, x = 0, y = 0, z = 0;
       for (const [i, j, r0, r1] of gvLimbs) {
-        if (bone === 22 ? i === 5 || i === 6 : i === 8 || i === 9) continue; // (the arm that held it)
+        if (s.held > 0.02 && (bone === 22 ? i === 5 || i === 6 : i === 8 || i === 9)) continue; // (the arm that holds it still)
         const a = i * 3, c = j * 3, ux = E[c] - E[a], uy = E[c + 1] - E[a + 1], uz = E[c + 2] - E[a + 2], l2 = ux * ux + uy * uy + uz * uz || 1;
         for (let k = 0; k < n; k++) {
           const px = Q[k * 3] + O[0] - E[a], py = Q[k * 3 + 1] + O[1] - E[a + 1], pz = Q[k * 3 + 2] + O[2] - E[a + 2], t = knClamp((px * ux + py * uy + pz * uz) / l2); let vx = px - ux * t, vy = py - uy * t, vz = pz - uz * t; const r = r0 + (r1 - r0) * t + 1.6, l = Math.sqrt(vx * vx + vy * vy + vz * vz), e = r - l; if (e <= deep) continue;
@@ -177,9 +201,13 @@
           const m = Math.sqrt(vx * vx + vy * vy + vz * vz) || 1; x = vx / m, y = vy / m, z = vz / m;
         }
       }
-      if (deep <= 0.4) break; O[0] += x * deep, O[1] += y * deep, O[2] += z * deep;
+      // The skirts of his coat, as they lie now
+      if (d.gvG && (bone === 22 || s.held < 0.3)) for (let k = 0; k < n; k++) { const e = gvDeep(d, Q[k * 3] + O[0], Q[k * 3 + 1] + O[1], Q[k * 3 + 2] + O[2]); if (e <= deep) continue; const m = Math.sqrt(gvWay[0] * gvWay[0] + gvWay[2] * gvWay[2]); if (m < 0.1) continue; deep = e, x = gvWay[0] / m, y = 0, z = gvWay[2] / m; }
+      if (deep <= 0.4) break;
+      if (round > 4) { x = mx + O[0] - E[0], z = mz + O[2] - E[2], y = 0; const m = Math.sqrt(x * x + z * z) || 1; x /= m, z /= m; } // (caught between two limbs: straight away from the hips)
+      O[0] += x * deep, O[1] += y * deep, O[2] += z * deep;
     }
     if (O[1] > 0) O[1] *= 0.9; const far = Math.sqrt(O[0] * O[0] + O[2] * O[2]); if (far > 60) O[0] *= 60 / far, O[2] *= 60 / far;
     // The place it has reached goes over bit by bit: nothing leaps
-    const S = s["g" + bone] ??= new Float32Array(3), m = Math.sqrt((O[0] - S[0]) ** 2 + (O[1] - S[1]) ** 2 + (O[2] - S[2]) ** 2), k = m > 7 ? 7 / m : 1; for (let r = 0; r < 3; r++) S[r] += (O[r] - S[r]) * k, B[b + r * 4 + 3] += S[r];
+    const S = s["g" + bone] ??= new Float32Array(3), m = Math.sqrt((O[0] - S[0]) ** 2 + (O[1] - S[1]) ** 2 + (O[2] - S[2]) ** 2), v = s["v" + bone] = Math.min((s["v" + bone] || 0) + 5, 16), k = m > v ? v / m : 1; if (m < 1) s["v" + bone] = 2; for (let r = 0; r < 3; r++) S[r] += (O[r] - S[r]) * k, B[b + r * 4 + 3] += S[r];
   }

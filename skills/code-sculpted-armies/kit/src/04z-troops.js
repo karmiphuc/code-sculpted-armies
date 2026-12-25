@@ -223,7 +223,7 @@
     const look = knLook(c, seed), mount = look.mount, r = knRand(seed * 131 + 5), kind = te[c.kind], style = mount && knMoves["r-" + look.style] ? "r-" + look.style : look.style;
     const d = {
       kn: true, c, seed: Math.floor(r() * 9973), B: new Float32Array((mount ? knBones2 : knBones1) * 12), style: knMoves[style] ? style : mount ? "r-one" : "one", mount, wears: look.wears, spec: mount ? knBeast[look.wears?.mount || mount] : null,
-      big: mount ? 1 : look.big, wide: mount ? 1 : look.wide, cm: mount === "elephant" ? knScaleBeast : mount ? knScaleHorse : knScaleFoot, sway: look.sway, jp: look.jp, bearer: look.bearer, slung: look.back ? 1 : 0,
+      big: mount ? 1 : look.big, wide: mount ? 1 : look.wide, cm: mount === "elephant" ? knScaleBeast : mount ? knScaleHorse : knScaleFoot, sway: look.sway, jp: look.jp, bearer: look.bearer, slung: look.back ? mount ? 2 : 1 : 0,
       xbow: look.style === "xbow", gun: look.style === "gun", hipQuiver: look.hip, flag: look.style === "banner" ? 21 : look.bearer ? 22 : look.pennon ? 21 : 0, cape: 1,
       rest: Math.max(0.3, (kind?.interval || 1.2) - ja(c.kind) / zi), lift: 0, shot: 1, crest: 0, aim: 0, guard: null, fall: null, loose: null, carry: false, pieces: [], windX: 0, windZ: -1, cosA: 1, sinA: 0,
       // What only a battle gives him. All men must have the same fields in the same order, or the engine looks each of them up anew: a pose was a quarter dearer in a battle

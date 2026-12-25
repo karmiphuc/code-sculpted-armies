@@ -15,7 +15,7 @@
   // Where this soldier stands in the picture. x, z: where the simulation has him. Gives the shift, or null for an engine or a man on a wall.
   function knRoom(actor, g, x, z, game) {
     const d = l0.get(actor), user = actor.userData;
-    if (!d?.kn || g.post || g.climb) { user.room && (user.room = null); return null; }
+    if (!d?.kn || g.post || g.climb) { user.room && (user.room = null); d?.gvM && (d.gvM = 0); return null; } // (up there nobody is in the way of his weapon: 04zy-berth.js)
     const back = d.cx && !d.cx[cxRest] ? cxBehind(d, g, x, z) : 0; if (back) x -= d.cx[cxX] * back, z -= d.cx[cxZ] * back; // (04yza-clash.js)
     const c = knCrowd, W = c.was, S = user.room ??= { x: 0, z: 0, back: 0 }, kind = d.roomKind ??= !d.spec ? 0 : d.spec.trunk ? 3 : d.spec.horse ? 1 : 2, a = actor.rotation.y, sn = Math.sin(a), cs = Math.cos(a), X = x + S.x, Z = z + S.z, i0 = Math.floor(X / 1.6), j0 = Math.floor(Z / 1.6);
     if (c.dt) {

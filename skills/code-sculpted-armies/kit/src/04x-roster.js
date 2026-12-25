@@ -303,7 +303,7 @@
     if (bearer) add("standard/" + realm, (p) => knGuidon(p, 22, row, jp), 0);
     else if (c.shield === "axe") style === "dual" && add("axe2/" + realm, (p) => { const q = p.on; p.on = (...b) => q.call(p, ...(b[0] === 21 ? [22] : b)), (book.weapons?.axe2 || ((p) => knWeapon.axe(p, c, { haft: 0.92, big: 1.12, beard: 1 })))(p, c, o); }, 0);
     else if (c.shield && !(jp && (style !== "one" || c.shield !== "tower"))) {
-      const sk = kind === "pavise" ? "pavise" : c.shield, make = kit.shield || book.shields?.[sk] || knShield[sk] || knShield.round, on = knStrapped(c, sk);
+      const arm = back && c.horse /* (small, on the shoulder: a great one on his back stood in the horse) */, sk = arm ? "buckler" : kind === "pavise" ? "pavise" : c.shield, make = kit.shield || book.shields?.[sk] || knShield[sk] || knShield.round, on = arm ? 0 : knStrapped(c, sk);
       add(["shield", realm, kit.shield ? kind : sk, back ? 1 : 0, on].join("/"), (p) => { sk !== "buckler" && knHolds(p, on), on ? p.at(knStrapAt[0], knStrapAt[1] - (knStrapLow[sk] || 0), knStrapAt[2], 0, 0, 0, () => make(p, c, row)) : make(p, c, row); }, 0);
     }
     // Mount

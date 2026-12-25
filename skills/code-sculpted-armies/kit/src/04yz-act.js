@@ -210,6 +210,7 @@
     U[0] = F[29], U[1] = F[30], U[2] = F[31], knGo(C, p2, knKw_, U, J[2]), knUnit(knTurn(N, knKw_, F[32], F[33], F[34]));
     knTurn(U, knKw_, 0, 1, 0), q = knDot(U, N), U[0] -= N[0] * q, U[1] -= N[1] * q, U[2] -= N[2] * q, knUnit(U), knCross(X, U, N);
     if (F[35]) { const c = Math.cos(F[35]), s = Math.sin(F[35]); for (let i = 0; i < 3; i++) { const e = U[i] * c + X[i] * s; X[i] = X[i] * c - U[i] * s, U[i] = e; } }
+    if (d.spec && d.offItem && !d.offBack && !d.fall && !d.hawk && d.seatR) gvNeck(d, C, X, U, N, bow ? (1 - knStep(0.1, 0.5, F[39])) * (d.lastB >= 0 ? 1 : 0) : 1); // (at rest and on the ride the bow lies flat and does not stick out)
     // At full draw the string stands at the jaw, the arrow lies over the bow fist and both point at the mark
     // Where he cannot turn his chest side-on (across) the bow arm does not reach so far: he draws less and holds the hand outside the cheek
     const across = bow ? knStep(0.92, 0.45, knDot(N, R2)) : 0, held = bow ? F[39] : 0, back = 13 + (57 - 21 * across) * F[38];
@@ -250,7 +251,7 @@
         knCross(E, y, N), knDot(E, U) < 0 && (E[0] = -E[0], E[1] = -E[1], E[2] = -E[2]), knHand(B, 1, knHt_, y, E);
       } else joins || knArm(B, 1, SL, C, U, F[40], R2, d.fall ? knLimp(d.fall.eL, d.fall.held, R2) : d.offItem === 0 && !bow ? knLoose : knFist), d.fall && knLimped(d.fall.eL, R2), knCross(X, U, N);
     }
-    if (d.offBack) d.slung && d.offBack === 2 ? d.cape && !d.fall || gvOnBack(d, R2, p2, R2, d.cape) : knBackItem(d, p2, R2, 22, d.offBack); else { knSame(p1, C), lifted && (p1[1] += lifted, p1[2] += d.liftZ || 0), knPut(B, 22, knCols(T1, X, U, N), p1, J[22]); }
+    if (d.offBack) d.slung === 2 ? gvOnArm(d, R2) : d.slung && d.offBack === 2 ? d.cape && !d.fall || gvOnBack(d, R2, p2, R2, d.cape) : knBackItem(d, p2, R2, 22, d.offBack); else { knSame(p1, C), lifted && (p1[1] += lifted, p1[2] += d.liftZ || 0), knPut(B, 22, knCols(T1, X, U, N), p1, J[22]); }
     // Bow: the string and the arrow. The hand that draws hooks the string, the arrow lies on the bow fist.
     if (bow) {
       // the string breaks where the fingers and the nock of the arrow are, a hand above its middle
@@ -326,7 +327,7 @@
     if (d.cape) {
       const yaw = F[4] + F[7], turn = F[4] + F[7] * 0.85;
       knGo(p1, p2, R2, J[19], J[2]);
-      const a = Math.max(0.02, d.capeA, knOverBack(B, p1, yaw, 0, 4), knOverElbow(B, p2, yaw)); let b = Math.max(d.capeB, a * 0.6, d.seatR ? 0 : -lo * 0.75); const on = d.slung && d.offBack === 2 && !d.fall; if (on) d.gvLean = Math.max(0.02, knOverBack(B, p1, yaw, 0, 4), Math.min(a, (d.seatR ? 0.0 : 0.14) - Math.asin(R2[7]))), b = Math.min(b, d.gvLean + 0.03);
+      const a = Math.max(0.02, d.capeA, knOverBack(B, p1, yaw, 0, 4), knOverElbow(B, p2, yaw)); let b = Math.max(d.capeB, a * 0.6, d.seatR ? 0 : -lo * 0.75); const on = d.slung === 1 && d.offBack === 2 && !d.fall; if (on) d.gvLean = Math.max(0.02, knOverBack(B, p1, yaw, 0, 4), Math.min(a, (d.seatR ? 0.0 : 0.14) - Math.asin(R2[7]))), b = Math.min(b, d.gvLean + 0.03);
       if (d.fall) knEuler(T0, a, yaw, 0), knMid(T0, T0, R2, d.fall.limp), knPut(B, 19, T0, p1, J[19]), knPut(B, 20, T0, knGo(p3, p1, T0, J[20], J[19]), J[20]);
       else knEuler(T0, on ? d.gvLean : a, yaw, 0), knPut(B, 19, T0, p1, J[19]), on && gvOnBack(d, T0, p2, R2, true), knGo(p3, p1, T0, J[20], J[19]), on || (b = Math.max(b, knOverBack(B, p3, turn, 4, 6))), knEuler(T0, b, turn, d.capeS || 0), knPut(B, 20, T0, p3, J[20]);
     }
@@ -684,7 +685,7 @@
       for (const k of [1, -1]) { const j = k > 0 ? 12 : 17; F[j + 1] = knMix(20, F[j + 1], g); }
       rest(), d.seatR = seat;
       // Carry the whole man from the saddle to where he lies
-      for (let b = 0; b < 26; b++) { if (b === 21 || b === 22 && d.offItem) continue; knCarry(B, b, R, P); }
+      for (let b = 0; b < 26; b++) { if (b === 21 || b === 22 && d.offItem && !d.slung) continue; knCarry(B, b, R, P); }
     } else rest();
     knFloor = null, d.haft = haft, d.bar = bar;
     // An item stays in the fist for a moment, slips out of it and comes to rest on the ground
@@ -699,8 +700,8 @@
     // What a rider lets go of falls on its own side: beyond him, or behind the back of the horse. Nothing crosses the horse.
     const ride = d.spec ? -s.side : 0, near = ride > 0;
     d.mainItem && drop(21, 10, ride ? [near ? -140 : d.long ? -196 : -178, d.long ? 2.4 : 2, d.long ? -30 : 22] : [s.main[0], d.long ? 2.4 : 2, s.main[1] - (d.long ? 40 * s.main[3] : 0)], ride ? [0.35 * s.side, 0.004, d.long ? 0.94 : 0.8] : [s.main[2], 0.004, s.main[3]], d.xbow ? [0.05, 1, 0] : ride ? [d.flatEdge ? 0.9 : 0.05, 0.05, -0.3] : [s.main[3], 0.05, -s.main[2]], d.long ? 0.05 : 0.20, ride ? 0.70 : 0.60, bar ? bar[0] : d.style === "sling" ? -50 : -16, bar ? bar[1] : 72, d.xbow ? 36 : d.c.prop === "maul" ? 11 : 3);
-    d.offItem && !d.slung && drop(22, d.strap ? 6 : 7, ride ? [near ? 196 : 142, d.round ? 0.5 : 2.5, -8] : [s.off[0], d.round ? 0.5 : 2.5, s.off[1]], ride ? [0.5, d.round ? 0.08 : 0.02, 0.86] : [s.off[2], d.round ? 0.08 : 0.02, s.off[3]], d.round ? [0.05, 1, 0] : [0.95, 0.02, -0.4], ride ? 0.10 : d.strap ? 0.28 : 0.20, ride ? 0.60 : 0.62, d.bow ? -76 : d.round ? -36 : -14, d.bow ? 76 : d.round ? 36 : 40, d.round ? 24 : 3);
-    d.mainItem && !d.spec && gvSlips(d, s, 21), d.offItem && !d.slung && !d.bow && !d.hawk && gvSlips(d, s, 22); // (beside his limbs, not in them: 04zy-berth.js)
+    d.offItem && !d.slung && drop(22, d.strap ? 6 : 7, ride ? [near ? 232 : 142, d.round ? 0.5 : 2.5, -8] : [s.off[0], d.round ? 0.5 : 2.5, s.off[1]], ride ? [0.5, d.round ? 0.08 : 0.02, 0.86] : [s.off[2], d.round ? 0.08 : 0.02, s.off[3]], d.round ? [0.05, 1, 0] : [0.95, 0.02, -0.4], ride ? 0.10 : d.strap ? 0.28 : 0.20, ride ? 0.60 : 0.62, d.bow ? -76 : d.round ? -36 : -14, d.bow ? 76 : d.round ? 36 : 40, d.round ? 24 : 3);
+    d.mainItem && !d.spec && gvSlips(d, s, 21), d.offItem && !d.slung && !d.bow && !d.hawk && (!d.spec || u > 0.3) && gvSlips(d, s, 22); // (beside his limbs, not in them: 04zy-berth.js)
     if (d.style.endsWith("bow") && !d.xbow) for (const b of [23]) { const o = 22 * 12, y = knV[8]; for (let r = 0; r < 3; r++) y[r] = B[o + 3 + r * 4] - B[o + 2 + r * 4] * 13; for (let r = 0; r < 12; r++) B[b * 12 + r] = B[o + r]; for (let r = 0; r < 3; r++) B[b * 12 + 3 + r * 4] = y[r]; }
     if (d.xbow) { const o = 21 * 12; for (let r = 0; r < 12; r++) B[23 * 12 + r] = B[o + r]; for (let r = 0; r < 3; r++) B[23 * 12 + 3 + r * 4] += B[o + 1 + r * 4] * 27 + B[o + 2 + r * 4] * 1.6; }
     if (d.flag) { const o = (d.flag === 21 ? 21 : 22) * 12; for (let r = 0; r < 12; r++) B[24 * 12 + r] = B[o + r]; }

@@ -19,6 +19,7 @@ Read this before you build, judge or repair anything. A rule here beats a critic
 | Shots leave the weapon | From the muzzle, the groove, the bow or the hand. Never from the belly |
 | The look is approved | Costumes, colours, materials, light, sizes of heads, shoulders and bodies stay as they are, unless the owner asks for a new design |
 | The samurai | He wears two swords, katana and wakizashi, where they can be seen. His naginata reaches a little further than a spear. He braces and is strong against cavalry. An elite samurai has a thicker breastplate, larger shoulder guards (sode) and more gold |
+| No big shield on a rider's back | It hangs in the horse. A rider who needs both hands wears a small round shield strapped to his left upper arm. A big one in the hand is held aside of the horse's neck |
 | Champions without flags | No back flag, no pennon, and a champion is never chosen as standard bearer |
 | Dense ranks | Close files and ranks, a thick formation |
 
