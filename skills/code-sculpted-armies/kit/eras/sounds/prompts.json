@@ -1,0 +1,254 @@
+[
+ {
+  "take": "rifleA-1",
+  "text": "Single gunshots from an assault rifle, one shot every two seconds, close recording outdoors in an open field, very loud sharp crack with a hard low punch, long natural echo rolling away",
+  "seconds": 10,
+  "seed": 1
+ },
+ {
+  "take": "rifleA-2",
+  "text": "Single gunshots from an assault rifle, one shot every two seconds, close recording outdoors in an open field, very loud sharp crack with a hard low punch, long natural echo rolling away",
+  "seconds": 10,
+  "seed": 2
+ },
+ {
+  "take": "rifleB-1",
+  "text": "AR-15 5.56 rifle firing single shots at an outdoor shooting range, realistic field recording",
+  "seconds": 10,
+  "seed": 1
+ },
+ {
+  "take": "rifleB-2",
+  "text": "AR-15 5.56 rifle firing single shots at an outdoor shooting range, realistic field recording",
+  "seconds": 10,
+  "seed": 2
+ },
+ {
+  "take": "suppr-1",
+  "text": "Suppressed assault rifle firing single shots outdoors, muffled dry thump, supersonic crack and metallic bolt action clack",
+  "seconds": 10,
+  "seed": 1
+ },
+ {
+  "take": "mg-1",
+  "text": "M249 light machine gun firing short bursts of five shots outdoors, realistic loud battlefield recording, echo between bursts",
+  "seconds": 12,
+  "seed": 1
+ },
+ {
+  "take": "mg-2",
+  "text": "M249 light machine gun firing short bursts of five shots outdoors, realistic loud battlefield recording, echo between bursts",
+  "seconds": 12,
+  "seed": 2
+ },
+ {
+  "take": "dmr-1",
+  "text": "Heavy 7.62 battle rifle firing single powerful shots outdoors, deep booming crack, long echo across a valley",
+  "seconds": 10,
+  "seed": 1
+ },
+ {
+  "take": "dmr-2",
+  "text": "Heavy 7.62 battle rifle firing single powerful shots outdoors, deep booming crack, long echo across a valley",
+  "seconds": 10,
+  "seed": 2
+ },
+ {
+  "take": "pistol-1",
+  "text": "9mm pistol firing single shots outdoors, sharp snappy bang, short echo, realistic field recording",
+  "seconds": 10,
+  "seed": 1
+ },
+ {
+  "take": "burst-1",
+  "text": "Hand grenade explosion on grass outdoors, violent sharp blast, deep bass boom, dirt and debris raining down, echo rolling away",
+  "seconds": 8,
+  "seed": 1
+ },
+ {
+  "take": "burst-2",
+  "text": "Hand grenade explosion on grass outdoors, violent sharp blast, deep bass boom, dirt and debris raining down, echo rolling away",
+  "seconds": 8,
+  "seed": 2
+ },
+ {
+  "take": "snap-1",
+  "text": "Supersonic bullets cracking past close overhead, sharp dry whip cracks one after another, no gun audible, outdoors",
+  "seconds": 8,
+  "seed": 1
+ },
+ {
+  "take": "far-1",
+  "text": "Distant assault rifle gunfire far away across a field, single shots, dull thumps with long echo",
+  "seconds": 10,
+  "seed": 1
+ },
+ {
+  "take": "dirt-1",
+  "text": "Bullets hitting dirt and soil close by, single dull impacts with small debris falling, no gunshot",
+  "seconds": 8,
+  "seed": 1
+ },
+ {
+  "take": "launch-1",
+  "text": "Shoulder fired rocket launcher firing once, violent bang and whoosh, rocket motor hissing away into the distance, outdoors",
+  "seconds": 6,
+  "seed": 1
+ },
+ {
+  "take": "launch-2",
+  "text": "RPG rocket launcher shot outdoors, realistic field recording",
+  "seconds": 6,
+  "seed": 2
+ },
+ {
+  "take": "reload-1",
+  "text": "Assault rifle reload close up, magazine pulled out, new magazine clicked in, bolt released with a metallic clack, dry recording",
+  "seconds": 6,
+  "seed": 1
+ },
+ {
+  "take": "reload-2",
+  "text": "Changing the magazine of an AR-15 rifle, close microphone, quiet room, crisp metal and plastic clicks",
+  "seconds": 6,
+  "seed": 2
+ },
+ {
+  "take": "boots-1",
+  "text": "Soldier walking in combat boots on dry grass and soil, slow separate footsteps, light gear rattle, close recording",
+  "seconds": 10,
+  "seed": 1
+ },
+ {
+  "take": "run-1",
+  "text": "Soldier running in combat boots on grass with rattling equipment, close recording",
+  "seconds": 8,
+  "seed": 1
+ },
+ {
+  "take": "fall-1",
+  "text": "A man with heavy military equipment falls to the ground on grass, body thud with gear rattle, no voice",
+  "seconds": 4,
+  "seed": 1
+ },
+ {
+  "take": "fall-2",
+  "text": "Heavy body drop on soil, dull thud, cloth and buckles, no voice",
+  "seconds": 4,
+  "seed": 2
+ },
+ {
+  "take": "gundrop-1",
+  "text": "A rifle dropped on grass and soil, dull metal clatter",
+  "seconds": 3,
+  "seed": 1
+ },
+ {
+  "take": "cloth-1",
+  "text": "Rustling of a military jacket and backpack straps, several separate movements, close recording",
+  "seconds": 8,
+  "seed": 1
+ },
+ {
+  "take": "pin-1",
+  "text": "Pulling the pin out of a hand grenade, small metallic ring and spring lever ping, close recording",
+  "seconds": 4,
+  "seed": 1
+ },
+ {
+  "take": "one556-1",
+  "text": "One single loud gunshot outdoors, a sharp violent crack followed by a long echo fading away over open fields, then silence",
+  "seconds": 6,
+  "seed": 1
+ },
+ {
+  "take": "one556-2",
+  "text": "One single loud gunshot outdoors, a sharp violent crack followed by a long echo fading away over open fields, then silence",
+  "seconds": 6,
+  "seed": 2
+ },
+ {
+  "take": "one556-3",
+  "text": "One single loud gunshot outdoors, a sharp violent crack followed by a long echo fading away over open fields, then silence",
+  "seconds": 6,
+  "seed": 3
+ },
+ {
+  "take": "one308-1",
+  "text": "One single shot from a powerful hunting rifle outdoors, huge deep boom with a sharp crack, long rolling echo across a valley, then silence",
+  "seconds": 7,
+  "seed": 1
+ },
+ {
+  "take": "one308-2",
+  "text": "One single shot from a powerful hunting rifle outdoors, huge deep boom with a sharp crack, long rolling echo across a valley, then silence",
+  "seconds": 7,
+  "seed": 2
+ },
+ {
+  "take": "one308-3",
+  "text": "One single shot from a powerful hunting rifle outdoors, huge deep boom with a sharp crack, long rolling echo across a valley, then silence",
+  "seconds": 7,
+  "seed": 3
+ },
+ {
+  "take": "onehand-1",
+  "text": "One single pistol shot outdoors, short sharp bang, brief echo, then silence",
+  "seconds": 5,
+  "seed": 1
+ },
+ {
+  "take": "onehand-2",
+  "text": "One single pistol shot outdoors, short sharp bang, brief echo, then silence",
+  "seconds": 5,
+  "seed": 2
+ },
+ {
+  "take": "onesup-1",
+  "text": "One single shot from a rifle with a silencer, short dry muffled pop with a metallic click of the action, then silence",
+  "seconds": 4,
+  "seed": 1
+ },
+ {
+  "take": "onesup-2",
+  "text": "One single shot from a rifle with a silencer, short dry muffled pop with a metallic click of the action, then silence",
+  "seconds": 4,
+  "seed": 2
+ },
+ {
+  "take": "onefar-1",
+  "text": "One single distant gunshot heard from far away across fields, soft dull boom with long echo, then silence",
+  "seconds": 7,
+  "seed": 1
+ },
+ {
+  "take": "onefar-2",
+  "text": "One single distant gunshot heard from far away across fields, soft dull boom with long echo, then silence",
+  "seconds": 7,
+  "seed": 2
+ },
+ {
+  "take": "onecrack-1",
+  "text": "One single whip crack, extremely short and sharp, outdoors, then silence",
+  "seconds": 4,
+  "seed": 1
+ },
+ {
+  "take": "onecrack-2",
+  "text": "One single whip crack, extremely short and sharp, outdoors, then silence",
+  "seconds": 4,
+  "seed": 2
+ },
+ {
+  "take": "air-1",
+  "text": "Quiet open countryside field, gentle steady wind in tall grass, very faint birds far away, calm ambience, no voices",
+  "seconds": 24,
+  "seed": 1
+ },
+ {
+  "take": "debris-1",
+  "text": "Dirt, small stones and soil clods raining down on grass after an explosion, no explosion sound",
+  "seconds": 6,
+  "seed": 1
+ }
+]

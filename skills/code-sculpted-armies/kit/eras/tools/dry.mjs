@@ -1,0 +1,12 @@
+// The timetable of a scene without the screen: who does what when, and where he is then (tiles to the side and ahead of the middle). About two seconds.
+// node eras/tools/dry.mjs fight
+import { openGame } from '../../tools/look/gauge.mjs'
+import { bundle } from './bundle.mjs'
+import { scenes } from './scenes.mjs'
+const c = scenes[process.argv[2] || 'fight'], g = openGame(bundle()); g.X('rsLook="mix";rsRoles.rocket??={look:1};rsRoles.marksman??={look:1}'), g.X(`rsRoleOf=(s)=>${JSON.stringify(c.men.map((m) => m[4]?.role || 'rifle'))}[(s-7)/4]||'rifle'`)
+c.men.forEach(([lag, side, on, turn, m = {}], i) => {
+  const d = g.G.rig(g.G.make('vale', 'militia', 7 + i * 4)), P = g.X('rfPlayer')(d, g.X(`rfPlans[${JSON.stringify(m.plan || 'rifle')}]||[${/[\[(]/.test(m.plan || '') ? m.plan : ''}]`)); if (m.far) P.throwTo = m.far
+  const T = turn * Math.PI / 180, at = (x, z) => [(side + (x * Math.cos(T) + z * Math.sin(T)) * P.k).toFixed(1), (on + (z * Math.cos(T) - x * Math.sin(T)) * P.k).toFixed(1)].join(','), out = []; let n = 0
+  while (P.t < Math.min(P.end, (c.from || 0) + c.secs)) { P.tick(1 / 60); for (; n < P.log.length; n++) { const [t, e] = P.log[n]; /^(post|throw|burst|launch|hit|fall|take|draw|sheath|tubeoff|right|hand)/.test(e) && out.push((t + lag).toFixed(1) + ' ' + e + ' @' + at(P.x, P.z)) } }
+  console.log(`${i} ${m.team ? 'red' : 'blue'} ${d.role}: ` + out.join('; ') + P.fx.map((f) => ` | ${f.kind} ${(f.t + lag).toFixed(2)} @${at(f.at[0], f.at[2])}`).join('') + ` | end @${at(P.x, P.z)}`)
+})

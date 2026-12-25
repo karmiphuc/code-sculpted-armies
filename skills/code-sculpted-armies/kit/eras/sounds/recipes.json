@@ -1,0 +1,533 @@
+{
+ "echo": 1,
+ "roles": {
+  "rifle": "rifle",
+  "radio": "rifle",
+  "leader": "suppressed",
+  "rocket": "rifle",
+  "gunner": "gun",
+  "marksman": "dmr"
+ },
+ "sounds": {
+  "rifle": {
+   "curve": "rifle",
+   "front": 0.35,
+   "gain": 1.15,
+   "send": 0.22,
+   "vary": 0.035,
+   "takes": [
+    {
+     "take": "one556-3",
+     "at": 0.02,
+     "secs": 4
+    },
+    {
+     "take": "rifleB-1",
+     "at": 0.05,
+     "secs": 1
+    },
+    {
+     "take": "dmr-2",
+     "at": 2.13,
+     "secs": 1.2,
+     "pitch": 1.12
+    },
+    {
+     "take": "one556-1",
+     "at": 0.05,
+     "secs": 4
+    },
+    {
+     "take": "dmr-2",
+     "at": 6.09,
+     "secs": 1.1,
+     "pitch": 1.12
+    }
+   ],
+   "body": 0.62,
+   "hold": 2.2
+  },
+  "suppressed": {
+   "curve": "muffled",
+   "gain": 0.62,
+   "send": 0.16,
+   "vary": 0.03,
+   "takes": [
+    {
+     "take": "onesup-2",
+     "at": 0.9,
+     "secs": 0.6
+    },
+    {
+     "take": "suppr-1",
+     "at": 0.05,
+     "secs": 0.6
+    },
+    {
+     "take": "onesup-1",
+     "at": 1.2,
+     "secs": 0.8
+    }
+   ],
+   "body": 0.4,
+   "hold": 1.8
+  },
+  "gun": {
+   "curve": "gun",
+   "front": 0.3,
+   "gain": 1.1,
+   "send": 0.24,
+   "vary": 0.025,
+   "takes": [
+    {
+     "take": "rifleB-1",
+     "at": 0.05,
+     "secs": 1,
+     "pitch": 0.93
+    },
+    {
+     "take": "one556-1",
+     "at": 0.05,
+     "secs": 3,
+     "pitch": 0.95
+    },
+    {
+     "take": "pistol-1",
+     "at": 3.35,
+     "secs": 2,
+     "pitch": 0.84
+    },
+    {
+     "take": "one556-3",
+     "at": 0.02,
+     "secs": 3,
+     "pitch": 0.93
+    },
+    {
+     "take": "pistol-1",
+     "at": 1.04,
+     "secs": 2,
+     "pitch": 0.84
+    }
+   ],
+   "body": 0.6,
+   "hold": 1.6
+  },
+  "dmr": {
+   "curve": "heavy",
+   "front": 0.4,
+   "gain": 1.35,
+   "send": 0.3,
+   "vary": 0.02,
+   "takes": [
+    {
+     "take": "one308-3",
+     "at": 0.02,
+     "secs": 5
+    },
+    {
+     "take": "one308-1",
+     "at": 0.05,
+     "secs": 5
+    },
+    {
+     "take": "one308-2",
+     "at": 0.09,
+     "secs": 5
+    }
+   ],
+   "body": 0.75,
+   "hold": 1.9
+  },
+  "pistol": {
+   "curve": "pistol",
+   "front": 0.3,
+   "gain": 0.85,
+   "send": 0.2,
+   "vary": 0.03,
+   "takes": [
+    {
+     "take": "pistol-1",
+     "at": 1.04,
+     "secs": 2
+    },
+    {
+     "take": "pistol-1",
+     "at": 3.35,
+     "secs": 2
+    },
+    {
+     "take": "pistol-1",
+     "at": 5.72,
+     "secs": 2
+    },
+    {
+     "take": "onehand-1",
+     "at": 1.22,
+     "secs": 2
+    }
+   ],
+   "body": 0.5,
+   "hold": 2
+  },
+  "burst": {
+   "curve": "blast",
+   "front": 0.3,
+   "gain": 1.25,
+   "send": 0.35,
+   "vary": 0.03,
+   "takes": [
+    {
+     "take": "burst-1",
+     "at": 0.05,
+     "secs": 6
+    },
+    {
+     "take": "burst-2",
+     "at": 0.09,
+     "secs": 6
+    }
+   ],
+   "body": 0.7,
+   "hold": 1.2
+  },
+  "launch": {
+   "curve": "motor",
+   "front": 0.3,
+   "gain": 0.95,
+   "send": 0.3,
+   "vary": 0.02,
+   "takes": [
+    {
+     "take": "launch-1",
+     "at": 1.04,
+     "secs": 4
+    }
+   ],
+   "body": 0.5,
+   "hold": 1.3
+  },
+  "far": {
+   "gain": 0.16,
+   "send": 0.5,
+   "vary": 0.08,
+   "lp": 1800,
+   "takes": [
+    {
+     "take": "far-1",
+     "at": 1.04,
+     "secs": 3.5
+    },
+    {
+     "take": "far-1",
+     "at": 5.25,
+     "secs": 3.5
+    },
+    {
+     "take": "onefar-1",
+     "at": 0.06,
+     "secs": 4
+    }
+   ]
+  },
+  "snap": {
+   "curve": "crack",
+   "hp": 700,
+   "gain": 0.6,
+   "send": 0.1,
+   "vary": 0.12,
+   "takes": [
+    {
+     "take": "onecrack-2",
+     "at": 0.9,
+     "secs": 0.4
+    },
+    {
+     "take": "onecrack-1",
+     "at": 1.36,
+     "secs": 0.4
+    }
+   ]
+  },
+  "dirt": {
+   "gain": 0.2,
+   "send": 0.05,
+   "vary": 0.12,
+   "takes": [
+    {
+     "take": "dirt-1",
+     "at": 0.11,
+     "secs": 0.3
+    },
+    {
+     "take": "dirt-1",
+     "at": 3.56,
+     "secs": 0.6
+    },
+    {
+     "take": "dirt-1",
+     "at": 6.65,
+     "secs": 0.6
+    }
+   ]
+  },
+  "step": {
+   "gain": 0.1,
+   "send": 0.03,
+   "vary": 0.08,
+   "lead": 0.05,
+   "hp": 55,
+   "takes": [
+    {
+     "take": "run-1",
+     "at": 1.1,
+     "secs": 0.36
+    },
+    {
+     "take": "run-1",
+     "at": 2.42,
+     "secs": 0.36
+    },
+    {
+     "take": "run-1",
+     "at": 4.53,
+     "secs": 0.36
+    },
+    {
+     "take": "run-1",
+     "at": 5.77,
+     "secs": 0.36
+    },
+    {
+     "take": "run-1",
+     "at": 6.19,
+     "secs": 0.36
+    },
+    {
+     "take": "run-1",
+     "at": 6.62,
+     "secs": 0.36
+    }
+   ]
+  },
+  "fall": {
+   "gain": 0.42,
+   "send": 0.06,
+   "vary": 0.05,
+   "lead": 0.03,
+   "hp": 40,
+   "takes": [
+    {
+     "take": "fall-1",
+     "at": 1.1,
+     "secs": 1.3
+    },
+    {
+     "take": "fall-2",
+     "at": 2.17,
+     "secs": 1.4
+    }
+   ]
+  },
+  "hit": {
+   "gain": 0.34,
+   "send": 0.05,
+   "vary": 0.1,
+   "lead": 0.03,
+   "hp": 45,
+   "lp": 5000,
+   "takes": [
+    {
+     "take": "fall-1",
+     "at": 1.1,
+     "secs": 0.22
+    },
+    {
+     "take": "fall-2",
+     "at": 2.17,
+     "secs": 0.35
+    }
+   ]
+  },
+  "gundrop": {
+   "gain": 0.2,
+   "send": 0.05,
+   "vary": 0.05,
+   "lead": 0.03,
+   "lp": 6500,
+   "takes": [
+    {
+     "take": "gundrop-1",
+     "at": 1.21,
+     "secs": 1
+    }
+   ]
+  },
+  "pin": {
+   "gain": 0.22,
+   "send": 0.03,
+   "vary": 0.03,
+   "lead": 0.03,
+   "takes": [
+    {
+     "take": "pin-1",
+     "at": 1.36,
+     "secs": 0.5
+    }
+   ]
+  },
+  "cloth": {
+   "gain": 0.07,
+   "send": 0.02,
+   "vary": 0.1,
+   "lead": 0.03,
+   "hp": 180,
+   "takes": [
+    {
+     "take": "cloth-1",
+     "at": 0.9,
+     "secs": 1.1
+    },
+    {
+     "take": "cloth-1",
+     "at": 2.9,
+     "secs": 1
+    },
+    {
+     "take": "cloth-1",
+     "at": 5.3,
+     "secs": 1.2
+    }
+   ]
+  },
+  "magout": {
+   "gain": 0.26,
+   "send": 0.04,
+   "vary": 0.04,
+   "lead": 0.03,
+   "hp": 120,
+   "takes": [
+    {
+     "take": "reload-1",
+     "at": 0.17,
+     "secs": 0.4
+    },
+    {
+     "take": "reload-2",
+     "at": 1.03,
+     "secs": 0.4
+    }
+   ]
+  },
+  "magin": {
+   "gain": 0.32,
+   "send": 0.05,
+   "vary": 0.04,
+   "lead": 0.04,
+   "hp": 90,
+   "takes": [
+    {
+     "take": "reload-1",
+     "at": 1.31,
+     "secs": 0.6
+    },
+    {
+     "take": "reload-2",
+     "at": 3.38,
+     "secs": 0.5
+    }
+   ]
+  },
+  "bolt": {
+   "gain": 0.34,
+   "send": 0.06,
+   "vary": 0.04,
+   "lead": 0.03,
+   "hp": 90,
+   "takes": [
+    {
+     "take": "reload-1",
+     "at": 3.52,
+     "secs": 0.4
+    },
+    {
+     "take": "reload-2",
+     "at": 2.43,
+     "secs": 0.3
+    }
+   ]
+  },
+  "grab": {
+   "gain": 0.07,
+   "send": 0.02,
+   "vary": 0.1,
+   "lead": 0.03,
+   "hp": 150,
+   "takes": [
+    {
+     "take": "reload-2",
+     "at": 5.18,
+     "secs": 0.15
+    },
+    {
+     "take": "reload-2",
+     "at": 0.9,
+     "secs": 0.12
+    },
+    {
+     "take": "reload-1",
+     "at": 0.42,
+     "secs": 0.12
+    }
+   ]
+  },
+  "cycle": {
+   "gain": 0.05,
+   "send": 0.02,
+   "vary": 0.08,
+   "lead": 0.03,
+   "hp": 600,
+   "takes": [
+    {
+     "take": "reload-2",
+     "at": 5.18,
+     "secs": 0.12
+    },
+    {
+     "take": "reload-2",
+     "at": 3.98,
+     "secs": 0.1
+    }
+   ]
+  },
+  "debris": {
+   "gain": 0.3,
+   "send": 0.1,
+   "vary": 0.05,
+   "hp": 150,
+   "takes": [
+    {
+     "take": "debris-1",
+     "at": 0,
+     "secs": 5
+    }
+   ]
+  },
+  "wind": {
+   "gain": 1,
+   "hp": 90,
+   "takes": [
+    {
+     "take": "air-1",
+     "at": 0.5,
+     "secs": 22
+    }
+   ],
+   "lp": 1500
+  }
+ },
+ "air": {
+  "file": "wind-1.ogg",
+  "gain": 0.03
+ }
+}

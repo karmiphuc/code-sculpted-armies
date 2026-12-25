@@ -1,6 +1,6 @@
 ---
 name: code-sculpted-armies
-description: Sculpt realistic people, soldiers, riders, siege engines and historic towns in plain JavaScript (Three.js, no Blender, no model files) at the quality of the approved Crownvale kit, and hold new work to that bar. Use when creating or improving characters, troops, armour, weapons, poses, houses, castles or towns for a strategy game in the style of Age of Empires II, when such models look flat, toy-like, cloned or hard to tell apart, or when asked to benchmark, compare or hillclimb game art made by code.
+description: Sculpt realistic people, medieval and modern soldiers, riders, siege engines and historic towns in plain JavaScript (Three.js, no Blender, no model files) at the quality of the approved Crownvale kit, and hold new work to that bar. Use when creating or improving characters, troops, armour, weapons, poses, houses, castles or towns for a strategy game in the style of Age of Empires II, when such models look flat, toy-like, cloned or hard to tell apart, or when asked to benchmark, compare or hillclimb game art made by code.
 ---
 
 # Code-sculpted armies
@@ -16,6 +16,7 @@ description: Sculpt realistic people, soldiers, riders, siege engines and histor
 | Task | Way |
 |---|---|
 | New soldier, culture, armour, weapon | `kit/docs/WARDROBE.md`: an entry in a realm's book, `kit/src/04xr-REALM.js` |
+| Modern or future soldier, gun, gear, rifle pose, fall | `kit/eras/README.md`: a finished rifle squad with six roles, its weapons, reactions and sounds |
 | New building, age or culture | `kit/docs/ARCHITECTURE.md`, then `ARCHITECTURE-SHARED.md`: a book in `kit/src/04tr-REALM.js` |
 | Improve something that looks weak | `references/treatments.md`: weak point, treatment, check |
 | Use the kit in another project | `references/reuse.md` |
@@ -69,6 +70,15 @@ Needs Node 20, Python 3, Chrome and `playwright-core` 1.66.0 (`npm install` in t
 9. The edge leads the cut, a pole is held near its butt, no hand hangs empty beside a weapon, a shot leaves the weapon.
 10. Far and near share outline and colour. Speed is part of the look.
 11. Compare with the praised picture, not only with the last round.
+
+## Modern soldiers
+
+`kit/eras/` is a rifle squad on the same bones and cloth: rifleman in three looks, machine gunner, marksman, radio man, leader, rocket man. They aim, kneel, lie, reload, take cover, throw, fall back and fall. Pictures: `references/modern/`. It lies beside the approved men and changes none of them; `node eras/tools/same.mjs` proves it after every change.
+
+- Start from it for anything with a rifle, also for future soldiers. Do not begin with a bare figure.
+- Its state is liked by the owner, not frozen. `kit/eras/README.md` ends with what is still weak; improving that is welcome.
+- `bench/` knows only the medieval men and towns. For rifles use `rifle.mjs gauge`, `clip.mjs`, strips of pictures and film with sound.
+- The rules of the game do not know the squad. It lives in staged films so far.
 
 ## What the bar does not cover
 

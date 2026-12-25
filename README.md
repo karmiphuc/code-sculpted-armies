@@ -26,6 +26,16 @@ In 2.0.0, soldiers grip poles nearer the butt, lead cuts with the blade edge and
 
 The [full journey](JOURNEY.md) follows four cultures.
 
+## Modern soldiers
+
+![Six soldiers of a modern rifle squad, from the front](skills/code-sculpted-armies/references/modern/squad-front.jpg)
+
+Version 3.3.0 adds a rifle squad on the same bones and cloth. Look for the machine gunner's barrel bag, the marksman's cape and the radio man's aerial: each role has one big shape to read from game distance.
+
+![A squad fighting from cover at game distance](skills/code-sculpted-armies/references/modern/fight.jpg)
+
+Watch the [film with sound](film/modern-squad.mp4), or read [how they are built](skills/code-sculpted-armies/kit/eras/README.md).
+
 ## The skill
 
 To build on the kit and judge new work at game distance, use the [skill for Claude Code and Codex](skills/code-sculpted-armies/SKILL.md). Version 3.0.0 keeps weapons out of bodies, clothes and horses, and has a new samurai with two swords and a richer elite. Version 3.1.0 straps a rider's shield to his shoulder, clears the faces of halberdiers and tidies the falls. Version 3.2.0 gives them a second hold for when their back is seen, stands swords clear of the cuff and cuts what was left of the clipping by four tenths. Version 2.0.0 revised how soldiers hold their weapons, move, strike, shoot and fall, and added poses for a charge.

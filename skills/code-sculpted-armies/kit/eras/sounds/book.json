@@ -1,0 +1,252 @@
+{
+ "roles": {
+  "rifle": "rifle",
+  "radio": "rifle",
+  "leader": "suppressed",
+  "rocket": "rifle",
+  "gunner": "gun",
+  "marksman": "dmr"
+ },
+ "echo": 1,
+ "air": {
+  "file": "wind-1.ogg",
+  "gain": 0.03
+ },
+ "rifle": {
+  "files": [
+   "rifle-1.ogg",
+   "rifle-2.ogg",
+   "rifle-3.ogg",
+   "rifle-4.ogg",
+   "rifle-5.ogg"
+  ],
+  "gain": 1.15,
+  "send": 0.22,
+  "vary": 0.035,
+  "lead": 0
+ },
+ "suppressed": {
+  "files": [
+   "suppressed-1.ogg",
+   "suppressed-2.ogg",
+   "suppressed-3.ogg"
+  ],
+  "gain": 0.62,
+  "send": 0.16,
+  "vary": 0.03,
+  "lead": 0
+ },
+ "gun": {
+  "files": [
+   "gun-1.ogg",
+   "gun-2.ogg",
+   "gun-3.ogg",
+   "gun-4.ogg",
+   "gun-5.ogg"
+  ],
+  "gain": 1.1,
+  "send": 0.24,
+  "vary": 0.025,
+  "lead": 0
+ },
+ "dmr": {
+  "files": [
+   "dmr-1.ogg",
+   "dmr-2.ogg",
+   "dmr-3.ogg"
+  ],
+  "gain": 1.35,
+  "send": 0.3,
+  "vary": 0.02,
+  "lead": 0
+ },
+ "pistol": {
+  "files": [
+   "pistol-1.ogg",
+   "pistol-2.ogg",
+   "pistol-3.ogg",
+   "pistol-4.ogg"
+  ],
+  "gain": 0.85,
+  "send": 0.2,
+  "vary": 0.03,
+  "lead": 0
+ },
+ "burst": {
+  "files": [
+   "burst-1.ogg",
+   "burst-2.ogg"
+  ],
+  "gain": 1.25,
+  "send": 0.35,
+  "vary": 0.03,
+  "lead": 0
+ },
+ "launch": {
+  "files": [
+   "launch-1.ogg"
+  ],
+  "gain": 0.95,
+  "send": 0.3,
+  "vary": 0.02,
+  "lead": 0
+ },
+ "far": {
+  "files": [
+   "far-1.ogg",
+   "far-2.ogg",
+   "far-3.ogg"
+  ],
+  "gain": 0.16,
+  "send": 0.5,
+  "vary": 0.08
+ },
+ "snap": {
+  "files": [
+   "snap-1.ogg",
+   "snap-2.ogg"
+  ],
+  "gain": 0.6,
+  "send": 0.1,
+  "vary": 0.12,
+  "lead": 0
+ },
+ "dirt": {
+  "files": [
+   "dirt-1.ogg",
+   "dirt-2.ogg",
+   "dirt-3.ogg"
+  ],
+  "gain": 0.2,
+  "send": 0.05,
+  "vary": 0.12
+ },
+ "step": {
+  "files": [
+   "step-1.ogg",
+   "step-2.ogg",
+   "step-3.ogg",
+   "step-4.ogg",
+   "step-5.ogg",
+   "step-6.ogg"
+  ],
+  "gain": 0.1,
+  "send": 0.03,
+  "vary": 0.08,
+  "lead": 0.05
+ },
+ "fall": {
+  "files": [
+   "fall-1.ogg",
+   "fall-2.ogg"
+  ],
+  "gain": 0.42,
+  "send": 0.06,
+  "vary": 0.05,
+  "lead": 0.03
+ },
+ "hit": {
+  "files": [
+   "hit-1.ogg",
+   "hit-2.ogg"
+  ],
+  "gain": 0.34,
+  "send": 0.05,
+  "vary": 0.1,
+  "lead": 0.03
+ },
+ "gundrop": {
+  "files": [
+   "gundrop-1.ogg"
+  ],
+  "gain": 0.2,
+  "send": 0.05,
+  "vary": 0.05,
+  "lead": 0.03
+ },
+ "pin": {
+  "files": [
+   "pin-1.ogg"
+  ],
+  "gain": 0.22,
+  "send": 0.03,
+  "vary": 0.03,
+  "lead": 0.03
+ },
+ "cloth": {
+  "files": [
+   "cloth-1.ogg",
+   "cloth-2.ogg",
+   "cloth-3.ogg"
+  ],
+  "gain": 0.07,
+  "send": 0.02,
+  "vary": 0.1,
+  "lead": 0.03
+ },
+ "magout": {
+  "files": [
+   "magout-1.ogg",
+   "magout-2.ogg"
+  ],
+  "gain": 0.26,
+  "send": 0.04,
+  "vary": 0.04,
+  "lead": 0.03
+ },
+ "magin": {
+  "files": [
+   "magin-1.ogg",
+   "magin-2.ogg"
+  ],
+  "gain": 0.32,
+  "send": 0.05,
+  "vary": 0.04,
+  "lead": 0.04
+ },
+ "bolt": {
+  "files": [
+   "bolt-1.ogg",
+   "bolt-2.ogg"
+  ],
+  "gain": 0.34,
+  "send": 0.06,
+  "vary": 0.04,
+  "lead": 0.03
+ },
+ "grab": {
+  "files": [
+   "grab-1.ogg",
+   "grab-2.ogg",
+   "grab-3.ogg"
+  ],
+  "gain": 0.07,
+  "send": 0.02,
+  "vary": 0.1,
+  "lead": 0.03
+ },
+ "cycle": {
+  "files": [
+   "cycle-1.ogg",
+   "cycle-2.ogg"
+  ],
+  "gain": 0.05,
+  "send": 0.02,
+  "vary": 0.08,
+  "lead": 0.03
+ },
+ "debris": {
+  "files": [
+   "debris-1.ogg"
+  ],
+  "gain": 0.3,
+  "send": 0.1,
+  "vary": 0.05
+ },
+ "wind": {
+  "files": [
+   "wind-1.ogg"
+  ],
+  "gain": 1
+ }
+}

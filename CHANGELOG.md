@@ -1,5 +1,16 @@
 # Changes
 
+## 3.3.0, 25 December 2026
+
+Modern soldiers. The approved men, costumes, colours and buildings stay as they were: all 455 medieval kinds move bone for bone as before.
+
+- **A rifle squad** in `kit/eras`: rifleman in three looks, machine gunner, marksman, radio man, leader and rocket man, with rifle, machine gun, marksman's rifle, pistol, launcher and grenade.
+- **What they do:** aim, kneel, lie, reload, slide into cover, duck, throw, fall back, change weapons, and eight falls worked out by weight and joints.
+- **Combat sounds** made with an open text-to-sound model, and a mixer that changes the sound of a finished film in seconds.
+- **Tools** for rifle poses, clipping, staged scenes, films and blind tests. `kit/eras/README.md` lists them, what we learned and what is still weak.
+
+Two readers who did not know which was which preferred the new gear to the version before it, front and back. An earlier version was judged slightly below the medieval men; this one has not been compared with them. Comparisons of AI models leave `kit/eras` out, so earlier results still count.
+
 ## 3.2.0, 25 December 2026
 
 What version 3.1 left open. Costumes, colours, light and all buildings stay as they were.

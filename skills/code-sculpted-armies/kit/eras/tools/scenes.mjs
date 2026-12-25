@@ -1,0 +1,62 @@
+// The scenes of the films (film.mjs). Each: seconds, camera, and men: [start in the plan, place to the side, place ahead, turn, more]
+// more: { plan: a name in rfPlans, or a list written out as text; role; team; cover: "rfBags" | "rfWall" | "rfLog", at: second of his plan at which his place is measured, ahead: cm from him to it; far: cm his grenade flies }
+const run = '...rfRun', stand = '...rfStand', low = '[0,"war",1],[0,"hold","low"]'
+const M = (lag, side, on, turn, plan, more = {}) => [lag, side, on, turn, { plan, ...more }]
+// The fight. Blue comes from the left, red lies on the right. u: along the way they go, v: to their right; both in tiles from the middle
+const A = 62 * Math.PI / 180, uv = (u, v) => [v * Math.cos(A) + u * Math.sin(A), -v * Math.sin(A) + u * Math.cos(A)]
+const blue = (lag, u, v, plan, more) => M(lag, ...uv(u, v), 62, plan, { team: 0, ...more }), red = (lag, u, v, plan, more) => M(lag, ...uv(u, v), 242, plan, { team: 1, role: 'rifle', ...more })
+const shots = (...t) => t.map((x) => `[${x},"fire"]`).join(), dmr = shots
+const RUN = '[0,"go",2.5],[0,"low",0.6],[0,"hold","port"]', DOWN = (t, s) => `[${t},"hold","hug"],[${t},"post","hide"]${s ? `,[${t - 0.15},"snap"],[${t - 0.1},"jolt",${s}]` : ''}`, UP = (t) => `[${t},"hold","low"],[${t + 0.1},"post","over"],[${t + 0.35},"hold","aim"]`
+export const scenes = {
+  near: { secs: 27.8, pitch: 0.24, span: 1.74, up: 0.60, follow: 1, men: [[0, 0, 0, 58]], word: 'close' },
+  game: { secs: 25, pitch: 0.765, span: 6.4, up: 0.3, follow: 0, men: [[0, -2.2, -4.2, 62], [1.1, -0.7, -3.4, 62], [0.5, 0.8, -4.4, 62], [1.7, 2.3, -3.6, 62]], word: 'game camera' },
+  // the change of the magazine from both sides, close
+  reload: { near: 56, from: 11.6, secs: 5.4, pitch: 0.24, span: 1.74, up: 0.42, follow: 1, other: 2.4, js: 'rsLook=1', men: [[0, 0, 0, 58]], word: 'close' },
+  // machine gunner, radio man, leader
+  roles: { from: 1.5, secs: 20, pitch: 0.46, span: 3.0, up: 0.5, follow: 0, quick: 6, js: 'rsLook="mix";rsRoleOf=(s)=>["gunner","radio","leader"][(s-7)/4]', men: [[0, -1.5, -2.6, 40], [0, 0, -2.6, 40], [0, 1.4, -2.6, 40]], word: 'roles' },
+  // the three outlines of the modern rifleman, side by side (Gate 1)
+  looks: { secs: 27.8, pitch: 0.46, span: 2.7, up: 0.5, follow: 0, quick: 6, js: 'rsLook=(seed)=>(seed-3)/4', men: [[0, -1.25, -2.6, 40], [0, 0, -2.6, 40], [0, 1.25, -2.6, 40]], word: 'three outlines' },
+  // a section of nine, all three outlines mixed by chance
+  squad: { secs: 27.4, pitch: 0.765, span: 7.8, up: 0.3, follow: 0, quick: 3, js: 'rsLook="mix";rsRoleOf=(s)=>rsSection[(s-7)/4]', men: [[0, -3.23, -8.83, 62], [0.5, 0.16, -7.92, 55], [0.2, 2.67, -7.88, 70], [0.4, -2.87, -5.62, 66], [0.1, 1.25, -4.63, 50], [0.6, 3.4, -5.67, 60], [0.2, -4.65, -2.46, 74], [0.6, -0.8, -4.14, 64], [0.3, 3.37, -3.47, 57]], word: 'game camera' },
+
+  // the kit, near, seven men in a row: front, then back
+  kitback: { secs: 3, pitch: 0.34, span: 1.55, up: 0.66, still: [0, 0], js: 'rsLook="mix"', word: 'the kit from behind', men: ['leader', 'rifle', 'gunner', 'marksman', 'radio', 'rifle'].map((role, i) => M(0, (i - 2.5) * 0.44, 0, 180 + (i - 3) * 3 + 28, '[0,"hold","low"],[30,"end"]', { role })) },
+  kit: { secs: 4, pitch: 0.34, span: 1.55, up: 0.66, still: [0, 0], js: 'rsLook="mix"', word: 'the kit', men: ['leader', 'rifle', 'gunner', 'marksman', 'radio', 'rifle'].map((role, i) => M(0, (i - 2.5) * 0.44, 0, (i - 3) * 3 + 28, '[0,"hold","low"],[30,"end"]', { role })) },
+
+  // ----- What men do under fire, nearer -----
+  react: { from: 1.9, secs: 9.4, pitch: 0.46, span: 3.0, up: 0.35, still: [-0.55, 0], js: 'rsLook="mix";rsRoles.rocket??={look:1};rsRoles.marksman??={look:1}', word: 'under fire', men: [
+    M(0, -8.8, -5.1, 62, 'dive'), M(0.3, -7.4, -3.9, 62, 'cover2', { cover: 'rfBags', at: 4.95, ahead: 58 }), M(0, -3.55, -0.1, 62, 'pinned')] },
+  arms: { from: 2.3, secs: 8.2, pitch: 0.46, span: 2.9, up: 0.45, still: [0.1, 0], js: 'rsLook="mix";rsRoles.rocket??={look:1};rsRoles.marksman??={look:1}', word: 'other weapons', men: [
+    M(0, -2.8, 0.45, 60, 'toss', { role: 'rifle', far: 1500 }), M(0, -1.9, -1.0, 60, 'pistol', { role: 'leader' }), M(0, -1.05, -2.45, 60, 'rocket', { role: 'rocket' })] },
+  back: { from: 2.6, secs: 10.6, pitch: 0.46, span: 4.0, up: 0.3, still: [-1.3, -0.9], js: 'rsLook="mix";rsRoles.rocket??={look:1};rsRoles.marksman??={look:1}', word: 'falling back', men: [
+    M(0, -0.5, -0.85, 58, 'back', { role: 'rifle' }), M(0, -3.0, 0.1, 58, `${stand},[2.4,"post","kneel"],[3.1,"hold","aim"],${shots(4.3, 5.4)},[5.9,"hold","low"],[6.0,"look",0.6],[6.9,"look",0],[7.0,"hold","aim"],${shots(8.0, 9.4)},[15,"end"]`, { role: 'marksman' })] },
+  // the marksman changes his magazine, from both sides
+  dmr: { from: 8.7, secs: 5.4, pitch: 0.34, span: 1.4, up: 0.38, still: [0, 0], js: 'rsLook="mix";rsRoles.marksman??={look:1}', word: 'marksman reloads', men: [-1, 1].map((k) => M(0, k * 0.52, 0, k < 0 ? 62 : -20, `[0,"hold","low"],[2.4,"post","kneel"],[3.1,"hold","aim"],${shots(8.9)},[9.6,"hold","work"],[9.7,"mag"],[13.1,"hold","aim"],[30,"end"]`, { role: 'marksman' })) },
+  // six ways to fall
+  falls: { from: 3.0, secs: 6.4, pitch: 0.5, span: 4.2, up: 0.3, still: [0, 0.2], js: 'rsLook="mix";rsRoles.rocket??={look:1};rsRoles.marksman??={look:1}', word: 'falls', men: [
+    M(0, -4.5, -1.5, 62, 'dieBack'), M(0.7, -3.2, 0.1, 50, 'dieSink'), M(1.4, -2.4, -2.2, 66, 'dieSpin'), M(0.4, -5.6, -6.2, 62, 'dieRun'), M(2.1, 1.0, -0.6, 58, 'dieKneel'), M(2.8, -1.1, 0.4, 40, 'dieProne')] },
+
+  // ----- A whole small fight -----
+  fight: { from: 0.7, secs: 22, pitch: 0.765, span: 7.7, up: 0.2, still: [0.5, -0.3], js: 'rsLook="mix";rsRoles.rocket??={look:1};rsRoles.marksman??={look:1}', word: 'game camera', men: [
+    // leader: slides behind the bags, sends the others on, shoots
+    blue(0, -9.6, -0.6, `${RUN},[2.55,"leap","slide"],[4.7,"look",-0.5],[5.3,"look",0],[5.3,"hand","ahead"],${UP(6.3)},${shots(7.15, 7.45)},${DOWN(8.6, 0.8)},${UP(9.8)},${shots(11.0, 11.3, 11.8)},${DOWN(12.3, 1)},${UP(13.9)},${shots(14.9, 15.3)},[15.9,"hold","low"],[16.1,"post","rise"],[17.0,"hand","ahead"],[17.1,"turn",[-1.45,0.6]],[17.75,"go",1.75],[18.05,"turn",[1.45,0.9]],[30,"end"]`, { role: 'leader', cover: 'rfBags', at: 4.7, ahead: 58 }),
+    // machine gunner: throws himself down on the right wing, long bursts
+    blue(0.35, -9.4, 2.9, `[0,"go",2.5],[0,"hold","carry"],[2.35,"leap","dive"],[4.1,"hold","aim"],...rfBurst(5.3,6),...rfBurst(6.7,5),...rfBurst(8.2,8),...rfBurst(10.2,5),...rfBurst(12.1,7),...rfBurst(14.2,6),...rfBurst(16.1,8),...rfBurst(17.9,6),[30,"end"]`, { role: 'gunner' }),
+    // rifleman: hit on the run
+    blue(0.1, -10.6, 0.35, `${RUN},[2.35,"die","run"],[30,"end"]`, { role: 'rifle' }),
+    // rifleman: dives, is pinned down, shoots again, goes on
+    blue(0.5, -10.4, -2.2, `${RUN},[2.1,"snap"],[2.3,"leap","dive"],[4.1,"hold","aim"],${shots(5.2, 5.7)},[6.1,"snap"],[6.15,"jolt",1],[6.3,"hold","flat"],[6.4,"hand","helm"],[6.8,"snap"],[6.85,"jolt",0.8],[7.5,"snap"],[7.55,"jolt",-1],[8.6,"snap"],[8.65,"jolt",0.7],[9.8,"hand","helmOff"],[10.1,"hold","crawl"],[10.5,"hold","aim"],${shots(11.6, 12.0, 12.9, 14.6)},[15.6,"hold","crawl"],[15.7,"post","up"],[17.0,"hold","low"],[17.3,"post","rise"],[18.3,"hold","port"],[18.4,"go",1.75],[30,"end"]`, { role: 'rifle' }),
+    // rifleman: slides behind the wall and throws the grenade
+    blue(0.8, -10.6, 1.15, `${RUN},[2.75,"leap","slide"],[5.4,"snap"],[5.45,"jolt",0.9],[7.2,"hold","one2"],[7.25,"right","nade"],[7.25,"post","lob"],[9.4,"hold","hug"],[10.55,"jolt",0.7],${UP(12.4)},${shots(13.6, 14.0, 14.9)},[15.5,"hold","low"],[15.8,"post","rise"],[16.7,"hold","port"],[16.7,"turn",[1.45,0.6]],[17.35,"go",1.75],[17.8,"turn",[-1.6,0.9]],[30,"end"]`, { role: 'rifle', cover: 'rfWall', at: 4.9, ahead: 58, far: 735 }),
+    // marksman: kneels far back, slow shots
+    blue(0, -9.2, -3.7, `${RUN},[1.6,"go",1.75],[1.9,"stop"],[2.7,"post","kneel"],[3.5,"hold","aim"],${shots(5.0, 7.0, 8.8, 10.4)},[10.9,"hold","work"],[11.0,"mag"],[14.45,"hold","aim"],[15.6,"hold","low"],[16.0,"post","rise"],[17.1,"hold","port"],[17.2,"go",1.75],[30,"end"]`, { role: 'marksman' }),
+    // launcher: comes after the others, kneels, fires at the log
+    M(0, -11.7, -5.6, 73, `${RUN},[2.5,"go",1.75],[2.9,"stop"],[3.7,"hold","crawl"],[3.7,"post","drop"],[9.6,"hold","crawl"],[9.7,"post","up"],[11.0,"hold","hang2"],[11.0,"right","tube"],[11.0,"hand","tubeL"],[13.6,"launch"],[14.6,"right","tubeOff"],[14.6,"hand","tubeLOff"],[15.05,"hold","low"],[16.2,"post","rise"],[17.3,"hold","port"],[17.4,"go",1.75],[17.6,"turn",[0.08,0.6]],[30,"end"]`, { role: 'rocket', to: 1800, team: 0 }),
+    // red: one behind each cover
+    red(0, 5.4, -1.0, `${low},[0.2,"post","kneel"],[1.0,"hold","aim"],${shots(1.9, 2.3, 2.9, 3.4, 4.3)},${DOWN(4.8, 0.8)},${UP(6.4)},[7.55,"die","slump"],[30,"end"]`, { cover: 'rfBags', at: 1.2, ahead: 58 }),
+    red(0, 5.0, 1.2, `${low},[0.3,"post","kneel"],[1.1,"hold","aim"],${shots(2.1, 2.6, 3.1, 3.6, 5.2, 5.9)},${DOWN(6.4, 1)},${UP(8.6)},${shots(9.8, 10.2)},[11.66,"die","blast"],[30,"end"]`, {}),
+    // the last of them holds out longest, then he breaks
+    red(0, 6.5, -0.6, `${low},[0.3,"post","kneel"],[1.1,"hold","aim"],${shots(2.5, 3.0, 5.4, 6.0, 6.6)},[7.0,"snap"],[7.05,"jolt",0.8],[7.6,"hold","low"],[7.7,"look",0.4],[8.4,"look",0],[8.6,"hold","aim"],${shots(9.6, 10.1, 10.8)},[11.55,"jolt",1],${shots(12.8, 13.3)},[13.98,"jolt",1.3],[14.4,"hold","low"],[14.5,"post","rise"],[15.0,"low",1],[15.4,"hold","aim"],[15.8,"go",-0.52],${shots(16.0, 16.5)},[17.0,"snap"],[17.05,"jolt",0.6],[17.05,"go",0],[17.1,"hold","dash"],[17.15,"turn",[Math.PI,0.6]],[17.85,"go",2.8],[30,"end"]`, {}),
+    red(0, 5.6, 3.1, `${low},[0.2,"post","kneel"],[1.2,"hold","aim"],${shots(2.0, 2.8, 4.6, 5.5)},${DOWN(6.0, 1)},${UP(7.8)},${shots(9.0, 9.5, 10.9, 12.2)},[12.6,"snap"],[12.65,"jolt",0.8],[13.94,"die","knock"],[30,"end"]`, { cover: 'rfLog', at: 1.2, ahead: 58 }),
+  ] },
+}

@@ -23,7 +23,7 @@ const TASKS = {
 }
 // What the tested model must not see: earlier results, the worked example, how it is judged
 const HIDDEN =
-  /^(references\/(example|journey|judging)|bench\/models\/(runs|RESULTS|README|JUDGE)|bench\/model\.mjs|kit\/(out|shots)|out|node_modules|package)/
+  /^(references\/(example|journey|judging)|bench\/models\/(runs|RESULTS|README|JUDGE)|bench\/model\.mjs|kit\/(eras|out|shots)|out|node_modules|package)/
 const FOUND_BY_TESTING = '## Found while testing this skill'
 const RUNS = path.join(BENCH, 'models/runs')
 const PLAYWRIGHT = 'playwright-core@1.66.0'
