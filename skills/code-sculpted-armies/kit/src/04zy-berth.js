@@ -7,7 +7,7 @@
   var gvMost = 8, gvYaws = [0, 9, -9, 18, -18, 30, -30, 45, -45].map((a) => a / 57.3), gvUps = [0, 10, 22, 38, 55].map((a) => a / 57.3), gvPost = new Float32Array(gvMost * 3 * 5), gvN = 0, gvU = new Float32Array(3);
   // All his fields at once and in one order (knKnow): added one by one, in another order on every man, they made each pose of everybody a third dearer
   function gvKnow(d) {
-    d.gvL = null, d.gvM = d.gvAsk = d.gvBeat = d.gvN = 0, d.gvBlow = d.gvFor = -1, d.gvKind = 0, d.gvX = d.gvZ = d.gvY = d.gvUp = d.gvToY = d.gvToUp = d.gvLean = 0, d.gvG = d.gvW = undefined, d.gvS = new Float32Array(18), d.gvN = gvTurns++ & 3, d.gvBroad = d.pieces.some((q) => /^tack.*"(trapper|bard)":[1-9]/.test(q.piece.key)) ? 20 : 15; // (half as thick as the neck of his horse, with its cloth)
+    d.gvL = null, d.gvM = d.gvAsk = d.gvBeat = d.gvN = 0, d.gvBlow = d.gvFor = -1, d.gvKind = 0, d.gvX = d.gvZ = d.gvY = d.gvUp = d.gvToY = d.gvToUp = d.gvLean = 0, d.gvG = d.gvW = undefined, d.gvS = new Float32Array(18), d.gvT = new Float32Array(3), d.cross = null, d.away = -1, d.gvN = gvTurns++ & 3, d.gvBroad = d.pieces.some((q) => /^tack.*"(trapper|bard)":[1-9]/.test(q.piece.key)) ? 22.5 : 16.5; // (half as thick as the neck of his horse, with its cloth)
   }
   // Who stands within reach of it? Asked seven times a second (idle men: three times). x, z: where he stands in the picture
   function gvLook(d, g, W, X, Z, i0, j0, game) {
@@ -32,7 +32,7 @@
       const o = i * 5, foe = L[o + 4] > 9, kind = L[o + 4] - (foe ? 10 : 0), D = knDisc[kind];
       for (let u = 0; u < D.length; u += 2) {
         const x = L[o] + L[o + 2] * D[u] - d.gvX, z = L[o + 1] + L[o + 3] * D[u] - d.gvZ, q = gvN++ * 5;
-        P[q] = (x * c - z * s) * k, P[q + 1] = (x * s + z * c) * k, P[q + 2] = kind ? D[u + 1] * k * 0.95 : 21, P[q + 3] = kind ? kind === 3 ? 330 : u === 2 ? 268 : 172 : 181, P[q + 4] = foe ? 0.5 : 1;
+        P[q] = (x * c - z * s) * k, P[q + 1] = (x * s + z * c) * k, P[q + 2] = (kind ? D[u + 1] * k * 0.95 : 21) + (d.xbow ? 9 : 0) /* (its bow is broad) */, P[q + 3] = kind ? kind === 3 ? 330 : u === 2 ? 268 : 172 : 181, P[q + 4] = foe ? 0.5 : 1;
       }
     }
   }
@@ -54,8 +54,8 @@
     if (h < 1e-3 || up === 0) return o[0] = x, o[1] = D[1], o[2] = z, o;
     const e = Math.min(Math.atan2(D[1], h) + up, Math.max(1.42, Math.atan2(D[1], h))), k = Math.cos(e) / h; return o[0] = x * k, o[1] = Math.sin(e), o[2] = z * k, o;
   }
-  function gvTurn(d, G, D, slid) {
-    const live = d.dt > 0, still = !d.gvM || d.style === "banner" || d.march > 0.6 || d.meets > 0.6 || d.mainBack, long = d.bar[1] - d.bar[0] > 120; // (spear, pike and halberd look twice as often in a blow, dodge faster and sooner; a sword that dodges like that misses its man)
+  function gvTurn(d, G, D, slid, aims) { // aims: a gun or a crossbow at the shoulder points at its mark and nowhere else
+    const live = d.dt > 0, still = !d.gvM || aims || d.style === "banner" || d.march > 0.6 || d.meets > 0.6 || d.mainBack, long = d.bar[1] - d.bar[0] > 120; // (spear, pike and halberd look twice as often in a blow, dodge faster and sooner; a sword that dodges like that misses its man)
     let yaw = d.gvY, up = d.gvUp;
     if (still) d.gvToY = d.gvToUp = 0;
     else if (live && (d.gvAsk || d.blow !== d.gvBlow || d.lastB >= 0 && (d.gvBeat = d.gvBeat + 1) % (long ? 2 : 4) === 0)) {
@@ -145,6 +145,34 @@
       G[0] += wx * move, G[1] += wy * move, G[2] += wz * move, D[0] += wx * k, D[1] += wy * k, D[2] += wz * k, knUnit(D);
     }
   }
+  // The pommel lies beside his wrist, the cross-guard above his cuff and the blade before his upper arm: the weapon tilts a little in the fist, the hand stays where it is. Not in a blow, there the edge knows better
+  function gvCuff(d, G, D, E, slid) {
+    const T = d.gvT, B = d.B, lo = Math.max(d.bar[0] - slid, -32); let deep = 0, x = 0, y = 0, z = 0;
+    if (d.lastB < 0) {
+      const a = knJoint[9], b = knJoint[10], W = gvG, U = gvU; let l = 0;
+      for (let r = 0; r < 3; r++) { const o = 108 + r * 4, q = o + 12; W[r] = B[q] * b[0] + B[q + 1] * b[1] + B[q + 2] * b[2] + B[q + 3], U[r] = B[o] * a[0] + B[o + 1] * a[1] + B[o + 2] * a[2] + B[o + 3] - W[r], l += U[r] * U[r]; }
+      l = Math.sqrt(l) || 1; for (let r = 0; r < 3; r++) U[r] /= l;
+      for (let s = lo; s < -6; s += 5) {
+        const px = G[0] + D[0] * s - W[0], py = G[1] + D[1] * s - W[1], pz = G[2] + D[2] * s - W[2], t = px * U[0] + py * U[1] + pz * U[2], vx = px - U[0] * t, vy = py - U[1] * t, vz = pz - U[2] * t, m = Math.sqrt(vx * vx + vy * vy + vz * vz), e = (8.4 - m) * knStep(-4, 1, t) / -s;
+        if (t < l && m > 0.2 && e > deep) deep = e, x = -vx / m, y = -vy / m, z = -vz / m;
+      }
+      if (d.cross ??= /sword|sacred|saber/.test(d.c.prop) ? 1 : 0) { // (its arm over the wrist: the sword stands up until that is clear)
+        const k = knDot(E, U) > 0 ? 9.5 : -9.5, px = G[0] + D[0] * 6 + E[0] * k - W[0], py = G[1] + D[1] * 6 + E[1] * k - W[1], pz = G[2] + D[2] * 6 + E[2] * k - W[2], t = px * U[0] + py * U[1] + pz * U[2], vx = px - U[0] * t, vy = py - U[1] * t, vz = pz - U[2] * t, m = Math.sqrt(vx * vx + vy * vy + vz * vz), e = (8 - m) * knStep(-5, 0, t) * Math.abs(knDot(E, U)) / 9.5;
+        if (e > deep) { const q = k > 0 ? -1 : 1; deep = e, x = E[0] * q, y = E[1] * q, z = E[2] * q; }
+      }
+      const c = knJoint[8], hi = Math.min(d.bar[1] - slid, 78); l = 0; // (the upper arm: W the elbow, U up to the shoulder)
+      for (let r = 0; r < 3; r++) { const o = 96 + r * 4; W[r] = B[o] * a[0] + B[o + 1] * a[1] + B[o + 2] * a[2] + B[o + 3], U[r] = B[o] * c[0] + B[o + 1] * c[1] + B[o + 2] * c[2] + B[o + 3] - W[r], l += U[r] * U[r]; }
+      l = Math.sqrt(l) || 1; for (let r = 0; r < 3; r++) U[r] /= l;
+      for (let s = 14; s < hi; s += 8) {
+        const px = G[0] + D[0] * s - W[0], py = G[1] + D[1] * s - W[1], pz = G[2] + D[2] * s - W[2], t = knClamp((px * U[0] + py * U[1] + pz * U[2]) / l) * l, vx = px - U[0] * t, vy = py - U[1] * t, vz = pz - U[2] * t, m = Math.sqrt(vx * vx + vy * vy + vz * vz), e = (7.4 + 3.4 * t / l - m) / s;
+        if (m > 0.2 && e > deep) deep = e, x = vx / m, y = vy / m, z = vz / m;
+      }
+      deep = Math.min(deep, 0.45 - 0.2 * (d.war || 0));
+    }
+    const e = d.dt > 0 ? knEase(d.dt, 8) : 1; T[0] += (x * deep - T[0]) * e, T[1] += (y * deep - T[1]) * e, T[2] += (z * deep - T[2]) * e;
+    if (Math.abs(T[0]) + Math.abs(T[1]) + Math.abs(T[2]) < 1e-3) return;
+    for (let r = 0; r < 3; r++) D[r] += T[r]; knUnit(D); const q = knDot(E, D); for (let r = 0; r < 3; r++) E[r] -= D[r] * q; knUnit(E);
+  }
   // ----- A shield on the back -----
   // It lies on the cloak and not in it: it hangs from the same shoulders, leans out with the cloth and holds it down.
   function gvWood(d) { if (d.gvW !== undefined) return d.gvW; const slung = d.slung; d.slung = false; try { return d.gvW = knWoodOf(d); } finally { d.slung = slung; } }
@@ -181,21 +209,22 @@
   }
   // ----- What a falling man lets go of -----
   // It slips off his limbs and comes to lie beside them. bone 21 his weapon, 22 his shield
-  var gvLimbs = [[11, 12, 10.6, 8.6], [12, 13, 8.4, 6], [14, 15, 10.6, 8.6], [15, 16, 8.4, 6], [0, 2, 14, 16], [2, 3, 16, 11], [3, 4, 10, 11], [5, 6, 6.6, 6], [6, 7, 6, 5], [8, 9, 6.6, 6], [9, 10, 6, 5]], gvEnds = new Float32Array(26 * 3), gvSpots = new Float32Array(26 * 3);
+  var gvLimbs = [[11, 12, 10.6, 8.6], [12, 13, 8.4, 6], [14, 15, 10.6, 8.6], [15, 16, 8.4, 6], [0, 2, 14, 16], [2, 3, 16, 11], [3, 4, 10, 11], [5, 6, 6.6, 6], [6, 7, 6, 5], [8, 9, 6.6, 6], [9, 10, 6, 5]], gvEnds = new Float32Array(26 * 3), gvSpots = new Float32Array(28 * 3);
+  var gvPad = 4.8; // (coat and greaves over the limb)
   function gvSlips(d, s, bone) {
     const B = d.B, E = gvEnds, Q = gvSpots, b = bone * 12; let n = 0;
     const add = (x, y) => { for (let r = 0; r < 3; r++) Q[n * 3 + r] = B[b + r * 4] * x + B[b + r * 4 + 1] * y + B[b + r * 4 + 3]; n++; };
-    if (bone === 22) { const W = d.round || d.strap ? gvWood(d) : null; if (W === null) return; const h = (W[2] + W[3]) / 2, v = (W[2] - W[3]) / 2; if (d.round) { add(W[0], h); for (let i = 0; i < 16; i++) { const k = i & 1 ? 0.95 : 0.55; add(W[0] + W[1] * k * Math.cos(i * 0.3927), h + v * k * Math.sin(i * 0.3927)); } } else for (let i = 0; i < 25; i++) add(W[0] + W[1] * 0.46 * (i % 5 - 2), h + v * 0.48 * ((i / 5 | 0) - 2)); }
-    else { const bar = d.bar || knBars[d.c.prop]; if (!bar || d.xbow || d.gun) return; for (let i = 0; i < 20; i++) add(0, bar[0] + (bar[1] - bar[0]) * i / 19); }
+    if (bone === 22 && d.bow) for (let i = 0; i < 20; i++) add(0, i * 7.6 - 72); else if (bone === 22) { const W = d.round || d.strap ? gvWood(d) : null; if (W === null) return; const h = (W[2] + W[3]) / 2, v = (W[2] - W[3]) / 2; if (d.round && v < W[1] * 1.2) { add(W[0], h); for (let i = 0; i < 16; i++) { const k = i & 1 ? 0.95 : 0.55; add(W[0] + W[1] * k * Math.cos(i * 0.3927), h + v * k * Math.sin(i * 0.3927)); } } else for (let i = 0; i < 25; i++) add(W[0] + W[1] * 0.46 * (i % 5 - 2), h + v * 0.48 * ((i / 5 | 0) - 2)); }
+    else { const bar = d.bar || knBars[d.c.prop]; if (!bar) return; for (let i = 0; i < 20; i++) add(0, bar[0] + (bar[1] - bar[0]) * i / 19); if (d.xbow) for (let i = -2; i < 3; i++) add(i * 14, bar[1] - 9 - Math.abs(i) * 3); }
     for (const [i, j] of gvLimbs) for (const k of [i, j]) { const J = knJoint[k], o = k * 12; for (let r = 0; r < 3; r++) E[k * 3 + r] = B[o + r * 4] * J[0] + B[o + r * 4 + 1] * J[1] + B[o + r * 4 + 2] * J[2] + B[o + r * 4 + 3]; }
     const O = s["o" + bone] ??= new Float32Array(3), mx = Q[(n >> 1) * 3], mz = Q[(n >> 1) * 3 + 2];
     for (let round = 0; round < 10; round++) {
       let deep = 0.4, x = 0, y = 0, z = 0;
       for (const [i, j, r0, r1] of gvLimbs) {
-        if (s.held > 0.02 && (bone === 22 ? i === 5 || i === 6 : i === 8 || i === 9)) continue; // (the arm that holds it still)
+        if (s.held > 0.02 && (bone === 22 ? i === 5 || i === 6 : i === 9 || i === 8 && !d.long)) continue; // (the arm that holds it still)
         const a = i * 3, c = j * 3, ux = E[c] - E[a], uy = E[c + 1] - E[a + 1], uz = E[c + 2] - E[a + 2], l2 = ux * ux + uy * uy + uz * uz || 1;
         for (let k = 0; k < n; k++) {
-          const px = Q[k * 3] + O[0] - E[a], py = Q[k * 3 + 1] + O[1] - E[a + 1], pz = Q[k * 3 + 2] + O[2] - E[a + 2], t = knClamp((px * ux + py * uy + pz * uz) / l2); let vx = px - ux * t, vy = py - uy * t, vz = pz - uz * t; const r = r0 + (r1 - r0) * t + 1.6, l = Math.sqrt(vx * vx + vy * vy + vz * vz), e = r - l; if (e <= deep) continue;
+          const px = Q[k * 3] + O[0] - E[a], py = Q[k * 3 + 1] + O[1] - E[a + 1], pz = Q[k * 3 + 2] + O[2] - E[a + 2], t = knClamp((px * ux + py * uy + pz * uz) / l2); let vx = px - ux * t, vy = py - uy * t, vz = pz - uz * t; const r = r0 + (r1 - r0) * t + gvPad, l = Math.sqrt(vx * vx + vy * vy + vz * vz), e = r - l; if (e <= deep) continue;
           deep = e; if (vy < 0 || l < 1) { // (never down into the grass: aside, away from the limb)
             vx = mx + O[0] - (E[a] + E[c]) / 2, vy = 0, vz = mz + O[2] - (E[a + 2] + E[c + 2]) / 2; }
           const m = Math.sqrt(vx * vx + vy * vy + vz * vz) || 1; x = vx / m, y = vy / m, z = vz / m;

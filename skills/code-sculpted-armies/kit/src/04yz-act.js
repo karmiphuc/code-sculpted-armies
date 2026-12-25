@@ -196,7 +196,7 @@
     if (ws > 0.001) { knEuler(T0, d.aimUp || 0, d.aim || 0, 0); for (let i = 0; i < 9; i++) knKw_[i] = R2[i] * (1 - ws) + T0[i] * ws; } else for (let i = 0; i < 9; i++) knKw_[i] = R2[i];
     U[0] = F[22], U[1] = F[23], U[2] = F[24], knGo(G, p2, knKw_, U, J[2]), knUnit(knTurn(D, knKw_, F[25], F[26], F[27]));
     if (d.grip) G.set(d.grip), D[0] = 1, D[1] = D[2] = 0;
-    if (d.bar && !d.seatR && !d.grip && !d.fall && !d.mainBack) gvTurn(d, G, D, slid), gvOwn(d, G, D, slid); // (who stands in its way, and his own clothes: 04zy-berth.js)
+    if (d.bar && !d.seatR && !d.grip && !d.fall && !d.mainBack) gvTurn(d, G, D, slid, (d.xbow || d.gun) && ws > 0.05 && d.lastB >= 0), gvOwn(d, G, D, slid); // (who stands in its way, and his own clothes: 04zy-berth.js)
     // No point and no butt goes into the earth: the bar tips up in the fist, or the fist comes up with it
     if (d.bar && !d.seatR && !d.grip) {
       const lo = d.bar[0] - slid, hi = d.bar[1] - slid, a = G[1] + D[1] * lo, b = G[1] + D[1] * hi, e = 1.5 - Math.min(a, b);
@@ -245,7 +245,7 @@
         knSame(p4, U), knArm(B, 1, SL, C, U, 0, R2, { strap: 1, at: p3 });
         // the forearm carries the wood with it
         q = knDot(N, y), N[0] -= y[0] * q, N[1] -= y[1] * q, N[2] -= y[2] * q, knUnit(N), knCross(X, N, y);
-        for (let i = 0; i < 3; i++) U[i] = X[i] * cb - y[i] * sb, C[i] += y[i] * 3 + N[i];
+        for (let i = 0; i < 3; i++) U[i] = X[i] * cb - y[i] * sb, C[i] += y[i] * 3 + N[i] * 2.1;
         knCross(X, U, N);
         // the fist closes round its strap, across the forearm
         knCross(E, y, N), knDot(E, U) < 0 && (E[0] = -E[0], E[1] = -E[1], E[2] = -E[2]), knHand(B, 1, knHt_, y, E);
@@ -283,6 +283,7 @@
     else {
       // The edge of a blade lies under the knuckles, so the wrist turns it. In a fight the blow knows better (knKeen)
       if (d.blade && both < 0.5) { const y = knHy_, s = knDot(y, D); const w = d.war || 0, m = 0.35 + 0.65 * w, n = 1 - w; for (let i = 0; i < 3; i++) E[i] = E[i] * m - (y[i] - D[i] * s) * n; q = knDot(E, D), E[0] -= D[0] * q, E[1] -= D[1] * q, E[2] -= D[2] * q, knUnit(E); }
+      if (d.bar && !bow && both < 0.5 && !d.fall && !d.grip) gvCuff(d, G, D, E, slid); // (04zy-berth.js)
       knCross(X, D, E); if (slid) for (let i = 0; i < 3; i++) p1[i] = G[i] - D[i] * slid; else knSame(p1, G); knPut(B, 21, knCols(T1, X, D, E), p1, J[21]);
       if (d.xbow) { // string and bolt on the stock
         const y = 27 - 25 * F[38], b = 2 - F[43]; p1[0] = G[0] + D[0] * (y + b - 2) + E[0] * 1.6, p1[1] = G[1] + D[1] * (y + b - 2) + E[1] * 1.6, p1[2] = G[2] + D[2] * (y + b - 2) + E[2] * 1.6, knPut(B, 23, T1, p1, J[23]), p1[0] = G[0] + D[0] * b + E[0] * 1.6, p1[1] = G[1] + D[1] * b + E[1] * 1.6, p1[2] = G[2] + D[2] * b + E[2] * 1.6, knPut(B, 24, T1, p1, J[24]);
@@ -384,6 +385,17 @@
   // What a follower catches up in dt seconds at this rate. All men of one picture ask for the same few numbers
   var knEased = new Float64Array(64).fill(-1), knEaseDt = -1;
   function knEase(dt, rate) { if (dt !== knEaseDt) knEaseDt = dt, knEased.fill(-1); const v = knEased[rate]; return v < 0 ? knEased[rate] = 1 - Math.exp(-dt * rate) : v; }
+  // From which side the player looks. x, z: the way a man looks whose back is seen best: away from the player and a little to the left of the picture, since there too a shaft held for the front
+  // points at the camera. still: what counts without a view (0 from the front, 1 from behind)
+  var knEye = { on: false, x: 0, z: 1, still: 0 }, knWays = [0, 1, 2].map(() => new Float32Array(knN));
+  // Way i of standing, as this side of him wants it
+  function knWay(d, M, i, o) {
+    const u = M.back ? knStep(0, 1, d.away) : 0, A = M.stand[i];
+    if (u < 0.004) return A;
+    const B = M.back[i]; if (u > 0.996) return B;
+    const W = knWays[o]; for (let k = 0; k < knN; k++) W[k] = knMix(A[k], B[k], u);
+    return W;
+  }
   function knMove(d, action, t, dist, s, brace, charge, hit0, f) {
     if (d.fall) return;
     const c = d.c, M = knMoves[d.way || d.style], b = f ? f.attack ?? -1 : action === "attack" ? (s + zi) % 1 : -1, w = f?.locomotion ?? (action === "walk" || action === "carry" ? 1 : 0), hit = f?.hit ?? hit0 ?? 0, guard = f?.guard ?? 0;
@@ -424,19 +436,20 @@
     const war = d.war = knMix(d.war ?? fight, Math.max(fight, brace || rush > 0 || take > 0 ? 1 : 0, guard > 0.3 ? 1 : 0), !fight && live ? knEase(dt, d.bow ? 3 : !brace && d.fight && w < 0.3 ? 2 : 7) : live && d.poled ? knEase(dt, 6) /* (a long shaft is not swung about like a sword) */ : k7), march = d.march = knMix(d.march ?? w * (1 - war), w * (1 - war * 0.9), live ? knEase(dt, 9) : 1), Q = knQ;
     d.brace = knMix(d.brace ?? 0, brace ? 1 : 0, k7), d.rush = knMix(d.rush ?? 0, charge ? 1 : 0, k7), d.toil = knMix(d.toil ?? work, work, k7), d.pray = knMix(d.pray ?? heal, heal, k7);
     // Standing: weight goes from leg to leg, eyes wander
-    const stand = M.stand[d.seed % M.stand.length], T = t + d.seed * 7.31, lean = Math.sin(T * 0.33), easy = (1 - (on ? w : march)) * (1 - war) * (1 - d.toil);
+    if (M.back) { const to = knEye.on && d.cosA != null ? knStep(0, 0.35, d.sinA * knEye.x + d.cosA * knEye.z) : knEye.still; d.away = d.away < 0 || !live ? to : d.away + knClamp(to - d.away, -0.9 * dt, 0.9 * dt); }
+    const stand = knWay(d, M, d.seed % M.stand.length, 0), T = t + d.seed * 7.31, lean = Math.sin(T * 0.33), easy = (1 - (on ? w : march)) * (1 - war) * (1 - d.toil);
     const armed = war * (1 - march * 0.4), full = armed > 0.999; // (on guard nothing is seen of how he stands and marches)
     full || march > 0.999 || Q.set(stand);
     // Nobody stands for minutes like a post: now and then a man takes up another way to stand, one foot after the other
     d.stood = easy > 0.6 ? (d.stood || 0) + dt : 0;
     if (d.stood > 0 && M.stand.length > 1) {
       const long = knLong(d), u = d.stood / long, i = Math.floor(u), n = M.stand.length, q = knClamp((u - i - 1) * long / 1.9 + 1);
-      i > 0 && Q.set(M.stand[(d.seed + i) % n]);
+      i > 0 && Q.set(knWay(d, M, (d.seed + i) % n, 1));
       if (q > 0) {
-        const N = M.stand[(d.seed + i + 1) % n], a = knStep(0, 0.55, q), b = knStep(0.45, 1, q), m = knStep(0.05, 0.95, q);
+        const N = knWay(d, M, (d.seed + i + 1) % n, 2), a = knStep(0, 0.55, q), b = knStep(0.45, 1, q), m = knStep(0.05, 0.95, q);
         for (let k = 0; k < knN; k++) Q[k] = knMix(Q[k], N[k], k > 11 && k < 17 ? a : k > 16 && k < 22 ? b : m);
         // a weapon turned end for end goes round by the outside, not through the man
-        const S = M.stand[(d.seed + i) % n], o = Math.sin(Math.PI * m) * knStep(0.75, -0.3, S[25] * N[25] + S[26] * N[26] + S[27] * N[27]);
+        const S = knWay(d, M, (d.seed + i) % n, 1), o = Math.sin(Math.PI * m) * knStep(0.75, -0.3, S[25] * N[25] + S[26] * N[26] + S[27] * N[27]);
         Q[22] -= 4 * o, Q[24] += 5 * o, Q[25] -= 0.85 * o, Q[27] += 0.35 * o, S[37] * N[37] < 0 && S[36] * N[36] > 0.5 && knChangeHands(Q, S[37], N[37], m);
         if (!on) Q[13] += 4 * Math.sin(Math.PI * a), Q[18] += 4 * Math.sin(Math.PI * b);
       }
@@ -701,7 +714,7 @@
     const ride = d.spec ? -s.side : 0, near = ride > 0;
     d.mainItem && drop(21, 10, ride ? [near ? -140 : d.long ? -196 : -178, d.long ? 2.4 : 2, d.long ? -30 : 22] : [s.main[0], d.long ? 2.4 : 2, s.main[1] - (d.long ? 40 * s.main[3] : 0)], ride ? [0.35 * s.side, 0.004, d.long ? 0.94 : 0.8] : [s.main[2], 0.004, s.main[3]], d.xbow ? [0.05, 1, 0] : ride ? [d.flatEdge ? 0.9 : 0.05, 0.05, -0.3] : [s.main[3], 0.05, -s.main[2]], d.long ? 0.05 : 0.20, ride ? 0.70 : 0.60, bar ? bar[0] : d.style === "sling" ? -50 : -16, bar ? bar[1] : 72, d.xbow ? 36 : d.c.prop === "maul" ? 11 : 3);
     d.offItem && !d.slung && drop(22, d.strap ? 6 : 7, ride ? [near ? 232 : 142, d.round ? 0.5 : 2.5, -8] : [s.off[0], d.round ? 0.5 : 2.5, s.off[1]], ride ? [0.5, d.round ? 0.08 : 0.02, 0.86] : [s.off[2], d.round ? 0.08 : 0.02, s.off[3]], d.round ? [0.05, 1, 0] : [0.95, 0.02, -0.4], ride ? 0.10 : d.strap ? 0.28 : 0.20, ride ? 0.60 : 0.62, d.bow ? -76 : d.round ? -36 : -14, d.bow ? 76 : d.round ? 36 : 40, d.round ? 24 : 3);
-    d.mainItem && !d.spec && gvSlips(d, s, 21), d.offItem && !d.slung && !d.bow && !d.hawk && (!d.spec || u > 0.3) && gvSlips(d, s, 22); // (beside his limbs, not in them: 04zy-berth.js)
+    d.mainItem && !d.spec && gvSlips(d, s, 21), d.offItem && !d.slung && !d.hawk && (!d.spec || u > 0.3 && !d.bow) && gvSlips(d, s, 22); // (beside his limbs, not in them: 04zy-berth.js)
     if (d.style.endsWith("bow") && !d.xbow) for (const b of [23]) { const o = 22 * 12, y = knV[8]; for (let r = 0; r < 3; r++) y[r] = B[o + 3 + r * 4] - B[o + 2 + r * 4] * 13; for (let r = 0; r < 12; r++) B[b * 12 + r] = B[o + r]; for (let r = 0; r < 3; r++) B[b * 12 + 3 + r * 4] = y[r]; }
     if (d.xbow) { const o = 21 * 12; for (let r = 0; r < 12; r++) B[23 * 12 + r] = B[o + r]; for (let r = 0; r < 3; r++) B[23 * 12 + 3 + r * 4] += B[o + 1 + r * 4] * 27 + B[o + 2 + r * 4] * 1.6; }
     if (d.flag) { const o = (d.flag === 21 ? 21 : 22) * 12; for (let r = 0; r < 12; r++) B[24 * 12 + r] = B[o + r]; }

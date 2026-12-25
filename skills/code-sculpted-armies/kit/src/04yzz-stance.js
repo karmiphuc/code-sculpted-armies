@@ -13,7 +13,7 @@
     // Which leg is free, and how far it is put out
     const easyL = { fl: [15, 8.5, 9, 0, 0.42], fr: [-9, 8.5, -3, 0, -0.26], h: [-2, -1.8, 0], hr: [0, -0.05, -0.04], s: [0.03, 0.04, 0.05] }, easyR = { fl: [9, 8.5, -2, 0, 0.24], fr: [-15, 8.5, 9, 0, -0.44], h: [2, -1.8, 0], hr: [0, 0.05, 0.04], s: [0.03, -0.04, -0.05] }, set = { fl: [13, 8.5, 5, 0, 0.30], fr: [-13, 8.5, -4, 0, -0.36] };
     // march: one way to carry it, or a list of ways; every man keeps to his own
-    const use = (name, stand, march) => { const ways = (Array.isArray(march) ? march : [march]).map(K); M[name] = { ...M[name], stand: stand.map(K), march: ways[0], marches: ways }; };
+    const use = (name, stand, march) => { const ways = (Array.isArray(march) ? march : [march]).map(K); M[name] = { ...M[name], stand: stand.map(K), back: null, march: ways[0], marches: ways }; };
     // Sword, axe, mace: on the shoulder; upright before it; drawn, the point lowered and away from the leg; out to the side
     const one = [{ ...easyL, g: [-25, 112, 20], d: [-0.05, 0.86, -0.51], ...face }, { ...set, g: [-28, 101, 24], d: [-0.30, 0.89, 0.34], rl: 0.7, ...front }, { ...easyR, g: [-30, 93, 18], d: [-0.66, -0.56, 0.50], ...face }, { ...easyL, g: [-29, 98, 21], d: [-0.62, 0.66, 0.43], rl: 0.6, ...wide }];
     const oneGo = [{ g: [-27, 109, 27], d: [-0.12, 0.84, -0.53], rl: 0.5, ...go }, { g: [-30, 99, 24], d: [-0.24, 0.88, 0.41], rl: 0.7, ...go, o: [24, 122, 31] }, { g: [-31, 92, 16], d: [-0.44, -0.50, 0.75], ...go, o: [27, 126, 26] }];
@@ -30,8 +30,11 @@
     // A shaft stands before him, its butt on the ground, and both hands have it, one above the other; or slanting across him, the iron over one shoulder or the other; or he leans
     // on it, both fists high. The iron is turned so that its broad side is seen. On the march: on the shoulder, slanting, or carried upright. The shaft goes by before the
     // middle of his breast: neither arm has to come across it
-    use("pole", [two(60, { ...easyL, g: [-14, 88, 23], d: [0.52, 0.84, 0.16], rl: 1.1, sl: -46 }), two(58, { ...set, g: [-16, 85, 22], d: [0.55, 0.82, 0.16], rl: 1.1, sl: -48 }), two(60, { ...easyR, g: [-12, 90, 24], d: [0.48, 0.865, 0.15], rl: 1.2, sl: -44 }), two(56, { ...set, g: [-15, 86, 23], d: [0.56, 0.81, 0.17], rl: 1.0, sl: -46 })],
+    use("pole", [two(56, { ...easyL, g: [-14, 78, 34], d: [0.56, 0.827, -0.05], el: -0.7, rl: 1.9, sl: -46 }), two(55, { ...set, g: [-15, 77, 34], d: [0.53, 0.846, -0.06], el: -0.7, rl: 2.0, sl: -47 }), two(56, { ...easyR, g: [-13, 79, 34], d: [0.58, 0.813, -0.07], el: -0.7, rl: 2.1, sl: -45 }), two(55, { ...set, g: [-14, 77, 34], d: [0.55, 0.834, -0.04], el: -0.7, rl: 1.8, sl: -46 })],
       [two(-36, { g: [-8, 130, 19], d: [-0.37, 0.88, -0.30], rl: 1.0, sl: -56 }), two(48, { g: [-18, 93, 21], d: [0.43, 0.89, 0.17], rl: 1.1, sl: -40 }), two(36, { g: [-2, 100, 33], d: [0.11, 0.99, -0.10], rl: 1.2, sl: -62 })]);
+    // One way of holding cannot be right from all sides: what leaves the face free in front runs behind the helmet from behind. So whoever turns his back to the player leans the shaft
+    // forward, clear of his head, both hands to be seen (knWay in 04yz-act.js). Same feet, same order.
+    M.pole.back = [two(60, { ...easyL, g: [-25, 88, 10], d: [0.40, 0.82, 0.41], rl: 1.1, sl: -46 }), two(58, { ...set, g: [-27, 84, 4], d: [0.42, 0.84, 0.34], rl: 1.1, sl: -48 }), two(60, { ...easyR, g: [-26, 90, 13], d: [0.34, 0.90, 0.28], rl: 1.2, sl: -44 }), two(56, { ...set, g: [-24, 86, 14], d: [0.45, 0.84, 0.30], rl: 1.0, sl: -46 })].map(K);
     // A long spear for two hands fights like a halberd but rests like a pike, its butt on the ground
     M.shaft = M.pole; use("shaft", [two(35, { ...easyL, g: [-2, 95, 33], d: [0.12, 0.99, 0.03], rl: 1.2, sl: 2 }), two(47, { ...set, g: [-18, 90, 19], d: [0.45, 0.86, 0.25], rl: 1.1, sl: 10 }), two(33, { ...easyR, g: [-1, 103, 33], d: [0.09, 1, 0], rl: 1.3, sl: 9, s: [0.05, -0.03, -0.04] }), two(-38, { ...set, g: [-10, 130, 26], d: [-0.36, 0.93, -0.06], rl: 1.0, sl: 46 })],
       [two(-36, { g: [-8, 130, 19], d: [-0.37, 0.88, -0.30], rl: 1.0, sl: -56 }), two(48, { g: [-18, 93, 21], d: [0.43, 0.89, 0.17], rl: 1.1, sl: -40 }), two(36, { g: [-2, 100, 33], d: [0.11, 0.99, -0.10], rl: 1.2, sl: -62 })]);

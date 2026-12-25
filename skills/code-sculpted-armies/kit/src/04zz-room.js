@@ -43,7 +43,7 @@
         S.x += mx * k, S.z += mz * k;
         const far = Math.sqrt(S.x * S.x + S.z * S.z); far > 0.55 ? (S.x *= 0.55 / far, S.z *= 0.55 / far) : !deep && far < 0.002 && !wx && !wz && (S.x = S.z = 0);
       }
-      if (!kind && d.bar && !d.xbow && !d.gun) gvLook(d, g, W, X, Z, i0, j0, game);
+      if (!kind && d.bar) gvLook(d, g, W, X, Z, i0, j0, game);
       if (!kind) d.long ? knPoint(d, g, W, X, Z, sn, cs, i0, j0, game) : d.cx && d.cx[cxTake] > 0 && (knPoint(d, g, W, X, Z, sn, cs, i0, j0, game), d.behind = d.stop = 0), (c.tick + g.id) % 14 && d.alarm != null || knWatch(d, g, W, X, Z, S, i0, j0, game), d.alert = (d.alert || 0) + ((d.alarm || 0) - (d.alert || 0)) * Math.min(1, c.dt * 2.2);
     }
     const N = c.now, n = N.n;

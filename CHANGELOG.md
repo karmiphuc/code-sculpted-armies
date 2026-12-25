@@ -1,5 +1,23 @@
 # Changes
 
+## 3.2.0, 25 December 2026
+
+What version 3.1 left open. Costumes, colours, light and all buildings stay as they were.
+
+- **Halberds, bills and glaives at rest** have two holds: one for the front, with the face free and the blade beside it, and one for men who turn their back to the player, with the shaft clear of the head. A man who turns passes from one to the other in about a second.
+- **Swords** stand upright in the fist: the cross-guard of knights, scouts and swordsmen no longer sinks into the cuff.
+- **Shields** sit a finger farther out on the arm and no longer cut into coat and sleeve.
+- **Falls.** Bows, crossbows and guns slide off the limbs too, and the limbs count as thick as they are drawn. The depth of weapons and shields in falling men went from 0.43 to 0.24 cm, in the living from 0.20 to 0.13.
+- **Crossbows and guns** turn aside from neighbours between shots. In a battle of 600 that made no difference one can measure.
+
+Blind judge, 3.2 against 3.0, halberdiers and samurai of four cultures from five sides: 3.2 won all 8 pairs from the front and front left; from behind and from the side 11 of 12 pairs were ties, one went slightly to 3.0. Four earlier tries with a single hold lost from behind. Knights and champions against 3.1, before the last change to the halberds: 1 pair slightly for 3.2, 2 slightly for 3.1, which shows a little more of the blade.
+
+Not yet good:
+- From behind, the shaft of one halberdier in three still passes close to the helmet.
+- A round shield cuts the leg in the first moment of one of the six falls, up to 8 cm.
+- The arbalest's stock touches his forearm as he spans it, 5 cm. A samurai's second blow and a camel rider's turn bring the shaft 5 cm into the leg.
+- At the shoulder, crossbows point at the mark, whoever stands there.
+
 ## 3.1.0, 25 December 2026
 
 What version 3 left open. Costumes, colours, light and all buildings stay as they were, except for the shield of the cataphract.

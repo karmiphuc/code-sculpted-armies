@@ -469,6 +469,7 @@
   function trBegin(view, ui, time) {
     const a = view.actors, span = view.view.span, px = view.gl.getContext().drawingBufferHeight / span, high = 1080 / span;
     a && (a.px = high);
+    knEye.on = true, knEye.x = Math.sin(view.view.angle + 3.58), knEye.z = Math.cos(view.view.angle + 3.58);
     knRoomBegin(time), knNow.value = time, knOpen.value = knClamp((span - 6) / 13, 0, 1), knCalm.value = knStep(70, 28, px), knPix.value = 152 / px, knBolden.value = 16 * knGrown(span), knPauseEnd(), knWeigh(view.quality), knFrameNo++;
     // How often a man gets a new pose follows the real dots of the screen (which shape he wears does not) and the crowd. Blows and shots
     // come first: a skirmish moves in every picture at every usual zoom, and in a great battle the walkers are the ones who save time.

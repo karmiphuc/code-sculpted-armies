@@ -28,7 +28,7 @@ The [full journey](JOURNEY.md) follows four cultures.
 
 ## The skill
 
-To build on the kit and judge new work at game distance, use the [skill for Claude Code and Codex](skills/code-sculpted-armies/SKILL.md). Version 3.0.0 keeps weapons out of bodies, clothes and horses, and has a new samurai with two swords and a richer elite. Version 3.1.0 straps a rider's shield to his shoulder, clears the faces of halberdiers and tidies the falls. Version 2.0.0 revised how soldiers hold their weapons, move, strike, shoot and fall, and added poses for a charge.
+To build on the kit and judge new work at game distance, use the [skill for Claude Code and Codex](skills/code-sculpted-armies/SKILL.md). Version 3.0.0 keeps weapons out of bodies, clothes and horses, and has a new samurai with two swords and a richer elite. Version 3.1.0 straps a rider's shield to his shoulder, clears the faces of halberdiers and tidies the falls. Version 3.2.0 gives them a second hold for when their back is seen, stands swords clear of the cuff and cuts what was left of the clipping by four tenths. Version 2.0.0 revised how soldiers hold their weapons, move, strike, shoot and fall, and added poses for a charge.
 
 ![French halberdier before and after an agent used the skill](skills/code-sculpted-armies/references/example/halberdier-before-and-after.jpg)
 
