@@ -43,6 +43,7 @@
         S.x += mx * k, S.z += mz * k;
         const far = Math.sqrt(S.x * S.x + S.z * S.z); far > 0.55 ? (S.x *= 0.55 / far, S.z *= 0.55 / far) : !deep && far < 0.002 && !wx && !wz && (S.x = S.z = 0);
       }
+      if (!kind && d.bar && !d.xbow && !d.gun) gvLook(d, g, W, X, Z, i0, j0, game);
       if (!kind) d.long ? knPoint(d, g, W, X, Z, sn, cs, i0, j0, game) : d.cx && d.cx[cxTake] > 0 && (knPoint(d, g, W, X, Z, sn, cs, i0, j0, game), d.behind = d.stop = 0), (c.tick + g.id) % 14 && d.alarm != null || knWatch(d, g, W, X, Z, S, i0, j0, game), d.alert = (d.alert || 0) + ((d.alarm || 0) - (d.alert || 0)) * Math.min(1, c.dt * 2.2);
     }
     const N = c.now, n = N.n;
@@ -113,7 +114,7 @@
   }
   // A man on foot looks round four times a second. Is an enemy near (d.alarm)? The simulation lets men who fight stand breast to breast; here they keep
   // the length of their weapons, each gives half of the way, and the comrades behind make room (d.wantX, d.wantZ: tiles, in the picture only).
-  var knKeeps = { sword: 152, saber: 148, shortsword: 135, axe: 142, mace: 137, greatsword: 163, greataxe: 167, maul: 163, zweihander: 176, tool: 132, staff: 166, crozier: 166, spear: 206, glaive: 194, halberd: 192, bill: 192, pike: 262, javelin: 126, dart: 126 };
+  var knKeeps = { sword: 152, saber: 148, shortsword: 135, axe: 142, mace: 137, greatsword: 163, greataxe: 167, maul: 163, zweihander: 176, tool: 132, staff: 166, crozier: 166, spear: 206, glaive: 194, samurai: 208, halberd: 192, bill: 192, pike: 262, javelin: 126, dart: 126 };
   function knWatch(d, g, W, X, Z, S, i0, j0, game) {
     const P = W.pos, busy = (d.war || 0) > 0.2 && g.action !== "walk", reach = d.alert > 0.02 || (knCrowd.tick >> 4) + g.id & 1 ? 2 : 1; let best = 3.4, x = 0, z = 0, bx = 0, bz = 0, crowd = 0;
     for (let i = i0 - reach; i <= i0 + reach; i++) for (let j = j0 - reach; j <= j0 + reach; j++) for (let men = 1; men >= 0; men--) for (let e = (men ? W.men : W.mounts)[knCell(i, j)]; e >= 0; e = W.next[e]) {
@@ -128,7 +129,7 @@
     if (g.action === "walk" || g.action === "carry") { d.wantX = d.wantZ = 0; return; }
     let wx = 0, wz = 0;
     if (!d.alarm) { knStepOff(d, X - S.x, Z - S.z, 0, 0, game.time); return; }
-    if (busy && best < (d.style === "pike" ? 1.72 : 1.3)) { const more = ((knKeeps[d.c.prop] || 110) * d.cm - best) * 0.5; wx = S.x - x * more, wz = S.z - z * more; const a = wx * x + wz * z; a > 0 && (wx -= x * a, wz -= z * a); }
+    if (busy && best < (d.style === "pike" ? 1.72 : 1.3)) { const more = ((knKeeps[d.c.kind] || knKeeps[d.c.prop] || 110) * d.cm - best) * 0.5; wx = S.x - x * more, wz = S.z - z * more; const a = wx * x + wz * z; a > 0 && (wx -= x * a, wz -= z * a); }
     if (crowd) wx = (wx || S.x * 0.8) + bx, wz = (wz || S.z * 0.8) + bz;
     const far = Math.hypot(wx, wz), k = far > 0.25 ? 0.25 / far : 1; knStepOff(d, X - S.x, Z - S.z, wx * k, wz * k, game.time);
   }

@@ -1,12 +1,26 @@
   // ===== The Shogunate of Japan: black and brown lacquer, teal lacing with ivory rows, gold on the brow, flags on the back =====
   // The tools named knEast... are at the top of 04xr-jade.js. The riding code (04yh-ride.js) wraps knSwords, knSashimono and knJinbaori by name.
   // Long and short sword through the belt, edge up. drawn: the long one is in his hand, its sheath is empty.
-  function knSwords(p, { drawn = 0, hex = 0x17131a, wrap = 0x26313a, fur = 0 } = {}) {
+  function knSwords(p, { drawn = 0, hex = 0x17131a, wrap = 0x26313a, fur = 0, pair = 0 } = {}) {
+    if (pair && !knSeated) return knDaisho(p, pair > 1);
     for (const [len, dx, y, i] of [[72, 0.4, 101.6, 0], [42, 3.4, 104.4, 1]]) p.on(knB.hips, knB.belly, 0.3), p.at(17.4 + dx + (knSeated ? 1.6 : 0), y - (knSeated ? 0.6 : 0), 8.6 - dx - (knSeated ? 8 : 0), 1.02, 0.20, 0.0, () => {
       p.use(fur && !i ? "fur" : "lacquer", fur && !i ? fur : i ? 0x3a1f14 : hex), p.tube([[0, 8, 0], [0, -len * 0.5, 1.4], [0, -len, 5.6]], fur && !i ? [[2.0, 2.6]] : [[1.25, 1.95], [1.15, 1.85], [0.85, 1.4]], { seg: 6 }), p.use("linen", ...(i ? [knPot.cream, 0] : [1, 1])), p.tube([[0, 2.6, 0.2], [0, -4, 0.6]], [[1.7, 2.4]], { seg: 6, cap: "" });
       if (drawn && !i) return p.use("gild", knPot.gold), p.tube([[0, 7.4, 0], [0, 8.8, 0]], [[1.6, 2.3]], { seg: 7 });
       p.use("gild", knPot.gold), p.tube([[0, 8, 0], [0, 9.2, 0]], [[3.0, 3.6]], { seg: 9 }), p.use("linen", wrap), p.tube([[0, 9, 0], [0, i ? 20 : 31, -1.6]], [[1.35, 1.8]], { seg: 6 }), p.use("gild", knPot.gold), p.ball(0, i ? 21 : 32, -1.7, 1.5, 1.3, 2.0, 7, 4);
       p.far || (p.use("bone", 0xc9bda0), [0, 1, 2, 3].slice(0, i ? 2 : 4).forEach((j) => p.ball(0, 13 + j * 4.6, -0.3 * j, 1.5, 1.2, 1.3, 4, 3)));
+    });
+  }
+  // The pair of a samurai, katana and wakizashi, worn to be seen: hilts before the belly, sheaths out behind the left hip.
+  // The long one in the army's lacquer, the short one red, both ringed with gold. rich: more rings
+  function knDaisho(p, rich) {
+    for (const [len, x, y, z, rx, ry, hilt, i] of [[80, 20.2, 101.4, 8.6, 1.16, -0.50, 26, 0], [50, 16.2, 107.0, 14.2, 1.06, -0.72, 16, 1]]) p.on(knB.hips, knB.belly, 0.3), p.at(x, y, z, rx, ry, 0, () => {
+      const way = (t) => [0, 8 - (len + 8) * t, 6.4 * t * t], ring = (t, w) => { const [, a, b] = way(t), [, c, d] = way(t + w / len); p.use("gild", knPot.gold), p.tube([[0, a, b], [0, c, d]], [[2.0, 2.9]], { seg: 7 }); };
+      p.use("lacquer", ...(i ? [0x8e2a1c, 0] : [1, 1])), p.tube([way(0), way(0.33), way(0.66), way(1)], [[1.75, 2.6], [1.7, 2.5], [1.55, 2.3], [1.3, 1.9]], { seg: 7 });
+      for (const t of p.far ? [0.93] : rich ? [0.02, 0.30, 0.52, 0.93] : [0.02, 0.40, 0.93]) ring(t, t > 0.9 ? 5.4 : 2.6);
+      p.use("linen", knPot.cream), p.tube([way(0.12), way(0.20)], [[2.2, 3.1]], { seg: 6, cap: "" });
+      p.use("gild", knPot.gold), p.tube([[0, 8.2, 0], [0, 9.6, 0]], [[3.7, 4.4]], { seg: 10 }), p.ball(0, 10 + hilt, -1.6, 1.9, 1.7, 2.5, 7, 4);
+      p.use("linen", 0xd8cba6), p.tube([[0, 9.4, 0], [0, 9.6 + hilt, -1.6]], [[1.6, 2.2]], { seg: 6 });
+      p.use("linen", i ? 0x5c1d16 : 0x26313a); if (p.far) p.tube([[0, 13, -0.2], [0, 6.6 + hilt, -1.4]], [[1.7, 2.3]], { seg: 5 }); else for (let k = 0, n = i ? 4 : 6; k < n; k++) { const q = 11.6 + k * (hilt - 2) / n; p.tube([[0, q, -0.06 * (q - 9)], [0, q + 2.3, -0.06 * (q - 7)]], [[1.85, 2.5]], { seg: 6 }); }
     });
   }
   // A flag on a bent pole in a socket between the shoulders. picture 2: the badge under a dark head; 5: stripes; 1: plain badge
@@ -106,13 +120,18 @@
       }
     }
     // Shoulder boards: six rows of scales on a curved board that hangs outside the arm and goes with it
-    function board(p, k, { hex = black, lace = "plain", rows = 5, W = 13.6, H = 30, trim = 0 } = {}) {
+    function board(p, k, { hex = black, lace = "plain", rows = 5, W = 13.6, H = 30, trim = 0, studs = 0 /* gold: an edge down both sides, a bar at half height, a boss */ } = {}) {
       const b = k > 0 ? 5 : 8, S = knJoint[b], n = rows, bend = (x) => 3.4 - x * x * 5.2;
       p.on(() => [2, b, 0.74]), p.at(S[0] + k * 8.2, S[1] + 2.4, S[2] - 0.6, 0, k * Math.PI / 2, 0, () => p.at(0, 0, 0, -0.27, 0, 0, () => {
         const sheet = (y0, y1, z) => knEastSlat(p, p.far ? 2 : 6, 1, (u, t, o) => { const x = u * 2 - 1; o.x = x * W * (1 + 0.05 * (y1 < -H * 0.5 ? 1 : 0)), o.y = knMix(y0, y1, t), o.z = bend(x) + z - 0.5 * t; }, 1.0), h = (H - 3) / n;
         if (p.far) p.use("kozane", hex, laces[lace](0.45)), sheet(-H + h * 1.4, -2.4, 0), p.use("kozane", hex, laces[lace](0.99)), sheet(-H, -H + h * 1.4, 0.6);
         else for (let i = 0; i < n; i++) p.use("kozane", hex, laces[lace](i / (n - 1))), sheet(-3 - (i + 1.12) * h, -3 - i * h, i * 0.28);
         p.use(trim ? "gild" : "lacquer", trim || hex), sheet(-3.6, 0.6, 1.0), trim && (sheet(-H - 1.4, -H + 0.4, 1.7));
+        if (studs) {
+          p.use("gild", trim), sheet(-H * 0.5 - 1.4, -H * 0.5 + 1.4, 1.9), sheet(-H, -H + 3.2, 1.9), sheet(-4, -0.6, 1.9);
+          for (const e of xe) p.grid(1, p.far ? 1 : 4, (s, t, o) => { const x = e * 0.89 + (s - 0.5) * 0.24; o.x = x * W, o.y = knMix(-H, -1, t), o.z = bend(x) + 1.9 - 0.5 * t; }, { thick: p.far ? 0 : 0.6 });
+          p.at(0, -H * 0.27, bend(0) + 2.2, 0, 0, 0, () => p.ball(0, 0, 0, 5.2, 5.2, 1.1, p.far ? 6 : 12, 4));
+        }
         p.far || (p.use("linen", cream), xe.forEach((e) => p.tube([[e * W * 0.62, -1.2, 2.2], [e * W * 0.5, 1.4, 0.6], [e * W * 0.34, 3.6, -3.4], [e * W * 0.2, 5.0, -8.6]], 0.6, { seg: 5, cap: "" })));
       }));
     }
@@ -139,11 +158,11 @@
     // Thigh guards: a split apron of small plates
     function apron(p, { hex = black, dye = 1, trim = 0, from = 0.46, to = 0.93, off = 6.6 } = {}) { for (const k of xe) p.use("kozane", hex, dye), knEastTube(p, k, true, from, to, off, { seg: 9, step: 0.2, arc: [-1.25, 1.25], thick: p.far ? 0 : 0.8 }), trim && (p.use("gild", trim), knEastTube(p, k, true, to - 0.02, to + 0.03, off + 0.5, { seg: 9, step: 0.1, arc: [-1.25, 1.25], thick: p.far ? 0 : 0.5 })); }
     // Two small guards that hang before the armpits: one plate of metal, one of laced scales
-    function flaps(p, hex, trim) {
-      const plate = (k, y0, y1, w, up) => knEastPlate(p, y0, y1, k * 0.80 - w, k * 0.80 + w, up, { seg: 4, lip: 0.3, thick: p.far ? 0 : 0.8, bone: knTorsoBone });
-      p.use("gild", trim), plate(1, 129.4, 144, 0.24, 5.0), p.use("lacquer", 0x3a1f14), plate(1, 131, 142.6, 0.17, 5.7), p.use("gild", trim), p.on(knB.chest).ball(...knEastOn(0.80, 137, 6.8), 1.8, 1.8, 0.9, 8, 4);
+    function flaps(p, hex, trim, more = 0) {
+      const plate = (k, y0, y1, w, up) => knEastPlate(p, y0, y1, k * 0.80 - w, k * 0.80 + w, up + more, { seg: 4, lip: 0.3, thick: p.far ? 0 : 0.8, bone: knTorsoBone });
+      p.use("gild", trim), plate(1, 129.4, 144, 0.24, 5.0), p.use("lacquer", 0x3a1f14), plate(1, 131, 142.6, 0.17, 5.7), p.use("gild", trim), p.on(knB.chest).ball(...knEastOn(0.80, 137, 6.8 + more), 1.8, 1.8, 0.9, 8, 4);
       plate(-1, 141.6, 144.4, 0.27, 5.0), [0, 1, 2].slice(p.far ? 2 : 0).forEach((i) => (p.use("kozane", hex, p.far || i < 2 ? 1 : 0), plate(-1, p.far ? 128.6 : 137.0 - i * 4.4, 142 - (p.far ? 0 : i * 4.4), 0.24, 5.0 + i * 0.2)));
-      p.far || (p.use("linen", cream), xe.forEach((k) => p.on(knB.chest).tube([knEastOn(k * 0.80, 144, 5.4), knEastOn(k * 0.88, 149, 4.8)], 0.7, { seg: 4 })));
+      p.far || (p.use("linen", cream), xe.forEach((k) => p.on(knB.chest).tube([knEastOn(k * 0.80, 144, 5.4 + more), knEastOn(k * 0.88, 149, 4.8 + more)], 0.7, { seg: 4 })));
     }
     // The great bow of cord on a samurai's back
     function backBow(p, off = 4.6, hex = 0xc08a30) {
@@ -268,13 +287,20 @@
       a.boards && xe.forEach((k) => board(p, k, { hex: worn?.hex ?? black, rows: 3, W: 9.6, H: 19, ...a.boards }));
       a.belt !== 0 && obi(p, { off: worn ? 4.9 : 3.2, ...a.belt });
     };
+    // The second breastplate of an elite: heavy lames of iron over the laced one, a gold edge on each, a high gilt collar and the badge in a gold ring
+    function breast(p, { hex = black, trim = gilt } = {}) {
+      const n = p.far ? 2 : 4, lo = 106.5, hi = 135;
+      for (let i = 0; i < n; i++) { const y0 = knMix(lo, hi, i / n), y1 = knMix(lo, hi, (i + 1.08) / n); p.use("lacquer", hex), knEastPlate(p, y0, y1, Math.PI, 3 * Math.PI, 5.5 + (n - i) * 0.14, { seg: 22, lip: 0.7, thick: 1.1 }), p.use("gild", trim), knEastPlate(p, y0 - 0.8, y0 + 1.7, Math.PI, 3 * Math.PI, 6.5 + (n - i) * 0.14, { seg: 22, lip: 0.2, thick: p.far ? 0 : 0.5 }); }
+      for (const c of [0, Math.PI]) p.use("lacquer", hex), knEastPlate(p, 134, 144.4, c - 0.86, c + 0.86, 5.2, { seg: 9, lip: 0.6, thick: 1.1 }), p.use("gild", trim), knEastPlate(p, 140.6, 145.2, c - 0.88, c + 0.88, 5.6, { seg: 9, lip: 0.2 }), p.far || knEastPlate(p, 134.2, 136.2, c - 0.84, c + 0.84, 6.2, { seg: 9, lip: 0.2 });
+      knEastMon(p, { y: 125, R: 9.2, off: 7.4, row, ring: trim });
+    }
     // The full harness of a man of rank
     knSuit.jpHarness = function (p, a) {
-      const { hex = black, trim = gilt, cloth = [1, 1], hose = [tea, 0], plate = {}, lace = "plain", rows = 4, sock = 0xb8ad92 } = a;
+      const { hex = black, trim = gilt, cloth = [1, 1], hose = [tea, 0], plate = {}, lace = "plain", rows = 4, sock = 0xb8ad92 } = a, great = a.great ? 1 : 0;
       legs(p, { hose: ["breech", hose[0], hose[1], 3.6, "damask"], shin: null, sock, skin: a.skin }), shins(p, { hex, trim }), apron(p, { hex, trim: a.rich ? trim : 0 });
       knEastCoat(p, { cloth, mat: "damask", snug: 1, hem: 96, off: 0.9, folds: 0.4, blouse: 0.3, sleeve: 1.30, wide: 2.2, seed: a.v + 1, skin: a.skin, collar: [cream, 0] }), splints(p, { hex, trim });
-      cuirass(p, { hex, make: "laced", mon: 0, trim, lace, ...plate }), skirt(p, { hex, lace, n: 7, rows, trim }), xe.forEach((k) => board(p, k, { hex, lace, trim, rows: 5, ...a.boards })), a.rich && flaps(p, hex, trim);
-      a.belt !== 0 && obi(p, { off: 5.0, wide: 3.8, ...a.belt }), a.bow !== 0 && backBow(p, 4.8, a.bow || P.gold);
+      cuirass(p, { hex, make: "laced", mon: 0, trim, lace, ...plate }), skirt(p, { hex, lace, n: 7, rows, trim }), xe.forEach((k) => board(p, k, { hex, lace, trim, rows: 5, ...(great ? { rows: 6, W: 17.4, H: 41, studs: 1 } : 0), ...a.boards })), great && breast(p, { hex, trim }), a.rich && flaps(p, hex, trim, great * 2.4);
+      great && xe.forEach((k) => { p.use("gild", trim), knEastTube(p, k, true, 0.90, 1.10, 5.0, { seg: 9, step: 0.1, arc: [-1.0, 1.0], thick: p.far ? 0 : 0.6 }), knEastTube(p, k, false, 1.66, 1.88, 2.9, { seg: 9, step: 0.1 }); }), a.belt !== 0 && obi(p, { off: 5.0 + great * 1.4, wide: 3.8, ...a.belt }), a.bow !== 0 && backBow(p, 4.8 + great * 2.2, a.bow || P.gold);
     };
     // A long robe with wide sleeves: priests, hunters, men of the court
     knSuit.jpRobe = function (p, a) {
@@ -349,7 +375,7 @@
         // Matchlocks: a belt of charges, a horn of powder, a loop of glowing cord
         handgunner: { looks: 4, suit: (v) => ["jpFoot", { cloth: dyed[v], hose: ["breech", [bark, hemp, ink, tea][v], 0], shin: v % 2 ? [ink, 0, [hemp, 0]] : [hemp, 0], plate: { hex: [black, umber, black, black][v] }, skirt: { rows: 2, n: 6 }, arms: 1 }], over: (p, o) => { charges(p), knEastGourd(p, -1.35, { off: 7.6, s: 0.92, hex: 0x2a1a14 }), cord(p); }, back: (p, o) => o.v === 3 && knSashimono(p, { w: 24, h: 56, top: 216 }), hats: [H.war(), H.war({ hex: umber }), H.war({ shape: 1, hex: iron, mat: "steel", ribs: 1 })] },
         // Every plate laced in the army's colour with one row of ivory, a flag on the back, gold on the brow
-        samurai: { looks: 4, suit: (v) => ["jpHarness", { hex: [black, black, umber, black][v], trim: gilt, rich: 1, lace: ["plain", "rise", "fall", "twin"][v], plate: v === 1 ? { make: "hoops", mon: 2, R: 9.4, ring: gilt } : {}, hose: [[0x8c7440, 0], [bark, 0], [0xa39367, 0], [ink, 0]][v], cloth: [[1, 1], [0x9a8248, 0], [1, 1], [cream, 0]][v], belt: { hex: [cream, 1, cream, 1][v], dye: v % 2 } }], over: (p) => knSwords(p), back: (p, o) => knSashimono(p, { w: [36, 30, 36, 30][o.v], h: [92, 104, 92, 104][o.v], top: [240, 250, 240, 250][o.v], picture: [2, 5, 4, 6][o.v] }), hats: [H.helm({ front: 1, mask: 1 }), H.helm({ front: 2, mask: 2 }), H.helm({ front: 4, mask: 3 }), H.helm({ front: 3, mask: 1, size: 1.05 }), H.helm({ front: 5, mask: 2, brow: 0x4a382b })] },
+        samurai: { looks: 4, weapon: (p, c) => knWeapon.glaive(p, c, { japan: 1, long: 20 }), suit: (v, o) => ["jpHarness", { hex: [black, black, umber, black][v], trim: gilt, rich: 1, great: o.c.elite, lace: ["plain", "rise", "fall", "twin"][v], plate: v === 1 ? { make: "hoops", mon: 2, R: 9.4, ring: gilt } : {}, hose: [[0x8c7440, 0], [bark, 0], [0xa39367, 0], [ink, 0]][v], cloth: [[1, 1], [0x9a8248, 0], [1, 1], [cream, 0]][v], belt: { hex: [cream, 1, cream, 1][v], dye: v % 2 } }], over: (p, o) => knSwords(p, { pair: o.c.elite ? 2 : 1 }), back: (p, o) => knSashimono(p, { w: [36, 30, 36, 30][o.v], h: [92, 104, 92, 104][o.v], top: [240, 250, 240, 250][o.v], picture: [2, 5, 4, 6][o.v] }), hats: [H.helm({ front: 1, mask: 1 }), H.helm({ front: 2, mask: 2 }), H.helm({ front: 4, mask: 3 }), H.helm({ front: 3, mask: 1, size: 1.05 }), H.helm({ front: 5, mask: 2, brow: 0x4a382b })] },
         // Light horse: no more iron than a hat and a breast plate
         scout: { suit: (v) => ["jpFoot", { cloth: [[1, 1], [0.88, 1], [1.08, 1]][v], hose: ["breech", [hemp, bark, tea][v], 0], shin: [ink, 0, [hemp, 0]], hem: 84, sleeve: 1.3, tied: v === 1 ? [cream, 0] : 0, plate: v === 1 ? null : { hex: [umber, 0, black][v], make: "plain", mon: 2 }, skirt: 0, arms: 0x2c2622 }], over: (p, o) => { drawnSwords(p), o.v === 1 && rations(p, 3.6); }, back: (p, o) => o.v === 1 ? knEastRoll(p, { hex: tea, dye: 0 }) : knCape(p, { mat: "linen", hem: 84, wide: 17 }), hats: [H.war({ hex: umber }), H.reed(), H.band({ plate: 1 })], horse: steed },
         // Riders of the household: laced armour and the storm cape

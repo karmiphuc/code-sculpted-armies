@@ -329,7 +329,8 @@
       p.use("steel", knPot.edge), p.blade([[105, 1.6, 1.1], [116, 1.7, 0.9], [139, 0.1, 0.1]]);
     },
     bill(p, c) { p.on(21), knHaft(p, -98, 96, 1.5), knButt(p, -98), knSocket(p, 88, 98, 2), p.use("steel", knPot.steel), p.at(0, 96, 0, 0, -Math.PI / 2, 0, () => { p.slab([[-2.4, 0], [3.4, 0], [5, 14], [12, 17], [18, 11.4], [20, 18], [14, 25], [6, 24], [3, 27], [-2.4, 24]], 0, 1.5), p.slab([[-2, 12], [-11, 15], [-2, 17.6]], 0, 1.4); }), p.use("steel", knPot.edge), p.blade([[118, 1.5, 0.9], [142, 0.1, 0.1]]); },
-    glaive(p, c, { japan = 0 } = {}) {
+    glaive(p, c, { japan = 0, long = 0 /* so much longer the shaft, a third of it behind the hands */ } = {}) {
+      if (long) return p.on(21), p.at(0, long * 0.7, 0, 0, 0, 0, () => knWeapon.glaive(p, c, { japan })), p.on(21).use("lacquer", 0x35110d), p.tube([[0, -94 - long * 0.3, 0], [0, -80 + long * 0.7, 0]], 1.5, { seg: 6 }), knButt(p, -88 - long * 0.3);
       p.on(21), knHaft(p, -88, 84, 1.45, japan ? 0x35110d : knPot.ash), knButt(p, -88), p.use(japan ? "brass" : "steel", japan ? knPot.gold : knPot.iron), p.tube([[0, 74, 0], [0, 86, 0]], [2, 1.8], { seg: 7 });
       japan && (p.use("linen", 1, 1), p.tube([[0, 48, 0], [0, 73, 0]], 1.75, { seg: 6 }), p.use("brass", knPot.gold), p.tube([[0, 85, 0], [0, 86.6, 0]], [[3.2, 3.8]], { seg: 8 }));
       p.use("steel", knPot.edge), p.blade([[86, 2.0, 0.7, 0], [104, 2.5, 0.65, 0.6], [122, 3.0, 0.55, -1.6], [134, 2.2, 0.4, -6], [142, 0.15, 0.1, -11]]);

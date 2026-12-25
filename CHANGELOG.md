@@ -1,5 +1,23 @@
 # Changes
 
+## 3.0.0, 25 December 2026
+
+Weapons keep out of bodies, and a new samurai. Other costumes, colours, light and all buildings stay as they were.
+
+- **Weapons give way.** A new step after the pose, `04zy-berth.js`, looks for comrades, horses, the man's own clothes and limbs, and moves the weapon aside with a damped spring. Measured on all 245 soldiers, the depth of weapons and shields in bodies fell from 0.55 to about 0.22 cm for each pose, in falls from 2.5 to 1.3 cm. In a battle of 600, weapons pass through another man in 1.2 % of the looks, before in 2.2 %.
+- **Halberds at rest** are held near the butt, with the hands 55 to 60 cm apart. Version 2 had put this right for blows and marches, not for the four standing poses, and no check looked at them. `edge.mjs` does now.
+- **Slung shields** lie on the cloak and hold it down, on foot and on horseback.
+- **Samurai.** Katana and wakizashi stand out from his outline, and his naginata is longer. The elite has a second breastplate with gold edges and larger, gold-framed shoulder guards. In the rules he reaches further than a spearman and is strong against cavalry.
+- **Tools.** `pierce.mjs` measures how deep weapons sit in bodies, clothes and horses; `crowd.mjs` does it for a whole battle.
+- **Benchmark.** New baseline pictures of the men, model benchmark version 3.
+
+Not yet good:
+- A blind critic preferred the new version in 6 of 11 pairs, the old one in 3, with two ties. The lost ones are the halberdiers of France and Spain, whose blade now stands close to the shoulder, and the cataphract.
+- Spears still go through men in a crowd in about one strike of nine.
+- The cataphract's shield still goes into his horse when he falls. Round shields cut into some falling men, up to 12 cm.
+- His slung shield stands high behind his head: lower, it cuts into the horse.
+
+
 ## 2.0.0, 25 December 2026
 
 How the soldiers hold, move, strike, shoot and fall. Costumes, colours, materials, light, sizes and all buildings stay as they were.

@@ -186,7 +186,7 @@ Keep these. They are what a player reads at span 21.4.
 | slinger | bag of stones at the hip, light tunic |
 | champion | never a flag, a pennon or the guidon of his squad (the owner) |
 | herald | tall pole and the largest flag; no other man on foot carries one like it |
-| samurai | great gilded crest, laced skirts, flag on every back. Of the Japanese pikemen about one in three has one (3 to 12 in a company of 20), so that a wall of flags means samurai |
+| samurai | great gilded crest, laced skirts, flag on every back. Of the Japanese pikemen about one in three has one (3 to 12 in a company of 20), so that a wall of flags means samurai. Katana and wakizashi (`knDaisho`) in the army's lacquer and red, hilts before the belly; his naginata is 14 cm longer than other glaives. Elite (upgrade researched, `c.elite`): a second breastplate of gold-edged iron lames, sode 41 by 35 instead of 30 by 27 with gold frame and boss. See it with `knGa.elite=1` (sketch.mjs `js=`) |
 | raider, berserker | an axe in each hand, fur on the shoulders |
 | skirmisher, javelineer | one javelin level at the hip, a fan of broad-headed spare ones above the shoulder (`knDartFan` in 04wz-gear.js), small shield |
 | militia | farm clothes, a tool or a plain spear, one scrap of the army colour |

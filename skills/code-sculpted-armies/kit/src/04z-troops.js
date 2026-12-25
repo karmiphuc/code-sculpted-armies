@@ -163,6 +163,7 @@
       q.P.length === p.P.length ? big = q.P : knFault("piece " + piece.key + " (level " + level + ") has other corners when it is bold: " + p.P.length / 3 + " and " + q.P.length / 3);
     }
     for (let i = 0; i < p.P.length; i++) if (!(Math.abs(p.P[i]) < 2000)) { knFault("piece " + piece.key + " has a point that is not a number"), p.P[i] = 0; }
+    piece.girth ??= gvGirth(p.P, p.K);
     let g = p.geometry(piece.body === 2 || piece.body === 1 && !/^(body|worker)/.test(piece.key) ? knBodyAll : piece.body ? knBodyHead : null, !!piece.body || !!piece.beast || /^(shield|bow|xbow)/.test(piece.key));
     // What is held is built round the hand at zero: it must not take the mud of the feet
     if (gear || piece.clean || /^(shield|falcon)/.test(piece.key)) { const e = g.attributes.extra.array; for (let i = 2; i < e.length; i += 4) e[i] *= 0.16; }

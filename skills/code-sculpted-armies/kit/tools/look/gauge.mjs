@@ -23,7 +23,7 @@ export function openGame(dir = 'src') {
     ${[...names].map((n) => `try{${n}=G.wrap("${n}",${n})}catch{}`).join(';')};
     for(const [n,o] of [["knSuit",()=>knSuit],["knWeapon",()=>knWeapon],["knShield",()=>knShield]])try{const t=o();for(const k in t)typeof t[k]==="function"&&(t[k]=G.wrap(n+"."+k,t[k]))}catch{}
     const cache=new Map();
-    G.piece=(piece,near=true)=>{const key=piece.key+near;let q=cache.get(key);if(!q){const p=new KnPen(near?1:.55);G.path=[];piece.build(p);p.P.length||(p.vert(0,0,0,0,0));
+    G.piece=(piece,near=true)=>{const key=piece.key+near;let q=cache.get(key);if(!q){const p=new KnPen(near?1:.55);G.path=[];piece.build(p);p.P.length||(p.vert(0,0,0,0,0));typeof gvGirth==='function'&&(piece.girth??=gvGirth(p.P,p.K));
       const n=p.P.length/3,A=new Uint8Array(n),B=new Uint8Array(n),W=new Float32Array(n),M=new Uint8Array(n);for(let v=0;v<n;v++)A[v]=p.K[v*4],B[v]=p.K[v*4+1],W[v]=Math.round(Math.min(1,Math.max(0,p.K[v*4+2]))*255)/255,M[v]=p.K[v*4+3];
       cache.set(key,q={key:piece.key,P:Float32Array.from(p.P),A,B,W,M,I:Uint32Array.from(p.I),T:p.T||[],G:p.G,C:p.C})}return q};
     G.shown=(d,q)=>knShown(d,q);

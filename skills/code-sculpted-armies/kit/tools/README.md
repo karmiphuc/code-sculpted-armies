@@ -30,6 +30,8 @@ Run them inside the kit folder: `node tools/look/man.mjs ...`. The first lines o
 | `look/zoom.mjs` | does anybody see the levels of detail change? |
 | `look/wardrobe.mjs` | **no browser:** faults and triangles of every suit |
 | `look/clip.mjs` | **no browser:** what is broken or cuts through, all soldiers, all movements |
+| `look/pierce.mjs` | **no browser:** weapon, shield and bow against the cloth and armour as drawn; sees a shaft in a skirt, which clip.mjs does not |
+| `look/crowd.mjs` | weapons through other men, in a battle of 600 |
 | `look/arms.mjs` | **no browser:** how weapons are held |
 | `look/edge.mjs` | **no browser:** does the edge lead, where are the hands, is one empty, does each shot leave the weapon |
 | `look/muzzle.mjs` | **no browser:** the part of edge.mjs that watches shots in real fights |

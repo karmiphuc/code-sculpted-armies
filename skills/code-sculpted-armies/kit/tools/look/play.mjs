@@ -3,7 +3,7 @@
 export const playSource = `(()=>{
   const G = globalThis.knGa = {};
   G.kinds = (realm) => [...Ht[realm].roster].filter((k) => te[k].role !== "Siege");
-  G.make = (realm, kind, seed = 7) => ya(kind, realm, Ui[0], kind === "villager" ? 2 : 1, seed & 3, 0, false, seed);
+  G.make = (realm, kind, seed = 7) => ya(kind, realm, Ui[0], kind === "villager" ? 2 : 1, seed & 3, G.elite ? 10 : 0, false, seed);
   G.rig = (actor) => l0.get(actor);
   // Every movement this soldier has
   // How long he waits for his next blow: what the game tells knMove, 0 to 1

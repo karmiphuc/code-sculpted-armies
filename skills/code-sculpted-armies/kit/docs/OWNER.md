@@ -18,6 +18,7 @@ Read this before you build, judge or repair anything. A rule here beats a critic
 | No empty hand beside a weapon | The other hand is on the weapon too, or it has a place: belt, buckle, strap, sheath, breast |
 | Shots leave the weapon | From the muzzle, the groove, the bow or the hand. Never from the belly |
 | The look is approved | Costumes, colours, materials, light, sizes of heads, shoulders and bodies stay as they are, unless the owner asks for a new design |
+| The samurai | He wears two swords, katana and wakizashi, where they can be seen. His naginata reaches a little further than a spear. He braces and is strong against cavalry. An elite samurai has a thicker breastplate, larger shoulder guards (sode) and more gold |
 | Champions without flags | No back flag, no pennon, and a champion is never chosen as standard bearer |
 | Dense ranks | Close files and ranks, a thick formation |
 

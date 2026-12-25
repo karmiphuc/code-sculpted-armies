@@ -232,6 +232,8 @@
     const lean = Math.atan2(-B[2 * 12 + 9], B[2 * 12 + 5]), yaw = Math.atan2(B[2 * 12 + 2], B[2 * 12 + 10]);
     knAtBone(B, 2, J[19], P); const a = Math.max(-lean + 0.10, 0.10, knOverElbow(B, P, yaw)) + 0.02 * v + 0.085 * v * d.run + (0.02 + 0.05 * d.run) * beat, b = 0.86 + 0.09 * v * d.run + (0.03 + 0.09 * d.run) * Math.sin(ph * (d.run > 0.5 ? 1 : 2) - 1.9) * Math.min(1, v);
     d.cape1 = knMix(d.cape1 ?? a, a, g), d.cape2 = knMix(d.cape2 ?? b, b, g * 0.7);
+    // Under a shield on his back the cloak is held down, and its hem, half tucked up, lies out over the croup
+    if (d.slung && d.offBack === 2) { knAtBone(B, 2, J[19], P), knTilt(T, d.gvLean, yaw, 0), knPut(B, 19, T, P, J[19]), knAtBone(B, 19, J[20], Q), knTilt(T, d.gvLean + 0.86, yaw, 0); for (let i = 3; i < 6; i++) T[i] *= 0.6; knPut(B, 20, T, Q, J[20]); return; }
     knAtBone(B, 2, J[19], P), knTilt(T, d.cape1, yaw, 0), knPut(B, 19, T, P, J[19]), knAtBone(B, 19, J[20], Q), knTilt(T, d.cape2, yaw * 0.6, d.capeS || 0), knPut(B, 20, T, Q, J[20]);
   }
   // A rein runs from the bit past the neck to the hand. Each half is one bone that carries a hanging curve.

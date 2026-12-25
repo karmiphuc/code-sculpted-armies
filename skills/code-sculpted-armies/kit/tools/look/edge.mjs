@@ -76,7 +76,7 @@ const close = (B, q) => { const k = 24, v = [q[0] - B[k + 3], q[1] - B[k + 7], q
 for (const realm of realms || game.realms) for (const kind of G.kinds(realm)) {
   if (kinds && !kinds.includes(kind)) continue; soldiers++
   for (const man of men) {
-    const about = (seed) => { const d = G.rig(G.make(realm, kind, seed)); X('knKnow')(d); const w = iron(d); return { w, bar: bars[d.c.prop], base: d.style.replace('r-', ''), set: nameOf(d), prop: w?.name || d.c.prop, side: d.bow || d.hawk ? -1 : 1, free: !d.spec && (!d.offItem || d.slung || d.bow || d.hawk), d } }
+    const about = (seed) => { const d = G.rig(G.make(realm, kind, seed)); X('knKnow')(d); const w = iron(d); return { w, bar: d.bar || bars[d.c.prop], base: d.style.replace('r-', ''), set: nameOf(d), prop: w?.name || d.c.prop, side: d.bow || d.hawk ? -1 : 1, free: !d.spec && (!d.offItem || d.slung || d.bow || d.hawk), d } }
     const who = `${realm} ${kind}`, first = about(man), acts = G.acts(first.d)
     for (const act of acts) {
       if (/^fall|^hit|^rideshoot|^gallop|^trot|^halt|^turn|^rear|^guard|^carry|^work/.test(act)) continue
@@ -112,6 +112,9 @@ for (const realm of realms || game.realms) for (const kind of G.kinds(realm)) {
         const cls = rest ? 'stands' : march ? 'marches' : act.startsWith('ready') ? 'guard' : /^(brace|take|press)/.test(act) ? 'brace' : blow ? thrust ? 'thrust' : 'cut' : act, whole = bar && bar[1] - bar[0]
         if (bar && !d.spec && !d.bow && !d.xbow && !d.gun && !/heal|shoot/.test(act)) for (const s of S) {
           const part = (y) => (y - bar[0]) / whole * 100, two = s.on, rear = two ? min(s.yr, s.yl) : s.yr, front = two ? abs(s.yr - s.yl) * CM : 0; note(grips, `${LONG.includes(base) ? base + ' ' + d.c.prop : base + ' ' + d.c.prop} ${cls}`, [part(rear), front, two])
+          // Standing too: only the fight was measured here, and halberds were still held round the middle at rest
+          if (rest && LONG.includes(base) && !/^(pike|spear)$/.test(d.c.prop) && (part(rear) > 30 || part(rear) < 10)) fault(`${base} ${d.c.prop} stands: rear hand on the shaft, hundredths from the butt`, part(rear), part(rear) > 30 ? 30 : 10, who)
+          if (rest && LONG.includes(base) && !/^(pike|spear)$/.test(d.c.prop) && front < 50) fault(`${base} ${d.c.prop} stands: front hand before the rear one, cm`, front, 50, who)
           if (/guard|brace|thrust|cut/.test(cls) && !(blow && (s.b < 0 || s.b > falls + 0.15))) {
             const spear = LONG.includes(base) && /^(pike|spear)$/.test(d.c.prop), pole = LONG.includes(base) && !spear, k = `${base} ${d.c.prop} ${cls}`
             if (spear && cls !== 'cut') (part(rear) > 18 || part(rear) < 5) && fault(`${k}: rear hand on the shaft, hundredths from the butt`, part(rear), part(rear) > 18 ? 18 : 5, who), (front < (blow ? 50 : 58) || front > 92) && fault(`${k}: front hand before the rear one, cm`, front, front < 60 ? blow ? 50 : 60 : 90, who)

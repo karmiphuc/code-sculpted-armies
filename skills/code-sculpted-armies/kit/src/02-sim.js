@@ -418,7 +418,7 @@ if(roadW===248&&crossClear(l,h))return;if(roadW===192 && ([32,96,160].some(x=>Ma
   at("ironmonk", "Iron Monk", Us, Qi, 2, 100, 18, 2, 0.58, 2.04, 13, Se(64, 0, 31), "Chinese shock infantry. Ignores armour in close combat.", { faction: "jade", pierce: true });
   at("repeater", "Zhuge Crossbowman", nn, ds, 3, 71, 9, 1, 5.8, 1.84, 14, Se(35, 60, 32), "Chinese repeating crossbow. Rapid volleys against lightly armoured troops.", { faction: "jade", interval: 0.82 });
   at("yumi", "Yumi Archer", nn, ds, 2, 56, 11, 1, 6.35, 2.12, 11, Se(32, 45, 14), "A fast Japanese archer. Keep moving between shots to stay beyond infantry reach.", { faction: "japan", interval: 1.55 });
-  at("samurai", "Samurai", Us, Qi, 3, 129, 20, 3, 0.7, 1.95, 15, Se(76, 0, 53), "Japanese shock warrior armed with a naginata. Deals 50% more damage against other realms\u2019 signature troops.", { faction: "japan", interval: 1.2 });
+  at("samurai", "Samurai", Us, Qi, 3, 129, 20, 3, 1.1, 1.95, 15, Se(76, 0, 53), "Japanese shock warrior with a long naginata. Outreaches spearmen, braces against charges and deals double damage to cavalry. Deals 50% more damage against other realms\u2019 signature troops.", { faction: "japan", counter: Vi, factor: 2, interval: 1.2 });
   at("sergeant", "Mounted Sergeant", Vi, vn, 2, 113, 13, 2, 0.53, 3.08, 13, Se(74, 0, 27), "French cavalry with a shield. Screens archers and hunts enemy skirmishers.", { faction: "france", shield: true, counter: nn, factor: 1.65 });
   at("gendarme", "Gendarme", Vi, vn, 3, 174, 22, 4, 1.19, 2.92, 19, Se(108, 0, 73), "Heavy French lancer. A hard first impact against exposed foot soldiers. Avoid braced pikes.", { faction: "france", counter: fn, factor: 1.4, interval: 1.38 });
   at("rodelero", "Rodelero", fn, Qi, 2, 99, 13, 2, 0.41, 2.17, 11, Se(59, 0, 23), "Fast Spanish sword and buckler infantry. Closes on spears and shields the gun line.", { faction: "spain", shield: true });
@@ -495,6 +495,8 @@ if(roadW===248&&crossClear(l,h))return;if(roadW===192 && ([32,96,160].some(x=>Ma
     let t = te[e]?.elite;
     return t && i.age === 4 && Pi[t].faction === i.faction && i.tech.includes(t) && i.tech.includes(Pi[t].requires) ? Pi[t] : null;
   }
+  // Rank for the eye: what he earned himself, and 10 more once his realm has made his kind an elite that wears other armour
+  var vLook = (g, e) => (e.vrk || 0) + (e.kind === "samurai" && jo(g.teams[e.team], e.kind) ? 10 : 0);
   const jpNames = { archer:"Bow ashigaru", yumi:"Yumi Ashigaru", spearman:"Yari Ashigaru", pikeman:"Yari Kachi", raider:"Rōnin" };
   function troopLabel(realm, key) {
     return (realm === "japan" && jpNames[key]) || te[key].name;
@@ -3496,13 +3498,13 @@ if(roadW===224||roadW===288){
   }
   var zi = 0.45, Qb = { swordsman: 2, manatarms: 3, spearman: 0, pikeman: 0, halberdier: 1, billman: 1, guard: 6, champion: 3, legionary: 6, huscarl: 4, samurai: 2, rodelero: 3, sergeant: 3, gendarme: 4, mauler: 1, vanguard: 2, zweihander: 2, skirmisher: 3, pavise: 5, knight: 5, cataphract: 6, paladin: 7, hussar: 3, elephant: 3, towerElephant: 4, camel: 1, sunlance: 4, ram: 9, siegeTower: 7, trebuchet: 3 }, Ag = (i) => Qb[i.key] ?? i.armor, lc = (i) => i.counter === "Cavalry" && !i.mounted, gg = (i) => i.role === "Infantry" || i.role === "Shock", yo = (i) => i.armor >= 3 && i.role !== "Siege", mg = (i) => i.role === "Ranged" || i.mounted && i.range > 2, xg = /* @__PURE__ */ new Set(["slinger", "archer", "yeoman", "yumi", "longbow", "repeater", "horsebow", "windbow", "falconer", "outrider"]), bg = /* @__PURE__ */ new Set(["militia", "swordsman", "manatarms", "guard", "huscarl", "champion", "rodelero"]), Jb = /* @__PURE__ */ new Set(["mauler", "ironmonk"]), yg = /* @__PURE__ */ new Set(["knight", "lancer", "hussar", "scout", "cataphract", "gendarme"]);
   function Or(i, e) {
-    return !i || !e || !i.damage ? 1 : i.key === "samurai" && e.faction && e.faction !== "japan" ? 1.5 : e.role === "Siege" && i.range < 2 ? i.counter === "Siege" ? i.factor : 1.38 : i.counter === "Cavalry" && e.mounted || i.counter === "Ranged" && mg(e) ? i.factor : i.counter === e.role ? (i.key === "lancer" || i.key === "gendarme") && lc(e) || i.key === "archer" && yo(e) ? 1 : i.factor : lc(e) && bg.has(i.key) ? 1.42 : xg.has(i.key) && gg(e) && !yo(e) || yg.has(i.key) && mg(e) ? 1.45 : i.pierce && yo(e) ? Jb.has(i.key) ? 1.38 : 1.32 : 1;
+    return !i || !e || !i.damage ? 1 : i.key === "samurai" && !e.mounted && e.faction && e.faction !== "japan" ? 1.5 : e.role === "Siege" && i.range < 2 ? i.counter === "Siege" ? i.factor : 1.38 : i.counter === "Cavalry" && e.mounted || i.counter === "Ranged" && mg(e) ? i.factor : i.counter === e.role ? (i.key === "lancer" || i.key === "gendarme") && lc(e) || i.key === "archer" && yo(e) ? 1 : i.factor : lc(e) && !(e.key === "samurai") && bg.has(i.key) ? 1.42 : xg.has(i.key) && gg(e) && !yo(e) || yg.has(i.key) && mg(e) ? 1.45 : i.pierce && yo(e) ? Jb.has(i.key) ? 1.38 : 1.32 : 1;
   }
   function Kb(i) {
     return i.damage ? i.role === "Siege" ? "Siege" : i.pierce ? i.range > 2 ? "Piercing shot" : "Crushing" : i.range > 2 ? "Missile" : lc(i) ? "Polearm" : "Melee" : "Healing";
   }
   function _b(i) {
-    return i.damage ? i.role === "Siege" ? i.cover ? "Mobile cover" : i.siege >= 2 ? "Fortifications" : i.splash ? "Tight ranks" : "Heavy armour" : i.key === "samurai" ? "Rival signature units" : i.counter ? i.key === "archer" ? "Light foot" : i.counter === "Ranged" ? "Ranged troops" : i.counter : i.pierce ? "Heavy armour" : xg.has(i.key) ? "Light foot" : bg.has(i.key) ? "Polearms" : yg.has(i.key) ? "Ranged troops" : i.siege ? "Buildings" : i.splash ? "Tight ranks" : "" : "";
+    return i.damage ? i.role === "Siege" ? i.cover ? "Mobile cover" : i.siege >= 2 ? "Fortifications" : i.splash ? "Tight ranks" : "Heavy armour" : i.key === "samurai" ? "Cavalry and rival signature units" : i.counter ? i.key === "archer" ? "Light foot" : i.counter === "Ranged" ? "Ranged troops" : i.counter : i.pierce ? "Heavy armour" : xg.has(i.key) ? "Light foot" : bg.has(i.key) ? "Polearms" : yg.has(i.key) ? "Ranged troops" : i.siege ? "Buildings" : i.splash ? "Tight ranks" : "" : "";
   }
   function xu(i) {
     if (i.heal) return "Healing \xB7 Restores allied health";
@@ -10418,7 +10420,7 @@ roadUse(roadWidth(e));this.war={v:1};      this.options = JA(t ? { ...e, height:
       e.progress < 0.25 || e.kind === "farm" || (this.ruins.push({ id: e.id, kind: e.kind, team: e.team, size: e.size, x: e.x, z: e.z, at: this.time }), this.ruins.length > bc && this.ruins.shift());
     }
     casualty(e, t = 0) {if(wrCart(e.kind))return;
-      this.fallen.push({ id: e.id, kind: e.kind, team: e.team, x: e.x, z: e.z, angle: e.angle, variant: e.variant, rank: e.vrk || 0, age: this.teams[e.team].age, at: this.time, above: t, ...e.kind === "trebuchet" ? { setup: e.setup || 0 } : {} }), this.fallen.length > Xu && this.fallen.shift(), this.teams[e.team].totals.lost++;
+      this.fallen.push({ id: e.id, kind: e.kind, team: e.team, x: e.x, z: e.z, angle: e.angle, variant: e.variant, rank: vLook(this, e), age: this.teams[e.team].age, at: this.time, above: t, ...e.kind === "trebuchet" ? { setup: e.setup || 0 } : {} }), this.fallen.length > Xu && this.fallen.shift(), this.teams[e.team].totals.lost++;
     }
     destroy(e, t = null) {gwRun("death",this,e,t);if(sbCarrier(e)&&e.seats?.length)for(const id of [...e.seats])sbOut(this,this.get(id),e,true);if(e.outpost!=null)opFall(this,e);if(e.kind==="guildCart")opEnd(this,e);
       if (e.hp = 0, e.type === "building") {

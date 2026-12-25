@@ -2828,7 +2828,7 @@ function workerModel(data){
     if (!J4.has(i)) {
       const key = [i, e, n, s, vk, +female].join("/"), actor = new zn();
       let c = knCostumes.get(key);
-      c || (c = sT(i, e, t, n, s, vk), i === "villager" && (c.female = female), knCostumes.set(key, c)), actor.name = i, knRig(actor, c, seed);
+      c || (c = sT(i, e, t, n, s, vk % 10), c.elite = vk >= 10 ? 1 : 0, i === "villager" && (c.female = female), knCostumes.set(key, c)), actor.name = i, knRig(actor, c, seed);
       return to(actor, "idle", 0, 0, 0), actor;
     }
     let r = i==="villager"?["workers",e,t,s,+female].join("/"):[i,e,t,n,s,vk].join("/"), o = t3.get(r);

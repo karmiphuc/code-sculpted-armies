@@ -3064,7 +3064,7 @@ const CVTownKit=(()=>{
     image(e, t, n = 0) {
       let s = [e, t.faction, t.id, Me[e] || e === "villager" ? t.age : 0, n].join("_");
       if (this.map.has(s)) return this.map.get(s);
-      let r = Me[e]||["oreHouse","freeCompany","silkHall","merchantWagon"].includes(e), o = E0(t), a = r ? Zl(e, t.faction, t.age, o) : knLoosen(ya(e, t.faction, o, t.age, n), 1 + t.id);
+      let r = Me[e]||["oreHouse","freeCompany","silkHall","merchantWagon"].includes(e), o = E0(t), a = r ? Zl(e, t.faction, t.age, o) : knLoosen(ya(e, t.faction, o, t.age, n, e === "samurai" && jo(t, e) ? 10 : 0), 1 + t.id);
       r || (to(a, "idle", 0.25, 0, 0), a.rotation.y = 0.35), r && twShow(a, true, 1, true), this.scene.add(a);
       const dusk = twGlow.value; twGlow.value = 0;
       let f = r ? new an().setFromObject(a) : knFrameBox(a, new an()), c = f.getCenter(new ie()), d = f.getSize(new ie()), u = this.camera;
@@ -3328,8 +3328,8 @@ const CVTownKit=(()=>{
           T && (T.visible = false);
           continue;
         }
-        let v = r.teams[g.team], S = (g.kind === "villager" ? v.age : 1) + 10 * (g.vrk || 0);
-        (!T || S !== T.userData.stage) && (T && T.removeFromParent(), T = ya(g.kind, v.faction, E0(v), S % 10, g.variant, g.vrk || 0, g.kind==="villager"&&workerFemale(r.options.seed,g.id), g.id), this.actors || knLoosen(T, 1 + g.team), T.userData.stage = S, T.traverse((de) => {
+        let v = r.teams[g.team], S = (g.kind === "villager" ? v.age : 1) + 10 * vLook(r, g);
+        (!T || S !== T.userData.stage) && (T && T.removeFromParent(), T = ya(g.kind, v.faction, E0(v), S % 10, g.variant, vLook(r, g), g.kind==="villager"&&workerFemale(r.options.seed,g.id), g.id), this.actors || knLoosen(T, 1 + g.team), T.userData.stage = S, T.traverse((de) => {
           de.isMesh && (de.castShadow = true, de.receiveShadow = true);
         }), T.userData.entity = g.id, T.rotation.y = g.angle, this.actors || this.scene.add(T), this.models.set(g.id, T)), T.visible = true;
         let I = T.userData.motion ??= { tick: -1, previous: 0, locomotion: 0, aimUp: null, aimOff: 0 }, P = g.x - g.px, k = g.z - g.pz, L = Math.hypot(P, k), F = te[g.kind].mounted, D = te[g.kind].role === "Siege", U = g.action === "walk" || g.action === "carry", H = Ie(L / (te[g.kind].speed * 0.088), 0, 1), q = U && (!g.post || Jt(g.kind)) ? Ie(L / 0.035, 0, 1) * (0.52 + 0.48 * H) : 0, Y = I.tick < 0 || Math.abs(r.ticks - I.tick) > 3;

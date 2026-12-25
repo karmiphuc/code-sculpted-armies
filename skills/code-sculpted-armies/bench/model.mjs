@@ -13,7 +13,7 @@ import { BENCH, KIT, SKILL, caged, die, inside, options, readJson, writeJson } f
 import { blindPairs } from './pair.mjs'
 
 // Raise it when a task, the kit or the camera changes. Runs of different versions are not compared.
-const VERSION = 2
+const VERSION = 3
 // The words of the tasks are in models/TASKS.md. `shoot` is what shoot.mjs shows of each
 const TASKS = {
   soldier: { model: 'fjord pikeman', shoot: ['--realms', 'fjord', '--kinds', 'pikeman'] },

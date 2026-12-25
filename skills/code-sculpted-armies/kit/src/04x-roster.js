@@ -271,11 +271,11 @@
     const woman = worker && c.female, wh = Math.floor(r() * 4), cut = kind === "monk" ? 4 : (book.people.cut || [0, 1, 0, 2])[Math.floor(r() * 4)], left = worker ? (book.workerHair || knWorkerHair)(woman, wh) : hat ? hat.hair : "all", hair = left === "none" ? 9 : left === "rim" ? woman ? 9 : 8 : woman ? 2 : cut, beard = kind === "abbot" ? 4 : man.beard;
     add(["face", realm, man.tone, beard, hair, woman ? 1 : 0].join("/"), (p) => knFace(p, { ...man, beard, style: hair, woman }), 2, { face: 1 });
     if (worker) add(["whead", realm, woman ? 1 : 0, wh].join("/"), (p) => (book.workerHat || knWorkerHat)(p, c, wh), 2);
-    else if (hat?.build || rank > 1) add(["head", realm, kind, h, hat?.by === "v" ? v : 0, rank > 1 ? 2 : 0].join("/"), (p) => { hat?.build?.(p, o), rank > 1 && !hat?.plume && !jp && knPlume(p, 183, -4, { len: 22, tip: knPot.white }); }, 2);
+    else if (hat?.build || rank > 1) add(["head", realm, kind, h, hat?.by === "v" ? v : 0, rank > 1 ? 2 : 0, c.elite ? 1 : 0].join("/"), (p) => { hat?.build?.(p, o), rank > 1 && !hat?.plume && !jp && knPlume(p, 183, -4, { len: 22, tip: knPot.white }); }, 2);
     // Body
     const [suit, more] = worker ? ["tunic", {}] : kit.suit(v, o), gloves = kit.gloves !== undefined ? kit.gloves : worker ? null : knGloves[suit] || null;
     knSuit[suit] || knFault(realm + "/" + kind + " wants the unknown suit " + suit);
-    add(worker ? ["worker", realm, c.variant, woman ? 1 : 0].join("/") : ["body", realm, kind, v, rank > 1 ? 1 : 0, seat ? 1 : 0].join("/"), (p) => {
+    add(worker ? ["worker", realm, c.variant, woman ? 1 : 0].join("/") : ["body", realm, kind, v, rank > 1 ? 1 : 0, seat ? 1 : 0, c.elite ? 1 : 0].join("/"), (p) => {
       p.foot = row;
       if (worker) (book.worker || knWorker)(p, c, o);
       else (knSuit[suit] || knSuit.tunic)(p, { ...o, ...more, ...(rank > 1 && !more.trim ? { trim: knPot.brass } : 0) }), kit.over?.(p, { ...o, ...more });
