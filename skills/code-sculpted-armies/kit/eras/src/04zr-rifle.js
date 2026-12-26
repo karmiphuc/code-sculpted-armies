@@ -138,7 +138,7 @@
   // One frame of what the plan wants: tables go on, holds follow
   var rfTick = function (d, dt) {
     const r = d.rf, h = rfHolds[r.hold], G = [...h.b, ...h.a, h.aim, h.look[0] + (r.glance || 0) * (1 - h.aim), h.look[1], h.look[2], h.out, h.slide], e = 1 - Math.exp(-dt * r.rate);
-    if (r.hungAs !== r.hold) r.hungAs = r.hold, r.hung = 0; r.hung += dt; if (r.hold.startsWith("hang")) { const w = 0.20 * Math.exp(-1.7 * r.hung) * Math.sin(5.4 * r.hung) + 0.022 * Math.sin(1.35 * r.hung + 1) * knClamp(r.hung); G[3] += w * 0.8, G[4] += w * 0.55; } // (what hangs on a strap swings, slower and slower)
+    if (r.hungAs !== r.hold) r.hungAs = r.hold, r.hung = 0; r.hung += dt; if (r.hold === "sweep") G[3] += 0.75 * Math.sin(2.1 * r.hung), G[5] += 0.10 * Math.sin(2.1 * r.hung + 0.5); if (r.hold.startsWith("hang")) { const w = 0.20 * Math.exp(-1.7 * r.hung) * Math.sin(5.4 * r.hung) + 0.022 * Math.sin(1.35 * r.hung + 1) * knClamp(r.hung); G[3] += w * 0.8, G[4] += w * 0.55; } // (what hangs on a strap swings, slower and slower)
     for (let i = 0; i < 12; i++) if (i !== 10) r.H1[i] += (G[i] - r.H1[i]) * e, r.H[i] += (r.H1[i] - r.H[i]) * e;
     // The elbow goes out before the stock comes, and comes in after it has gone
     { const e = 1 - Math.exp(-dt * r.rate * (G[10] > r.H[10] ? rfOutRate[0] : rfOutRate[1])); r.H1[10] += (G[10] - r.H1[10]) * e, r.H[10] += (r.H1[10] - r.H[10]) * e; }
@@ -178,10 +178,10 @@
     const r = d.rf; if (name === "stop") return r.post = rfStop(r.S, r.pace), r.at = 0, r.name = name, void 0; if (!r.home || name === "kneel") r.home = Float32Array.from(r.S);
     r.post = rfKeys(r.S, rfMoves[r.alt?.[name] || name], r.home), r.at = 0, r.name = name, (name === "down" || name === "up") && (r.hand = name, r.handAt = 0);
   };
-  var rfShoot = (d) => { d.rf.kicked = d.rf.gun === rfMG ? 0.8 : 1.35; };
+  var rfShoot = (d) => { d.rf.kicked = d.rf.gun === rfMG || d.rf.gun.heavy ? 0.8 : 1.35; };
   // ----- From the numbers to the bones -----
   function rfSolve(d, F) {
-    const r = d.rf, S = r.S, I = rfIx, J = knJoint, B = d.B, O = r.out, rfGun = r.gun; if (r.dead) return rfDeadSolve(d);
+    const r = d.rf, S = r.S, I = rfIx, J = knJoint, B = d.B, O = r.out, rfGun = r.gun; if (r.dead) return rfDeadSolve(d); rfBeltPole = r.crew ? [11, -6, -26] : [24, -6, -18]; // (arms that only hang bend backwards, not out to the side)
     // On his feet: hips, spine and feet as the gait gives them
     if (!r.post) {
       S[I.hx] = F[0], S[I.hy] = 94 + F[1], S[I.hz] = F[2], S[I.hp] = F[3], S[I.hw] = F[4], S[I.hr] = F[5], S[I.sp] = F[6], S[I.sw] = F[7], S[I.sr] = F[8];
@@ -222,6 +222,7 @@
     knPut(B, 3, R3, p3, J[3]), knPut(B, 4, R4, N, J[4]), knPut(B, 25, R4, knGo([0, 0, 0], N, R4, J[25], J[4]), J[25]);
     // Laid down beside him: it leaves the chest for a place on the grass, on its side, the muzzle forward (r.lay 0 to 1, see rfTickMore)
     if (r.lay > 0.001) { const e = knSmooth(0, 1, r.lay), X = rfBlend(W, rfLaid.W, e); W.set(X), G = rfAdd(rfMix(G, rfLaid.G, e), [0, 9 * Math.sin(Math.PI * e), 0]), butt = rfAdd(G, rfV(W, ...rfGun.butt)); }
+    if (r.stow) W.set(rfTimes(R2, rfStowed.W)), G = inChest(rfStowed.G), butt = rfAdd(G, rfV(W, ...rfGun.butt)); // slung across the back: he needs both hands
     // No part of it goes into the ground
     { let e = 0; for (const q of rfGun.low) e = Math.max(e, 1.2 - (G[1] + rfV(W, ...q)[1])); e > 0 && (G[1] += e, butt[1] += e); }
     knPut(B, 21, W, G, J[21]);
@@ -241,24 +242,24 @@
     let planted = 0; const elbow = (k, s, g) => { // lying, his elbows stand on the grass; else they hang beside him
       const l = k > 0 ? 8 : -20, m = rfMix(s, g, 0.5), low = [m[0] + l, -30, m[2] + (k > 0 ? 6 : 0)], free = rfAdd(m, rfV(R2, ...(k > 0 ? rfElbowL(rfTo(R2, rfAdd(g, s, -1))) : rfMix(rfElbows[1], rfElbows[2], H[10])))); const o = rfMix(free, low, prone); return Float32Array.from(k > 0 && planted ? rfMix(o, [m[0] + 24, m[1] - 3, m[2] - 9], planted) : o); // (a hand that carries him has its elbow outside, not under his chest)
     };
-    const at_ = (q) => q === "fore" ? rfMix(rfGun.fore, rfGun.back, Math.max(H[11], prone)) : typeof q === "string" ? rfGun[q] : q, C = { B, R2, N, R4, O, place, way, inChest, at: at_, aR: way(rfGun.tilt), eR: way([0, 1, 0]) }; rfSecond(d, C);
+    const at_ = (q) => q === "fore" ? rfMix(rfGun.fore, rfGun.back, Math.max(H[11], prone)) : typeof q === "string" ? rfGun[q] : q, C = { r, B, R2, N, R4, O, place, way, inChest, at: at_, aR: way(rfGun.tilt), eR: way([0, 1, 0]) }; rfSecond(d, C);
     if (!r.handR) O.right = arm(-1, SR, place(rfGun.grip), C.aR, C.eR, elbow(-1, SR, G)); else rfRightArm(d, C, { arm, elbow, SR, SRl, G, prone });
     C.right = O.right;
     // Left hand: at the front grip, or on the way through its table
     let g, a, e, gun = 1; const spot = (k) => k[1] === 3 || k[1] > 4 ? rfSpot(k, C) : k[1] === 0 ? [place(at_(k[2])), way(at_(k[3])), way(at_(k[4]))] : k[1] === 1 ? [inChest(k[2]), rfNorm(rfV(R2, ...k[3])), rfNorm(rfV(R2, ...k[4]))] : [k[2], rfNorm(k[3]), rfNorm(k[4])];
     if (r.hand) {
       const T = rfHandTables[r.hand]; let i = 0; while (i < T.length - 2 && r.handAt >= T[i + 1][0]) i++;
-      const u = knStep(T[i][0], T[i + 1][0], Math.min(r.handAt, T.at(-1)[0])), P = spot(T[i]), Q = spot(T[i + 1]), bow = Math.sin(Math.PI * u) * Math.min(1, rfLen(rfAdd(P[0], Q[0], -1)) / 40); g = rfAdd(rfMix(P[0], Q[0], u), rfV(R2, 5, -2, 5), bow), a = rfNorm(rfMix(P[1], Q[1], u)), e = rfNorm(rfMix(P[2], Q[2], u)), gun = T[i][1] === 0 && T[i + 1][1] === 0 && T[i][2] === T[i + 1][2] ? 1 : 0;
+      const u = knStep(T[i][0], T[i + 1][0], Math.min(r.handAt, T.at(-1)[0])), P = spot(T[i]), Q = spot(T[i + 1]), bow = Math.sin(Math.PI * u) * Math.min(1, rfLen(rfAdd(P[0], Q[0], -1)) / 40); g = rfAdd(rfMix(P[0], Q[0], u), rfV(R2, ...(T[i][1] === 9 ? [7, 0, 17] : [5, -2, 5])), bow), a = rfNorm(rfMix(P[1], Q[1], u)), e = rfNorm(rfMix(P[2], Q[2], u)), gun = T[i][1] === 0 && T[i + 1][1] === 0 && T[i][2] === T[i + 1][2] ? 1 : 0;
     } else [g, a, e] = spot([0, ...rfFore]);
     const reach = rfAdd(inChest([J[5][0] - 1, J[5][1] + 0.6, J[5][2] + 2.6]), rfNorm(rfAdd(g, inChest(J[5]), -1)), 2.2);
     if (r.hand) { const T = rfHandTables[r.hand]; let i = 0; while (i < T.length - 2 && r.handAt >= T[i + 1][0]) i++; const p = (k) => k[1] === 2 ? 1 : 0; planted = p(T[i]) + (p(T[i + 1]) - p(T[i])) * knStep(T[i][0], T[i + 1][0], r.handAt); }
     const pole = elbow(1, reach, g);
     if (r.hand) { // the free hand goes with its forearm
       const T = rfHandTables[r.hand]; let i = 0; while (i < T.length - 2 && r.handAt >= T[i + 1][0]) i++;
-      const free = (k) => k[1] === 1 || k[1] === 3 ? 1 : 0, w = knSmooth(0, 0.4, free(T[i]) + (free(T[i + 1]) - free(T[i])) * knStep(T[i][0], T[i + 1][0], Math.min(r.handAt, T.at(-1)[0])));
+      const free = (k) => k[1] === 1 || k[1] === 3 || k[1] === 7 ? 1 : 0, w = knSmooth(0, 0.4, free(T[i]) + (free(T[i + 1]) - free(T[i])) * knStep(T[i][0], T[i + 1][0], Math.min(r.handAt, T.at(-1)[0])));
       if (w > 0) { const v = rfAdd(g, reach, -1), l = Math.min(53, rfLen(v)), n = rfNorm(v), c = (knArm1 * knArm1 - knArm2 * knArm2 + l * l) / (2 * l), h = Math.sqrt(Math.max(1, knArm1 * knArm1 - c * c)), q = rfAdd(pole, reach, -1), o = rfNorm(rfAdd(q, n, -rfDot(q, n))), E = rfAdd(rfAdd(reach, n, c), o, h), F = rfNorm(rfAdd(g, E, -1)), t = Math.acos(knClamp(rfDot(F, e), -1, 1)); if (t > rfWrist) { const k = w * (1 - rfWrist / t); e = rfNorm(rfMix(e, F, k)); } const m = rfAdd(a, e, -rfDot(a, e)); a = rfNorm(rfLen(m) > 0.2 ? rfMix(a, rfNorm(m), w) : a); }
     }
-    O.want = g, O.gun = gun, O.left = arm(1, reach, g, a, e, pole);
+    O.want = g, O.gun = gun, O.left = arm(1, reach, g, a, e, pole), C.aL = a, C.eL = e, C.left = O.left, r.C = C;
     // The magazine: in the gun, in the fist, or away. Origin: the middle of the fist that holds it
     if (r.mag === "none") B.set(rfHidden, 23 * 12), B[23 * 12 + 7] = -500; else if (r.mag === "gun") knPut(B, 23, W, place(rfGun.mag), J[23]); else { const M = rfBasis(e, a); knPut(B, 23, M, O.left, J[23]); }
     rfPlaceItems(d, C);
@@ -271,6 +272,7 @@
     rfSheathed(d);
     for (const i of [19, 20]) knPut(B, i, R2, inChest(J[i]), J[i]);
     B.set(rfHidden, 24 * 12), B[24 * 12 + 7] = -500;
+    if (r.litter) knPut(B, 24, rfRot(0, 0, 0), [0, 0, 0], [0, 0, 0]);
     if (r.set) knPut(B, 24, r.set === "strap" ? R2 : (() => { const y = rfNorm(a), z = rfNorm(rfAdd(e, y, -rfDot(e, y))), x = rfX(y, z); return Float32Array.from([...x, ...y, ...z]); })(), r.set === "strap" ? inChest(rfClip) : O.left, rfClip); // (made where it hangs, so its cord may belong to both)
     if (rfGun.pod) { // the legs swing down as he lies, till they stand on the grass
       const P = place(rfGun.pod), down = knSmooth(0.80, 1, prone) * ((r.name === "down" || r.name === "drop" || r.name === "dive") ? knSmooth(0.65, 1, r.at / r.post.end) : r.name === "up" ? knSmooth(0.35, 0.05, r.at) : 0), most = Math.acos(knClamp((P[1] - 0.6) / rfGun.leg, 0, 1)), q = (Math.PI / 2 - 0.04) * (1 - down) + Math.min(most, 0.9) * down;

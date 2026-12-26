@@ -10,6 +10,9 @@ The modern squad, built again for realism after a study of Defilade, Escape from
 - **Three new roles:** medic with stretcher, grenadier, drone pilot. A section is nine men.
 - **How they stand:** seven ways to wait, with the weight on one leg, in place of two. A slung rifle hangs plumb and swings out.
 - **First aid:** the medic runs to a casualty, lays the rifle down, presses, binds and takes the rifle up again (`aid`).
+- **Three more armies:** the east with its own print, helmets, vests, rifles and a launcher that is loaded; irregulars in ten sets of everyday clothes with wooden rifles and chest rigs; hired men in caps and shirts.
+- **Men who carry no rifle for a living:** officer, tank crew, aircrew, shell handler, mortar crew, sapper, stretcher bearers and a casualty, each with free hands and work to do.
+- **Heavy things:** a mortar and a howitzer that are served and fired, a tank with open hatches, a post of command with its map.
 - **The ground:** craters in three sizes, trodden earth, tank traps, ammunition boxes, spent brass.
 - **Tools:** `tris.mjs` counts triangles; `film.mjs` places things on the field (`props`).
 

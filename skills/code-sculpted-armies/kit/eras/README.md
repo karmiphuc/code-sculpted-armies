@@ -1,6 +1,6 @@
 # Modern soldiers
 
-A rifle squad on the same bones and body as the medieval men: nine roles, three looks, field cloth in six prints, their weapons, reactions, falls and sounds, and the ground they fight on. It lies beside the kit and changes nothing in it: `eras/tools/bundle.mjs` joins `src/` and `eras/src/` in `out/eras-src` and sends men with a rifle (`d.rf`) to a pose solver of their own.
+Four armies on the same bones and body as the medieval men: a rifle section of nine roles, eight more who carry no rifle for a living (officer, tank crew, aircrew, shell handler, mortar crew, sapper, stretcher bearer, casualty), their weapons, mortar, howitzer and tank, their reactions, falls and sounds, and the ground they fight on. It lies beside the kit and changes nothing in it: `eras/tools/bundle.mjs` joins `src/` and `eras/src/` in `out/eras-src` and sends men with a rifle (`d.rf`) to a pose solver of their own.
 
 The owner liked the first squad and its sound in film, and asked for far more realism. This is that second build, not yet judged by the owner. What it was built from: `docs/RESEARCH-MODERN.md`. Pictures: `references/modern/` in the skill.
 
@@ -10,6 +10,10 @@ The owner liked the first squad and its sound in film, and asked for far more re
 | `src/04zp-cloth.js` | Materials: the print, webbing, rough hide, tape, bare earth. `rsField` says which print an army wears |
 | `src/04zs-service.js` | The dressed man: three outlines (`rsLook` 1, 2, 3 or `"mix"`), nine roles (`rsRoles`), boots, gloves, faces, tape |
 | `src/04zs1-gear.js` | Helmets, headsets, vests with sewn webbing, pouches, packs, belts, knee pads |
+| `src/04zs2-armies.js` | The book of armies (`rsArmies`): east, irregulars, hired men; their guns, helmets, vests and clothes |
+| `src/04zu-crew.js` | Men with free hands: what they wear, what they hold (`r.held`), a rifle across the back (`r.stow`) |
+| `src/04zw1-heavy.js` | Mortar, howitzer, shells, map table, stretcher, and the plans by which crews work |
+| `src/04zw2-tank.js` | The tank and its two hatches |
 | `src/04zq3-guns.js` | The rifle in three builds and the machine gun |
 | `src/04zq2-arms.js` | Pistol, launcher, marksman's rifle, grenade, and where hands hold them |
 | `src/04zt-battle.js` | Pinned, falling back, dive, slide into cover, throws, pistol, launcher, eight falls |
@@ -43,6 +47,17 @@ Run them from the copy of the kit (`node eras/tools/...`).
 - `rsLivery = "tape"`: the army's colour is tape round one arm and the helmet, a square on each shoulder and panels on chest and back. `"cloth"` brings back the shirts in the army's colour.
 - The dye value of the print is the earth on it: `rsPaint` with `rsMud` dirties the cloth and does not tint it.
 
+## Armies and crews
+
+- `rsArmyOf = (seed) => "west" | "east" | "rebel" | "hired"` says whose man he is, `rsRoleOf` what he does. In a scene: `armies: ['west', 'east'], prints: [0, 1]` for the two sides, or `army` for one man.
+- **An army** is one entry in `rsArmies`: `pot` (colours laid over `rsPot`), `carrier`, `belt`, `guns`, `tube`, and `wear(seed, role, own)` for heads, clothes and faces. What it leaves out is as in the west. Roles and movements need no change.
+- **Men without uniform** (`rsHomeClothes`): ten sets of clothes, five kinds of head, dealt out by the man's number so that neighbours differ. `plain` leaves out field pockets and patches, `shoe` makes low shoes, `bare` bare hands.
+- **A crewman** has `crew` in `rsRoles`: what he holds, whether a rifle lies on his back, whether his tool is the gun (sapper). His clothes over the uniform go in `rsDress`.
+- **Hands** follow tables as before. New places: 7 a hand that hangs and swings, 9 from where it is now. `"held L"`, `"held both"`, `"held chest"` and `"held gone"` in a table or a plan move the thing he holds.
+- **Two men, one object:** each has his own copy; one is hidden in the moment the other appears, at the same place. Work out that place once, from where they stand beside the gun (`by` in `scenes.mjs`).
+- **Heavy things** stand still on bone 0; what recoils is on bones 1 and 2 (`rfPropMoves`). A plan says `"boom"`, the film draws fire, smoke and dust and moves the barrel.
+- In a scene, `be: 3.6` puts a man at his place at second 3.6, however he walked there; `ride` puts him on a stretcher or in a hatch.
+
 ## Add something
 
 - **A gun:** a builder in `04zq3-guns.js` or `04zq2-arms.js`. Keep grip, front grip, butt, sight line, muzzle and magazine where an existing gun has them, and no pose has to change. Else give it a hand table of its own, like `magFront`.
@@ -69,7 +84,7 @@ Run them from the copy of the kit (`node eras/tools/...`).
 - Under fire a man starts at a near hit, goes back bent and turns fast. Upright he seems to take a walk.
 - A shot is loud for a moment, then only echo. See `sounds/SOUNDS.md`.
 
-Cost near: 28,100 to 36,000 triangles (`tris.mjs`), about as many as in the first build for the leader, a quarter more for the machine gunner; the middle level 12,900 to 15,000. Tape, patches and prints are material, not mesh, where that was possible.
+Cost near: 28,200 to 36,100 triangles for the section, 22,000 to 33,500 for the crews (`tris.mjs`); the middle level 12,900 to 15,000 and 8,300 to 14,100. The tank has 21,800, the howitzer 5,100. Tape, patches and prints are material, not mesh, where that was possible.
 
 ## How it was judged
 
@@ -77,13 +92,12 @@ Four judges, AI agents that had not worked on it and were not told which was whi
 
 ## Still weak
 
-- Legs are tubes and the feet stand wide: knee, calf and hip hardly show.
-- Men who wait stand alike from the hips down; only rifle and head differ.
-- A slung rifle hangs stiffly before the leg while the pistol or the launcher is used.
+- Legs are tubes: knee, calf and hip hardly show.
+- Crews: the hand at the mortar misses its place by up to 7.6 cm for half a second, the hand to the ear by 7 cm. The man at the breech slides a foot 7.6 cm as he stops.
 - Bare faces are plain: soft brows, wide eyes. Glasses, paint and neck cloth hide it.
 - Boots, packs and cloth share one dull finish; guns lack a hard glint at the edge.
 - The marksman's foot slides 6 to 8 cm for 4 frames as he sets off. The right wrist bends 57 degrees (limit 55) when the launcher comes up. Lying, the shoulder comes 5.5 to 5.8 cm up to the stock (limit 5).
 - Lying and aiming, the rifle sits 2.1 cm in the body for moments (limit 2).
-- Medic, grenadier and drone pilot carry their gear but do not use it yet: no bandaging, no stretcher between two men, no launch.
+- Grenadier and drone pilot carry their gear but do not use it yet. The rocket launcher of the east fires but is not loaded again. The tank stands still.
 - Craters are bowls laid on the land. Nobody can lie in one. Men do not know what lies on the field (`props`): nothing keeps them from walking through it, and in the film the gunner brushes the boxes.
 - Not made: uneven ground, turning while aiming, wounded men, speed in a crowd. The squad lives in staged films; the rules of the game do not know it.

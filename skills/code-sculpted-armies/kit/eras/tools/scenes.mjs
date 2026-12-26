@@ -11,6 +11,10 @@ const RUN = '[0,"go",2.5],[0,"low",0.6],[0,"hold","port"]', DOWN = (t, s) => `[$
 const field = [['rfCraterBig', 2.75, -3.9, 0], ['rfCrater', -3.4, 3.8, 100], ['rfCrater', 5.0, -3.2, 40], ['rfCraterSmall', -0.4, -1.8, 70], ['rfCraterSmall', -4.6, 1.2, 150], ['rfCraterSmall', 0.35, 0.1, 20], ['rfHedgehog', 1.7, 0.35, 20], ['rfHedgehog', -0.2, 4.6, 75], ['rfHedgehog', 3.05, 0.8, 130], ['rfCrates', -0.9, -3.4, 30], ['rfBrass', 5.0, -1.5, 0], ['rfTrodden', -2.6, 0.2, 62], ['rfTrodden', 4.9, 1.2, 20], ['rfPath', -3.0, -1.6, 62], ['rfPath', 3.6, 1.6, 62]]
 // Men who wait do not all stand alike: how each of the row holds his rifle, and where he looks
 const idle = [['low',0.35],['port',-0.3],['low',-0.45],['low',0.15],['low',0.5],['low',-0.1]], waits = (i, role) => `[0,"hold","${role === 'gunner' ? 'low' : idle[i][0]}"],[0,"look",${idle[i][1]}],[30,"end"]`
+// A place beside a gun: x and z in its own cm, the gun at [side, ahead] and turned by turn; cm in tiles as the men are measured (rfPlayer's k)
+const CM = 0.00655, by = (gun, x, z) => { const a = gun[2] * Math.PI / 180, s = Math.sin(a), c = Math.cos(a); return [gun[0] + (x * c + z * s) * CM, gun[1] + (z * c - x * s) * CM] }
+const at = (gun, x, z, turn, plan, more = {}) => M(more.lag || 0, ...by(gun, x, z), gun[2] + turn, plan, more)
+const mortar = [0, 0, -60], big = [0.35, -0.35, 112]
 export const scenes = {
   near: { secs: 27.8, pitch: 0.24, span: 1.74, up: 0.60, follow: 1, men: [[0, 0, 0, 58]], word: 'close' },
   game: { secs: 25, pitch: 0.765, span: 6.4, up: 0.3, follow: 0, men: [[0, -2.2, -4.2, 62], [1.1, -0.7, -3.4, 62], [0.5, 0.8, -4.4, 62], [1.7, 2.3, -3.6, 62]], word: 'game camera' },
@@ -35,6 +39,10 @@ export const scenes = {
   kit2back: { secs: 4, pitch: 0.34, span: 1.55, up: 0.66, still: [0, 0], js: 'rsLook="mix"', word: 'the same from behind', men: ['medic', 'grenadier', 'drone', 'rocket', 'rifle', 'rifle'].map((role, i) => M(0, (i - 2.5) * 0.44, 0, 180 + (i - 3) * 3 + 28 + [6, -9, 0, 11, -5, 8][i], waits(i, role), { role })) },
   kit: { secs: 4, pitch: 0.34, span: 1.55, up: 0.66, still: [0, 0], js: 'rsLook="mix"', word: 'the kit', men: ['leader', 'rifle', 'gunner', 'marksman', 'radio', 'rifle'].map((role, i) => M(0, (i - 2.5) * 0.44, 0, (i - 3) * 3 + 28 + [6, -9, 0, 11, -5, 8][i], waits(i, role), { role })) },
 
+  // Other armies: the section of the east, irregulars, hired men; front and back
+  ...Object.fromEntries([['east', 1], ['rebel', 5], ['hired', 2]].flatMap(([army, print]) => [0, 180].flatMap((turn) => [['leader', 'rifle', 'gunner', 'marksman', 'rocket', 'rifle'], ['medic', 'rifle', 'rifle', 'rifle', 'rifle', 'grenadier']].map((roles, n) => [army + (n ? 2 : '') + (turn ? 'back' : ''), { secs: 4, pitch: 0.34, span: 1.55, up: 0.66, still: [0, 0], js: 'rsLook="mix"', word: army, armies: [army], prints: [print, print], men: roles.map((role, i) => M(0, (i - 2.5) * 0.44, 0, turn + (i - 3) * 3 + 28 + [6, -9, 0, 11, -5, 8][i], waits(i, role), { role })) }])))),
+  // Those who carry no rifle for a living: officer, tank crew, aircrew, the man with the shell, the mortar man, the sapper; the same in the east
+  ...Object.fromEntries(['west', 'east'].flatMap((army) => [0, 180].map((turn) => ['crew' + (army === 'west' ? '' : 'east') + (turn ? 'back' : ''), { secs: 4, pitch: 0.34, span: 1.55, up: 0.66, still: [0, 0], js: 'rsLook="mix"', word: 'the crews', armies: [army], prints: army === 'west' ? [0, 0] : [1, 1], men: ['officer', 'tanker', 'pilot', 'loader', 'mortar', 'sapper'].map((role, i) => M(0, (i - 2.5) * 0.44, 0, turn + (i - 3) * 3 + 28 + [6, -9, 0, 11, -5, 8][i], role === 'loader' ? '[0,"hand","hug"],[0,"right","hug"],[30,"end"]' : `[0,"look",${[0.3, -0.3, 0.2, -0.1, 0.4, 0][i]}],[30,"end"]`, { role })) }]))),
   // ----- What men do under fire, nearer -----
   react: { from: 1.9, secs: 9.4, pitch: 0.46, span: 3.0, up: 0.35, still: [-0.55, 0], js: 'rsLook="mix";rsRoles.rocket??={look:1};rsRoles.marksman??={look:1}', word: 'under fire', men: [
     M(0, -8.8, -5.1, 62, 'dive'), M(0.3, -7.4, -3.9, 62, 'cover2', { cover: 'rfBags', at: 4.95, ahead: 58 }), M(0, -3.55, -0.1, 62, 'pinned')] },
@@ -49,6 +57,23 @@ export const scenes = {
     M(-2.4, -0.594, -1.54, 13.8, 'dieBack', { role: 'rifle' }), M(0.5, -4.2, -2.0, 60, 'aid', { role: 'medic' }),
     M(0, 0.85, 1.05, 60, `[0,"war",1],[0,"hold","low"],[0.2,"post","kneel"],[1.0,"hold","aim"],${shots(1.7, 2.2, 3.4, 3.9, 5.6, 6.0, 8.2, 8.6, 9.0)},[9.8,"hold","work"],[9.9,"mag"],[13.4,"hold","aim"],${shots(14.4, 14.9, 16.2)},[30,"end"]`, { role: 'rifle' }),
     M(0, 0.9, -1.15, 66, `[0,"hold","low"],[0.1,"post","kneel"],[0.9,"hold","crawl"],[1.0,"post","down"],[2.6,"hold","aim"],...rfBurst(3.2,5),...rfBurst(4.8,7),...rfBurst(7.0,5),...rfBurst(9.4,8),...rfBurst(12.0,6),...rfBurst(15.0,5),[30,"end"]`, { role: 'gunner' })] },
+  // The mortar: one lays, one drops the bombs, one hands them up; the leader watches where they fall
+  mortar: { from: 0.4, secs: 16, pitch: 0.36, span: 2.1, up: 0.62, still: [0.1, 0.0], js: 'rsLook="mix"', word: 'the mortar', props: [['rfMortar', mortar[0], mortar[1], mortar[2], 0], ['rfBombCrate', ...by(mortar, -78, -46), 100]], men: [
+    at(mortar, -48, 28, 90, 'mortarServe', { role: 'mortar' }), at(mortar, -34, -64, 0, 'mortarGive', { role: 'mortar' }), at(mortar, 52, 32, -90, 'mortarLay', { role: 'mortar' }), at(mortar, -150, -40, 20, 'command', { role: 'officer' })] },
+  // The howitzer: the shell is rammed, the word given, the cord pulled
+  howitzer: { from: 0.2, secs: 12.5, pitch: 0.34, span: 4.0, up: 1.15, still: [0.55, -0.2], js: 'rsLook="mix"', word: 'the howitzer', props: [['rfHowitzer', ...big, 4], ['rfPallet', ...by(big, -190, -330), 150], ['rfTrodden', ...by(big, 0, -220), 0]], men: [
+    at(big, 0, -172, 0, 'howRam', { role: 'loader', be: 3.6 }), at(big, 76, -84, 0, 'howLay', { role: 'mortar' }), at(big, -150, -70, 80, 'howCord', { role: 'loader' }), at(big, -120, -330, 20, 'howNext', { role: 'loader' }), at(big, 190, -190, -30, 'howWord', { role: 'officer', gun: 0 })] },
+  // Four carry one: two at the poles, one on them, the medic beside
+  litter: { from: 1.2, secs: 9, pitch: 0.36, span: 2.2, up: 0.5, js: 'rsLook="mix"', word: 'the stretcher', quick: 6, men: [
+    M(0, -4.6, -1.0, 74, 'bear', { role: 'bearer' }), M(0, -4.6 - 2.36 * CM * 100 * Math.sin(74 * Math.PI / 180), -1.0 - 2.36 * CM * 100 * Math.cos(74 * Math.PI / 180), 74, 'bear', { role: 'bearer' }), M(0, 0, 0, 74, 'lie', { role: 'casualty', ride: { on: 0, ahead: -118, y: 85.5 } }), M(0, -5.1, -0.2, 74, '[0,"go",1.2],[0,"hold","low"],[1.5,"look",0.7],[3.4,"look",0.1],[4.4,"look",0.8],[20,"end"]', { role: 'medic' })] },
+  // The tank: the commander in the hatch with field glasses, the loader beside, one of the crew and an officer on the ground
+  tank: { from: 0.4, secs: 12, pitch: 0.36, span: 3.3, up: 0.9, still: [0.2, 0], js: 'rsLook="mix"', word: 'the tank', props: [['rfTank', 0.2, 0.2, 62]], men: [
+    M(0, 0, 0, 62, 'command', { role: 'tanker', ride: { prop: 0, at: [38, 114, -34] } }), M(0, 0, 0, 62, '[0,"look",0.4],[3,"look",-0.5],[4,"hand","ear"],[8,"look",0.2],[20,"end"]', { role: 'tanker', ride: { prop: 0, at: [-40, 104, -30] } }),
+    M(0, 1.15, -1.55, -30, '[0,"look",-0.3],[1.2,"hand","point"],[4,"look",0.4],[6.5,"right","ear"],[20,"end"]', { role: 'tanker' }), M(0, 0.62, -1.95, 60, '[0,"look",0.3],[2,"look",-0.2],[5,"hand","glass"],[5,"right","glass"],[9,"hand","glassOff"],[9,"right","glassOff"],[20,"end"]', { role: 'officer' })] },
+  // The lane: the sapper sweeps, two follow in it
+  mines: { from: 1.5, secs: 10, pitch: 0.40, span: 2.3, up: 0.45, js: 'rsLook="mix"', word: 'the lane', quick: 6, props: [['rfLane', -1.6, -0.5, 70]], men: [M(0, -1.6, -0.5, 70, 'sweep', { role: 'sapper' }), M(0, -2.85, -0.95, 70, '[0,"go",0.55],[0,"hold","low"],[2,"look",0.6],[4,"look",-0.5],[6,"look",0.4],[20,"end"]', { role: 'rifle' }), M(0, -3.9, -1.33, 70, '[0,"go",0.55],[0,"hold","carry"],[1,"look",-0.6],[5,"look",0.5],[20,"end"]', { role: 'gunner' })] },
+  // The post of command: map, radio, field glasses
+  post: { from: 0.5, secs: 11, pitch: 0.36, span: 1.7, up: 0.5, still: [0, 0], js: 'rsLook="mix"', word: 'the post', props: [['rfMapTable', 0, 0, 30], ['rfCrates', -1.3, 0.5, 60]], men: [M(0, -0.28, -0.52, 30, 'command', { role: 'officer' }), M(0, 0.55, -0.28, 10, '[0,"hold","low"],[1,"look",0.3],[3.2,"look",-0.4],[8.4,"look",0.5],[20,"end"]', { role: 'leader' }), M(0, -0.95, -0.1, 60, '[0,"post","kneel"],[0,"hold","low"],[1.2,"hand","call"],[4,"look",-0.25],[20,"end"]', { role: 'radio' }), M(0, 0.75, 0.55, -140, '[0,"look",0.2],[2,"right","ear"],[6,"look",-0.3],[20,"end"]', { role: 'tanker' })] },
   // six ways to fall
   falls: { from: 3.0, secs: 6.4, pitch: 0.5, span: 4.2, up: 0.3, still: [0, 0.2], js: 'rsLook="mix";rsRoles.rocket??={look:1};rsRoles.marksman??={look:1}', word: 'falls', men: [
     M(0, -4.5, -1.5, 62, 'dieBack'), M(0.7, -3.2, 0.1, 50, 'dieSink'), M(1.4, -2.4, -2.2, 66, 'dieSpin'), M(0.4, -5.6, -6.2, 62, 'dieRun'), M(2.1, 1.0, -0.6, 58, 'dieKneel'), M(2.8, -1.1, 0.4, 40, 'dieProne')] },
@@ -77,3 +102,6 @@ export const scenes = {
     red(0, 5.6, 3.1, `${low},[0.2,"post","kneel"],[1.2,"hold","aim"],${shots(2.0, 2.8, 4.6, 5.5)},${DOWN(6.0, 1)},${UP(7.8)},${shots(9.0, 9.5, 10.9, 12.2)},[12.6,"snap"],[12.65,"jolt",0.8],[13.94,"die","knock"],[30,"end"]`, { cover: 'rfLog', at: 1.2, ahead: 58 }),
   ] },
 }
+// The same fight between other armies
+scenes.fighteast = { ...scenes.fight, armies: ['west', 'east'], prints: [0, 1], word: 'west and east' }
+scenes.fightrebel = { ...scenes.fight, armies: ['east', 'rebel'], prints: [1, 5], word: 'east and irregulars', men: scenes.fight.men.map((m) => [...m.slice(0, 4), { ...m[4], role: m[4].team ? ['rifle', 'gunner', 'leader', 'rifle'][Math.abs(Math.round(m[1] * 3)) % 4] : m[4].role }]) }

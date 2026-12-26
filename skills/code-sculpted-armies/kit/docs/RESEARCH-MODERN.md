@@ -40,6 +40,22 @@ Fourteen photographs from Wikimedia Commons (US Army and Marine Corps, public af
 
 Twenty official store screenshots of Escape from Tarkov. Its men look real because gear lies in layers (shirt, vest, rig, pack), faces are half covered, colours are muted and few things are the same on two men. It is a first-person game with scanned gear: a goal for close pictures, not for a man 60 pixels high.
 
+## Crews and other armies
+
+Eighteen more photographs from Wikimedia Commons, found through the Wikipedia articles on the M224, mortars, the M777, the D-30, Ratnik and flight helmets.
+
+| Seen | What we built |
+|---|---|
+| Two men kneel at a mortar, one lays with a hand at the tube, one holds the next bomb ready. When it fires both bend away, hands at their ears; smoke stands up from the mouth | Three men: one lays, one drops the bomb and ducks, one hands bombs up from the crate |
+| Bombs: a drop-shaped body, rings of pale charge round the tail, fins | `rfBomb` |
+| Howitzer: men in helmets and vests at the breech, the chief stands apart, shells wait nose up on a pallet. The fire is several metres wide, dust rises along the ground, the brake throws smoke to both sides | `rfHowitzer`, `rfPallet`, `rfReport` |
+| The eastern print seen from two metres: small green and dark squares, hardly any brown, one green from afar | Print 1 made finer and greener |
+| Eastern helmets reach over the ears; many carry goggles, bare or under a lump of green cloth | `rsHelmetEast`, `rsGoggleBag` |
+| Tank crews of the east wear a padded, ribbed cap | `rsTankHead` |
+| Aircrew: a glossy shell with a dark visor | `rsFlightHead` |
+
+What irregulars and hired men wear is ours, from the trailer of Defilade and general knowledge, not from a counted source. The tank, the howitzer and the mortar are no real types.
+
 ## Not taken over
 
 - The red cross: its use is protected by law. Our medic has a white cross on green, the sign for first aid.
@@ -56,3 +72,4 @@ Twenty official store screenshots of Escape from Tarkov. Its men look real becau
 6. https://store.steampowered.com/app/5246700/Defilade/ and its community pages
 7. https://www.defilade.site/ (fan site: factions, squads, healing)
 8. https://store.steampowered.com/app/3932890/
+9. https://en.wikipedia.org/wiki/M224_mortar, /Mortar_(weapon), /M777_howitzer, /D-30_howitzer, /Ratnik_(program), /Flight_helmet (photographs)

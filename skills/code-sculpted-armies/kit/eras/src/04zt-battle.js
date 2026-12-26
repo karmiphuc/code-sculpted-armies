@@ -149,6 +149,8 @@
     if (s === 3) return [knGo([0, 0, 0], c.N, c.R4, k[2] === "ear" ? rfEar : k[2], knJoint[4]), n(rfV(c.R4, ...k[3])), n(rfV(c.R4, ...k[4]))];
     if (s === 5) { const B = c.B, o = 14 * 12, t = (v, w) => [0, 4, 8].map((r) => B[o + r] * v[0] + B[o + r + 1] * v[1] + B[o + r + 2] * v[2] + (w ? B[o + r + 3] : 0)); return [t(k[2], 1), n(t(k[3], 0)), n(t(k[4], 0))]; }
     if (s === 6) { const g = c.gun2, q = (v) => typeof v === "string" ? g[v] : v; return [rfAdd(c.G2, rfV(c.W2, ...q(k[2]))), n(rfV(c.W2, ...q(k[3]))), n(rfV(c.W2, ...q(k[4])))]; }
+    if (s === 7) return rfHangs(k[2], c);
+    if (s === 9) { const w = c.r.from9[k[2]]; return [c.inChest(w[0]), n(rfV(c.R2, ...w[1])), n(rfV(c.R2, ...w[2]))]; }
     return [k[2], n(k[3]), n(k[4])];
   }
   function rfRowAt(T, at) { let i = 0; while (i < T.length - 2 && at >= T[i + 1][0]) i++; return [T[i], T[i + 1], knStep(T[i][0], T[i + 1][0], Math.min(at, T[T.length - 1][0]))]; }
@@ -159,8 +161,8 @@
   // The second weapon: the pistol before his eyes, or the tube from his back to his shoulder
   function rfSecond(d, c) {
     const r = d.rf, K = r.push2 || 0;
-    if (r.tube) { const T = r.tube, W = rfWay(r.tubeUp || 0.02, 0), G = rfAdd(c.inChest([-15.2, 150.2, 2]), rfV(W, 0, -22 + 1.5 * K, 6.6), -1), Wb = rfTimes(c.R2, rfOnBack), Gb = rfAdd(c.inChest([-1.5, 124, -25]), rfV(Wb, 0, -8, 12), -1), u = T.u || 0, e = knStep(0, rfLift[0], u), turn = knStep(rfLift[1], 1, u), bow = Math.sin(Math.PI * Math.pow(u, rfLift[2])); // (first to the side, then round: the front end goes behind his head and over the right shoulder)
-      c.gun2 = rfTubeGun, c.W2 = rfTurnTo(Wb, W, turn), c.G2 = rfAdd(rfMix(Gb, G, e), rfV(c.R2, rfLift[3], rfLift[4], rfLift[5]), bow); if (T.down) { const q = T.down * T.down * (3 - 2 * T.down); c.G2 = rfAdd(rfMix(c.G2, c.inChest([-41, 97, 10]), q), rfV(c.R2, -12, 0, 4), Math.sin(Math.PI * q)), c.W2 = rfTurnTo(c.W2, rfWay(-0.14, -0.20), q); } return; }
+    if (r.tube) { const T = r.tube, W = rfWay(r.tubeUp || 0.02, 0), G = rfAdd(c.inChest([-15.2, 150.2, 2]), rfV(W, 0, -22 + 1.5 * K, 6.6), -1), Wb = rfTimes(c.R2, rfOnBack), Gb = rfAdd(c.inChest([-1.5, 124, T.gun ? -36 : -25]), rfV(Wb, 0, -8, 12), -1), u = T.u || 0, e = knStep(0, rfLift[0], u), turn = knStep(rfLift[1], 1, u), bow = Math.sin(Math.PI * Math.pow(u, rfLift[2])); // (first to the side, then round: the front end goes behind his head and over the right shoulder)
+      c.gun2 = T.gun || rfTubeGun, c.W2 = rfTurnTo(Wb, W, turn), c.G2 = rfAdd(rfMix(Gb, G, e), rfV(c.R2, rfLift[3], rfLift[4], rfLift[5]), bow); if (T.down) { const q = T.down * T.down * (3 - 2 * T.down); c.G2 = rfAdd(rfMix(c.G2, c.inChest([-41, 97, 10]), q), rfV(c.R2, -12, 0, 4), Math.sin(Math.PI * q)), c.W2 = rfTurnTo(c.W2, rfWay(-0.14, -0.20), q); } return; }
     const eye = rfAdd(c.N, rfV(c.R4, rfEye[0] - knJoint[4][0], rfEye[1] - knJoint[4][1], rfEye[2] - knJoint[4][2])), W = rfWay((r.itemUp || 0) + 0.16 * K, 0), f = [W[3], W[4], W[5]];
     c.gun2 = rfPistolGun, c.W2 = W, c.G2 = rfAdd(rfAdd(eye, f, 43 - 3.5 * K), rfV(W, 0, 0, rfPistolGun.sight), -1);
   }
@@ -174,8 +176,8 @@
   function rfPlaceItems(d, c) {
     const r = d.rf, B = d.B;
     if (r.tube) { if (!r.tube.loose) knPut(B, 22, c.W2, c.G2, [0, 0, 0]), r.tube.last = [c.W2, c.G2]; }
-    else if (r.item === "pistol" && r.handR !== null) { const W = rfBasis(c.eR, c.aR); knPut(B, 22, W, c.right, [0, 0, 0]), c.O.W2 = W, c.O.G2 = c.right; }
-    if (r.nade === "fist") knPut(B, 18, rfBasis(c.eR, c.aR), rfAdd(c.right, c.eR, 3.4), [0, 0, 0]); else if (r.nade !== "fly") B.set(rfHidden, 18 * 12), B[18 * 12 + 7] = -500;
+    if (!r.tube && r.item === "pistol" && r.handR !== null) { const W = rfBasis(c.eR, c.aR); knPut(B, 22, W, c.right, [0, 0, 0]), c.O.W2 = W, c.O.G2 = c.right; }
+    if (r.tube?.load && !r.shotTube) knPut(B, 18, c.W2, c.G2, [0, 0, 0]); /* the round sits in the mouth of the tube till it flies */ else if (r.nade === "fist") knPut(B, 18, rfBasis(c.eR, c.aR), rfAdd(c.right, c.eR, 3.4), [0, 0, 0]); else if (r.nade !== "fly") B.set(rfHidden, 18 * 12), B[18 * 12 + 7] = -500;
     if (r.lay > 0.6) B.set(rfHidden, 17 * 12), B[17 * 12 + 7] = -500; else rfSling(B, c.inChest([8.8, 143.5, 15.5]), c.place(rfSlingAt), c.R2);
   }
   // In the holster: with the thigh, after the legs are done
@@ -314,9 +316,9 @@
       if (r.mag === "gun") knPut(B, 23, W, rfAdd(o, rfV(W, ...r.gun.mag)), J[23]); else B.set(rfHidden, 23 * 12), B[23 * 12 + 7] = -500;
       if (r.gun.pod) { const P = rfAdd(o, rfV(W, ...r.gun.pod)); knPut(B, 24, rfBasis([W[6], W[7], W[8]].map((v) => v), [-W[3], -W[4], -W[5]].map((v) => -v)), P, J[24]); } else if (r.set) knPut(B, 24, R2_, inChest(rfClip), rfClip); else B.set(rfHidden, 24 * 12), B[24 * 12 + 7] = -500; }
     for (const i of [19, 20]) knPut(B, i, R2_, inChest(J[i]), J[i]);
-    if (r.nade === "fist") r.nade = null; if (r.nade !== "fly") B.set(rfHidden, 18 * 12), B[18 * 12 + 7] = -500;
+    if (r.nade === "fist") r.nade = null; if (r.nade !== "fly" && !r.tube?.load) B.set(rfHidden, 18 * 12), B[18 * 12 + 7] = -500;
     B.set(rfHidden, 17 * 12), B[17 * 12 + 7] = -500; // (the sling is off)
-    if (r.tube && !r.tube.loose) { const Wb = rfTimes(R2_, rfOnBack); knPut(B, 22, Wb, rfAdd(inChest([-1.5, 124, -25]), rfV(Wb, 0, -8, 12), -1), [0, 0, 0]); } else if (!r.tube) rfSheathed(d);
+    if (r.tube && !r.tube.loose) { const Wb = rfTimes(R2_, rfOnBack); for (const b of r.tube.load ? [22, 18] : [22]) knPut(B, b, Wb, rfAdd(inChest([-1.5, 124, r.tube.gun ? -36 : -25]), rfV(Wb, 0, -8, 12), -1), [0, 0, 0]); } else if (!r.tube) rfSheathed(d);
     O.hips = p0;
   }
   // The turn that takes direction a to b, laid on R
@@ -325,13 +327,13 @@
   // ----- The right hand on its way (04zr-rifle.js calls it when the hand is not on the grip) -----
   function rfRightArm(d, C, { arm, elbow, SR, SRl, G, prone }) {
     const r = d.rf, T = rfRightTables[r.handR], [P, Q, u] = rfRowAt(T, r.handRAt), p = rfSpot(P, C), q = rfSpot(Q, C), R2 = C.R2, bow = Math.sin(Math.PI * u) * (P[1] === 6 && Q[1] === 6 ? 0 : Math.min(1, rfLen(rfAdd(p[0], q[0], -1)) / 40));
-    let g = rfAdd(rfMix(p[0], q[0], u), rfV(R2, -5, -1, 4), bow), a = rfNorm(rfMix(p[1], q[1], u)), e = rfNorm(rfMix(p[2], q[2], u));
+    let g = rfAdd(rfMix(p[0], q[0], u), rfV(R2, ...(P[1] === 9 ? [-7, 0, 17] : [-5, -1, 4])), bow), a = rfNorm(rfMix(p[1], q[1], u)), e = rfNorm(rfMix(p[2], q[2], u));
     // the shoulder goes up and forward with a lifted hand
     const s_ = knKs_[5]; knShoulder(s_, -1, C.inChest(knJoint[2]), R2, g); const on = (k) => k[1] === 0 ? 0 : 1, w = on(P) + (on(Q) - on(P)) * u, S = rfMix(SR, [s_[0], s_[1], s_[2]], w);
     const hint = (k, pos) => { if (k[6]) return C.inChest(k[6]); const v = rfTo(R2, rfAdd(pos, S, -1)); if (!on(k)) return Array.from(elbow(-1, S, pos)); const m = rfElbowL([-v[0], v[1], v[2]]); return rfAdd(rfMix(S, pos, 0.5), rfV(R2, -m[0], m[1], m[2])); };
     const pole = rfMix(hint(P, g), hint(Q, g), u);
     // A hand that holds nothing fast follows its forearm
-    { const free = (k) => k[1] === 1 ? 1 : 0, w = knSmooth(0, 0.4, free(P) + (free(Q) - free(P)) * u), v = rfAdd(g, S, -1), l = Math.min(53, rfLen(v)), n = rfNorm(v), c = (knArm1 * knArm1 - knArm2 * knArm2 + l * l) / (2 * l), h = Math.sqrt(Math.max(1, knArm1 * knArm1 - c * c)), z = rfAdd(pole, S, -1), o = rfNorm(rfAdd(z, n, -rfDot(z, n))), E = rfAdd(rfAdd(S, n, c), o, h), F = rfNorm(rfAdd(g, E, -1)), t = Math.acos(knClamp(rfDot(F, e), -1, 1)); if (w > 0 && t > rfWrist) e = rfNorm(rfMix(e, F, w * (1 - rfWrist / t))); }
+    { const free = (k) => k[1] === 1 || k[1] === 7 ? 1 : 0, w = knSmooth(0, 0.4, free(P) + (free(Q) - free(P)) * u), v = rfAdd(g, S, -1), l = Math.min(53, rfLen(v)), n = rfNorm(v), c = (knArm1 * knArm1 - knArm2 * knArm2 + l * l) / (2 * l), h = Math.sqrt(Math.max(1, knArm1 * knArm1 - c * c)), z = rfAdd(pole, S, -1), o = rfNorm(rfAdd(z, n, -rfDot(z, n))), E = rfAdd(rfAdd(S, n, c), o, h), F = rfNorm(rfAdd(g, E, -1)), t = Math.acos(knClamp(rfDot(F, e), -1, 1)); if (w > 0 && t > rfWrist) e = rfNorm(rfMix(e, F, w * (1 - rfWrist / t))); }
     { const m = rfAdd(a, e, -rfDot(a, e)); a = rfLen(m) > 0.15 ? rfNorm(m) : a; }
     C.aR = a, C.eR = e, C.O.wantR = g, C.O.right = arm(-1, S, g, a, e, Float32Array.from(pole));
   }
@@ -364,7 +366,7 @@
   {
     const rig = knRig; knRig = function (actor, c, seed) {
       const d = rig(actor, c, seed); if (!d.rf) return d; const r = d.rf, add = (key, build, body = 0) => { let piece = knPieces.get(key); piece || knPieces.set(key, piece = { key, build: key === "gear/sling" ? build : rfClean(build), body }); piece.worn = (piece.worn || 0) + 1; d.pieces.splice(d.pieces.length - 1, 0, { piece, shot: false, hand: false }); };
-      r.side = d.seed & 1 ? 1 : -1; add("gear/sling", rfStrap); d.role !== "marksman" && add("gear/nade", rfMoved(rfGrenade, 22, 18)); if (d.role === "rocket") r.tube = { u: 0, to: null }, add("arm2/tube", rfTube); else (!d.role || rsSide(d.role)) && add("arm2/pistol", rfPistol); // only some have a holster
+      r.side = d.seed & 1 ? 1 : -1; const T = rsArmies[d.army]?.tube, crew = rsRoles[d.role]?.crew; if (crew) return rfCrewed(d, add), d; add("gear/sling", rfStrap); d.role !== "marksman" && !(T && d.role === "rocket") && add("gear/nade", rfMoved(rfGrenade, 22, 18)); if (d.role === "rocket") r.tube = { u: 0, to: null, gun: T?.table, load: T ? 1 : 0 }, T ? (add(T.key, T.build), add(T.key + "/round", T.round)) : add("arm2/tube", rfTube); else (!d.role || rsSide(d.role)) && add("arm2/pistol", rfPistol); // only some have a holster
       return d;
     };
   }

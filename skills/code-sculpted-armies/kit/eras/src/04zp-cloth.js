@@ -28,10 +28,10 @@
         q*=1.28;
         if(kind>.5&&kind<1.5){ // small squares that gather into large blots
           vec2 g=floor(q/.95)*.95;float near=1.-smoothstep(.30,1.1,knPix);g=mix(q,g,near);
-          float a=rsNoise(g*vec2(.0072,.0098)).x+.16*(rsNoise(g*.031+.4).y-.5),b=rsNoise(g*vec2(.0088,.0120)+vec2(.37,.61)).x+.20*(rsNoise(g*.037+.1).y-.5),c=rsNoise(g*vec2(.012,.016)+vec2(.71,.23)).x+.24*(rsNoise(g*.045+.7).y-.5);
-          vec3 k=${lin(0x868c5a)};
-          k=mix(k,${lin(0x4b5a3a)},rsCut(a,.50,.004));k=mix(k,${lin(0x5d4a36)},rsCut(b,.60,.004));k=mix(k,${lin(0x23261f)},rsCut(c,.655,.004));
-          return mix(k,mix(k,${lin(0x55673c)},.78),smoothstep(.35,1.25,knPix));
+          float a=rsNoise(g*vec2(.0165,.0215)).x+.30*(rsNoise(g*.052+.4).y-.5),b=rsNoise(g*vec2(.0190,.0245)+vec2(.37,.61)).x+.34*(rsNoise(g*.058+.1).y-.5),c=rsNoise(g*vec2(.0230,.0290)+vec2(.71,.23)).x+.36*(rsNoise(g*.066+.7).y-.5);
+          vec3 k=${lin(0x8e9762)};
+          k=mix(k,${lin(0x53663f)},rsCut(a,.485,.004));k=mix(k,${lin(0x5f5138)},rsCut(b,.635,.004));k=mix(k,${lin(0x272b22)},rsCut(c,.645,.004));
+          return mix(k,mix(k,${lin(0x64744a)},.80),smoothstep(.35,1.25,knPix));
         }
         if(kind>2.5&&kind<3.5){ // an oversuit against snow, with a few cold twigs
           float a=rsNoise(q*vec2(.009,.012)).x,b=rsNoise(q*vec2(.016,.011)+.3).x;vec3 k=mix(${lin(0xd8dadb)},${lin(0xb9bfc2)},smoothstep(.35,.7,a));

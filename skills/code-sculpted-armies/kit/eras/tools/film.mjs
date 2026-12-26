@@ -1,6 +1,6 @@
 // The film of the riflemen, in real Chrome over real grass, real speed, with sound.
 // node eras/tools/film.mjs TAG [scenes=near,game] [stills=1.2,7.3,...]   with stills: only a sheet of these moments (seconds of the plan), no film
-// Writes shots/eras/TAG.mp4 or TAG.jpg
+// from=8 secs=2 films only a part of a scene. Writes shots/eras/TAG.mp4 or TAG.jpg
 import path from 'node:path'
 import fs from 'node:fs'
 import { spawnSync } from 'node:child_process'
@@ -10,12 +10,12 @@ import { bundle } from './bundle.mjs'
 import { scenes } from './scenes.mjs'
 const [tag = 'gate0', ...more] = process.argv.slice(2), o = Object.fromEntries(more.map((a) => [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)])), W = +(o.w0 || 2560), H = W * 9 / 16, FPS = +(o.fps || 60)
 // What an event sounds like when it is more than one sound, or goes by another name
-const HEARD = { snap: [[0, 'snap'], [0.05, 'dirt']], 'post slide': [[0, 'slide'], [0.62, 'post kneel']], 'post dive': [[0, 'post x'], [0.42, 'fall'], [0.45, 'slide']], 'post drop': [[0, 'post x'], [0.42, 'fall']], sheath: [[0, 'draw']], tubeoff: [[0, 'draw']], take: [[0, 'grab']] }
+const HEARD = { snap: [[0, 'snap'], [0.05, 'dirt']], 'post slide': [[0, 'slide'], [0.62, 'post kneel']], 'post dive': [[0, 'post x'], [0.42, 'fall'], [0.45, 'slide']], 'post drop': [[0, 'post x'], [0.42, 'fall']], sheath: [[0, 'draw']], tubeoff: [[0, 'draw']], mortar: [[0, 'launch'], [0.02, 'burst']], howitzer: [[0, 'burst'], [0.01, 'launch'], [0.05, 'burst']], take: [[0, 'grab']] }
 const heard = ([t, e]) => (HEARD[e] || [[0, e]]).map(([d, n]) => [t + d, n])
 const use = (o.scenes || 'near,game').split(','), stills = o.stills?.split(',').map(Number), dir = path.resolve(root, 'shots/eras'), tmp = path.resolve(root, 'out/look'); fs.mkdirSync(dir, { recursive: true }), fs.mkdirSync(tmp, { recursive: true })
 const src = bundle(), parts = [], marks = [], sheet = []; let at = 0
 for (const name of use) {
-  const c = scenes[name], s = await studio({ out: `out/look/eras${process.pid}.html`, src, width: W, height: H })
+  const c = { ...scenes[name], ...(o.from ? { from: +o.from } : {}), ...(o.secs ? { secs: +o.secs } : {}) }, s = await studio({ out: `out/look/eras${process.pid}.html`, src, width: W, height: H })
   try {
     await s.scene({ map: 'river', realms: ['vale', 'fjord'], time: 20 })
     await s.X(`(()=>{const move=knMove,heed=knHeed;knMove=(d,...a)=>d.gaFixed?void 0:move(d,...a);knHeed=(T,g)=>{l0.get(T)?.gaFixed||heed(T,g)};knNearForce=${c.pitch < 0.7 ? 'true' : 'null'};knRoom=()=>null;
@@ -25,6 +25,9 @@ for (const name of use) {
     c.js && await s.X(`(()=>{${c.js};return 1})()`)
     const more = c.men.map((m) => m[4] || {}), covers = c.men.flatMap((m, i) => m[4]?.cover ? [[i, m[4].cover, m[4].at, m[4].ahead ?? 44]] : []), props = c.props || [], count = c.men.length + covers.length + props.length
     if (more.some((m) => m.role)) await s.X(`(()=>{const R=${JSON.stringify(more.map((m) => m.role || 'rifle'))};rsRoleOf=(s)=>R[(s-7)/4]||'rifle';return 1})()`)
+    // Whose men they are: `army` of one man, or `armies` of the two sides; `prints` says what each side's field cloth looks like (rsField)
+    const army = more.map((m) => m.army || c.armies?.[m.team || 0] || 'west'); if (army.some((a) => a !== 'west')) await s.X(`(()=>{const A=${JSON.stringify(army)};rsArmyOf=(s)=>A[(s-7)/4]||'west';return 1})()`)
+    if (c.prints) await s.X(`(()=>{rsField.value=[0,...${JSON.stringify(c.prints)},0,0,0,0,0,0].slice(0,9);return 1})()`)
     await s.put([...c.men.map((m, i) => ({ team: m[4]?.team || 0, kind: 'militia', r: m[1], d: m[2], v: i, a: 0.53 + m[3] * Math.PI / 180 })), ...covers.map((q, i) => ({ team: 0, kind: 'militia', r: i * 0.6, d: 0, v: 50 + i, a: 0.53 })), ...props.map((q, i) => ({ team: 0, kind: 'militia', r: q[1], d: q[2], v: 80 + i, a: 0.53 + q[3] * Math.PI / 180 }))])
     await s.cam({ span: 30, pitch: 0.765 }), await s.page.waitForFunction((n) => window.X('lab.game.units.filter(u=>{const T=lab.view.models.get(u.id);return T&&l0.get(T)}).length') === n, count, { timeout: 30000 }), await s.X('(()=>{lab.loop=()=>{};return 1})()')
     const log = JSON.parse(await s.X(`((men,covers,props)=>{const g=lab.game,V=lab.view,K=[];window.reelC=null;window.camS=null;
@@ -35,11 +38,14 @@ for (const name of use) {
       // a place in the world of a man (cm) in tiles of the land
       window.reelAtLand=(r,p)=>{const s=Math.sin(r.a),c=Math.cos(r.a),x=r.x+(p[0]*c+p[2]*s)*r.k,z=r.z+(p[2]*c-p[0]*s)*r.k;return [x,lab.view.elevation({x,z})+.024+p[1]*r.k,z]};
       covers.forEach(([m,build,at,ahead],i)=>{const {u,T}=all[men.length+i],r=reel[m],w=r.way[Math.round(at*60)],p=reelAtLand(r,[w[0]+Math.sin(w[2])*ahead,0,w[1]+Math.cos(w[2])*ahead]);knRig(T,l0.get(T).c,901+i);const d=l0.get(T);d.B.fill(0);for(let b=0;b<26;b++)for(const k of [0,5,10])d.B[b*12+k]=1;d.pieces=[{piece:{key:'cover/'+build,build:({rfBags,rfWall,rfLog})[build],body:3},shot:false,hand:false}];d.gaFixed=true;for(const q of d.pieces)knCut(q.piece,${c.pitch < 0.7});u.x=u.px=p[0],u.z=u.pz=p[2],u.angle=r.a+w[2],T.rotation.y=u.angle;K.push({u,T,a:u.angle})});
-      props.forEach(([build,,,turn],i)=>{const {u,T}=all[men.length+covers.length+i];knRig(T,l0.get(T).c,951+i);const d=l0.get(T);d.B.fill(0);for(let b=0;b<26;b++)for(const k of [0,5,10])d.B[b*12+k]=1;d.pieces=[{piece:{key:'cover/'+build,build:({rfTrodden,rfPath,rfCrater,rfCraterBig,rfCraterSmall,rfHedgehog,rfCrates,rfBrass,rfBags,rfWall,rfLog})[build],body:3},shot:false,hand:false}];d.gaFixed=true;for(const q of d.pieces)knCut(q.piece,${c.pitch < 0.7});K.push({u,T,a:u.angle})});
+      props.forEach(([build,,,turn],i)=>{const {u,T}=all[men.length+covers.length+i];knRig(T,l0.get(T).c,951+i);const d=l0.get(T);d.B.fill(0);for(let b=0;b<26;b++)for(const k of [0,5,10])d.B[b*12+k]=1;d.pieces=[{piece:{key:'cover/'+build,build:({rfTank,rfMortar,rfBombCrate,rfHowitzer,rfPallet,rfMapTable,rfLane,rfTrodden,rfPath,rfCrater,rfCraterBig,rfCraterSmall,rfHedgehog,rfCrates,rfBrass,rfBags,rfWall,rfLog})[build],body:3},shot:false,hand:false}];d.gaFixed=true;for(const q of d.pieces)knCut(q.piece,${c.pitch < 0.7});K.push({u,T,a:u.angle,d,move:rfPropMoves[build],by:props[i][4]})});
       // No tuft stands in a crater: what grows there goes under the ground (each scene has a land of its own)
-      {const holes=props.map(([n],i)=>[all[men.length+covers.length+i].u,{rfCraterBig:96,rfCrater:70,rfCraterSmall:38}[n]]).filter(q=>q[1]).map(([u,r])=>[u.x,u.z,(r*1.35*reel[0].k)**2]);
+      {const holes=props.map(([n],i)=>[all[men.length+covers.length+i].u,{rfCraterBig:96,rfCrater:70,rfCraterSmall:38,rfMortar:34,rfBombCrate:36,rfHowitzer:70,rfPallet:60,rfMapTable:50,rfTank:250}[n]]).filter(q=>q[1]).map(([u,r])=>[u.x,u.z,(r*1.35*reel[0].k)**2]);
         if(holes.length)for(const o of V.land.grass){const g=o.isMesh&&o.geometry.attributes,P=g&&g.tuft&&g.position;if(!P)continue;o.updateMatrixWorld();const e=o.matrixWorld.elements;let n=0;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),X=e[0]*x+e[4]*y+e[8]*z+e[12],Z=e[2]*x+e[6]*y+e[10]*z+e[14];if(holes.some(q=>(q[0]-X)**2+(q[1]-Z)**2<q[2]))P.setY(i,y-3),n++}n&&(P.needsUpdate=true)}}
-      window.reelStand=()=>{for(const q of K)q.u.angle=q.T.rotation.y=q.a};
+      // Who must be at a place at a time (at: [second, side, ahead]) starts where that brings him there; who is carried goes with the first of his bearers
+      for(const r of reel){const a=r.m.be;if(a){const w=r.way[Math.min(Math.round(a*60),r.way.length-1)],s=Math.sin(r.a),c=Math.cos(r.a);r.x-=(w[0]*c+w[1]*s)*r.k;r.z-=(w[1]*c-w[0]*s)*r.k}}
+      for(const r of reel){const q=r.m.ride;if(!q)continue;if(q.prop!=null){const g=K[covers.length+q.prop];r.x=g.u.x,r.z=g.u.z,r.a=g.a;for(const B of r.B)for(let b=0;b<26;b++)B[b*12+7]+=q.at[1];r.way=r.way.map(w=>[w[0]+q.at[0],w[1]+q.at[2],w[2]]);continue}const h=reel[q.on];r.x=h.x,r.z=h.z,r.a=h.a,r.lag=h.lag;r.B=h.B.map((H,i)=>{const B=Float32Array.from(r.B[Math.min(i,r.B.length-1)]),y=(q.y||0)+(H[7]-h.B[0][7]);for(let b=0;b<26;b++)B[b*12+7]+=y;return B});r.way=h.way.map(w=>[w[0]+Math.sin(w[2])*q.ahead,w[1]+Math.cos(w[2])*q.ahead,w[2]])}
+      window.reelStand=(t)=>{for(const q of K){q.u.angle=q.T.rotation.y=q.a;if(q.move)q.move(q.d.B,t,reel[q.by||0].P.fx.filter(f=>f.kind==='boom').map(f=>f.t+reel[q.by||0].lag))}};
       window.reelAt=(r,t)=>{const i=Math.max(0,Math.min(Math.round((t-r.lag)*60),r.B.length-1)),u=r.u,w=r.way[i],p=reelAtLand(r,[w[0],0,w[1]]);r.d.B.set(r.B[i]);u.angle=r.a+w[2];r.T.rotation.y=u.angle;u.x=u.px=p[0];u.z=u.pz=p[2];return i};
       // What is seen of shots, strikes and bursts between two pictures
       window.reelFlash=(r,t0,t1)=>{const v=lab.view,air=v.ln.air,at=(i,b,q)=>{const B=r.B[i],o=b*12,w=r.way[i],p=[0,4,8].map(k=>B[o+k]*q[0]+B[o+k+1]*q[1]+B[o+k+2]*q[2]+B[o+k+3]),s=Math.sin(w[2]),c=Math.cos(w[2]);return reelAtLand(r,[w[0]+p[0]*c+p[2]*s,p[1],w[1]+p[2]*c-p[0]*s])},dice=(n)=>(Math.sin(n*127.1+r.x*31.7)*43758.5453%1+1)%1;
@@ -52,11 +58,11 @@ for (const name of use) {
           else if(e==='hit'){const p=at(i,2,[0,132,0]);r.log.some(q=>q[1]==='post blown')||rfHit(air,...p,-Math.sin(a),-Math.cos(a))}}
         // the grenade draws a thin pale line behind it, gone in a third of a second
         {const T=r.log.find(q=>q[1]==='throw'),Z=r.log.find(q=>q[1]==='burst');if(T&&Z&&2*t0-t1>T[0]+r.lag+.02&&t1<Math.min(Z[0],T[0]+1.3)+r.lag){const p=at(Math.min(Math.round((t0-r.lag)*60),r.B.length-1),18,[0,0,0]),q=at(Math.max(0,Math.round((2*t0-t1-r.lag)*60)),18,[0,0,0]);for(let j=0;j<4;j++)air.puff(0,...p.map((v,k)=>v+(q[k]-v)*j/4),0,0,0,.30,.085,.05,0xf2eee2,.55)}}
-        for(const f of r.P.fx){const t=f.t+r.lag;if(f.kind==='burst'&&t>t0&&t<=t1){const p=reelAtLand(r,f.at);rfBurst_(air,p[0],p[1]+.02,p[2],Math.round(f.t*50))}
+        for(const f of r.P.fx){const t=f.t+r.lag;if(f.kind==='boom'&&t>t0&&t<=t1){const g=r.m.gun!=null?K[covers.length+r.m.gun]:null,big=f.big;let p,w,s;if(g){s=Math.sin(g.a);const c0=Math.cos(g.a),M=rfHowMouth;p=[g.u.x+M[2]*s*r.k,lab.view.elevation(g.u)+M[1]*r.k,g.u.z+M[2]*c0*r.k];w=[f.way[2]*s,f.way[1],f.way[2]*c0]}else{p=reelAtLand(r,f.at);const y=r.a+f.yaw,S=Math.sin(y),C=Math.cos(y);w=[f.way[0]*C+f.way[2]*S,f.way[1],f.way[2]*C-f.way[0]*S]}{const G=g?[g.u.x+w[0]*.8,0,g.u.z+w[2]*.8]:[p[0],0,p[2]];G[1]=lab.view.elevation({x:G[0],z:G[2]});rfReport(air,p[0],p[1],p[2],w,big,G)}}if(f.kind==='burst'&&t>t0&&t<=t1){const p=reelAtLand(r,f.at);rfBurst_(air,p[0],p[1]+.02,p[2],Math.round(f.t*50))}
           if(f.kind==='launch'){const a=r.a+f.dir,X=Math.sin(a),Z=Math.cos(a),p=reelAtLand(r,f.at),far=(r.m.to||2600)*r.k,V=34,q=(t_)=>{const s=Math.min(far,Math.max(0,(t_-t)*V));return [p[0]+X*s,p[1]-(p[1]-lab.view.elevation({x:p[0]+X*s,z:p[2]+Z*s})-.2)*(s/far)**2,p[2]+Z*s]};
             if(t>t0&&t<=t1)rfBack(air,p[0]-X*100*r.k,p[1],p[2]-Z*100*r.k,-X,-Z,2),air.puff(6,p[0]+X*.05,p[1],p[2]+Z*.05,0,0,0,.05,.12,.28,0xffffff,.9);
             if(t1>t&&t0<t+far/V)rfTrail(air,...q(t0),...q(t1),Math.round(t0*60));if(r.m.to&&t+far/V>t0&&t+far/V<=t1){const e=q(t1);rfBurst_(air,e[0],e[1]-.1,e[2],7);rfBurst_(air,e[0]-X*.12,e[1]+.22,e[2]-Z*.12,9);air.puff(6,e[0],e[1]+.35,e[2],0,0,0,.09,2.0,2.9,0xffffff,1)}}}};
-      window.reelFrame=(t,dt,word)=>{const v=lab.view,C=${c.follow};if(C)for(const o of v.land.grass)for(const m of [o.material].flat())m&&(m.visible=false);reelStand();for(const r of reel)reelAt(r,t),dt&&reelFlash(r,t,t+dt);let x=0,z=0,n=0;for(const r of reel)x+=r.u.x,z+=r.u.z,n++;x/=n,z/=n;
+      window.reelFrame=(t,dt,word)=>{const v=lab.view,C=${c.follow};if(C)for(const o of v.land.grass)for(const m of [o.material].flat())m&&(m.visible=false);reelStand(t);for(const r of reel)reelAt(r,t),dt&&reelFlash(r,t,t+dt);let x=0,z=0,n=0;for(const r of reel)x+=r.u.x,z+=r.u.z,n++;x/=n,z/=n;
         if(C){const r=reel[0],k=.19;window.camS={x:x+Math.sin(r.a)*k,z:z+Math.cos(r.a)*k}}
         const S=${JSON.stringify(c.still || null)};if(S)window.camS={x:window.C.x+S[0]*Math.cos(.53)+S[1]*Math.sin(.53),z:window.C.z-S[0]*Math.sin(.53)+S[1]*Math.cos(.53)};const y=S?v.elevation(camS):v.elevation({x,z});if(!C&&!window.camS)window.camS={x,z};if(!C&&!S){const e=1-Math.exp(-(dt||9)*${c.quick||1.6});camS.x+=(x-camS.x)*e,camS.z+=(z-camS.z)*e}
         Object.assign(v.view,{x:camS.x,z:camS.z,lift:${c.up}+y,span:${c.span},pitch:${c.pitch},angle:.53});v.syncCamera();v.draw(20+t,1,dt||1/60,lab);if(!C)return v.gl.domElement.toDataURL('image/jpeg',.96).slice(23);

@@ -16,7 +16,7 @@ description: Sculpt realistic people, medieval and modern soldiers, riders, sieg
 | Task | Way |
 |---|---|
 | New soldier, culture, armour, weapon | `kit/docs/WARDROBE.md`: an entry in a realm's book, `kit/src/04xr-REALM.js` |
-| Modern or future soldier, gun, gear, rifle pose, fall | `kit/eras/README.md`: a finished rifle squad with nine roles, camouflage in six prints, its weapons, reactions, sounds and battlefield |
+| Modern or future soldier, gun, gear, rifle pose, fall | `kit/eras/README.md`: four finished armies, a rifle section of nine roles, crews for mortar, howitzer and tank, medics, officer, sapper, camouflage in six prints, weapons, reactions, sounds and battlefield |
 | New building, age or culture | `kit/docs/ARCHITECTURE.md`, then `ARCHITECTURE-SHARED.md`: a book in `kit/src/04tr-REALM.js` |
 | Change how men stand, walk, strike or fall | `kit/docs/MOTION.md`, then "Hands, edges, muzzles" in `kit/docs/ART.md` |
 | Improve something that looks weak | `references/treatments.md`: weak point, treatment, check |
@@ -74,7 +74,7 @@ Needs Node 20, Python 3, Chrome and `playwright-core` 1.66.0 (`npm install` in t
 
 ## Modern soldiers
 
-`kit/eras/` is a rifle squad on the same bones and cloth: rifleman in three looks, machine gunner, marksman, radio man, leader, rocket man, medic, grenadier, drone pilot. They aim, kneel, lie, reload, take cover, throw, fall back and fall. Pictures: `references/modern/`. It lies beside the approved men and changes none of them; `node eras/tools/same.mjs` proves it after every change.
+`kit/eras/` is a rifle squad on the same bones and cloth: rifleman in three looks, machine gunner, marksman, radio man, leader, rocket man, medic, grenadier, drone pilot. Beside it stand officer, tank crew, aircrew, shell handler, mortar crew, sapper and stretcher bearers, and all of them in four armies (`rsArmies`). They aim, kneel, lie, reload, take cover, throw, fall back and fall. Pictures: `references/modern/`. It lies beside the approved men and changes none of them; `node eras/tools/same.mjs` proves it after every change.
 
 - Start from it for anything with a rifle, also for future soldiers. Do not begin with a bare figure.
 - Cloth is a material, not paint on the mesh: `rsField` picks the print, `rsCam` and `rsWeb` stand in for colours. The side shows in tape, squares and panels (`rsLivery`). `kit/docs/RESEARCH-MODERN.md` says what real kit and Defilade taught us.
