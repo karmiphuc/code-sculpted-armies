@@ -7,6 +7,7 @@ The owner liked the first squad and its sound in film, and asked for far more re
 | File | What it is |
 |---|---|
 | `src/04zp2-shade.js` | The dark where things meet the ground, for near cameras |
+| `src/05zz-soil.js` | The second drawing of bare earth: its half transparent edge |
 | `src/04zr2-arm.js` | The arm: shoulder, elbow, forearm and wrist found together inside what a man's joints can do (`rfArm`) |
 | `src/04zr3-hands.js` | Hands in four shapes (trigger, grip, cup, loose), gloves, rolled sleeves and bare arms |
 | `src/04zw3-ruins.js` | Broken houses and yard walls, rubble, a burnt car, pole, ruts, footprints, snow on what looks up (`rfSnowed`), light of three lands |
@@ -89,7 +90,7 @@ Run them from the copy of the kit (`node eras/tools/...`).
 - **Men and things were never tested together.** The owner saw a loader stand in the trail of the howitzer, hands beside the poles of the stretcher, a crew in the roof of its tank. `touch.mjs` found 43 such faults in five crew scenes and 71 in all: a layer 40 cm from his wheels, a man pulling a cord that did not exist, a soldier kneeling in a crate, runs through a wreck. Walkable things stand in `SOFT`, holes in `rfHatches`; everything else is solid without being told. What is held is tested against the hands that hold it. It does not see how a thing looks: a cord drawn as a sheet passed it.
 - **A check must play the very men of the film.** Compare one number with the film first, for instance where a man stops (`reel[i].way` in `film.mjs`). The seed went through another function here, so the tools walked other men: one stopped a stride, 116 cm, further on.
 - **When no place is free, the posture is wrong.** A search over every place and turn found none for a medic with one foot before him. On both knees there was one.
-- **"He floats" can mean that nothing darkens the ground.** A judge saw every kneeling man's rear foot in the air; its toes were 3 mm in the earth. Measure first, then mend the shade and not the pose.
+- **"He floats" can mean that nothing darkens the ground.** A judge saw every kneeling man's rear foot in the air. Measured from the zero of the men its toes were 3 mm in the earth, so only the shade seemed to be missing. That zero itself lay 3.7 cm above the land that is drawn. Measure to the surface one sees, not to the zero of the model.
 - **Bones 17 and 18 are the skirt of a coat.** The shader pushes what hangs there off the legs, and shells, grenades and slings were bent by it. Wrap the builder in `rfHi` and give `rfHigh` as the joint.
 - **An event stands in the sixth column of a hand table.** One in the fourth did nothing, and a shell hung in the air for half a second.
 - **Count the limbs in the real picture.** The owner saw a kneeling man without a front leg; the sketches showed both, and the first answer was "the camera angle". A plan that began with a movement found a man who had never stood: a knee without a direction shrinks thigh and shin to nothing. Six men in four scenes had lost a leg. A tool must start a man as the film does, and a new check must first fail on the broken state. `hands.mjs whole` looks at every man of every scene.

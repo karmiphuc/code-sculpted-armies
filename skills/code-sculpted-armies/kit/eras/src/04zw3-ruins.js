@@ -42,6 +42,17 @@
     p.on(0).use("soil", hex); const from = p.P.length / 3; p.grid(nu, nv, (s, t, o) => { const q = at(s, t); o.x = q[0], o.z = q[1], o.y = high(s, t), o.shade = shade(s, t); }, { flip: true });
     for (let v = from, n = p.P.length / 3, k = 0; v < n; v++, k++) p.C[v * 4 + 3] = knClamp(keep((k % (nu + 1)) / nu, Math.floor(k / (nu + 1)) / nv), 0, 0.96);
   }
+  // The kit draws every man and thing 0.024 above the land, 3.7 cm: nobody sees it from the high camera of the game. Near, all soles hang in the air and every shadow
+  // begins beside its foot. For near scenes the land comes up to the soles.
+var rfHoles = { value: Array.from({ length: 16 }, () => new ie(0, 0, 0)) }; // holes in the land: x, z, radius in tiles
+  function rfGrounded(view) {
+    const g = view.land.ground, m = g.material; g.position.y = 0.0222, g.updateMatrixWorld(true); for (const h of rfHoles.value) h.set(0, 0, 0);
+    if (m.rfHoles) return; m.rfHoles = true; const first = m.onBeforeCompile, key = m.customProgramCacheKey;
+    m.onBeforeCompile = function (s, r) { first.call(this, s, r), s.uniforms.rfHoles = rfHoles, s.fragmentShader = "uniform vec3 rfHoles[16];\n" + s.fragmentShader.replace("void main() {", "void main() {\nfor(int i=0;i<16;i++)if(distance(mapXZ,rfHoles[i].xy)<rfHoles[i].z)discard;"); };
+    m.customProgramCacheKey = function () { return key.call(this) + "-holes"; }, m.needsUpdate = true;
+  }
+  // Craters open the land. list: [name, x, z] in tiles, k: tiles per cm
+  function rfDig(list, k) { let n = 0; for (const [name, x, z] of list) { const r = { rfCraterBig: 96, rfCrater: 70, rfCraterSmall: 38 }[name]; r && n < 16 && rfHoles.value[n++].set(x, z, r * 0.93 * k); } }
   // Ruts of a truck: two wheels, each a pair of tyres, and the earth thrown up beside them. 14 m long, a little bent
   function rfRuts(p) {
     const near = !p.far, bend = (z) => 60 * Math.sin(z * 0.0024) + 14 * Math.sin(z * 0.011); for (const k of xe) for (const e of xe) rfEarthed(p, 0x86704e, near ? 90 : 12, near ? 6 : 2, (s, t) => { const z = (s - 0.5) * 1400; return [k * 96 + e * 15 + bend(z) + (t - 0.5) * 34, z]; }, (s, t) => (0.80 - 0.74 * Math.abs(t * 2 - 1) ** 2.2) * Math.min(1, Math.min(s, 1 - s) * 5) * (0.80 + 0.25 * Math.sin(s * 31 + k * 2 + e)), () => 1.0 + e * 0.05 + k * 0.03, (s, t) => 0.80 + 0.13 * Math.sin(s * 420) * (Math.abs(t * 2 - 1) < 0.6 ? 1 : 0));

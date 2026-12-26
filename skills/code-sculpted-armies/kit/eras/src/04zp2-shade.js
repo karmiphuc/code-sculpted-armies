@@ -10,7 +10,8 @@
     float near_=smoothstep(.0095,.0055,worldPixel);
     if(near_>0.){
       // (the lie of the surface over some pixels: earth is strewn on in single dots, their edges are no steps)
-      vec2 st=vec2(max(3.,round(.012/worldPixel)),0.);vec4 e4=vec4(elevation(st,d),-elevation(-st,d),elevation(st.yx,d),-elevation(-st.yx,d));vec3 flat_n=normalize(vec3(-(abs(e4.x)<abs(e4.y)?e4.x:e4.y),-(abs(e4.z)<abs(e4.w)?e4.z:e4.w),worldPixel*st.x)); // of both sides the one that lies on the same thing
+      vec2 st=vec2(max(3.,round(.012/worldPixel)),0.);vec4 e4=vec4(elevation(st,d),-elevation(-st,d),elevation(st.yx,d),-elevation(-st.yx,d)),e8=abs(vec4(elevation(2.*st,d),-elevation(-2.*st,d),elevation(2.*st.yx,d),-elevation(-2.*st.yx,d))-2.*e4);
+      vec3 flat_n=normalize(vec3(-(e8.x<e8.y?e4.x:e4.y),-(e8.z<e8.w?e4.z:e4.w),worldPixel*st.x)); // of both sides the one that goes on straight: that lies on the same thing
       float turn=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),wide=0.,line=0.;
       for(int i=0;i<18;i++){
         float k=(float(i)+.5)/18.,a=turn+float(i)*2.39996;vec2 w=vec2(cos(a),sin(a));

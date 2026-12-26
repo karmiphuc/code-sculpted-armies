@@ -159,18 +159,19 @@
     air.puff(5, X, y, Z, -dx * 1.0 - dz * 0.4, 0.35, -dz * 1.0 + dx * 0.4, 0.18, 0.08, 0.17, 0x40201c, 0.75), air.puff(5, X, y - 0.01, Z, -dx * 0.6 + dz * 0.5, 0.1, -dz * 0.6 - dx * 0.5, 0.20, 0.05, 0.11, 0x40201c, 0.6);
   }
   // ----- What a fight leaves on the ground -----
-  // A shell hole seen from above: burnt black in the middle, a torn rim, earth thrown out in tongues. big: its radius in cm
+  // A shell hole: two fifths of its radius deep, scorched at the bottom, a torn rim, earth thrown out in tongues. big: its radius in cm.
+  // The land is cut open under it (rfHoles, 04zw3-ruins.js), or its bottom would lie under the grass
   function rfCraterOf(p, big, seed) {
     const near = !p.far, na = near ? 72 : 30, nr = near ? 15 : 8, R = knRand(seed), ph = Array.from({ length: 6 }, () => R() * 9), dirt = p.dirt, from = p.P.length / 3, keep = [];
     p.dirt = 0.1, p.on(0).use("soil", 0x7a6240), p.grid(na, nr, (s, t, o) => { const a = s * knTau, rim = big * (1 + 0.035 * Math.sin(a * 2 + ph[4]) + 0.030 * Math.sin(a * 5 + ph[1]) + 0.022 * Math.sin(a * 13 + ph[3]) + 0.018 * Math.sin(a * 21 + ph[0])), far = 2.15 + 0.35 * Math.sin(a * 3 + ph[2]) + 0.45 * Math.max(0, Math.sin(a * 7 + ph[0])) ** 3, k = t < 0.6 ? Math.pow(t / 0.6, 0.85) : 1 + (far - 1) * (t - 0.6) / 0.4, r = rim * k, lump = near ? Math.sin(a * 9 + r * 0.21 + ph[5]) * Math.sin(r * 0.33 + a * 4) : 0;
-      o.x = Math.sin(a) * r, o.z = Math.cos(a) * r, o.y = -2 + big * 0.26 * (k < 1 ? k ** 3.2 : Math.exp(-(k - 1) * 3.6)) + lump * (k < 1 ? 1.6 * k : 2.2 * Math.exp(-(k - 1) * 2)) + (near ? 1.3 * Math.sin(a * 23 + r * 0.5) * Math.exp(-(((k - 1) / 0.25) ** 2)) : 0);
-      o.shade = (k < 1 ? knMix(0.07, 0.62, k ** 2.4) : knMix(1.12, 0.70, knSmooth(1, 1.7, k))) * (1 + 0.15 * lump); keep.push(k < 1.05 ? 1 : Math.max(0, 1 - Math.pow((k - 1.05) / (far - 1.05), 0.8) * 1.05)); }, { flip: true });
+      o.x = Math.sin(a) * r, o.z = Math.cos(a) * r, o.y = (k < 1 ? big * (-0.40 + 0.62 * k ** 2.3) : 0.35 + (big * 0.22 - 0.35) * Math.exp(-(k - 1) * 4.2) * (1 - knSmooth(1.4, far, k))) + lump * (k < 1 ? 1.6 * k : 2.2 * Math.exp(-(k - 1) * 2)) + (near ? 1.3 * Math.sin(a * 23 + r * 0.5) * Math.exp(-(((k - 1) / 0.25) ** 2)) : 0);
+      o.shade = (k < 1 ? knMix(0.26, 0.74, k ** 1.6) : knMix(1.12, 0.70, knSmooth(1, 1.7, k))) * (1 + 0.15 * lump); keep.push(k < 1.05 ? 1 : Math.max(0, 1 - Math.pow((k - 1.05) / (far - 1.05), 0.8) * 1.05)); }, { flip: true });
     for (let v = 0; v < keep.length; v++) p.C[(from + v) * 4 + 3] = keep[v]; p.dirt = dirt;
     if (near) for (let i = 0; i < 30; i++) { const a = R() * knTau, r = big * (1.05 + 1.5 * R() ** 1.4); rfClod(p, Math.sin(a) * r, 0, Math.cos(a) * r, 1.1 + R() * 3.6, [0x5c4a34, 0x6f5a3e, 0x4a3b29][R() * 3 | 0], R); }
   }
   // Grass trodden down to the earth, x and z the middle of it, a and b half its length and breadth
   function rfBareEarth(p, x, z, a, b, seed, hex = 0x8a7650, most = 0.74) {
-    const na = p.far ? 16 : 28, nr = p.far ? 4 : 7, from = p.P.length / 3, keep = [], dirt = p.dirt; p.dirt = 0.1; p.on(0).use("soil", hex), p.grid(na, nr, (s, t, o) => { const e = s * knTau, w = 1 + 0.16 * Math.sin(e * 3 + seed) + 0.10 * Math.sin(e * 5 + seed * 2); o.x = x + Math.sin(e) * a * t * w, o.z = z + Math.cos(e) * b * t * w, o.y = -1.6 - 1.4 * t * t, o.shade = 0.85 + 0.12 * Math.sin(e * 2 + t * 5); keep.push(most * (1 - t ** 2.2)); }, { flip: true });
+    const na = p.far ? 16 : 28, nr = p.far ? 4 : 7, from = p.P.length / 3, keep = [], dirt = p.dirt; p.dirt = 0.1; p.on(0).use("soil", hex), p.grid(na, nr, (s, t, o) => { const e = s * knTau, w = 1 + 0.16 * Math.sin(e * 3 + seed) + 0.10 * Math.sin(e * 5 + seed * 2); o.x = x + Math.sin(e) * a * t * w, o.z = z + Math.cos(e) * b * t * w, o.y = 0.55 - 0.4 * t * t, o.shade = 0.85 + 0.12 * Math.sin(e * 2 + t * 5); keep.push(most * (1 - t ** 2.2)); }, { flip: true });
     for (let v = 0; v < keep.length; v++) p.C[(from + v) * 4 + 3] = keep[v]; p.dirt = dirt;
   }
   function rfTrodden(p) { rfBareEarth(p, 0, 0, 190, 120, 3); }
