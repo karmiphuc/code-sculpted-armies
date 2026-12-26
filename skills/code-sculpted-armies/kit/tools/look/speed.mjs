@@ -1,8 +1,8 @@
 // What does the pose of a man cost? Script time of knMove alone, in Node, for 300 men on foot of all realms and trades.
-// node tools/look/speed.mjs [SRC SRC ...] [rounds=5]      no browser, about ten seconds for each folder. The folders take turns; the first is the one the others are measured against.
+// node tools/look/speed.mjs [SRC SRC ...] [rounds=5]      no browser, about 15 seconds for each folder and round. The folders take turns; the first is the one the others are measured against.
 //   Prints microseconds for one pose: near (every joint exact) and far (knCoarse, the usual game), standing, walking, marching, running, fighting, all.
-//   It once said 10 % cheaper when a pose in a real battle was 23 % dearer: here nobody has an enemy, a wound or a neighbour. Before you believe it: node tools/look/pace.mjs poses=1
-//   It takes the least time of all rounds, because other programs can only make it slower: two runs differ by about 1 %.
+//   Nobody here has an enemy, a wound or a neighbour, so it can miss what a battle costs. Before you believe it: node tools/look/pace.mjs A=src B=OLDSRC poses=1
+//   Other programs disturb it: with few rounds two runs of the same folder can differ by 15 %. Run a folder against itself first, and take more rounds until that is level.
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 const words = process.argv.slice(2).filter((a) => !a.startsWith('rounds=')), mode = words[0] === 'child' ? words.shift() : +(process.argv.find((a) => a.startsWith('rounds=')) || 'rounds=5').slice(7), srcs = words.length ? words : ['src']

@@ -1,11 +1,21 @@
 # Changes
 
+## 3.4.1, 26 December 2026
+
+Two AI critics, GPT-6.3 Astra and Claude Fable 5.2, compared 3.4.0 with 3.3.0: six jobs worked out from each version, claims tested against the code, a mark for every new piece. Models, baseline and tasks are unchanged.
+
+- **`process.md` left the skill.** Both gave every part of it less than 30 of 100. What people may want to read is now `docs/how-we-worked.md`; three of its points became rows in `treatments.md`.
+- **`MOTION.md` is shorter** and has a new blow worked out step by step, tried with the gauges. It says which man fights with which set.
+- **Corrected:** `pace.mjs poses=1` was recommended but did not exist here; it does now. `gaps.mjs` takes `against=OLDSRC`, because this kit can never pass it alone. Run times, the room left in `d.tread` and the cause of the crash are right now.
+- The advice to judge from five sides is said once, in `kit/docs/ART.md`, no longer in `judging.md` too.
+- The repair of the crash is named where people look who take the kit into a game: `references/reuse.md`.
+
 ## 3.4.0, 26 December 2026
 
 Guides and tools. Soldiers, buildings, baseline and benchmark tasks are the same files as before.
 
 - **`kit/docs/MOTION.md`:** how men walk, strike, take hits, fall and bend their joints, and how to test it. The code had been here since version 2, this guide had not.
-- **`references/process.md`:** the way from an owner's remark to a release, what was learned about weapons, speed and working with many hands, and what went wrong.
+- **`process.md`:** the way from an owner's remark to a release, what was learned about weapons, speed and working with many hands, and what went wrong.
 - **Tools:** `speed.mjs` for the price of a pose, `gaps.mjs` for men who come back into the picture in the middle of a blow.
 - Treatments, judging and the list of weak points brought up to version 3.2. `CONTRIBUTING.md` says how work comes over from the game.
 

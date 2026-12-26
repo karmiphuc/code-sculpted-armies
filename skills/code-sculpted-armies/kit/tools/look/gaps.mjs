@@ -1,11 +1,11 @@
-// Men who come back into the picture in the middle of a blow, without a screen: node tools/look/gaps.mjs [SRC]
-// A man's iron rests on a foe; then nobody draws him for three seconds, and when he is seen again he strikes a house, his foe is gone, or the next foe stands somewhere else.
-// Then a foe walks up to a pikeman who fights: his hands may not leap along the shaft when it goes up (at most 75 cm from one pose to the next).
-// No pose may throw or hold a number that is none. 
-// This kit fails both, see docs/MOTION.md, section 5.
+// Two faults that only show in a battle, without a screen: node tools/look/gaps.mjs [SRC] [against=OLDSRC]
+// 1. A man's iron rests on a foe; then nobody draws him for three seconds, and when he is seen again he strikes a house, has no mark, or the foe stands farther off. No pose may throw or hold a number that is none.
+// 2. A foe walks up to a pikeman: between two blows the pike may not jump more than 75 cm from one pose to the next.
+// Ends with an error when a limit is broken. This kit breaks both (docs/MOTION.md, section 5): with against=OLDSRC only what is worse than there counts (the numbers, not which men).
 import { openGame } from './gauge.mjs'
-const X = openGame(process.argv[2] || 'src').X
-const { men, bad, first, leap, where } = X(`(() => { let men = 0, bad = 0, first = ''; const dt = 1 / 60
+const words = process.argv.slice(2), old = words.find((a) => a.startsWith('against='))?.slice(8), src = words.find((a) => !a.includes('=')) || 'src'
+const look = (src) => { const X = openGame(src).X
+return X(`(() => { let men = 0, bad = 0, first = ''; const dt = 1 / 60
   const man = (realm, kind, seed, id) => { const actor = ya(kind, realm, Ui[0], 1, seed & 3, 0, false, seed), d = l0.get(actor); !d.known && !d.spec && knKnow(d); const m = { actor, d, g: { id, swing: null, recoil: 0, team: 1 }, f: { attack: null, locomotion: 0, hit: 0, guard: 0, aimYaw: 0, climbing: false } }; actor.userData.motion = m.f; return m }
   const put = (m, z, a) => { m.actor.position.set(0, 0, z * m.d.cm * m.d.big * m.d.wide); m.actor.rotation.y = a; m.d.cosA = Math.cos(a), m.d.sinA = Math.sin(a) }
   const pose = (m, t, b, s = 0) => { knNow.value = t; m.f.attack = b; knFeels(m.d, m.g, m.actor); knMove(m.d, 'attack', t, 0, s, false, false, 0, m.f); const B = m.d.B; if (B) for (let i = 0; i < B.length; i++) if (!Number.isFinite(B[i])) throw Error('a number that is none') }
@@ -31,6 +31,9 @@ const { men, bad, first, leap, where } = X(`(() => { let men = 0, bad = 0, first
     for (let i = 0; i < 60; i++) one(-1, 1)
     for (let n = 0; n < 6; n++) { for (let i = 0; far > reach && i < 360; i++) one(-1, 1); G.swing = { at: t, to: 11, spent: false, delay: L * zi }; for (let u = 0; u < L; u += dt) one(u / L, 0); G.swing = null; for (let u = L; u < T; u += dt) one(-1, u / T) }
   }
-  return { men, bad, first, leap, where } })()`)
-console.log(bad ? 'FAIL' : 'ok  ', men, 'men came back in the middle of a blow,', bad, 'threw', first); 
-console.log(leap > 75 ? 'FAIL' : 'ok  ', 'a foe walks up to a pikeman: his fist goes at most', Math.round(leap), 'cm from one picture to the next', where); process.exit(bad || men < 200 || leap > 75 ? 1 : 0)
+  return { men, bad, first, leap, where } })()`) }
+const { men, bad, first, leap, where } = look(src), was = old ? look(old) : { bad: 0, leap: 74.5 }, throws = bad > was.bad, jumps = leap > was.leap + 0.5
+const than = (n) => old ? ` (${old}: ${n})` : ''
+console.log(throws ? 'FAIL' : 'ok  ', men, 'men came back in the middle of a blow,', bad, 'threw' + than(was.bad), first)
+console.log(jumps ? 'FAIL' : 'ok  ', 'a foe walks up to a pikeman: the pike moves at most', Math.round(leap), 'cm from one pose to the next' + than(Math.round(was.leap)), where)
+process.exit(throws || men < 200 || jumps ? 1 : 0)

@@ -2,6 +2,8 @@
 // so a busy machine slows both alike.   node tools/look/pace.mjs [A=src] B=OTHER/src [n=600] [span=21.4] [blocks=30] [act=fight|march|stand|clash]
 //   fight  a real battle: the front ranks strike, others walk or shoot      march  all walk in formation     clash  every man strikes at once
 // jsA= jsB=  code run in that page first, to try a change       info=1  counts of triangles and draws
+// poses=1  what one pose costs in this battle, by what the man does. speed.mjs cannot see this: there all men are alike, here each has his own story
+// prof=1  which function the script time goes to
 // To get the start of a branch as B:  git archive COMMIT src | tar -x -C out/base
 import fs from 'node:fs'
 import path from 'node:path'
@@ -23,6 +25,17 @@ for (const src of [o.A, o.B]) {
   await page.waitForTimeout(600), await X(settle); P.push({ src, page, X, errors, file, t: [], q: [] })
 }
 if (o.info) for (const p of P) await p.X(`paceRun(44)`), console.log(p.src, await p.X(`(()=>{const i=lab.view.gl.info,R=i.autoReset;i.autoReset=false;i.reset();lab.view.draw(lab.game.time,.5,1/60,lab);const r=JSON.stringify({calls:i.render.calls,tris:i.render.triangles,rows:lab.view.actors.bones?.rows,pages:lab.view.actors.pages?.length,units:lab.game.units.length,q:lab.view.quality});i.autoReset=R;return r})()`))
+// poses=1: every call of knMove by the clock, both folders in turns
+if (o.poses) {
+  for (const p of P) await p.X(`(()=>{const was=knMove;window.poseTable={};window.poseOn=false;knMove=function(d,action,t,dist,s,brace,charge,hit,f){if(!window.poseOn||!f)return was.call(this,d,action,t,dist,s,brace,charge,hit,f);const a=performance.now(),r=was.call(this,d,action,t,dist,s,brace,charge,hit,f),e=performance.now()-a,k=(d.spec?'rider ':'foot ')+(d.last!==t?'left out':(f.attack??-1)>=0?'strikes':f.locomotion>.3?'walks':action==='attack'?'waits to strike':'stands'),q=window.poseTable[k]??=[0,0];q[0]++,q[1]+=e;return r};return 1})()`), await p.X('paceRun(66)')
+  let F = 0; const S = [0, 0], turns = +(o.turns || 40), sum = [0, 0]
+  for (let b = 0; b < turns; b++) { F += 33; for (const k of b % 2 ? [1, 0] : [0, 1]) await P[k].page.evaluate(() => { window.poseOn = true }), S[k] += mean(JSON.parse(await P[k].X('paceRun(33)')).q) / turns, await P[k].page.evaluate(() => { window.poseOn = false }) }
+  const T = []; for (const p of P) T.push(await p.page.evaluate(() => window.poseTable))
+  console.log(`script ${S.map((x) => x.toFixed(2)).join(' against ')} ms a picture`)
+  for (const k of [...new Set(T.flatMap((t) => Object.keys(t)))].sort((a, b) => (T[0][b]?.[1] || 0) - (T[0][a]?.[1] || 0))) { const a = T[0][k] || [0, 0], c = T[1][k] || [0, 0], each = (v) => v[0] ? v[1] / v[0] * 1000 : NaN, show = (n) => (Number.isFinite(n) ? n.toFixed(2) : '-').padStart(6); sum[0] += a[1] / F, sum[1] += c[1] / F; console.log('  ' + k.padEnd(24), `men ${(a[0] / F).toFixed(1).padStart(6)} ${(c[0] / F).toFixed(1).padStart(6)}   microseconds each ${show(each(a))} ${show(each(c))}   A / B ${show(each(a) / each(c))}`) }
+  console.log(`  all poses ${sum.map((x) => x.toFixed(3)).join(' against ')} ms a picture, A / B ${(sum[0] / sum[1]).toFixed(3)}`)
+  await browser.close(); for (const p of P) fs.rmSync(p.file, { force: true }); process.exit(0)
+}
 // prof=1: where the script time goes, function by function (ms per frame, own time), both folders side by side
 if (o.prof) {
   const own = P.map(() => new Map()), spent = P.map(() => []), clock = []

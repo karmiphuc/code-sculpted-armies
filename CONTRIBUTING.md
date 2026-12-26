@@ -7,7 +7,7 @@ npm run format       formats bench/ and scripts/
 npm test             repository check, then the measured bar (about a minute, no browser)
 ```
 
-GitHub runs the same checks when something is pushed to `main`.
+GitHub runs the same checks on pushes to `main` and on pull requests.
 
 ## What is frozen
 
@@ -30,7 +30,8 @@ The kit is a frozen part of a larger game that goes on changing. When a state is
 2. Take only what belongs to soldiers and buildings. The rules of the war stay out.
 3. Replace names and private words by "the owner", and take out paths, branches and names of files that are not here.
 4. Look up every function a guide names in `kit/src`, and start every new tool once inside the kit.
-5. Write what was learned into `references/process.md` or `references/treatments.md`.
+5. Try every command and option a guide names. Unknown options are ignored without a word.
+6. Write what was learned into `references/treatments.md` when it changes what an agent does, otherwise into `docs/how-we-worked.md`.
 
 ## Versions
 

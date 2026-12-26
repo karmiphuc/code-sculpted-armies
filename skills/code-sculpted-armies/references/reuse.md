@@ -15,6 +15,8 @@ The files in `kit/src` share one scope and load in the order of their names. The
 | `04tb`, `04tc`, `04tr-*.js`, `04tv-livery.js` | the books of each culture, the owner's colour by rank |
 | `02-sim.js` and the rest | the game around it. The studio needs it as a stage; do not copy it into other projects |
 
+**First, repair a crash.** In a battle a pose of this kit can throw and stop the frame. The repair is one line: `kit/docs/MOTION.md`, section 5.
+
 **Same engine:** keep the files together and add books. This is the cheap and safe way.
 
 **Another Three.js project:** move the pen and the parts you need as modules, in the order of the table, and give the short Three.js names their real ones again. Take the materials and the light too: without them the same shapes look like plastic. Before you go on, put one soldier next to his baseline picture. There is no exporter to GLB yet.
