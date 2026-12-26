@@ -7,7 +7,7 @@ npm run format       formats bench/ and scripts/
 npm test             repository check, then the measured bar (about a minute, no browser)
 ```
 
-GitHub runs the same checks on pushes to `main` and on pull requests.
+GitHub runs the same checks only on pull requests that touch code or the skill, and by hand (`gh workflow run ci.yml`). A push to `main` starts nothing, to save runner minutes: so `npm test` before the push is the check.
 
 ## What is frozen
 

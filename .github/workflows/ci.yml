@@ -1,9 +1,11 @@
 name: Checks
 
+# Not on every push: runner minutes are shared between projects, and `npm test` does the same on your own computer.
+# By hand: gh workflow run ci.yml
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
   pull_request:
+    paths: ['skills/**', 'scripts/**', 'package*.json', '.github/workflows/**']
 
 permissions:
   contents: read
