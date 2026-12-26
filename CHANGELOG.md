@@ -1,5 +1,12 @@
 # Changes
 
+## Unreleased
+
+- **Arms go round what is there:** the arm knows the breadth of the vest, the man's own gun and his thighs. The medic opens his front knee, so both arms have room. A slung rifle lies over the pack.
+- **What is held is held:** shell on both forearms, bomb between the palms until it is let go, grenade in the hand. `touch.mjs` checks it. The shell is laid to the breech and rammed; it used to hang in the air.
+- **Every thing gets a contract, the mortar is the first:** its builder marks where hands hold it, its contract says who stands where, what opens and what moves, and plans name those places instead of numbers. A thing without one is refused; 30 older things still wait on a list that may only get shorter. The mortar's crew now turns a wheel that turns, holds the sight, hands each bomb over with hands on it, and the bomb goes in by the mouth. `npm run contract` checks the contracts and plants 28 faults that must all be caught; `npm run contract:twice` plays the crew twice and compares every bone; `npm run contract:vary` plays it with other men, from every army, turned and moved.
+- **No more bent shells and slings:** things on bones 17 and 18 were pushed off the legs like the skirt of a coat (`rfHi`, `rfHigh`).
+
 ## 3.6.0, 26 December 2026
 
 The modern squad, built again for realism after a study of Defilade, Escape from Tarkov and photographs of real soldiers (`kit/docs/RESEARCH-MODERN.md`). The medieval men and all buildings stay as they were: 455 kinds move bone for bone as before.
@@ -18,8 +25,6 @@ The modern squad, built again for realism after a study of Defilade, Escape from
 - **Arms and hands, built anew after the owner's remark:** wrists, forearms and elbows stay within what a man can do, hands have the shape of their work, cuffs close on the wrist, the launcher comes from the back to the shoulder the way a man does it. `eras/tools/hands.mjs` shows and measures it for every role.
 - **Nobody loses a leg:** a man whose plan began with kneeling was drawn without his front thigh and shin (mortar crew, drone flyer, radio man). The fault was there since 3.3.0 and showed when crews began on one knee. `npm run limbs` checks every man of every scene, in `npm test` and on every pull request. A slung rifle hangs before a kneeling man and no longer cuts into his shin.
 - **Things are solid:** crews stand beside, between and in what they serve, not through it. Howitzer with wheels and sight where the layer's hands and eye are, a firing cord, hatches that are holes, poles that stay in the bearers' hands. `npm run touch` plays 14 scenes and fails when anybody goes through a thing or another man.
-- **Every thing gets a contract, the mortar is the first:** its builder marks where hands hold it, its contract says who stands where, what opens and what moves, and plans name those places instead of numbers. A thing without one is refused; 30 older things still wait on a list that may only get shorter. The mortar's crew now turns a wheel that turns, holds the sight, hands each bomb over with hands on it, and the bomb goes in by the mouth. `npm run contract` checks the contracts and plants 28 faults that must all be caught; `npm run contract:twice` plays the crew twice and compares every bone; `npm run contract:vary` plays it with other men, from every army, turned and moved.
-- **Held things keep their shape:** bomb, shell and field glasses were drawn with long spikes, since the kit pushes what hangs on their bone away from the limbs.
 - **Ruins:** broken houses and walls, a burnt car, ruts and footprints, on sand, steppe and snow.
 - **Heavy things:** a mortar and a howitzer that are served and fired, a tank with open hatches, a post of command with its map.
 - **The ground:** craters in three sizes, trodden earth, tank traps, ammunition boxes, spent brass.

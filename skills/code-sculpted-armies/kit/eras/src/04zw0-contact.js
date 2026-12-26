@@ -78,7 +78,7 @@
   // What he carries is where its way says, not where a fist happens to be
   { const place = rfPlaceItems; rfPlaceItems = function (d, C) {
     place(d, C); const r = d.rf; if (!r.duty?.ways.length) return; const t = r.P.t, w = r.duty.ways.find((v) => t >= v.from - 1e-4 && t < v.to - 1e-4), B = d.B; r.carries = w || null;
-    if (!w) return void (B.set(rfHidden, 18 * 12), B[18 * 12 + 7] = -500); const q = rfWayAt(w, t), y = rfNorm(rfWayIntoMan(r, q.y)); knPut(B, 18, rfBasis(y, Math.abs(y[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1]), rfIntoMan(r, q.at), [0, 0, 0]);
+    if (!w) return void (B.set(rfHidden, 18 * 12), B[18 * 12 + 7] = -500); const q = rfWayAt(w, t), y = rfNorm(rfWayIntoMan(r, q.y)); knPut(B, 18, rfBasis(y, Math.abs(y[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1]), rfIntoMan(r, q.at), rfHigh);
   }; }
   // For the tools: stands and neighbours of every thing, as plain data; and which things may be used at all
   var rfPosts = () => { for (const n in rfObjects) rfMarks(n); return JSON.stringify({ owed: rfOwed, things: Object.fromEntries(Object.entries(rfObjects).map(([n, c]) => [n, { touch: c.touch, stands: c.stands === "none" ? {} : c.stands, beside: c.beside || {} }])) }); };
