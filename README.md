@@ -48,6 +48,10 @@ Four armies share the bones and the movements. Each has its own cloth, helmets, 
 
 Behind the front, men serve a mortar and a howitzer, carry the wounded, clear a lane, plan and drive. The tank is still plainer than its crew.
 
+![Irregulars near: before and after the heads were sculpted anew](skills/code-sculpted-armies/references/modern/faces.jpg)
+
+Above the old head, below the new one, sculpted in one piece.
+
 ![The first build on the left, the second on the right](skills/code-sculpted-armies/references/modern/before-after.jpg)
 
 The squad of 3.3.0 is on the left, 3.6.0 on the right. Compare the cloth, the marks of the side and the ground.

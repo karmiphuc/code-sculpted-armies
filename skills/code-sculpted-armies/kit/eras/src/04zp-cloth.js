@@ -2,8 +2,8 @@
   // The pattern is computed for every pixel, in centimetres of cloth, so its edges stay sharp however near one looks and it costs no triangle.
   // It lies in the texture coordinates of each sheet: sleeve, pouch and flap are cut from different places of the bolt, as in real kit.
   // MultiCam: the seven colours and the order of the layers as published (see docs/RESEARCH-MODERN.md).
-  Object.assign(knMat, { camo: 24, gear: 25, suede: 26, tape: 27, knit: 28, soil: 29 });
-  knTable[24] = [0, 13, 0.90, 0, 0.55, 0.06, 0.32], knTable[25] = [0, 8, 0.78, 0, 0.85, 0.03, 0.26], knTable[26] = [1, 9, 0.97, 0, 0.45, 0.20, 0.32], knTable[27] = [0, 21, 0.46, 0, 0.14, 0.02, 0.24], knTable[28] = [0, 9, 0.95, 0, 0.12, 0.14, 0.36], knTable[29] = [1, 26, 0.98, 0, 1.1, 0.02, 0.22];
+  Object.assign(knMat, { camo: 24, gear: 25, suede: 26, tape: 27, knit: 28, soil: 29, paint: 30 });
+  knTable[24] = [0, 13, 0.90, 0, 0.55, 0.06, 0.32], knTable[25] = [0, 8, 0.78, 0, 0.85, 0.03, 0.26], knTable[26] = [1, 9, 0.97, 0, 0.45, 0.20, 0.32], knTable[27] = [0, 21, 0.46, 0, 0.14, 0.02, 0.24], knTable[28] = [0, 9, 0.95, 0, 0.12, 0.14, 0.36], knTable[30] = [0, 30, 0.80, 0, 0.30, 0.03, 0.10], knTable[29] = [1, 26, 0.98, 0, 1.1, 0.02, 0.22];
   // Which pattern an army wears: 0 MultiCam, 1 the digital flora of the east, 2 arid, 3 snow, 4 plain green, 5 old woodland
   var rsField = { value: [0, 0, 1, 0, 1, 0, 1, 0, 1] };
   // A colour from 0x1000000 up means camouflage: the last two digits are its strength in hundredths. So the paint pots below can hold cloth as well as colours
@@ -17,8 +17,8 @@
     const lin = (h) => `vec3(${knCol(h).map((v) => v.toFixed(4)).join(",")})`, before = Y4.onBeforeCompile;
     Y4.onBeforeCompile = (s) => {
       before(s); s.uniforms.rsField = rsField;
-      const table = (at) => Array.from({ length: 6 }, (_, i) => { const r = knTable[24 + i], q = at ? [r[4], r[5], r[6], 0] : [r[0], 1 / r[1], r[2], r[3]]; return `vec4(${q.map((v) => v.toFixed(5)).join(",")})`; }).join(","), must = (a, b) => { if (s.fragmentShader.split(a).length !== 2) throw Error("the paint of the men has changed: " + a.slice(0, 40)); s.fragmentShader = s.fragmentShader.replace(a, () => b); };
-      for (const [n, at] of [["knA", 0], ["knB", 1]]) s.fragmentShader = s.fragmentShader.replace(new RegExp(`const vec4 ${n}\\[24\\]=vec4\\[24\\]\\(([^;]*)\\);`), (_, q) => `const vec4 ${n}[30]=vec4[30](${q},${table(at)});`);
+      const table = (at) => Array.from({ length: 7 }, (_, i) => { const r = knTable[24 + i], q = at ? [r[4], r[5], r[6], 0] : [r[0], 1 / r[1], r[2], r[3]]; return `vec4(${q.map((v) => v.toFixed(5)).join(",")})`; }).join(","), must = (a, b) => { if (s.fragmentShader.split(a).length !== 2) throw Error("the paint of the men has changed: " + a.slice(0, 40)); s.fragmentShader = s.fragmentShader.replace(a, () => b); };
+      for (const [n, at] of [["knA", 0], ["knB", 1]]) s.fragmentShader = s.fragmentShader.replace(new RegExp(`const vec4 ${n}\\[24\\]=vec4\\[24\\]\\(([^;]*)\\);`), (_, q) => `const vec4 ${n}[31]=vec4[31](${q},${table(at)});`);
       must("float knHang(vec3 o,float s,int k){", `
       uniform float rsField[9];
       // Slow noise, the same everywhere: x coarse, y fine
@@ -81,6 +81,13 @@
           kC=mix(kC,vec3(.150,.108,.062)*(.75+.6*kW.b),soil);
         }
         else if(kM==27)kC=knDye[int(vKi.y+.5)]*kTint*(1.20+.16*fract(kSeed*31.7))*mix(.88,1.45,smoothstep(.35,1.25,knPix)),kC=mix(kC,mix(vec3(dot(kC,vec3(.3,.59,.11))),vec3(.165,.130,.085),.5),(.34+.22*smoothstep(.40,.70,kW.a))*(1.-smoothstep(.35,1.25,knPix))); // tape comes off one roll: it does not fade like wool, but it takes the dirt
+        else if(kM==30){ // paint on steel: two tones laid on with a wide gun, sun, streaks of rain, chips down to the primer, and the road on top of it all
+          vec3 o=vObj;vec2 q=vec2(o.x+o.z*.83,o.y+(o.x-o.z)*.21);float big=rsNoise(vec2(o.x*.0010+o.y*.0014+.31,o.z*.0011+.17)).x,mid=rsNoise(q*.0062+.4).x,fine=rsNoise(q*.031).y;
+          kDyed=0.;kC=kTint*mix(1.,.62,smoothstep(.50,.53,big+.05*(fine-.5)))*(.90+.22*mid);
+          kC*=1.-.30*smoothstep(.55,.78,rsNoise(vec2((o.x+o.z*.7)*.021,o.y*.0021+.6)).x);
+          float chip=rsCut(rsNoise(q*.047+.7).y,.735,.02)*smoothstep(.50,.62,rsNoise(q*.0058+.9).x);kC=mix(kC,vec3(.085,.062,.045),chip*.85);
+          float soil=vColor.a;soil=clamp(soil*1.5*(.35+1.3*rsNoise(q*.013+.2).x)-.12+.10*soil*fine,0.,.92);kC=mix(kC,vec3(.235,.180,.112)*(.70+.6*mid),soil);
+        }
         else if(kM==25)kC=kTint*mix(vec3(1.),kDye,kDyed)*(.90+.20*kW.b);
         if(kM==10){vec3 lace`);
       // Cloth is pale on a ridge and dark in the valley beside it; pressed flat from afar
@@ -91,5 +98,5 @@
     };
     // Bare earth throws no shadow on the grass that shows between its clods
     const shade = knShadowPaint; knShadowPaint = () => { const m = shade(); if (!m.rsSoil) { m.rsSoil = true; const first = m.onBeforeCompile, name = m.customProgramCacheKey; m.onBeforeCompile = (s, r) => { first(s, r); s.vertexShader = s.vertexShader.replace("#include <project_vertex>", "if(abs(mod(skin.w,32.)-29.)<.5)transformed=vec3(0.,-4000.,0.);\n#include <project_vertex>"); }; m.customProgramCacheKey = () => name() + "-soil"; } return m; };
-    const key = Y4.customProgramCacheKey; Y4.customProgramCacheKey = () => key() + "-field-1";
+    const key = Y4.customProgramCacheKey; Y4.customProgramCacheKey = () => key() + "-field-2";
   }
