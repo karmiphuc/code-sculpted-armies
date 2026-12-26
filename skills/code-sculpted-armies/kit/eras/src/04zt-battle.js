@@ -366,7 +366,7 @@
   {
     const rig = knRig; knRig = function (actor, c, seed) {
       const d = rig(actor, c, seed); if (!d.rf) return d; const r = d.rf, add = (key, build, body = 0) => { let piece = knPieces.get(key); piece || knPieces.set(key, piece = { key, build: key === "gear/sling" ? build : rfClean(build), body }); piece.worn = (piece.worn || 0) + 1; d.pieces.splice(d.pieces.length - 1, 0, { piece, shot: false, hand: false }); };
-      r.side = d.seed & 1 ? 1 : -1; const T = rsArmies[d.army]?.tube, crew = rsRoles[d.role]?.crew; if (crew) return rfCrewed(d, add), d; add("gear/sling", rfStrap); d.role !== "marksman" && !(T && d.role === "rocket") && add("gear/nade", rfMoved(rfGrenade, 22, 18)); if (d.role === "rocket") r.tube = { u: 0, to: null, gun: T?.table, load: T ? 1 : 0 }, T ? (add(T.key, T.build), add(T.key + "/round", T.round)) : add("arm2/tube", rfTube); else (!d.role || rsSide(d.role)) && add("arm2/pistol", rfPistol); // only some have a holster
+      r.side = d.seed & 1 ? 1 : -1; const T = rsArmies[d.army]?.tube, crew = rsRoles[d.role]?.crew; if (crew) return rfCrewed(d, add), d; add("gear/sling", rfStrap); d.role !== "marksman" && !(T && d.role === "rocket") && add("gear/nade", rfMoved(rfGrenade, 22, 18)); if (d.role === "rocket") r.tube = { u: 0, to: null, gun: T?.table, load: T ? 1 : 0 }, T ? (add(T.key, T.build), add(T.key + "/round", T.round)) : add("arm2/tube", rfTube); else (!d.role || rsSide(d.role)) && d.role === "grenadier" ? (r.itemUp = 0.26, add("arm2/forty", rfForty)) : add("arm2/pistol", rfPistol); // only some have a holster
       return d;
     };
   }
@@ -385,6 +385,8 @@
     pistol: [...rfStand, [2.4, "hold", "aim"], ...rfShots(3.4, 3.8), [4.4, "hold", "hang"], [4.4, "right", "draw"], [4.4, "hand", "pair"], ...rfShots(6.0, 6.3, 6.6, 7.1), [7.9, "right", "sheath"], [7.9, "hand", "unpair"], [8.2, "hold", "low"], [10, "end"]],
     // The medic: runs to the casualty, kneels, slings the rifle, works with both hands, looks up once, takes the rifle again
     aid: [...rfRun, [2.0, "go", 1.75], [2.4, "stop"], [3.25, "post", "aid"], [8.6, "look", 0.5], [9.5, "look", 0], [14.1, "hold", "low"], [14.2, "right", "aidOff"], [14.2, "hand", "aidOff"], [16.0, "post", "rise"], [18, "end"]],
+    // The grenadier: the rifle hangs, the short launcher comes from the thigh; it lobs, so he aims high
+    grenadier: [...rfStand, [2.4, "post", "kneel"], [3.3, "hold", "hang2"], [3.3, "right", "draw"], [3.3, "hand", "pair"], [5.4, "fire"], [6.6, "right", "sheath"], [6.6, "hand", "unpair"], [6.9, "hold", "low"], [7.4, "hold", "aim"], ...rfShots(8.6, 9.1), [11, "end"]],
     rocket: [...rfStand, [2.4, "post", "kneel"], [3.4, "hold", "hang2"], [3.4, "right", "tube"], [3.4, "hand", "tubeL"], [5.9, "launch"], [6.7, "right", "tubeOff"], [6.7, "hand", "tubeLOff"], [7.15, "hold", "low"], [9.5, "end"]],
     // Shoots, walks back shooting, turns and runs, turns again and kneels
     back: [...rfStand, [2.4, "hold", "aim"], ...rfShots(3.3, 3.6), [3.8, "low", 1], [4.0, "go", -0.52], ...rfShots(4.6, 5.0, 5.5, 5.9), [6.05, "snap"], [6.1, "jolt", 0.6], [6.1, "go", 0], [6.15, "hold", "dash"], [6.2, "turn", [Math.PI, 0.6]], [6.9, "go", 2.8], [9.2, "turn", [Math.PI, 0.7]], [9.2, "go", 1.2], [9.7, "stop"], [10.0, "low", 0], [10.6, "hold", "low"], [10.9, "post", "kneel"], [11.6, "hold", "aim"], ...rfShots(12.7, 13.0), [14, "end"]],

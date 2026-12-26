@@ -69,6 +69,13 @@
     p.use("steel", 0x33373c), p.tube([[0, -3.6, 5.6], [0, -5.0, 6.8]], [[0.5, 0.6]], { seg: 4 }), p.box(-1.3, 1.4, 4.4, 0.4, 2.6, 0.8), p.tube([[0, 4.1, 3.1], [0, 3.6, 2.0], [0, 4.0, 1.3]], [[0.4, 0.3]], { seg: 4 }); rfLamp(p, 0, 9.4, 2.4);
   }
 
+  // ----- The short launcher of the grenadier: a fat tube over a pistol grip, a stock folded to the side, a leaf to aim by -----
+  function rfForty(p) {
+    const near = !p.far, n = near ? 13 : 7; p.on(22).use("bone", 0x33373a), rfTurned(p, 0, 7.4, [[-6, 2.2], [-5, 2.8], [6, 2.9], [22, 2.8], [23, 3.0], [24, 3.0], [24, 2.1]], n), p.use(...rfInk), p.tube([[0, 24.02, 7.4], [0, 22, 7.4]], 2.05, { seg: n, cap: "bt" });
+    p.use("bone", 0x7d6c49), rfBar(p, [[-5, 1.5, 2.6, 5.2], [-3, 1.7, 2.2, 5.4], [7, 1.7, 3.2, 5.4], [18, 1.4, 4.0, 5.2]], 0.5), p.tube([[0, 0.6, 3.6], [0, -0.4, 0], [0, -1.8, -5.2]], [[1.5, 2.3], [1.45, 2.1], [1.6, 2.4]], { seg: 8, up: [0, 1, 0] }), p.tube([[0, 2.0, 2.8], [0, 3.2, 0.6], [0, 6.6, 0.6], [0, 7.6, 3.2]], [[0.8, 0.35]], { seg: 4 }), p.tube([[1.9, -6, 6], [2.4, -13, 5], [2.4, -16, 1]], [[0.7, 1.4]], { seg: 5 });
+    if (!near) return; p.use("steel", 0x596066), rfRail(p, -4, 9, 10.4, 1.8), p.box(-2.0, 4, 10.6, 0.5, 5.4, 4.2), p.use("steel", 0x8d9499); for (const y of [9, 13, 17]) rfTurned(p, 0, 7.4, [[y, 2.86], [y + 0.8, 2.86]], 13);
+  }
+
   // ----- The launcher that is used once: a tube of glass cloth under worn green paint -----
   function rfTubeOf(p, spent) {
     const near = !p.far, Z = 12, worn = (a, y) => { const n = Math.sin(a * 3 + y * 0.31 + 1.7) + Math.sin(a * 5 - y * 0.73) * 0.7 + Math.sin(y * 1.13 + a) * 0.5, end = Math.min(42 - y, y + 58); return (1 + 0.10 * n + (n > 1.35 ? 0.28 : 0)) * (spent ? knMix(0.30, 1, knSmooth(0, 17, end)) : 1); };

@@ -59,6 +59,7 @@
   // A tube that has fired jumps back and creeps home; the mortar only starts in its plate
   var rfBump = (t, shots, rise, back) => { let v = 0; for (const s of shots) { const u = t - s; if (u >= 0) v = Math.max(v, u < rise ? u / rise : Math.pow(Math.max(0, 1 - (u - rise) / back), 1.7)); } return v; };
   var rfPropMoves = {
+    rfDrone: (B, t) => { const p = rfDroneAt(t), q = rfDroneAt(t + 0.05), tip = knClamp((q[2] - p[2]) * 0.06, -0.5, 0.5), roll = -knClamp((q[0] - p[0]) * 0.05, -0.4, 0.4), R = rfRot(tip, 0, roll); knPut(B, 1, R, p, [0, 0, 0]); [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(([x, z], i) => { const c = [x * 17, 3.8, z * 17], W = rfTimes(R, rfRot(0, (i % 2 ? -1 : 1) * t * 47 + i, 0)); knPut(B, 2 + i, W, rfAdd(p, rfV(R, ...c)), c); }); },
     rfHowitzer: (B, t, shots) => { const k = -92 * rfBump(t, shots, 0.07, 1.5), d = rfAlong(rfHowAt.e), j = 1.6 * rfBump(t, shots, 0.04, 0.35); B[2 * 12 + 7] = d[1] * k + j, B[2 * 12 + 11] = d[2] * k; for (const b of [0, 1]) B[b * 12 + 7] = j, B[b * 12 + 11] = -j; },
     rfMortar: (B, t, shots) => { const k = -2.6 * rfBump(t, shots, 0.03, 0.4), d = rfAlong(rfMortarAt.e); B[12 + 7] = d[1] * k, B[12 + 11] = d[2] * k, B[7] = 0.5 * k; },
   };

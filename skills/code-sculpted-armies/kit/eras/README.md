@@ -1,6 +1,6 @@
 # Modern soldiers
 
-Four armies on the same bones and body as the medieval men: a rifle section of nine roles, eight more who carry no rifle for a living (officer, tank crew, aircrew, shell handler, mortar crew, sapper, stretcher bearer, casualty), their weapons, mortar, howitzer and tank, their reactions, falls and sounds, and the ground they fight on. It lies beside the kit and changes nothing in it: `eras/tools/bundle.mjs` joins `src/` and `eras/src/` in `out/eras-src` and sends men with a rifle (`d.rf`) to a pose solver of their own.
+Four armies on the same bones and body as the medieval men: a rifle section of nine roles, nine more who carry no rifle for a living (officer, drone flyer, tank crew, aircrew, shell handler, mortar crew, sapper, stretcher bearer, casualty), their weapons, mortar, howitzer and tank, their reactions, falls and sounds, and the ground they fight on. It lies beside the kit and changes nothing in it: `eras/tools/bundle.mjs` joins `src/` and `eras/src/` in `out/eras-src` and sends men with a rifle (`d.rf`) to a pose solver of their own.
 
 The owner liked the first squad and its sound in film, and asked for far more realism. This is that second build, not yet judged by the owner. What it was built from: `docs/RESEARCH-MODERN.md`. Pictures: `references/modern/` in the skill.
 
@@ -104,6 +104,6 @@ One more judge, an AI agent that knew nothing of the plan, saw the three new arm
 - Boots, packs and cloth share one dull finish; guns lack a hard glint at the edge.
 - The marksman's foot slides 6 to 8 cm for 4 frames as he sets off. The right wrist bends 57 degrees (limit 55) when the launcher comes up. Lying, the shoulder comes 5.5 to 5.8 cm up to the stock (limit 5).
 - Lying and aiming, the rifle sits 2.1 cm in the body for moments (limit 2).
-- Grenadier and drone pilot carry their gear but do not use it yet. The rocket launcher of the east fires but is not loaded again. The tank stands still.
+- While the grenadier draws his launcher the hanging rifle sits up to 4.9 cm in his knee for a third of a second. The drone and the grenade launcher have no sound of their own. The rocket launcher of the east is thrown away after the shot like the one of the west, though it could be loaded again. The tank stands still.
 - Craters are bowls laid on the land. Nobody can lie in one. Men do not know what lies on the field (`props`): nothing keeps them from walking through it, and in the film the gunner brushes the boxes.
 - Not made: uneven ground, turning while aiming, wounded men, speed in a crowd. The squad lives in staged films; the rules of the game do not know it.

@@ -52,7 +52,7 @@ Behind the front, men serve a mortar and a howitzer, carry the wounded, clear a 
 
 The squad of 3.3.0 is on the left, 3.6.0 on the right. Compare the cloth, the marks of the side and the ground.
 
-Watch the [new fight with sound](film/modern-fight.mp4) or the [longer film of the first build](film/modern-squad.mp4), or read [how they are built](skills/code-sculpted-armies/kit/eras/README.md).
+Watch the [crews at work](film/modern-crews.mp4), the [east against irregulars](film/modern-armies.mp4), a [medic at work](film/modern-aid.mp4), the [new fight with sound](film/modern-fight.mp4) or the [longer film of the first build](film/modern-squad.mp4), or read [how they are built](skills/code-sculpted-armies/kit/eras/README.md).
 
 ## The skill
 
