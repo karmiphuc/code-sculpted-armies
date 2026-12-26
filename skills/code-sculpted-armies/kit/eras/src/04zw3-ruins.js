@@ -55,8 +55,8 @@ var rfHoles = { value: Array.from({ length: 16 }, () => new ie(0, 0, 0)) }; // h
   function rfDig(list, k) { let n = 0; for (const [name, x, z] of list) { const r = { rfCraterBig: 96, rfCrater: 70, rfCraterSmall: 38 }[name]; r && n < 16 && rfHoles.value[n++].set(x, z, r * 0.93 * k); } }
   // Ruts of a truck: two wheels, each a pair of tyres, and the earth thrown up beside them. 14 m long, a little bent
   function rfRuts(p) {
-    const near = !p.far, bend = (z) => 60 * Math.sin(z * 0.0024) + 14 * Math.sin(z * 0.011); for (const k of xe) for (const e of xe) rfEarthed(p, 0x86704e, near ? 90 : 12, near ? 6 : 2, (s, t) => { const z = (s - 0.5) * 1400; return [k * 96 + e * 15 + bend(z) + (t - 0.5) * 34, z]; }, (s, t) => (0.80 - 0.74 * Math.abs(t * 2 - 1) ** 2.2) * Math.min(1, Math.min(s, 1 - s) * 5) * (0.80 + 0.25 * Math.sin(s * 31 + k * 2 + e)), () => 1.0 + e * 0.05 + k * 0.03, (s, t) => 0.80 + 0.13 * Math.sin(s * 420) * (Math.abs(t * 2 - 1) < 0.6 ? 1 : 0));
-    rfEarthed(p, 0x9a835e, near ? 60 : 8, near ? 6 : 2, (s, t) => { const z = (s - 0.5) * 1380; return [bend(z) + (t - 0.5) * 330, z]; }, (s, t) => 0.44 * (1 - Math.abs(t * 2 - 1) ** 2) * Math.min(1, Math.min(s, 1 - s) * 4), () => 0.5);
+    const near = !p.far, bend = (z) => 60 * Math.sin(z * 0.0024) + 14 * Math.sin(z * 0.011); for (const k of xe) for (const e of xe) rfEarthed(p, 0x86704e, near ? 90 : 12, near ? 6 : 2, (s, t) => { const z = (s - 0.5) * 1400; return [k * 96 + e * 15 + bend(z) + (t - 0.5) * 34, z]; }, (s, t) => (1.02 - 0.80 * Math.abs(t * 2 - 1) ** 2.6) * Math.min(1, Math.min(s, 1 - s) * 5) * (0.80 + 0.25 * Math.sin(s * 31 + k * 2 + e)), () => 1.0 + e * 0.05 + k * 0.03, (s, t) => 0.80 + 0.13 * Math.sin(s * 420) * (Math.abs(t * 2 - 1) < 0.6 ? 1 : 0));
+    rfEarthed(p, 0x9a835e, near ? 60 : 8, near ? 6 : 2, (s, t) => { const z = (s - 0.5) * 1380; return [bend(z) + (t - 0.5) * 330, z]; }, (s, t) => 0.66 * (1 - Math.abs(t * 2 - 1) ** 2) * Math.min(1, Math.min(s, 1 - s) * 4), () => 0.5);
   }
   // Things a village loses: bricks, papers, a tyre, a jerry can, a chair, a plate of iron
   function rfDebris(p) {
