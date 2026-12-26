@@ -9,7 +9,8 @@
 - **Craters are holes:** the land is cut open under them (`rfDig`) and they are two fifths of their radius deep. Before, they were a painted ring on flat ground.
 - **Bare earth has a soft edge:** solid where it is thick, blended over the ground where it thins out (`05zz-soil.js`). Before, it ended in single dots.
 - **The howitzer built anew, with a contract:** a hollow breech and a wedge that shuts before the shot, brake cylinders with hoses, balancers, toothed arc, shield, tyres with cleats, tools on the trails, spades in real earth. The loader turns the shell, sets it to the breech and drives it home with his fist; before, it ran ahead of his hands. The layer's wheels turn in his hands. Howitzer, shell and pallet have left the list of things without a contract.
-- **The burnt-out car built anew:** sheets of their own with gaps, an engine under the open lid, springs of the seats, a door that hangs open. 26 things are still without a contract.
+- **The burnt-out car built anew:** sheets of their own with gaps, an engine under the open lid, springs of the seats, a door that hangs open.
+- **The tank:** its hatches are holes with a shaft under them. The contract found that they were dark discs on a closed roof, through which the crew stood. Louvres, lamps, hooks, spare links and a log at the tail. Tank and stretcher have contracts; 24 things are still without one.
 - **`eras/tools/thing.mjs`** draws any thing from several sides in seconds, without a browser.
 - **A stand can be reached on foot** (`be`), and a hand may bear a thing on its palm (`off`, `thumb`).
 - **Nobody sits on air:** `eras/tools/weight.mjs` plays every scene and asks whether what touches the ground carries the man. It found 20 places. A knee he kneels on now comes down to the ground, and the hips with it.

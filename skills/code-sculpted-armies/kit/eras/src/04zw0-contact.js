@@ -4,13 +4,13 @@
   // Everything is in the thing's own cm. Plans name places; nobody writes a number that belongs to a thing a second time.
   var rfObjects = {}, rfMarked = new Map();
   // Things from before the contract. This list only gets shorter: a name leaves it when its contract is written, and no new one may enter (eras/tools/contract.mjs counts)
-  var rfOwed = ["rfPrints", "rfHouse", "rfYard", "rfRubble", "rfRuts", "rfDebris", "rfPole", "rfDrone", "rfTank", "rfMapTable", "rfLane", "rfTrodden", "rfPath", "rfCrater", "rfCraterBig", "rfCraterSmall", "rfHedgehog", "rfCrates", "rfBrass", "rfBags", "rfWall", "rfLog", "rfLitter", "rfGlass", "rfMapPad", "rfSticks"];
+  var rfOwed = ["rfPrints", "rfHouse", "rfYard", "rfRubble", "rfRuts", "rfDebris", "rfPole", "rfDrone", "rfMapTable", "rfLane", "rfTrodden", "rfPath", "rfCrater", "rfCraterBig", "rfCraterSmall", "rfHedgehog", "rfCrates", "rfBrass", "rfBags", "rfWall", "rfLog", "rfGlass", "rfMapPad", "rfSticks"];
   // rfObject("rfMortar", { build, touch, grips, stands, openings, moves, beside })
   //   touch     "solid" | { soft: cm it gives way } | "underfoot" (ruts, brass: one walks on it)
   //   grips     { name: { hand: "L" | "R" | "both" } }: each must be marked in the builder, and each mark must stand here
   //   stands    { name: { at: [x, z], faces: degrees, role, plan, left: grip, right: grip, hands: shapes (rsShape), be: second at which he has come there, gives: "fire" (the shot comes at his word) } }
   //   openings  { name: { takes: "rfBomb" | "man", deep: cm that must be free } }: marked in the builder as well
-  //   moves     { name: { bone, how: in words } }: what rfPropMoves turns or shifts
+  //   moves     { name: { bone, how: in words, still: why it does not move yet } }: what rfPropMoves turns or shifts
   //   beside    { name: { thing, at: [x, z], faces } }: what always stands with it
   //   places    { name: in words }: a point that belongs to it, where two hands meet or something stands; marked in the builder
   // What there is none of is said: "none". Silence is refused

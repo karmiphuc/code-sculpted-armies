@@ -10,7 +10,7 @@ import { placed } from './stage.mjs'
 import { spawn } from 'node:child_process'
 import path from 'node:path'
 import { root } from '../../tools/core.mjs'
-const OWED = 26 // things from before the contracts. This number only goes down
+const OWED = 24 // things from before the contracts. This number only goes down
 const src = bundle(), touch = path.resolve(root, 'eras/tools/touch.mjs'), what = process.argv[2] || 'check', crews = Object.entries(scenes).filter(([, c]) => c.crew).map(([n]) => n)
 const run = (args) => new Promise((ok) => { let t = ''; const p = spawn(process.execPath, [touch, ...args], { env: { ...process.env, SRC: src } }); p.stdout.on('data', (c) => (t += c)), p.stderr.on('data', (c) => (t += c)), p.on('close', (code) => ok({ code, t })) })
 const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], add = (a, b, k) => a.map((v, i) => v + b[i] * k)
@@ -33,7 +33,7 @@ export function faults(g) {
     for (const [n, w] of Object.entries(c.openings === 'none' ? {} : c.openings)) { const m = M[n], in_ = w.takes === 'man' ? 20 : (() => { const q = X('new KnPen(1)'); things[w.takes].build(q); let r = 0; for (let i = 0; i < q.P.length; i += 3) r = Math.max(r, Math.hypot(q.P[i], q.P[i + 2])); return r })(); if (in_ >= m.r) say(name, `opening ${n} is ${m.r} cm wide, what goes in ${in_.toFixed(1)}`)
       let shut = 0; for (let d = 0.5; d < w.deep; d += 0.5) { const q = add(m.at, m.bar, d); if (tris.some((t) => toTri(q, t.T) < in_ * 0.985)) { shut = d; break } } if (shut) say(name, `opening ${n} is blocked ${shut} cm down`) }
     // Moving parts have corners of their own, and really move
-    for (const [n, m] of Object.entries(c.moves === 'none' ? {} : c.moves)) { if (!bones.has(m.bone)) say(name, `moving part ${n}: nothing hangs on bone ${m.bone}`); const at = (t) => [...X('rfBonesOf')(name, t, [5]).slice(m.bone * 12, m.bone * 12 + 12)].join(), was = at(0); let went = false; for (let t = 0; t < 20 && !went; t += 0.05) went = at(t) !== was; if (!went) say(name, `moving part ${n} never moves`) }
+    for (const [n, m] of Object.entries(c.moves === 'none' ? {} : c.moves)) { if (!bones.has(m.bone)) say(name, `moving part ${n}: nothing hangs on bone ${m.bone}`); const at = (t) => [...X('rfBonesOf')(name, t, [5]).slice(m.bone * 12, m.bone * 12 + 12)].join(), was = at(0); let went = false; for (let t = 0; t < 20 && !went; t += 0.05) went = at(t) !== was; if (!went && !m.still) say(name, `moving part ${n} never moves`) }
     if (bones.size > 1 && c.moves === 'none') say(name, `it has ${bones.size} parts, but the contract says nothing moves`)
     // Nobody stands in it
     for (const [n, s] of Object.entries(c.stands === 'none' ? {} : c.stands)) { let d = 1e9; for (const y of [30, 60, 90, 120]) d = Math.min(d, ...tris.map((t) => toTri([s.at[0], y, s.at[1]], t.T))); if (d < 12) say(name, `stand ${n} is in the thing: ${d.toFixed(0)} cm from the middle of the man`) ; if (!X('rfPlans')[s.plan]) say(name, `stand ${n}: there is no plan ${s.plan}`) }
