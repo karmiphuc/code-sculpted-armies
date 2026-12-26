@@ -38,6 +38,8 @@ export function faults(g) {
     // Nobody stands in it
     for (const [n, s] of Object.entries(c.stands === 'none' ? {} : c.stands)) { let d = 1e9; for (const y of [30, 60, 90, 120]) d = Math.min(d, ...tris.map((t) => toTri([s.at[0], y, s.at[1]], t.T))); if (d < 12) say(name, `stand ${n} is in the thing: ${d.toFixed(0)} cm from the middle of the man`) ; if (!X('rfPlans')[s.plan]) say(name, `stand ${n}: there is no plan ${s.plan}`) }
   }
+  // The sixth place of a hand's row is an event, a word that is heard: a number there broke the sound of a film
+  for (const [t, T] of [['left', X('rfHandTables')], ['right', X('rfRightTables')]]) for (const [n, L] of Object.entries(T)) for (const k of L) if (k[5] != null && typeof k[5] !== 'string') say('hands', `${t} "${n}" at ${k[0].toFixed(2)} s: the event is no word`)
   for (const n of Object.keys(scenes)) try { placed(scenes[n], posts) } catch (e) { say('scene ' + n, e.message) }
   return bad
 }
@@ -67,6 +69,7 @@ if (what === 'spoil') {
     ['the mouth is shut', wrap("p.on(1).tube([[0,90,37],[0,91,37]],4.4,{seg:12,cap:'bt'})"), 'mesh', 'is blocked'],
     ['the hole is too narrow', wrap('p.marks.mouth.r=3.5'), 'mesh', 'what goes in'],
     ['the wheel does not turn', 'rfWheelTurn=()=>0', 'mesh', 'never moves'],
+    ['a number where an event stands', 'rfRightTables.give[1][5]=15', 'mesh', 'the event is no word'],
     ['a man stands in the tube', `${M}.stands.layer.at=[4,40]`, 'mesh', 'is in the thing'],
     ['the layer stands 8 cm too far', `${M}.stands.layer.at=[57,37]`, 'touch', 'is not on rfMortar.wheel'],
     ['the wheel turns without the hand', 'const s=rfSpot;rfSpot=(k,c)=>{const q=s(k,c);if(k[1]===8&&k[2]==="wheel"){const g=rfMarkAt("rfMortar","wheel",0,[]);return [rfIntoMan(c.r,g.at),q[1],q[2]]}return q}', 'touch', 'is not on rfMortar.wheel'],
@@ -79,6 +82,7 @@ if (what === 'spoil') {
     ['the crate was moved, the plan was not', `${M}.beside.crate.at=[-130,-28]`, 'touch', 'out of nowhere'],
     ['two men in one place', `${M}.stands.leader.at=[-60,45]`, 'touch', 'in officer3'],
     ["a hand in another man's hand", "rfHandTables.give=[rfFrom(0),[0.5,2,[14,101,62],[0,1,0],[0,0,1]],[1,2,[14,101,62],[0,1,0],[0,0,1]]]", 'touch', 'hand L in mortar1 hand L'],
+    ['the layer ducks into the loader', 'rfMoves.layDuck=()=>[[0.3,{hy:60,hz:14,hp:0.5,sp:0.7}],[1.2,{hy:60}]]', 'touch', 'in mortar2 helmet'],
     ['the bomb is drawn with spikes', "const o=rfSolve;rfSolve=(d,F)=>o(d,F);rfThingBuild.bomb=(p)=>{p.on(18),p.marks=null,rfBomb(p)};knPieces.clear();const s=rfPlaceItems;rfSolve=(d,F)=>{o(d,F);const B=d.B;if(d.rf.crew&&d.rf.thing)B.copyWithin(18*12,24*12,25*12)}", 'touch', 'out of shape'],
 ['a wrist bent too far', "const o=rfSolve;rfSolve=(d,F)=>{o(d,F);const B=d.B,k=84,J=knJoint[7],p=[0,4,8].map((r)=>B[k+r]*J[0]+B[k+r+1]*J[1]+B[k+r+2]*J[2]+B[k+r+3]),c=Math.cos(1.2),q=Math.sin(1.2);for(let j=0;j<4;j++){const x=B[k+j]-(j>2?p[0]:0),z=B[k+8+j]-(j>2?p[2]:0);B[k+j]=x*c+z*q+(j>2?p[0]:0),B[k+8+j]=z*c-x*q+(j>2?p[2]:0)}}", 'touch', 'wrist L bent'],
     ['the bomb is gone before it is in the tube', "for(const w of rfPlans.mortarServe[0][3])w.to-=0.5", 'touch', 'is gone'],

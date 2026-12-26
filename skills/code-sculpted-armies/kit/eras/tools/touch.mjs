@@ -61,7 +61,7 @@ function contact(u, now, solids, T, fired, note, place) {
   // The empty hand is as solid as the rest of him
   claims.forEach((q, h) => { if (q) return; const H = u.H['LR'[h]]; if (u.duty.goals[h].some((p) => Math.hypot(...sub(H, place(u.m, u.k, p))) < 9.5)) return; for (const s of solids) for (const [m, B] of s.parts) { const v = undo(B, s.to(H)), d = away(m, v, v, 3.5); if (3.5 - d > HAND) note(`${me} hand ${'LR'[h]} in ${s.n}`, T, 3.5 - d) } })
   // Hands and other men: two fists may lie one above the other on one bomb, nothing else
-  for (const h of 'LR') for (const v of now) { if (v === u) continue; for (const [n, p, q, r] of v.L) { const deep = r + 3.5 - segSeg(u.H[h], u.H[h], p, q)[0]; if (deep > min) note(`${me} hand ${h} in ${v.m.q.role || 'rifle'}${v.m.i} ${n}`, T, deep) } for (const k of 'LR') { const deep = 6.4 - Math.hypot(...sub(u.H[h], v.H[k])); if (deep > 0 && v.m.i > u.m.i) note(`${me} hand ${h} in ${v.m.q.role || 'rifle'}${v.m.i} hand ${k}`, T, deep) } }
+  for (const h of 'LR') for (const v of now) { if (v === u) continue; for (const [n, p, q, r] of v.L) { const deep = (n === 'head' ? HELMET : r) + 3.5 - segSeg(u.H[h], u.H[h], p, q)[0]; if (deep > min) note(`${me} hand ${h} in ${v.m.q.role || 'rifle'}${v.m.i} ${n}`, T, deep); if (n === 'head') for (const [m, c, e, w] of u.L) { if (!m.endsWith(h) || !/arm/.test(m)) continue; const into = HELMET + w - segSeg(c, e, p, q)[0]; if (into > min) note(`${me} ${m} in ${v.m.q.role || 'rifle'}${v.m.i} helmet`, T, into) } } for (const k of 'LR') { const deep = 6.4 - Math.hypot(...sub(u.H[h], v.H[k])); if (deep > 0 && v.m.i > u.m.i) note(`${me} hand ${h} in ${v.m.q.role || 'rifle'}${v.m.i} hand ${k}`, T, deep) } }
   if (!it) return false
   if (it.bent > 0.5) for (let i = 0; i < 3; i++) note(`${it.n} of ${me} is drawn out of shape:`, T + i / 60, it.bent)
   // What he carries: held by somebody, or on its way down a hole; through nothing; through nobody
@@ -90,7 +90,7 @@ function meets(p, at, q) {
   let n = 0; for (const [, m] of p.mesh) for (const t of m.tris) { if (Math.max(t[0][1], t[1][1], t[2][1]) < low(p)) continue; const T = t.map((v) => to(turned(v, p.a, at), q.a, q.at)); for (const [, u] of q.mesh) { const c = new Set(); for (const v of T) for (const k of u.cells.get(v.map((x) => Math.floor(x / CELL)).join()) || []) c.add(k); for (const k of c) { const f = u.tris[k]; if (Math.max(f[0][1], f[1][1], f[2][1]) < low(q)) continue; if (hits(T[0], T[1], ...f) || hits(T[1], T[2], ...f) || hits(T[2], T[0], ...f)) { if (++n > 3) return 9; break } } } } return 0
 }
 o.js && X(`(()=>{${o.js};rfMarked.clear();return 1})()`)
-const posts = JSON.parse(X('rfPosts()')), sum = crypto.createHash('sha1'), GRIP = 2, FROM = 75, HAND = 1
+const posts = JSON.parse(X('rfPosts()')), sum = crypto.createHash('sha1'), GRIP = 2, FROM = 75, HAND = 1, HELMET = 13.5
 const undo = (M, v) => { const w = [v[0] - M[3], v[1] - M[7], v[2] - M[11]]; return [0, 1, 2].map((c) => M[c] * w[0] + M[4 + c] * w[1] + M[8 + c] * w[2]) }, put = (M, v) => [0, 4, 8].map((r) => M[r] * v[0] + M[r + 1] * v[1] + M[r + 2] * v[2] + M[r + 3])
 const loose = new Map(), item = (n) => { if (!loose.has(n)) { const p = X('new KnPen(1)'), T = []; X(`rfObjects.${n}.build`)(p); for (let i = 0; i < p.I.length; i += 3) T.push([0, 1, 2].map((c) => [0, 1, 2].map((k) => p.P[p.I[i + c] * 3 + k]))); const ys = T.flat().map((v) => v[1]); loose.set(n, { T, r: Math.max(...T.flat().map((v) => Math.hypot(v[0], v[2]))), ends: [Math.min(...ys), Math.max(...ys)] }) } return loose.get(n) }
 let bad = 0, scenesSeen = 0

@@ -93,7 +93,7 @@ Run them from the copy of the kit (`node eras/tools/...`).
 - **Count the limbs in the real picture.** The owner saw a kneeling man without a front leg; the sketches showed both, and the first answer was "the camera angle". A plan that began with a movement found a man who had never stood: a knee without a direction shrinks thigh and shin to nothing. Six men in four scenes had lost a leg. A tool must start a man as the film does, and a new check must first fail on the broken state. `hands.mjs whole` looks at every man of every scene.
 - **What hangs on bones 17 to 20 is pushed about.** The kit keeps capes and scabbards clear of arms and legs there. Bomb, shell and field glasses hung on 18 and were drawn with long spikes; now they are drawn on 24.
 - **A check that looks ten times a second lets through what lasts a moment.** The bomb crossed two hidden discs in its tube; ten pictures a second said clean, sixty did not. Scenes with a crew are looked at in every pose.
-- **Plant the fault before you trust the check.** Of the first 25 planted faults five got through: a grip beside its bar, a bomb out of nowhere.
+- **Plant the fault before you trust the check.** Of the first 25 planted faults five got through; two of those were holes in the checks: a grip beside its bar, a bomb out of nowhere.
 - **Two things of one name** replace each other in silence, for all files are one program. A heap of debris had taken the place of the stretcher. `bundle.mjs` now refuses it.
 - The elbow's direction depends on where the hand is. One fixed direction swings it through the body. Search wrist and upper arm together: the straightest wrist can turn the arm over.
 - Do not reuse a melee stance for a shooter. It shifts the feet all the time.

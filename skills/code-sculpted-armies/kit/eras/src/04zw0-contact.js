@@ -61,14 +61,14 @@
     const slope = (j, c, e) => j === 0 || j === n - 1 || K[j][3] ? 0 : (K[j + 1][c][e] - K[j - 1][c][e]) / (K[j + 1][0] - K[j - 1][0]) * h, go = (c) => [0, 1, 2].map((e) => a[c][e] * (2 * x ** 3 - 3 * x * x + 1) + slope(i, c, e) * (x ** 3 - 2 * x * x + x) + b[c][e] * (3 * x * x - 2 * x ** 3) + slope(i + 1, c, e) * (x ** 3 - x * x));
     const y = rfNorm(go(2)); let at = go(1); if (w.drop != null && t > w.drop) at = rfAdd(at, y, -490.5 * Math.max(0.2, y[1]) * (t - w.drop) ** 2); return { at, y };
   }
-  // Two more spaces for the tables of the hands: 8 a grip of the thing he serves (or so many cm before it, on the side he comes from), 10 a grip of what he carries on its way i. [second, 8, grip, cm], [second, 10, grip, i, where the knuckles look, so many cm above it]
+  // Two more spaces for the tables of the hands: 8 a grip of the thing he serves (or so many cm before it, on the side he comes from), 10 a grip of what he carries on its way i. [second, 8, grip, cm], [second, 10, grip, i or { i, above: cm }, where the knuckles look]
   { const spot = rfSpot; rfSpot = function (k, c) {
     if (k[1] === 8) { const r = c.r, g = rfMarkAt(r.duty.thing, k[2], r.P.t, r.duty.shots); return [rfIntoMan(r, rfAdd(g.at, g.from, k[3] || 0)), rfNorm(rfWayIntoMan(r, g.bar)), rfNorm(rfWayIntoMan(r, g.from).map((v) => -v))]; }
-    if (k[1] === 10) { const r = c.r, w = r.duty.ways[k[3]], q = rfWayAt(w, r.P.t), m = rfMarks(w.thing)[k[2]]; return [rfIntoMan(r, rfAdd(q.at, q.y, m.at[1] + (k[5] || 0))), rfNorm(rfWayIntoMan(r, q.y)), rfNorm(k[4])]; }
+    if (k[1] === 10) { const r = c.r, w = r.duty.ways[k[3].i ?? k[3]], q = rfWayAt(w, r.P.t), m = rfMarks(w.thing)[k[2]]; return [rfIntoMan(r, rfAdd(q.at, q.y, m.at[1] + (k[3].above || 0))), rfNorm(rfWayIntoMan(r, q.y)), rfNorm(k[4])]; }
     return spot(k, c);
   }; }
   // What his hands say they hold just now: [left, right], each null or { on: "duty" | "carried", grip, i }. The checks ask this and then look whether it is true
-  function rfClaims(r) { return [[r.hand, rfHandTables, r.handAt], [r.handR, rfRightTables, r.handRAt]].map(([n, T, at]) => { if (!r.duty || !n) return null; const [P, Q] = rfRowAt(T[n], at); return (P[1] === 8 || P[1] === 10) && P[1] === Q[1] && P[2] === Q[2] && P[3] === Q[3] && !(P[1] === 8 ? P[3] || Q[3] : P[5] || Q[5]) ? { on: P[1] === 8 ? "duty" : "carried", grip: P[2], i: P[3] } : null; }); }
+  function rfClaims(r) { return [[r.hand, rfHandTables, r.handAt], [r.handR, rfRightTables, r.handRAt]].map(([n, T, at]) => { if (!r.duty || !n) return null; const [P, Q] = rfRowAt(T[n], at); return (P[1] === 8 || P[1] === 10) && P[1] === Q[1] && P[2] === Q[2] && P[3] === Q[3] && !(P[1] === 8 ? P[3] || Q[3] : P[3].above) ? { on: P[1] === 8 ? "duty" : "carried", grip: P[2], i: P[3] } : null; }); }
   // The grips a hand comes from or goes to, in his own cm: there it may be close to a thing, for it is opening or closing
   function rfGoals(r) { return [[r.hand, rfHandTables, r.handAt], [r.handR, rfRightTables, r.handRAt]].map(([n, T, at]) => !r.duty || !n ? [] : rfRowAt(T[n], at).slice(0, 2).filter((k) => k[1] === 8 || k[1] === 10).map((k) => rfSpot(k[1] === 8 ? [0, 8, k[2]] : [0, 10, k[2], k[3], k[4]], r.C)[0])); }
   { const play = rfPlayer; rfPlayer = function (d, plan) {
