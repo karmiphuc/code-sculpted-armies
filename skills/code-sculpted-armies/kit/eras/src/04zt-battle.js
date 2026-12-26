@@ -7,7 +7,7 @@
     flat: { b: [2, -4, 7], a: [0.10, 0.02, 0.35], aim: 0, look: [0.25, 0.42, 0.12], out: 0.8, slide: 1 }, // face in the grass
     one: { b: [-10.6, -58.3, 13.7], a: [0.69, 0.74, -0.31], aim: 0, look: [0, 0.02, 0], out: 1.0, slide: 0 },
     one2: { b: [-22.7, -41.2, 17.1], a: [0.53, 0.50, -0.44], aim: 0, look: [0, 0.02, 0], out: 1.0, slide: 0 }, // in the left hand alone, across the belly
-    dash: { b: [-2, -30, 13], a: [0.94, 0.42, -0.20], aim: 0, look: [0, 0.02, 0], out: 1.4, slide: 0 }, // running for his life: low across the chest
+    dash: { b: [0.5, -23.3, 8.9], a: [0.92, -0.02, -0.26], aim: 0, look: [0, 0.02, 0], out: 1.10, slide: 0 }, // running for his life: low across the chest
     hang: { b: [9, -38, 5.5], a: [0.42, -1.24, 0.15], aim: 0, look: [0, 0.0, 0], out: 1.0, slide: 0 }, // on its sling, nose down before the left hip
   });
   // ----- The body -----
@@ -90,16 +90,16 @@
   });
   // First aid. The casualty lies across before him: the left hand presses, the right one takes a band from the vest, lays it round the limb, pulls it tight and winds the rod
   {
-    const T = (x, y, z) => [2, [x, y, z], [0.35, 0.05, 1], [0, -1, 0.15]], press = []; for (let i = 0; i < 26; i++) press.push([1.95 + i * 0.42, ...T(9 + (i % 5 === 4 ? 2 : 0), i % 2 ? 27.5 : 25.2, 45)]);
+    const T = (x, y, z) => [2, [x, y, z + 26], [0.35, 0.05, 1], [0, -1, 0.15]], press = []; for (let i = 0; i < 25; i++) press.push([2.55 + i * 0.42, ...T(9 + (i % 5 === 4 ? 2 : 0), i % 2 ? 27.5 : 25.2, 45)]);
     rfHandTables.aid = [[0, ...rfFore], [0.12, ...rfFore], [0.75, 1, [13, 118, 28], [0, 1, 0.2], [-0.4, -0.4, 1]], [1.25, 1, [12, 114, 34], [0, 1, 0.1], [-0.3, -0.8, 0.6]], ...press];
     rfHandTables.aidOff = [[0, ...T(9, 26, 45)], [0.7, 1, [13, 116, 28], [0, 1, 0.1], [-0.5, 0, 1]], [1.25, 1, [11, 118, 30], [0, 1, 0.1], [-0.5, 0, 1]], [1.7, ...rfFore]];
   }
   var rfRightTables = {
     aid: (() => {
-      const T = (x, y, z) => [2, [x, y, z], [-0.35, 0.05, 1], [0, -1, 0.15]], wind = []; for (let i = 0; i < 20; i++) { const a = i * 1.9; wind.push([5.8 + i * 0.25, ...T(-11 + 4.2 * Math.cos(a), 31 + 1.2 * Math.sin(a * 2), 47 + 4.2 * Math.sin(a))]); }
-      return [[0, ...rfGrip], [0.85, ...rfGrip, "lay"], [1.35, ...rfGrip], [1.85, 1, [-14, 118, 30], [0, 1, 0.1], [0.3, -0.8, 0.6]], [2.35, ...T(-9, 28, 44)], [2.5, ...T(-7, 26, 46)], [3.0, 1, [-9.5, 137, 20], [0, 1, 0.2], [0.4, 0, 1], "take band"], [3.2, 1, [-9.5, 138, 20], [0, 1, 0.2], [0.4, 0, 1]], [3.8, ...T(-13, 27, 50)], [4.2, ...T(-5, 22, 50)], [4.6, ...T(-14, 24, 42)], [5.05, ...T(-18, 36, 40), "cloth"], [5.4, ...T(-12, 30, 46)], ...wind, [10.8, ...T(-10, 27, 46)], [12.0, ...T(-9, 26, 46)]];
+      const T = (x, y, z) => [2, [x, y, z + 26], [-0.35, 0.05, 1], [0, -1, 0.15]], wind = []; for (let i = 0; i < 20; i++) { const a = i * 1.9; wind.push([5.8 + i * 0.25, ...T(-11 + 4.2 * Math.cos(a), 31 + 1.2 * Math.sin(a * 2), 47 + 4.2 * Math.sin(a))]); }
+      return [[0, ...rfGrip], [0.85, ...rfGrip, "lay"], [1.0, ...rfGrip], [1.6, 1, [-14, 118, 30], [0, 1, 0.1], [0.3, -0.8, 0.6]], [2.6, ...T(-9, 28, 44)], [2.8, ...T(-7, 26, 46)], [3.0, 1, [-9.5, 137, 20], [0, 1, 0.2], [0.4, 0, 1], "take band"], [3.2, 1, [-9.5, 138, 20], [0, 1, 0.2], [0.4, 0, 1]], [3.8, ...T(-13, 27, 50)], [4.2, ...T(-5, 22, 50)], [4.6, ...T(-14, 24, 42)], [5.05, ...T(-18, 36, 40), "cloth"], [5.4, ...T(-12, 30, 46)], ...wind, [10.8, ...T(-10, 27, 46)], [12.0, ...T(-9, 26, 46)]];
     })(),
-    aidOff: [[0, 2, [-9, 26, 46], [-0.35, 0.05, 1], [0, -1, 0.15]], [0.45, 2, [-30, 11, 27], [-0.2, 0, 1], [0, -1, 0.1]], [0.55, 2, [-30, 11, 27], [-0.2, 0, 1], [0, -1, 0.1], "lift"], [1.25, ...rfGrip]],
+    aidOff: [[0, 2, [-9, 26, 72], [-0.35, 0.05, 1], [0, -1, 0.15]], [0.5, 1, [-17, 116, 26], [0, 1, 0.2], [0.3, -0.2, 0.9], "lift"], [0.95, 1, [-19, 114, 24], [0, 1, 0.2], [0.3, -0.2, 0.9]], [1.45, ...rfGrip]],
     nade: [[0, ...rfGrip], [0.14, ...rfGrip], [0.46, 1, [8, 114, 21], [0.1, 1, 0.2], [0.8, 0, 0.5], "take"], [0.56, 1, [8, 114, 21], [0.1, 1, 0.2], [0.8, 0, 0.5]], [0.84, 1, [7, 124, 28], [0.2, 1, 0], [0.9, 0.1, 0.4]], [0.96, 1, [6, 124, 28], [0.2, 1, 0], [0.9, 0.1, 0.4], "pin"], [1.06, 1, [-4, 124, 28], [0.2, 1, 0], [0.9, 0.1, 0.4]],
       [1.36, 1, [-38, 162, -4], [0.6, 0.3, 0.6], [-0.1, 1, -0.2], null, [-47, 143, -8]], [1.52, 1, [-39, 168, -14], [0.7, 0.2, 0.5], [0, 1, -0.3], null, [-47, 148, -6]], [1.68, 1, [-22, 183, 26], [0.8, 0, -0.2], [0, 0.6, 1], "throw", [-36, 160, 12]], [1.88, 1, [2, 128, 44], [0.7, 0.6, 0], [0.3, -0.7, 0.7], null, [-20, 132, 26]], [2.36, ...rfGrip]],
     draw: [[0, ...rfGrip], [0.10, ...rfGrip], [0.34, 1, [-19, 108, 19], [0, 0.6, 1], [0, -0.6, 0.8]], [0.56, 5, rfSheath, [0, 0.05, 1], [0, -1, 0.05], "clasp"], [0.64, 5, rfSheath, [0, 0.05, 1], [0, -1, 0.05], "draw"], [0.84, 1, [-20, 112, 20], [0, 1, 0.3], [0, -0.2, 1]], [1.10, 6, "grip", "tilt", [0, 1, 0]]],
@@ -134,7 +134,7 @@
   { const tick = rfTick; rfTick = function (d, dt) { tick(d, dt), rfTickMore(d, dt); }; }
   // He starts: the head goes between the shoulders, the back bows, the knees give
   function rfJolt(r, S, I, prone) {
-    (r.pure ??= new Float32Array(S.length)).set(S); const a = r.jolt || 0, dt = r.dtNow || 0;
+    (r.pure ??= new Float32Array(S.length)).set(S), r.pure[rfIx.hy] += r.sunk || 0 /* (his posture without what his knee took off it, or the next movement takes it off again) */; const a = r.jolt || 0, dt = r.dtNow || 0;
     // low: bent and with soft knees while they shoot at him. press: the breast flat on the ground
     r.low = (r.low || 0) + ((r.lowTo || 0) - (r.low || 0)) * (1 - Math.exp(-dt * 7)), r.press = (r.press || 0) + ((r.hold === "flat" ? 1 : 0) - (r.press || 0)) * (1 - Math.exp(-dt * 13));
     { const l = r.low * (1 - prone) * knSmooth(56, 74, S[I.hy]); if (l > 0.004) S[I.hy] -= 10 * l, S[I.hp] += 0.17 * l, S[I.sp] += 0.27 * l, S[I.hz] -= 3 * l; if (r.press > 0.004) S[I.sp] += 0.13 * r.press * prone, S[I.hy] -= 0.6 * r.press * prone; }
@@ -183,14 +183,14 @@
     const r = d.rf, B = d.B;
     if (r.tube) { if (!r.tube.loose) knPut(B, 22, c.W2, c.G2, [0, 0, 0]), r.tube.last = [c.W2, c.G2]; }
     if (!r.tube && r.item === "pistol" && r.handR !== null) { const W = rfBasis(c.eR, c.aR); knPut(B, 22, W, c.right, [0, 0, 0]), c.O.W2 = W, c.O.G2 = c.right; }
-    if (r.tube?.load && !r.shotTube) knPut(B, 18, c.W2, c.G2, [0, 0, 0]); /* the round sits in the mouth of the tube till it flies */ else if (r.nade === "fist") knPut(B, 18, rfBasis(c.eR, c.aR), rfAdd(c.right, c.eR, 1.9), [0, 0, 0]); else if (r.nade !== "fly") B.set(rfHidden, 18 * 12), B[18 * 12 + 7] = -500;
+    if (r.tube?.load && !r.shotTube) knPut(B, 18, c.W2, c.G2, rfHigh); /* the round sits in the mouth of the tube till it flies */ else if (r.nade === "fist") knPut(B, 18, rfBasis(c.eR, c.aR), rfAdd(c.right, c.eR, 1.9), rfHigh); else if (r.nade !== "fly") B.set(rfHidden, 18 * 12), B[18 * 12 + 7] = -500;
     if (r.lay > 0.6) B.set(rfHidden, 17 * 12), B[17 * 12 + 7] = -500; else rfSling(B, c.inChest([8.8, 143.5, 15.5]), c.place(rfSlingAt), c.R2);
   }
   // In the holster: with the thigh, after the legs are done
   function rfSheathed(d) { const r = d.rf, B = d.B, o = 14 * 12; if (r.tube || r.item === "pistol") return; const R = Float32Array.from([B[o], B[o + 4], B[o + 8], B[o + 1], B[o + 5], B[o + 9], B[o + 2], B[o + 6], B[o + 10]]), p = [0, 4, 8].map((k) => B[o + k] * rfSheath[0] + B[o + k + 1] * rfSheath[1] + B[o + k + 2] * rfSheath[2] + B[o + k + 3]); knPut(B, 22, rfTimes(R, rfBasis([0, -1, 0.02], [0, 0, 1])), p, [0, 0, 0]); }
   // The sling: a strap of length 1 that is drawn out from the shoulder to the gun
   var rfSlingAt = [-1.6, -7, 8.5];
-  function rfSling(B, a, b, R2) { const v = rfAdd(b, a, -1), l = rfLen(v) || 1, y = v.map((q) => q / l), f = [R2[6], R2[7], R2[8]]; let z = rfAdd(f, y, -rfDot(f, y)); z = rfLen(z) < 0.1 ? rfNorm(rfAdd([R2[0], R2[1], R2[2]], y, -rfDot([R2[0], R2[1], R2[2]], y))) : rfNorm(z); const x = rfX(y, z); knPut(B, 17, Float32Array.from([...x, y[0] * l, y[1] * l, y[2] * l, ...z]), a, [0, 0, 0]); }
+  function rfSling(B, a, b, R2) { const v = rfAdd(b, a, -1), l = rfLen(v) || 1, y = v.map((q) => q / l), f = [R2[6], R2[7], R2[8]]; let z = rfAdd(f, y, -rfDot(f, y)); z = rfLen(z) < 0.1 ? rfNorm(rfAdd([R2[0], R2[1], R2[2]], y, -rfDot([R2[0], R2[1], R2[2]], y))) : rfNorm(z); const x = rfX(y, z); knPut(B, 17, Float32Array.from([...x, y[0] * l, y[1] * l, y[2] * l, ...z]), a, rfHigh); }
   function rfStrap(p) { p.on(17).use("linen", 0x4b4430), p.grid(1, 8, (s, t, o) => { const g = Math.sin(Math.PI * t); o.x = (s - 0.5) * 2.6 + 0.8 * g, o.y = t, o.z = 2.8 * g + 0.5 * Math.sin(t * 9) * g; }, { thick: 0.5 }); }
 
   // ----- Deaths -----
@@ -236,6 +236,10 @@
   var rfMatV = (B, i, q) => { const k = i * 12; return [B[k] * q[0] + B[k + 1] * q[1] + B[k + 2] * q[2] + B[k + 3], B[k + 4] * q[0] + B[k + 5] * q[1] + B[k + 6] * q[2] + B[k + 7], B[k + 8] * q[0] + B[k + 9] * q[1] + B[k + 10] * q[2] + B[k + 11]]; };
   var rfColsOf = (B, i) => { const o = i * 12; return Float32Array.from([B[o], B[o + 4], B[o + 8], B[o + 1], B[o + 5], B[o + 9], B[o + 2], B[o + 6], B[o + 10]]); }, rfBack_ = (A) => Float32Array.from([A[0], A[3], A[6], A[1], A[4], A[7], A[2], A[5], A[8]]);
   // was: the bones a frame ago, dt between them; speed: how fast his place itself moves (cm/s ahead)
+  // The cover a man lies or kneels behind, for the case that he falls against it. m: { cover, at: second at which he is there, ahead }, way: his places so far. Film and checks ask here:
+  // they once had their own answers, and the check looked at other dead than the film showed. [half its breadth, near side, far side, height] without the loose stones
+  var rfCoverSize = { rfBags: [86, -2, 37, 82], rfWall: [96, -2, 36, 88], rfLog: [108, 0, 50, 54] };
+  function rfCoverOf(P, m, way) { const w = m.cover && way[Math.round(m.at * 60)]; if (!w) return null; const o = m.ahead ?? 44, q = P.man([w[0] + Math.sin(w[2]) * o, 0, w[1] + Math.cos(w[2]) * o]), [x, a, b, h] = rfCoverSize[m.cover]; return [{ x0: q[0] - x, x1: q[0] + x, z0: q[2] + a, z1: q[2] + b, h }]; }
   function rfDie(d, kind, was, dt, speed, walls) {
     const r = d.rf, B = d.B, D = rfDeaths[kind] || rfDeaths.back, n = rfPts.length, X = new Float64Array(n * 3), V = new Float64Array(n * 3), dice = (k) => rsDice(d.seed, 40 + k) / 4294967296 - 0.5;
     const side = r.mirror ? -1 : 1; for (let i = 0; i < n; i++) { const [name, b, q, , m] = rfPts[i], p = rfMatV(B, b, q), o = was ? rfMatV(was, b, q) : p; for (let c = 0; c < 3; c++) { let v = was ? knClamp((p[c] - o[c]) / dt, -700, 700) : 0; if (c === 2) v += speed; X[i * 3 + c] = p[c], V[i * 3 + c] = v; }
@@ -280,16 +284,24 @@
       for (const [a, b, l] of Q.bones) pull(a, b, l, 1);
       for (let i = 0; i < n; i++) { const y = rfPts[i][3], k = i * 3; X[k + 1] < y && (X[k + 1] += (y - X[k + 1]) * 0.9);
         if (Q.walls) for (const w of Q.walls) { const R = y * 0.9; if (X[k] > w.x0 - R && X[k] < w.x1 + R && X[k + 2] > w.z0 - R && X[k + 2] < w.z1 + R && X[k + 1] < w.h + R) { const up = w.h + R - X[k + 1], near = X[k + 2] - (w.z0 - R), far = w.z1 + R - X[k + 2]; up < near && up < far ? X[k + 1] += up * 0.7 : near < far ? X[k + 2] -= near * 0.7 : X[k + 2] += far * 0.7; } } }
+      // Nor a shin, a thigh or a forearm: the middle of each bone and what lies between
+      if (Q.walls) for (const w of Q.walls) for (const [a, b, m] of Q.long ??= [["hipL", "knL", 8], ["hipR", "knR", 8], ["knL", "anL", 7], ["knR", "anR", 7], ["elL", "fiL", 5], ["elR", "fiR", 5]].map(([a, b, m]) => [rfPn[a] * 3, rfPn[b] * 3, m])) for (const s of [0.3, 0.6, 0.85]) {
+        const x = X[a] + (X[b] - X[a]) * s, y = X[a + 1] + (X[b + 1] - X[a + 1]) * s, z = X[a + 2] + (X[b + 2] - X[a + 2]) * s; if (x < w.x0 - m || x > w.x1 + m || y > w.h + m || z < w.z0 - m || z > w.z1 + m) continue; const up = w.h + m - y, near = z - (w.z0 - m), far = w.z1 + m - z, c = up < near && up < far ? 1 : 2, e = (c === 1 ? up : near < far ? -near : far) * 0.6; X[a + c] += e * (1 - s), X[b + c] += e * s;
+      }
       // The gun: in his hand till the hand opens, then a thing that falls
       const gx = Q.GX; for (let a = 0; a < 5; a++) for (let b = a + 1; b < 5; b++) { const i = a * 3, j = b * 3, x = gx[i] - gx[j], y = gx[i + 1] - gx[j + 1], z = gx[i + 2] - gx[j + 2], d = Math.hypot(x, y, z) || 1e-6, k = (d - Q.gl[a][b]) / d / 2; gx[i] -= x * k, gx[i + 1] -= y * k, gx[i + 2] -= z * k, gx[j] += x * k, gx[j + 1] += y * k, gx[j + 2] += z * k; }
       for (let i = 0; i < 5; i++) { const y = i > 2 ? 2.4 : 2.0; gx[i * 3 + 1] < y && (gx[i * 3 + 1] = y); }
       if (!Q.gunHeld) for (const [k, R] of [[2, 15], [6, 16], [7, 13], [9, 14], [14, 9], [15, 9], [0, 14], [1, 14]]) { // not into him
         const p = [X[k * 3], X[k * 3 + 1], X[k * 3 + 2]], a = [gx[0], gx[1], gx[2]], b = [gx[3], gx[4], gx[5]], u = rfAdd(b, a, -1), s = knClamp(rfDot(rfAdd(p, a, -1), u) / rfDot(u, u)), q = rfAdd(rfMix(a, b, s), p, -1), l = rfLen(q) || 1; if (l < R) { const e = (R - l) / l * 0.35; for (let c = 0; c < 3; c++) gx[c] += q[c] * e * (1 - s) * 1.6, gx[3 + c] += q[c] * e * s * 1.6, gx[6 + c] += q[c] * e * 0.6, gx[9 + c] += q[c] * e * 0.6, gx[12 + c] += q[c] * e * 0.8; } }
+      // It hangs on its sling: farther than that from his shoulder it never gets
+      if (!Q.gunHeld) { const c0 = rfPn.shR * 3, w = [0, 1, 2].map((c) => gx[6 + c] - X[c0 + c]), l = rfLen(w); if (l > 82) for (let c = 0; c < 3; c++) { const e = w[c] * (l - 82) / l; for (let i = 0; i < 5; i++) gx[i * 3 + c] -= e * 0.5; X[c0 + c] += e * 0.02; } }
       if (Q.gunHeld) { const f = 13 * 3, m = 6; for (let c = 0; c < 3; c++) { const e = gx[m + c] - X[f + c]; gx[c] -= e * 0.4, gx[3 + c] -= e * 0.4, gx[m + c] -= e * 0.8, gx[9 + c] -= e * 0.4, gx[12 + c] -= e * 0.6, X[f + c] += e * 0.12; } }
     }
     // What touches the ground is held by it
     for (let i = 0; i < n; i++) { const k = i * 3, on = X[k + 1] < rfPts[i][3] + 0.6, f = on ? Math.exp(-h * (i >= 18 ? 26 - 20 * knStep(0.6, 1.0, t) : i >= 16 ? 26 : 15)) : 1; for (let c = 0; c < 3; c++) V[k + c] = knClamp((X[k + c] - P0[k + c]) / h, -900, 900) * (c === 1 ? 1 : f); if (on && V[k + 1] > 0) V[k + 1] *= 0.2; }
     for (let i = 0; i < 5; i++) { const on = Q.GX[i * 3 + 1] < 2.8, f = on ? Math.exp(-h * 18) : 1; for (let c = 0; c < 3; c++) Q.GV[i * 3 + c] = knClamp((Q.GX[i * 3 + c] - G0[i * 3 + c]) / h, -900, 900) * (c === 1 ? (on ? 0.6 : 1) : f); }
+    // On magazine and butt it does not stand: it tips over to the side it leans to
+    if (!Q.gunHeld && Q.GX[7] < 12 && Q.GX[10] > 4.5) { const G = Q.GX, u = rfNorm([G[3] - G[0], 0, G[5] - G[2]]), v = [-u[2], 0, u[0]], lean = (G[9] - G[6]) * v[0] + (G[11] - G[8]) * v[2] < 0 ? -1 : 1; for (const c of [0, 2]) Q.GV[9 + c] += v[c] * lean * 2600 * h; }
     if (Q.gunHeld && t > Q.D.open) { Q.gunHeld = false; const L = Q.D.loose, m = r.mirror ? -1 : 1; if (L) for (const [k, v, w] of [["fiL", L[0], 1], ["elL", L[0], 0.45], ["fiR", L[1], 1], ["elR", L[1], 0.45]]) for (let c = 0; c < 3; c++) V[rfPn[k] * 3 + c] += v[c] * w * (c ? 1 : m); } // (the arms lose what they held on to, each goes its own way)
     if (!Q.fell && Math.min(X[1], X[4]) < 17) Q.fell = 1, r.name !== "gone" && r.events.push("fall"); if (!Q.gunHeld && !Q.gunDown && Math.min(Q.GX[1], Q.GX[4]) < 4) Q.gunDown = 1, r.events.push("gundrop");
   }
@@ -324,7 +336,7 @@
     for (const i of [19, 20]) knPut(B, i, R2_, inChest(J[i]), J[i]);
     if (r.nade === "fist") r.nade = null; if (r.nade !== "fly" && !r.tube?.load) B.set(rfHidden, 18 * 12), B[18 * 12 + 7] = -500;
     B.set(rfHidden, 17 * 12), B[17 * 12 + 7] = -500; // (the sling is off)
-    if (r.tube && !r.tube.loose) { const Wb = rfTimes(R2_, rfOnBack); for (const b of r.tube.load ? [22, 18] : [22]) knPut(B, b, Wb, rfAdd(inChest(rfTubeRest(r.tube.gun)), rfV(Wb, ...rfTubeMid), -1), [0, 0, 0]); } else if (!r.tube) rfSheathed(d);
+    if (r.tube && !r.tube.loose) { const Wb = rfTimes(R2_, rfOnBack); for (const b of r.tube.load ? [22, 18] : [22]) knPut(B, b, Wb, rfAdd(inChest(rfTubeRest(r.tube.gun)), rfV(Wb, ...rfTubeMid), -1), b === 18 ? rfHigh : [0, 0, 0]); } else if (!r.tube) rfSheathed(d);
     O.hips = p0;
   }
   // The turn that takes direction a to b, laid on R
@@ -356,9 +368,9 @@
   function rfThings(d, P, dt) {
     const r = d.rf, B = d.B;
     if (r.nade === "fly") {
-      let N = P.nade; if (!N) { const p = P.world(rfMatV(B, 18, [0, 0, 0])), far = P.throwTo || 900, T = 1.25, s = Math.sin(P.yaw), c = Math.cos(P.yaw); N = P.nade = { p, v: [s * far / T, (490.5 * T * T - p[1] + 3) / T, c * far / T], t: 0, a: 0 }; }
+      let N = P.nade; if (!N) { const p = P.world(rfMatV(B, 18, rfHigh)), far = P.throwTo || 900, T = 1.25, s = Math.sin(P.yaw), c = Math.cos(P.yaw); N = P.nade = { p, v: [s * far / T, (490.5 * T * T - p[1] + 3) / T, c * far / T], t: 0, a: 0 }; }
       N.t += dt, N.v[1] -= 981 * dt, N.a += dt * 9; for (let i = 0; i < 3; i++) N.p[i] += N.v[i] * dt; if (N.p[1] < 3.2 && N.v[1] < 0) { N.p[1] = 3.2, N.v[1] *= -0.28, N.v[0] *= 0.42, N.v[2] *= 0.42; if (N.v[1] > 40) r.events.push("bounce"); else N.v[1] = 0; }
-      if (N.t > 1.9) r.nade = null, P.nade = null, r.events.push("burst"), P.fx.push({ t: P.t, kind: "burst", at: N.p.slice() }); else { const m = P.man(N.p); knPut(B, 18, rfRot(N.a, 0.3, 0).map((v) => v * 1.3), m, [0, 0.8, 6.4]); /* turns about its own middle, a little larger so that it is seen */ }
+      if (N.t > 1.9) r.nade = null, P.nade = null, r.events.push("burst"), P.fx.push({ t: P.t, kind: "burst", at: N.p.slice() }); else { const m = P.man(N.p); knPut(B, 18, rfRot(N.a, 0.3, 0).map((v) => v * 1.3), m, [0, 300.8, 6.4]); /* turns about its own middle, a little larger so that it is seen */ }
     }
     if (r.tube?.loose) { // it slides from his shoulder and rolls beside him
       const T = r.tube; if (!T.f) { const [W, G] = T.last, c = rfAdd(G, rfV(W, 0, -8, 12)); T.f = { W: Float32Array.from(W), c: P.world(c), v: [-Math.cos(P.yaw) * 55, -30, Math.sin(P.yaw) * 55], yaw: P.yaw, tip: 0, t: 0 }; }
@@ -372,7 +384,7 @@
   {
     const rig = knRig; knRig = function (actor, c, seed) {
       const d = rig(actor, c, seed); if (!d.rf) return d; const r = d.rf, add = (key, build, body = 0) => { let piece = knPieces.get(key); piece || knPieces.set(key, piece = { key, build: key === "gear/sling" ? build : rfClean(build), body }); piece.worn = (piece.worn || 0) + 1; d.pieces.splice(d.pieces.length - 1, 0, { piece, shot: false, hand: false }); };
-      r.side = d.seed & 1 ? 1 : -1; const T = rsArmies[d.army]?.tube, crew = rsRoles[d.role]?.crew; if (crew) return rfCrewed(d, add), d; add("gear/sling", rfStrap); d.role !== "marksman" && !(T && d.role === "rocket") && add("gear/nade", rfMoved(rfGrenade, 22, 18)); if (d.role === "rocket") r.tube = { u: 0, to: null, gun: T?.table, load: T ? 1 : 0 }, T ? (add(T.key, T.build), add(T.key + "/round", T.round)) : add("arm2/tube", rfTube); else (!d.role || rsSide(d.role)) && d.role === "grenadier" ? (r.itemUp = 0.26, add("arm2/forty", rfForty)) : add("arm2/pistol", rfPistol); // only some have a holster
+      r.side = d.seed & 1 ? 1 : -1; const T = rsArmies[d.army]?.tube, crew = rsRoles[d.role]?.crew; if (crew) return rfCrewed(d, add), d; add("gear/sling", rfHi(rfStrap)); d.role !== "marksman" && !(T && d.role === "rocket") && add("gear/nade", rfHi(rfMoved(rfGrenade, 22, 18))); if (d.role === "rocket") r.tube = { u: 0, to: null, gun: T?.table, load: T ? 1 : 0 }, T ? (add(T.key, T.build), add(T.key + "/round", T.round)) : add("arm2/tube", rfTube); else (!d.role || rsSide(d.role)) && d.role === "grenadier" ? (r.itemUp = 0.26, add("arm2/forty", rfForty)) : add("arm2/pistol", rfPistol); // only some have a holster
       return d;
     };
   }
@@ -386,11 +398,11 @@
     pinned: [...rfStand, [2.4, "post", "kneel"], [3.1, "hold", "aim"], ...rfShots(4.2, 4.6), [5.0, "snap"], [5.05, "jolt", 0.8], [5.5, "snap"], [5.55, "jolt", -1.1], [5.7, "hold", "crawl"], [5.7, "post", "drop"], [6.5, "hold", "flat"], [6.6, "hand", "helm"], [7.0, "snap"], [7.05, "jolt", 0.7], [7.6, "snap"], [7.65, "jolt", 1], [8.4, "snap"], [8.45, "jolt", 0.6], [9.4, "hand", "helmOff"], [9.7, "hold", "crawl"], [10.1, "hold", "aim"], ...rfShots(11.1, 11.5), [12.5, "end"]],
     // Slides behind a wall, ducks, comes up and shoots over it, ducks again
     cover2: [...rfRun, [3.0, "leap", "slide"], [5.1, "snap"], [5.15, "jolt", 0.7], [5.9, "hold", "low"], [6.0, "post", "over"], [6.25, "hold", "aim"], ...rfShots(7.2, 7.5, 7.9), [8.2, "snap"], [8.25, "jolt", 1], [8.35, "hold", "hug"], [8.4, "post", "hide"], [10, "end"]],
-    toss: [...rfStand, [2.6, "hold", "one"], [2.65, "right", "nade"], [2.65, "post", "toss"], [4.95, "hold", "low"], [7.5, "end"]],
-    lob: [...rfRun, [3.0, "leap", "slide"], [4.9, "hold", "one2"], [4.95, "right", "nade"], [4.95, "post", "lob"], [7.1, "hold", "hug"], [7.7, "jolt", 1], [9, "end"]],
+    toss: [...rfStand, [2.6, "hold", "one"], [2.65, "right", "nade"], [2.65, "post", "toss"], [4.3, "hold", "low"], [7.5, "end"]],
+    lob: [...rfRun, [3.0, "leap", "slide"], [4.9, "hold", "one2"], [4.95, "right", "nade"], [4.95, "post", "lob"], [6.45, "hold", "hug"], [7.7, "jolt", 1], [9, "end"]],
     pistol: [...rfStand, [2.4, "hold", "aim"], ...rfShots(3.4, 3.8), [4.4, "hold", "hang"], [4.4, "right", "draw"], [4.4, "hand", "pair"], ...rfShots(6.0, 6.3, 6.6, 7.1), [7.9, "right", "sheath"], [7.9, "hand", "unpair"], [8.2, "hold", "low"], [10, "end"]],
     // The medic: runs to the casualty, kneels, slings the rifle, works with both hands, looks up once, takes the rifle again
-    aid: [...rfRun, [2.0, "go", 1.75], [2.4, "stop"], [3.25, "post", "aid"], [8.6, "look", 0.5], [9.5, "look", 0], [14.1, "hold", "low"], [14.2, "right", "aidOff"], [14.2, "hand", "aidOff"], [16.0, "post", "rise"], [18, "end"]],
+    aid: [...rfRun, [2.0, "go", 1.75], [2.4, "stop"], [3.25, "post", "aid"], [8.6, "look", 0.5], [9.5, "look", 0], [14.0, "right", "aidOff"], [14.0, "hand", "aidOff"], [14.0, "post", "aidUp"], [15.0, "hold", "low"], [16.2, "post", "rise"], [18, "end"]],
     // The grenadier: the rifle hangs, the short launcher comes from the thigh; it lobs, so he aims high
     grenadier: [...rfStand, [2.4, "post", "kneel"], [3.3, "hold", "hang2"], [3.3, "right", "draw"], [3.3, "hand", "pair"], [5.4, "fire"], [6.6, "right", "sheath"], [6.6, "hand", "unpair"], [6.9, "hold", "low"], [7.4, "hold", "aim"], ...rfShots(8.6, 9.1), [11, "end"]],
     rocket: [...rfStand, [2.4, "post", "kneel"], [3.4, "hold", "hang2"], [3.4, "right", "tube"], [3.4, "hand", "tubeL"], [5.9, "launch"], [6.7, "right", "tubeOff"], [6.7, "hand", "tubeLOff"], [7.15, "hold", "low"], [9.5, "end"]],

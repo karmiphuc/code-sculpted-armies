@@ -6,6 +6,8 @@ The owner liked the first squad and its sound in film, and asked for far more re
 
 | File | What it is |
 |---|---|
+| `src/04zp2-shade.js` | The dark where things meet the ground, for near cameras |
+| `src/05zz-soil.js` | The second drawing of bare earth: its half transparent edge |
 | `src/04zr2-arm.js` | The arm: shoulder, elbow, forearm and wrist found together inside what a man's joints can do (`rfArm`) |
 | `src/04zr3-hands.js` | Hands in four shapes (trigger, grip, cup, loose), gloves, rolled sleeves and bare arms |
 | `src/04zw3-ruins.js` | Broken houses and yard walls, rubble, a burnt car, pole, ruts, footprints, snow on what looks up (`rfSnowed`), light of three lands |
@@ -16,6 +18,7 @@ The owner liked the first squad and its sound in film, and asked for far more re
 | `src/04zs3-face.js` | The head near the camera: one skin with brow, nose, lips and lids; five heads (`rsHeads`), beards, hair |
 | `src/04zs2-armies.js` | The book of armies (`rsArmies`): east, irregulars, hired men; their guns, helmets, vests and clothes |
 | `src/04zu-crew.js` | Men with free hands: what they wear, what they hold (`r.held`), a rifle across the back (`r.stow`) |
+| `src/04zw0-contact.js` | The contract of a thing (`rfObject`) and the marks in its builder (`rfMark`): grips, stands, openings, moving parts. Plans name places, hands and what they carry follow them |
 | `src/04zw1-heavy.js` | Mortar, howitzer, shells, map table, stretcher, and the plans by which crews work |
 | `src/04zw2-tank.js` | The tank and its two hatches |
 | `src/04zq3-guns.js` | The rifle in three builds and the machine gun |
@@ -32,6 +35,9 @@ Run them from the copy of the kit (`node eras/tools/...`).
 |---|---|---|
 | `part.mjs OUT COLS WxH "BUILD\|YAW\|PITCH\|CM ACROSS\|CX,CY,CZ\|GUN"` | 1 s | one piece up close. Shape only: judge colour and cloth in `film.mjs` |
 | `hands.mjs look OUT "rocket\|west\|rocket\|4.2" ...` | 1 s a man | **first for every pose:** arms and hands close up, upper arm blue, forearm green, hands orange, from several sides |
+| `contract.mjs`, `contract.mjs spoil`, `contract.mjs twice`, `contract.mjs vary` | 1 s, then about a minute each | **first for every thing with a crew:** its contract against its real mesh; faults planted on purpose, each must be caught; two runs, the same to the last bit; the same crew of other men, from other armies, turned and moved |
+| `thing.mjs OUT rfWreck [turns=] [t=] [shots=]` | 2 s | a thing by itself from several sides, without a browser: while you build it |
+| `weight.mjs [scenes=...]` | 90 s | is every man carried by what touches the ground under him? Not asked of those who ride |
 | `touch.mjs [scenes=...] [place=1]` | 20 s | **after every new object, scene or path:** each man against the real mesh of each thing and against each other man, each thing against each other thing and the craters; hands on what they work at (`HANDS`, or `touch` in a scene); the nearest free place for a thing in the way |
 | `hands.mjs whole` | 40 s | every man of every scene from his first instant: no limb shrinks to nothing |
 | `hands.mjs measure [roles=...]` | 40 s | wrist, roll of the forearm and elbow of every role in every plan, against what a man can do |
@@ -63,6 +69,8 @@ Run them from the copy of the kit (`node eras/tools/...`).
 - **Men without uniform** (`rsHomeClothes`): ten sets of clothes, five kinds of head, dealt out by the man's number so that neighbours differ. `plain` leaves out field pockets and patches, `shoe` makes low shoes, `bare` bare hands.
 - **A crewman** has `crew` in `rsRoles`: what he holds, whether a rifle lies on his back, whether his tool is the gun (sapper). His clothes over the uniform go in `rsDress`.
 - **Hands** follow tables as before. New places: 7 a hand that hangs and swings, 9 from where it is now. `"held L"`, `"held both"`, `"held chest"` and `"held gone"` in a table or a plan move the thing he holds.
+- **A crew comes from the contract of its thing.** In a scene: `crew: ['rfMortar', side, ahead, turn]`; `tools/stage.mjs` puts the men at their stands, for the film and for every check. Mortar and howitzer are the examples, tank and stretcher have contracts without a crew of their own; the table still stands in `rfOwed`, a list that may only get shorter. A thing in neither place is refused.
+- **What is carried leads, the hands follow.** It has a way through named places (`keys` in the plan), each hand a grip on it: `[second, 10, "nose", i]`; a grip of the thing itself is `[second, 8, "wheel"]`.
 - **Two men, one object:** each has his own copy; one is hidden in the moment the other appears, at the same place. Work out that place once, from where they stand beside the gun (`by` in `scenes.mjs`).
 - **Heavy things** stand still on bone 0; what recoils is on bones 1 and 2 (`rfPropMoves`). A plan says `"boom"`, the film draws fire, smoke and dust and moves the barrel.
 - In a scene, `be: 3.6` puts a man at his place at second 3.6, however he walked there; `ride` puts him on a stretcher or in a hatch.
@@ -85,8 +93,18 @@ Run them from the copy of the kit (`node eras/tools/...`).
 - **A hand has the shape of its work.** One closed fist for all looked wrong everywhere: the forefinger lies along the guard, the left hand lies under a wooden fore-end and closes round an upright grip only where the gun has one (`cup` in the gun's table).
 - **Wrist, glove and cuff are one tube** with the same shares of the bones. A wide cuff on a turning wrist is an open pipe. A rolled sleeve ends above the elbow (`rsRolledEnd`), never on it.
 - **No hand goes behind the back to lift a weight.** The launcher hangs mouth down behind the shoulder, comes under the arm to the front, both hands take it there, then it rises (`rfTubeWay`). For a new movement ask first how a man would do it with twelve kilos.
-- **Men and things were never tested together.** The owner saw a loader stand in the trail of the howitzer, hands beside the poles of the stretcher, a crew in the roof of its tank. `touch.mjs` found 43 such faults in five crew scenes and 71 in all: a layer 40 cm from his wheels, a man pulling a cord that did not exist, a soldier kneeling in a crate, runs through a wreck. Walkable things stand in `SOFT`, holes in `rfHatches`; everything else is solid without being told. It does not see what is held (a shell in the arms) nor how a thing looks: a cord drawn as a sheet passed it.
+- **Men and things were never tested together.** The owner saw a loader stand in the trail of the howitzer, hands beside the poles of the stretcher, a crew in the roof of its tank. `touch.mjs` found 43 such faults in five crew scenes and 71 in all: a layer 40 cm from his wheels, a man pulling a cord that did not exist, a soldier kneeling in a crate, runs through a wreck. Walkable things stand in `SOFT`, holes in `rfHatches`; everything else is solid without being told. What is held is tested against the hands that hold it. It does not see how a thing looks: a cord drawn as a sheet passed it.
+- **A check must play the very men of the film.** Compare one number with the film first, for instance where a man stops (`reel[i].way` in `film.mjs`). The seed went through another function here, so the tools walked other men: one stopped a stride, 116 cm, further on.
+- **When no place is free, the posture is wrong.** A search over every place and turn found none for a medic with one foot before him. On both knees there was one.
+- **"He floats" can mean that nothing darkens the ground.** A judge saw every kneeling man's rear foot in the air. Measured from the zero of the men its toes were 3 mm in the earth, so only the shade seemed to be missing. That zero itself lay 3.7 cm above the land that is drawn. Measure to the surface one sees, not to the zero of the model.
+- **A check with its own copy of the facts proves the copy.** The howitzer stood dead at its shot in the film, while `touch.mjs`, with its own list of shots, saw it kick and called the scene clean. A reviewer found it, and I had looked at the film. Film and checks take such lists from one place, and every new check gets a fault planted for it (`contract.mjs spoil`).
+- **A correction that looks at the last frame trembles.** The hips that came down to the knee did, 40 times as much as before, and no still picture shows it. Work it out in the same frame, then measure from frame to frame.
+- **Look at a thing from all sides while you build it** (`node eras/tools/thing.mjs OUT rfWreck`): the film shows one side, after minutes. The old car was all the time a closed block with a loose sheet on it.
+- **Bones 17 and 18 are the skirt of a coat.** The shader pushes what hangs there off the legs, and shells, grenades and slings were bent by it. Wrap the builder in `rfHi` and give `rfHigh` as the joint.
+- **An event stands in the sixth column of a hand table.** One in the fourth did nothing, and a shell hung in the air for half a second.
 - **Count the limbs in the real picture.** The owner saw a kneeling man without a front leg; the sketches showed both, and the first answer was "the camera angle". A plan that began with a movement found a man who had never stood: a knee without a direction shrinks thigh and shin to nothing. Six men in four scenes had lost a leg. A tool must start a man as the film does, and a new check must first fail on the broken state. `hands.mjs whole` looks at every man of every scene.
+- **A check that looks ten times a second lets through what lasts a moment.** The bomb crossed two hidden discs in its tube; ten pictures a second said clean, sixty did not. Scenes with a crew are looked at in every pose.
+- **Plant the fault before you trust the check.** Of the first 25 planted faults five got through; two of those were holes in the checks: a grip beside its bar, a bomb out of nowhere.
 - **Two things of one name** replace each other in silence, for all files are one program. A heap of debris had taken the place of the stretcher. `bundle.mjs` now refuses it.
 - The elbow's direction depends on where the hand is. One fixed direction swings it through the body. Search wrist and upper arm together: the straightest wrist can turn the arm over.
 - Do not reuse a melee stance for a shooter. It shifts the feet all the time.
@@ -104,7 +122,7 @@ Run them from the copy of the kit (`node eras/tools/...`).
 - Under fire a man starts at a near hit, goes back bent and turns fast. Upright he seems to take a walk.
 - A shot is loud for a moment, then only echo. See `sounds/SOUNDS.md`.
 
-Cost near: 33,100 to 41,000 triangles for the section, 26,300 to 38,000 for the crews (`tris.mjs`), of which the new head takes about 4,000 more than the old; the middle level 13,300 to 15,300 and 8,100 to 14,400. The tank has 24,600, the howitzer 5,200. Tape, patches, prints and paint are material, not mesh.
+Cost near: 33,100 to 41,000 triangles for the section, 26,300 to 38,000 for the crews (`tris.mjs`), of which the new head takes about 4,000 more than the old; the middle level 13,300 to 15,300 and 8,100 to 14,400. The tank has 25,800, the howitzer 19,700, the burnt-out car 19,700. Tape, patches, prints and paint are material, not mesh.
 
 ## How it was judged
 
@@ -123,10 +141,10 @@ Then the faces were sculpted anew and vehicles got paint of their own. A sixth j
 - In a row, six men share six ways to stand; two rows side by side show it.
 
 - Legs are tubes: knee, calf and hip hardly show.
-- Crews: the hand at the mortar misses its place by up to 7.6 cm for half a second, the hand to the ear by 7 cm. The man at the breech slides a foot 7.6 cm as he stops.
+- Crews: the hand to the ear comes 4 to 5 cm late for a moment as the men duck. The man at the breech slides a foot 7.6 cm as he stops.
 - Boots, packs and cloth share one dull finish; guns lack a hard glint at the edge.
 - The marksman's foot slides 6 to 8 cm for 4 frames as he sets off. In a throw, when the launcher is laid down and when a hand goes to the helmet, a wrist is bent up to 50 degrees to the thumb (limit 22) for less than a second; with the rifle at the port on the run 33 degrees. Lying, the shoulder comes 5.5 to 5.8 cm up to the stock (limit 5).
 - Lying and aiming, the rifle sits 2.1 cm in the body for moments (limit 2).
 - While the grenadier draws his launcher the hanging rifle sits up to 4.9 cm in his knee for a third of a second. The drone and the grenade launcher have no sound of their own. The rocket launcher of the east is thrown away after the shot like the one of the west, though it could be loaded again. The tank stands still.
-- Craters are bowls laid on the land. Nobody can lie in one. Men do not know what lies on the field (`props`): nothing keeps them from walking through it, and in the film the gunner brushes the boxes.
+- Craters are holes in the land, but nobody lies in one yet. Men do not know what lies on the field (`props`): nothing keeps them from walking through it, and in the film the gunner brushes the boxes.
 - Not made: uneven ground, turning while aiming, wounded men, speed in a crowd. The squad lives in staged films; the rules of the game do not know it.

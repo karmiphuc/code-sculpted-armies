@@ -17,7 +17,7 @@ concurrency:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,5 +37,13 @@ jobs:
         run: npm run gaps
       - name: No modern soldier loses a limb in any scene
         run: npm run limbs
+      - name: Nobody stands, kneels or sits on nothing
+        run: npm run weight
+      - name: Every contract is kept, and every planted fault is caught
+        run: npm run contract
+      - name: The same scene plays the same twice
+        run: npm run contract:twice
+      - name: It holds for other men, other armies and turned about
+        run: npm run contract:vary
       - name: Nobody goes through a thing or another man
         run: npm run touch

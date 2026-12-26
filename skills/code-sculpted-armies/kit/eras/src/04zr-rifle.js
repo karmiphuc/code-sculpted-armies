@@ -13,7 +13,7 @@
   var rfHolds = {
     low: { b: [0, -1.5, 1.4], a: [0.24, -0.66, -0.05], aim: 0, look: [0, -0.05, 0], out: 0.8, slide: 0 },
     aim: { b: [0, 0, 0.9], a: [0, 0, 0], aim: 1, look: [0, 0, 0], out: 0.65, slide: 0 },
-    port: { b: [-1, -21, 9], a: [0.92, 0.62, -0.25], aim: 0, look: [0, 0.02, 0], out: 1.5, slide: 0 },
+    port: { b: [-2.3, -20.8, 7.7], a: [0.88, 0.73, -0.31], aim: 0, look: [0, 0.02, 0], out: 1.6, slide: 0 },
     work: { b: [2, -5, 3], a: [0.10, 0.30, 0.25], aim: 0, look: [0.12, 0.34, -0.06], out: 0.95, slide: 0 },
     carry: { b: [-1, -12, 8], a: [0.60, 0.05, -0.12], aim: 0, look: [0, 0.02, 0], out: 1.5, slide: 0 }, // the heavy gun before the hips, level
     crawl: { b: [1, 0, 6.5], a: [0.10, 0.16, 0], aim: 0, look: [0, -0.10, 0], out: 0.7, slide: 1 },
@@ -96,7 +96,9 @@
   {
     const M = rfMoves, last = (L, set) => L.map((k, i) => i === L.length - 1 ? [k[0], { ...k[1], ...set }] : k);
     M.kneelLow = [...M.kneel, [1.25, { hy: 42, hz: -26, hp: 0.16, sp: 0.22, rkx: -0.35, rky: -0.5, rx: -14 }]]; // sits on his heel
-    M.aid = [...M.kneel, [1.45, { hx: 0, hy: 43, hz: -22, hp: 0.46, hw: 0.04, hr: 0, sp: 0.46, sw: 0.02, sr: 0, np: 0.18, rkx: -0.3, rky: -0.55, rx: -14 }], [1.85, { hy: 41.5, hz: -20, hp: 0.56, sp: 0.54, np: 0.24 }]]; // bent low over the man who lies before him
+    // Over the man who lies before him: on both knees, close to him, sitting back on his heels, bent low. He stops a step short, goes down and comes close on his knees, or his foot would land on the man. aidUp: the left foot comes forward again, then he can rise
+    M.aid = [...M.kneel, [1.25, { hx: 0, hy: 52, hz: -10, hp: 0.16, hw: -0.1, sp: 0.26, lx: 14, ly: 9, lz: 6, lp: 0.5, lw: 0.1, lkx: 0.3, lky: -0.2, lkz: 1 }], [1.6, { hy: 51.5 }], [1.95, { hy: 51, hz: -2, ry: 11, rz: -34, ly: 10, lz: -14, lp: 0.9 }], [2.2, { hy: 50, hz: 6, hp: 0.24, hw: 0, sp: 0.34, lx: 13.5, ly: 7.4, lz: -17, ry: 7.4, lp: 1.02, lw: 0.12, lkx: 0.35, lky: -0.55, lkz: 1, rx: -13.5, rz: -19, rkx: -0.35, rky: -0.55 }], [2.5, { hy: 43.5, hz: 1, hp: 0.52, sp: 0.50, sw: 0.02, np: 0.20 }], [2.85, { hy: 42.5, hz: 2, hp: 0.58, sp: 0.56, np: 0.24 }]];
+    M.aidUp = [[0.35, { hy: 50, hz: -8, ry: 10, rz: -34, hp: 0.26, sp: 0.34, np: 0.05, ly: 11, lz: -10, lp: 0.7, lkx: 0.5, lky: -0.2 }], [0.75, { home: rfLeftLeg, ...rfKneeled, ...rfToes, rky: -0.5 }]];
     M.kneelTall = last(M.kneel, { hy: 52, hz: -13, hp: 0.04, sp: 0.14, hw: -0.42 }); // tall
     M.downDrawn = [...M.down.slice(0, -1), [1.32, { ...M.down.at(-2)[1], hx: 3, hr: 0.10, rx: -47, rz: -34, rw: 0, rkx: -1, rky: 0.05, rkz: 0.35 }], [1.6, { hy: 14.6, sp: rfLie[2] }]].filter((k, i, L) => i === L.length - 1 || k[0] !== 1.32 || k[1].rx === -47); // the right knee drawn up beside him
     M.downClose = [...M.down.slice(0, -2), [1.32, { ...M.down.at(-2)[1], lx: 25, lz: -64, rx: -21, rz: -65, lkx: 0.9, lky: -0.4 }], [1.55, { hy: 13.8, sp: rfLie[2] }]]; // legs close together
@@ -134,7 +136,7 @@
   var rfReach = 52.4, rfGive = 3.6; // cm from shoulder to fist, and how far the shoulder may follow
   var rfWrist = 0.45, rfSwing = 7; // (and how fast an elbow goes round, in radians a second)
   var rfEar = [13, 159, 17], rfClip = [13, 138, 21], rfHidden = new Float32Array(12);
-  var rfLaid = { G: [-31, 4, 25], W: rfBasis([0.16, 0, 1], [-1, 0.06, 0.16]) }; // where a man on his knees puts his rifle: right of him, in his own cm
+  var rfSlung = { G: [-31, 108, -4], W: rfBasis([-0.12, -0.80, -0.58], [-1, 0.1, 0]), by: [-41, 112, 24], mid: rfBasis([-0.12, -1, 0.12], [-0.75, 0.1, 0.6]) }; // where a man on his knees has his rifle while he works, in his chest
   // One frame of what the plan wants: tables go on, holds follow
   var rfTick = function (d, dt) {
     const r = d.rf, h = rfHolds[r.hold], G = [...h.b, ...h.a, h.aim, h.look[0] + (r.glance || 0) * (1 - h.aim), h.look[1], h.look[2], h.out, h.slide], e = 1 - Math.exp(-dt * r.rate);
@@ -180,6 +182,19 @@
   };
   var rfShoot = (d) => { d.rf.kicked = d.rf.gun === rfMG || d.rf.gun.heavy ? 0.8 : 1.35; };
   // ----- From the numbers to the bones -----
+  var rfKneeOn = 9.9; // how high the joint of a knee is when its pad lies on the ground
+  // How much he kneels on this knee, 0 to 1: his hips are low and the knee looks down
+  var rfKneels = (S, p) => knClamp((62 - S[rfIx.hy]) / 8) * knClamp((-0.05 - S[rfIx[p + "ky"]]) / 0.1);
+  // With hip and ankle where they are the knee can only go round on a circle. Its middle, its radius, the way down and the way across on it
+  function rfKneeRing(a, b) { const v = rfAdd(b, a, -1), l = Math.max(1, rfLen(v)), u = v.map((q) => q / l), m = knClamp((l * l + knLeg1 * knLeg1 - knLeg2 * knLeg2) / (2 * l), 0, knLeg1), R = Math.sqrt(Math.max(0, knLeg1 * knLeg1 - m * m)), c = rfAdd(a, u, m), k = Math.sqrt(Math.max(1e-4, 1 - u[1] * u[1])), e = [u[1] * u[0] / k, (u[1] * u[1] - 1) / k, u[1] * u[2] / k]; return { c, R, k, e, f: rfX(u, e) }; }
+  // The way the knee must look for its joint to be so high; it stays on the side it is on
+  function rfKneeAt(a, b, high, pole) { const { c, R, k, e, f } = rfKneeRing(a, b), q = knClamp((c[1] - high) / Math.max(0.1, R * k), -1, 1), s = Math.sqrt(1 - q * q) * (rfDot(pole, f) < 0 ? -1 : 1); return [0, 1, 2].map((i) => e[i] * q + f[i] * s); }
+  // By how much his hips are too high for that knee to touch the ground; and how much it is on its way there (1), or still up in the air (0): who shifts his feet or rises keeps his knee
+  function rfKneeShort(S, i, p) {
+    const I = rfIx, J = knJoint, R = rfRot(S[I.hp], S[I.hw], S[I.hr]), h = rfAdd([S[I.hx], S[I.hy], S[I.hz]], rfV(R, J[i][0] - J[0][0], J[i][1] - J[0][1], J[i][2] - J[0][2])), T = rfAdd([S[I[p + "x"]], S[I[p + "y"]], S[I[p + "z"]]], rfV(rfTimes(rfRot(0, 0, S[I[p + "o"]]), rfRot(S[I[p + "p"]], S[I[p + "w"]], 0)), ...rfBall), -1);
+    const low = (d) => { const g = rfKneeRing([h[0], h[1] - d, h[2]], T); return g.c[1] - g.R * g.k - rfKneeOn; }; const g = rfKneeRing(h, T), P = [S[I[p + "kx"]], S[I[p + "ky"]], S[I[p + "kz"]]], x = rfDot(P, g.e), y = rfDot(P, g.f), near = knClamp((27 - (g.c[1] - g.R * g.k * x / Math.max(1e-3, Math.hypot(x, y)))) / 9);
+    if (low(0) <= 0 || !near) return [0, near]; let a = 0, b = 14; if (low(b) <= 0) for (let n = 0; n < 12; n++) { const m = (a + b) / 2; low(m) > 0 ? a = m : b = m; } return [b, near];
+  }
   function rfSolve(d, F) {
     const r = d.rf, S = r.S, I = rfIx, J = knJoint, B = d.B, O = r.out, rfGun = r.gun; if (r.dead) return rfDeadSolve(d); rfBeltPole = r.crew ? [11, -6, -26] : [24, -6, -18]; // (arms that only hang bend backwards, not out to the side)
     // On his feet: hips, spine and feet as the gait gives them
@@ -188,11 +203,13 @@
       for (const [k, i, p] of [[1, 12, "l"], [-1, 17, "r"]]) { const yaw = F[i + 4] * 0.6 + F[4] * 0.4; { const q = rfAdd([F[i], F[i + 1], F[i + 2]], rfV(rfRot(F[i + 3], F[i + 4], 0), ...rfBall)); S[I[p + "x"]] = q[0], S[I[p + "y"]] = q[1], S[I[p + "z"]] = q[2]; } S[I[p + "p"]] = F[i + 3], S[I[p + "w"]] = F[i + 4], S[I[p + "kx"]] = Math.sin(yaw) + k * 0.10, S[I[p + "ky"]] = 0.05, S[I[p + "kz"]] = Math.cos(yaw), S[I[p + "e"]] = 0, S[I[p + "o"]] = 0; }
       { const a = r.H[6] * knStep(66, 80, S[I.hy]); if (a > 0.01) S[I.hw] -= 0.16 * a, S[I.sw] -= 0.26 * a, S[I.sp] += 0.08 * a; } // (who shoots as he goes turns his left shoulder to the front)
       if (r.from) rfLeave(r, S, Float32Array.from(S)), (r.leave += d.dt || 0) >= 0.6 && (r.from = null);
-      if (r.keep) rfKeep(r, S, d.dt || 0);
+      r.sunk = 0; if (r.keep) rfKeep(r, S, d.dt || 0);
     } else {
       rfRead(r.post, r.at, S);
       if (r.name === "rise" && r.at >= r.post.end) r.post = null, r.home = null, r.from = Float32Array.from(S), r.leave = 0, r.sown = false;
       const t = (d.last || 0) + d.seed; S[I.sp] += 0.007 * Math.sin(t * 1.9), S[I.hx] += 0.35 * Math.sin(t * 0.83), S[I.sw] += 0.006 * Math.sin(t * 0.61); // (he breathes)
+      // If the knee he kneels on cannot reach the ground, his hips come down till it does
+      r.sunk = 0; for (const [k, i, p] of [[1, 11, "l"], [-1, 14, "r"]]) { const w = rfKneels(S, p), q = w > 0 ? rfKneeShort(S, i, p) : null; (r.kneels ??= {})[p] = q ? w * q[1] : 0; if (q) r.sunk += w * q[1] * q[0], S[I.hy] -= w * q[1] * q[0]; }
     }
     const flatOut = knClamp((S[I.hp] - 0.9) / 0.6); rfJolt(r, S, I, flatOut);
     knHung = false, knMemo = d.memo ??= new Float32Array(12), knFar_(d.dt > 0 ? d.dt * 12 : 0), knSwingE = d.dt > 0 ? 1 - Math.exp(-d.dt * 18) : 1;
@@ -220,12 +237,12 @@
     } else O.give = 0;
     const chin = rfNorm(rfAdd(N, p3, -1)), Rt = rfBlend(R2, R4, 0.5), R3 = rfBasis([0, 1, 0].map((_, i) => chin[i]), [Rt[6], Rt[7], Rt[8]]);
     knPut(B, 3, R3, p3, J[3]), knPut(B, 4, R4, N, J[4]), knPut(B, 25, R4, knGo([0, 0, 0], N, R4, J[25], J[4]), J[25]);
-    // Laid down beside him: it leaves the chest for a place on the grass, on its side, the muzzle forward (r.lay 0 to 1, see rfTickMore)
-    if (r.lay > 0.001) { const e = knSmooth(0, 1, r.lay), X = rfBlend(W, rfLaid.W, e); W.set(X), G = rfAdd(rfMix(G, rfLaid.G, e), [0, 9 * Math.sin(Math.PI * e), 0]), butt = rfAdd(G, rfV(W, ...rfGun.butt)); }
-    if (r.stow) W.set(rfTimes(R2, rfStowed.W)), G = inChest(rfStowed.G), butt = rfAdd(G, rfV(W, ...rfGun.butt)); // slung across the back: he needs both hands
+    // Pushed behind the right hip on its sling: the muzzle drops and swings back, both hands are free (r.lay 0 to 1, see rfTickMore)
+    if (r.lay > 0.001) { const e = knSmooth(0, 1, r.lay), u = e < 0.5 ? e * 2 : e * 2 - 1, mid = rfTimes(R2, rfSlung.mid), X = e < 0.5 ? rfTurnTo(W, mid, u) : rfTurnTo(mid, rfTimes(R2, rfSlung.W), u), a = rfMix(G, inChest(rfSlung.by), e), b = rfMix(inChest(rfSlung.by), inChest(rfSlung.G), e); W.set(X), G = rfMix(a, b, e), butt = rfAdd(G, rfV(W, ...rfGun.butt)); } // (by way of straight down at his side, not across the breast)
+    if (r.stow) W.set(rfTimes(R2, rfStowed.W)), G = inChest([rfStowed.G[0], rfStowed.G[1], rfStowPack[d.role] ?? rfStowed.G[2]]), butt = rfAdd(G, rfV(W, ...rfGun.butt)); // slung across the back: he needs both hands
     // No part of it goes into the ground
     { let e = 0; for (const q of rfGun.low) e = Math.max(e, 1.2 - (G[1] + rfV(W, ...q)[1])); e > 0 && (G[1] += e, butt[1] += e); }
-    knPut(B, 21, W, G, J[21]);
+    knPut(B, 21, W, G, J[21]); O.W = W, O.G = G; /* (the arms go round it) */
     // Right hand, always on its grip
     const place = (q) => rfAdd(G, rfV(W, ...q)), way = (q) => rfNorm(rfV(W, ...q)), arm = (k, sh, g, a, e, at, hold = 3) => {
       { const v = rfAdd(g, sh, -1), l = rfLen(v), more = l - rfReach; if (more > 0) sh = rfAdd(sh, v, Math.min(rfGive, more) / l); } // (the shoulder goes along when the arm is too short)
@@ -265,7 +282,9 @@
     // Legs
     for (const [k, i, p] of [[1, 11, "l"], [-1, 14, "r"]]) {
       let Rf; const s = knKs_[4], T = knKs_[5]; s.set(knGo([0, 0, 0], p0, R0, J[i], J[0])), Rf = rfTimes(rfRot(0, 0, S[I[p + "o"]]), rfRot(S[I[p + "p"]], S[I[p + "w"]], 0)); T.set(rfAdd([S[I[p + "x"]], S[I[p + "y"]], S[I[p + "z"]]], rfV(Rf, ...rfBall), -1));
-      const kn = i + 1, s_ = s.slice(), T_ = T.slice(); for (let n = 0, ox = 0, oy = 0; n < 14; n++, ox += k * 0.25, oy += 0.2) { s.set(s_), T.set(T_), knChain(B, i, s, T, knLeg1, knLeg2, S[I[p + "kx"]] + ox, S[I[p + "ky"]] + oy, S[I[p + "kz"]], 1, J, knManBind); if (!r.post || B[kn * 12 + 4] * J[kn][0] + B[kn * 12 + 5] * J[kn][1] + B[kn * 12 + 6] * J[kn][2] + B[kn * 12 + 7] > 6.2) break; } // (nor a knee)
+      const kn = i + 1, s_ = s.slice(), T_ = T.slice(), bend = (x, y, z) => { s.set(s_), T.set(T_), knChain(B, i, s, T, knLeg1, knLeg2, x, y, z, 1, J, knManBind); return B[kn * 12 + 4] * J[kn][0] + B[kn * 12 + 5] * J[kn][1] + B[kn * 12 + 6] * J[kn][2] + B[kn * 12 + 7]; };
+      // No knee goes under the ground, and the knee he kneels on (it looks down) lies on it, not a hand's breadth above
+      const y0 = bend(S[I[p + "kx"]], S[I[p + "ky"]], S[I[p + "kz"]]); if (r.post) { const want = y0 < 6.2 ? 6.2 : y0 + (Math.min(y0, rfKneeOn) - y0) * r.kneels[p]; if (Math.abs(want - y0) > 0.02) bend(...rfKneeAt(s_, T_, want, [S[I[p + "kx"]], S[I[p + "ky"]], S[I[p + "kz"]]])); }
        knPut(B, i + 2, Rf, T, J[i + 2]);
     }
     rfSheathed(d);

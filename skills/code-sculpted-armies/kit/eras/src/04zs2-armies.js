@@ -176,7 +176,7 @@
       tones: [{}, { cloth: rsCam(114), pocket: rsCam(104), knit: 0x5b6146, boot: 0x332d27 }, { cloth: rsCam(94), pocket: rsCam(86), knit: 0x434a38, glove: 0x4a4e3d }], webs: [{}, { web: rsWeb(0x434a37), pouch: rsWeb(0x4e5540), pack: rsWeb(0x495039), edge: rsWeb(0x687056) }, { web: rsWeb(0x3b4132), pouch: rsWeb(0x474d3a), edge: rsWeb(0x5d6450) }],
       rags: [0x5a6238, 0x7d8250, 0x49522f, 0x8a8558, 0x59492f], carrier: rsCarrierEast,
       guns: { gunner: { table: rfPK, key: "arm/pk0", build: (p) => rfPKOf(p, { furn: 0x2b2e2f, glass: 1 }) }, marksman: { table: rfSV, key: "arm/sv0", build: (p) => rfSVOf(p, { furn: 0x2f3233 }) } },
-      tube: { table: rfRpgGun, key: "arm2/rpg", build: rfRpg, round: rfRpgRound },
+      tube: { table: rfRpgGun, key: "arm2/rpg", build: rfRpg, round: rfHi(rfRpgRound) },
       wear(seed, role, o) {
         const more = role === "gunner" || role === "medic" ? 2 : role === "rocket" ? 0 : [4, 0, 4, 2][(seed >> 2) % 4]; if (o.beard > 1) o.beard = 1;
         return { head: role === "leader" ? ["head/cap", rsCap] : role === "marksman" ? ["head/cowl", rsCowl] : role === "drone" ? ["head/pilot", rsPilotHead] : role === "rifle" && rsDice(seed, 11) % 8 === 7 ? ["head/hat", rsHat] : ["head/low" + more, (p) => rsHelmetEast(p, more)] };
@@ -185,7 +185,7 @@
     rebel: {
       pot: { mat: "knit", plain: 1, bare: 1, jacket: 1, dark: 0x3a3228, pack: rsWeb(0x3d4348), roll: 0x6b6250, pocket: 0x4a4335, glove: 0x4a4034, palm: 0x2e2822, tab: 0x7a3a2a, sock: 0x6f6a5e }, tones: rsNoTones, webs: rsNoTones, rags: [0x7d7a58, 0x8f7f55, 0x5f5a3c, 0xa39468, 0x6a5538],
       guns: { gunner: { table: rfPK, key: "arm/pk1", build: (p) => rfPKOf(p, { wood: 1, furn: 0x7a4c2a }) }, marksman: { table: rfSV, key: "arm/sv1", build: (p) => rfSVOf(p, { wood: 1, furn: 0x7d4a26 }) } },
-      tube: { table: rfRpgGun, key: "arm2/rpg", build: rfRpg, round: rfRpgRound },
+      tube: { table: rfRpgGun, key: "arm2/rpg", build: rfRpg, round: rfHi(rfRpgRound) },
       carrier: (p, ...a) => (rsWearNow?.vest === "plate" ? rsCarrierWest : rsRig)(p, ...a), belt: rsBeltPlain,
       wear(seed, role, o) {
         const i = ((seed >> 2) * 7 + rsDice(seed >> 6, 51)) % rsHomeClothes.length, C = rsHomeClothes[i], h = role === "marksman" ? 9 : role === "drone" ? 8 : ((seed >> 2) * 3 + 1) % 7, face = { beard: [1, 2, 3, 2, 1, 3, 2][rsDice(seed, 53) % 7], mask: h === 1 ? 2 * (rsDice(seed, 54) % 2) : rsDice(seed, 55) % 5 === 0 ? 1 : 0, style: h === 2 || h === 6 ? [0, 1][rsDice(seed, 56) % 2] : 9 };

@@ -1,5 +1,29 @@
 # Changes
 
+## Unreleased
+
+- **Arms go round what is there:** the arm knows the breadth of the vest, the man's own gun and his thighs. A slung rifle lies over the pack.
+- **The medic works like one:** he stops a step short, pushes the rifle behind his hip on its sling, goes down on both knees, comes close and has both hands on the man. Before, he knelt in the casualty's legs.
+- **Nobody floats:** near the camera, what touches the ground darkens it, up to 30 cm round soles, knees, bodies and walls (`04zp2-shade.js`). The shade of the kit reaches ten pixels, a centimetre or two at that distance.
+- **The land meets the soles:** the kit draws every man and thing 3.7 cm above the land, which the high camera of the game never shows. In near scenes the land comes up to them (`rfGrounded`).
+- **Craters are holes:** the land is cut open under them (`rfDig`) and they are two fifths of their radius deep. Before, they were a painted ring on flat ground.
+- **Bare earth has a soft edge:** solid where it is thick, blended over the ground where it thins out (`05zz-soil.js`). Before, it ended in single dots.
+- **The howitzer built anew, with a contract:** a hollow breech and a wedge that shuts before the shot, brake cylinders with hoses, balancers, toothed arc, shield, tyres with cleats, tools on the trails, spades in real earth. The loader turns the shell, sets it to the breech and drives it home with his fist; before, it ran ahead of his hands. The layer's wheels turn in his hands. Howitzer, shell and pallet have left the list of things without a contract.
+- **The burnt-out car built anew:** sheets of their own with gaps, an engine under the open lid, springs of the seats, a door that hangs open.
+- **The tank:** its hatches are holes with a shaft under them. The contract found that they were dark discs on a closed roof, through which the crew stood. Louvres, lamps, hooks, spare links and a log at the tail. Tank and stretcher have contracts; 24 things are still without one.
+- **`eras/tools/thing.mjs`** draws any thing from several sides in seconds, without a browser.
+- **A stand can be reached on foot** (`be`), and a hand may bear a thing on its palm (`off`, `thumb`).
+- **Nobody sits on air:** `eras/tools/weight.mjs` plays every scene and asks whether what touches the ground carries the man (not those who ride: tank crew, the man on the stretcher). It found 20 places. A knee he kneels on now comes down to the ground, and the hips with it.
+- **Men shot on the run** keep the rifle near them, on its sling; it slid up to 1.9 m away. Shins and thighs of the fallen no longer lie in their cover.
+- **No white sparks** on men seen from afar. This and the dark at the ground belong to the near scenes of the modern layer; men and towns of the kit keep their light.
+- **A thing kicks at the shots of the man who fires it,** in the film and in the checks alike. After the move to contracts the howitzer listened to the wrong man: smoke, but no recoil, and the checks had a list of their own. A stand may also say for how long both hands must stay on their grips (`works`).
+- **High port and sprint:** both carrying poses were searched for one that a wrist can hold through the whole movement; the rifle runs low across the body.
+- **The checks look at the men of the film.** `hands.mjs`, `clip.mjs` and `touch.mjs` had been given other men, by another seed: 3.6.0 called scenes clean in which a few short contacts were left. They now walk to the same centimetre as in the film, men who have finished stay in place, and the fallen count too.
+- **What is held is held:** shell on both forearms, bomb between the palms until it is let go, grenade in the hand. `touch.mjs` checks all four. The shell is laid to the breech and rammed; it used to hang in the air.
+- **A small preview moves like the film:** below 1440 dots of width `film.mjs` worked out one pose in four. At any width its men now match those of the checks to 0.001 cm (mortar crew).
+- **Every thing gets a contract, the mortar is the first:** its builder marks where hands hold it, its contract says who stands where, what opens and what moves, and plans name those places instead of numbers. A thing without one is refused; older things wait on a list that may only get shorter. The mortar's crew now turns a wheel that turns, holds the sight, hands each bomb over with hands on it, and the bomb goes in by the mouth. `npm run contract` checks the contracts and plants 31 faults that must all be caught; `npm run contract:twice` plays the crew twice and compares every bone; `npm run contract:vary` plays it with other men, from every army, turned and moved.
+- **No more bent shells and slings:** things on bones 17 and 18 were pushed off the legs like the skirt of a coat (`rfHi`, `rfHigh`).
+
 ## 3.6.0, 26 December 2026
 
 The modern squad, built again for realism after a study of Defilade, Escape from Tarkov and photographs of real soldiers (`kit/docs/RESEARCH-MODERN.md`). The medieval men and all buildings stay as they were: 455 kinds move bone for bone as before.
