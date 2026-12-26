@@ -14,6 +14,7 @@
     "limbs": "node skills/code-sculpted-armies/kit/eras/tools/hands.mjs whole",
     "contract": "node skills/code-sculpted-armies/kit/eras/tools/contract.mjs && node skills/code-sculpted-armies/kit/eras/tools/contract.mjs spoil",
     "contract:twice": "node skills/code-sculpted-armies/kit/eras/tools/contract.mjs twice",
+    "contract:vary": "node skills/code-sculpted-armies/kit/eras/tools/contract.mjs vary",
     "touch": "node skills/code-sculpted-armies/kit/eras/tools/touch.mjs step=0.1",
     "audit": "node scripts/audit.mjs",
     "bench:shoot": "node skills/code-sculpted-armies/bench/shoot.mjs",

@@ -39,7 +39,7 @@
     stands: {
       loader: { at: [-46, 38], faces: 90, role: "mortar", plan: "mortarServe" },
       feeder: { at: [-32, -57], faces: 0, role: "mortar", plan: "mortarGive" },
-      layer: { at: [49, 37], faces: -90, role: "mortar", plan: "mortarLay", left: "wheel", right: "sight", hands: ["grip", "grip"] },
+      layer: { at: [46, 37], faces: -90, role: "mortar", plan: "mortarLay", left: "wheel", right: "sight", hands: ["grip", "grip"] },
       leader: { at: [-160, 30], faces: 40, role: "officer", plan: "command" },
     },
     beside: { crate: { thing: "rfBombCrate", at: [-90, -28], faces: 90 } },

@@ -2,6 +2,7 @@
 // node eras/tools/contract.mjs          the contract of each thing against its real mesh; seconds. The build refuses the rest by itself: rfObject throws when something is missing
 // node eras/tools/contract.mjs spoil    faults planted on purpose, one at a time: every one must be caught, and the good state must stay clean; a minute
 // node eras/tools/contract.mjs twice    the crew scenes played twice in two processes: every bone of every pose must be the same to the last bit
+// node eras/tools/contract.mjs vary     the same crew from every army, of other men, turned and moved: the contract must hold for all of them; a minute
 import { bundle } from './bundle.mjs'
 import { openGame } from '../../tools/look/gauge.mjs'
 import { scenes } from './scenes.mjs'
@@ -45,6 +46,10 @@ if (what === 'check') {
 }
 if (what === 'twice') {
   let bad = 0; for (const n of crews) { const [a, b] = await Promise.all([0, 1].map(() => run([`scenes=${n}`, 'hash=1']))), h = (q) => /played: (\w+)/.exec(q.t)?.[1]; const same = h(a) && h(a) === h(b); bad += !same; console.log(same ? 'same' : 'DIFFERENT', n, h(a), h(b)) } process.exitCode = bad ? 1 : 0
+}
+if (what === 'vary') {
+  const jobs = crews.flatMap((n) => [['army=east'], ['army=rebel'], ['army=hired'], ['turn=137'], ['turn=-81', 'army=rebel', 'men=2'], ...[1, 2, 3, 4, 5, 6, 7].map((k) => [`men=${k}`])].map((v) => [n, v])), all = jobs.length; let bad = 0
+  await Promise.all(Array.from({ length: 4 }, async () => { while (jobs.length) { const [n, v] = jobs.shift(), r = await run([`scenes=${n}`, 'secs=8.6', ...v]); bad += !!r.code; console.log(r.code ? 'BROKEN' : 'kept  ', n, v.join(' '), r.code ? '\n' + r.t : '') } })); console.log(bad ? `${bad} of ${all} variations break the contract` : `the contract holds in all ${all} variations`), process.exitCode = bad ? 1 : 0
 }
 if (what === 'spoil') {
   const M = 'rfObjects.rfMortar', wrap = (body) => `const b=${M}.build;${M}.build=(p)=>{b(p);${body}}`, table = (T, fn) => `${T}=${T}.map(${fn})`

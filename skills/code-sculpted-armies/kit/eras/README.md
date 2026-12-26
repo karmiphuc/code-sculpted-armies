@@ -33,7 +33,7 @@ Run them from the copy of the kit (`node eras/tools/...`).
 |---|---|---|
 | `part.mjs OUT COLS WxH "BUILD\|YAW\|PITCH\|CM ACROSS\|CX,CY,CZ\|GUN"` | 1 s | one piece up close. Shape only: judge colour and cloth in `film.mjs` |
 | `hands.mjs look OUT "rocket\|west\|rocket\|4.2" ...` | 1 s a man | **first for every pose:** arms and hands close up, upper arm blue, forearm green, hands orange, from several sides |
-| `contract.mjs`, `contract.mjs spoil`, `contract.mjs twice` | 1 s, 70 s, 60 s | **first for every thing with a crew:** its contract against its real mesh; faults planted on purpose, each must be caught; two runs, the same to the last bit |
+| `contract.mjs`, `contract.mjs spoil`, `contract.mjs twice`, `contract.mjs vary` | 1 s, then about a minute each | **first for every thing with a crew:** its contract against its real mesh; faults planted on purpose, each must be caught; two runs, the same to the last bit; the same crew of other men, from other armies, turned and moved |
 | `touch.mjs [scenes=...] [place=1]` | 20 s | **after every new object, scene or path:** each man against the real mesh of each thing and against each other man, each thing against each other thing and the craters; hands on what they work at (`HANDS`, or `touch` in a scene); the nearest free place for a thing in the way |
 | `hands.mjs whole` | 40 s | every man of every scene from his first instant: no limb shrinks to nothing |
 | `hands.mjs measure [roles=...]` | 40 s | wrist, roll of the forearm and elbow of every role in every plan, against what a man can do |
