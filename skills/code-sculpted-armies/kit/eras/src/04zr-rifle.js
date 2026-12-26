@@ -96,7 +96,7 @@
   {
     const M = rfMoves, last = (L, set) => L.map((k, i) => i === L.length - 1 ? [k[0], { ...k[1], ...set }] : k);
     M.kneelLow = [...M.kneel, [1.25, { hy: 42, hz: -26, hp: 0.16, sp: 0.22, rkx: -0.35, rky: -0.5, rx: -14 }]]; // sits on his heel
-    M.aid = [...M.kneel, [1.45, { hx: 0, hy: 43, hz: -22, hp: 0.46, hw: 0.04, hr: 0, sp: 0.46, sw: 0.02, sr: 0, np: 0.18, rkx: -0.3, rky: -0.55, rx: -14 }], [1.85, { hy: 41.5, hz: -20, hp: 0.56, sp: 0.54, np: 0.24 }]]; // bent low over the man who lies before him
+    M.aid = [...M.kneel, [1.45, { lkx: 0.95, lky: 0, lkz: 0.8, hx: 0, hy: 43, hz: -22, hp: 0.46, hw: 0.04, hr: 0, sp: 0.46, sw: 0.02, sr: 0, np: 0.18, rkx: -0.3, rky: -0.55, rx: -14 }], [1.85, { hy: 41.5, hz: -20, hp: 0.56, sp: 0.54, np: 0.24 }]]; // bent low over the man who lies before him
     M.kneelTall = last(M.kneel, { hy: 52, hz: -13, hp: 0.04, sp: 0.14, hw: -0.42 }); // tall
     M.downDrawn = [...M.down.slice(0, -1), [1.32, { ...M.down.at(-2)[1], hx: 3, hr: 0.10, rx: -47, rz: -34, rw: 0, rkx: -1, rky: 0.05, rkz: 0.35 }], [1.6, { hy: 14.6, sp: rfLie[2] }]].filter((k, i, L) => i === L.length - 1 || k[0] !== 1.32 || k[1].rx === -47); // the right knee drawn up beside him
     M.downClose = [...M.down.slice(0, -2), [1.32, { ...M.down.at(-2)[1], lx: 25, lz: -64, rx: -21, rz: -65, lkx: 0.9, lky: -0.4 }], [1.55, { hy: 13.8, sp: rfLie[2] }]]; // legs close together
@@ -222,10 +222,10 @@
     knPut(B, 3, R3, p3, J[3]), knPut(B, 4, R4, N, J[4]), knPut(B, 25, R4, knGo([0, 0, 0], N, R4, J[25], J[4]), J[25]);
     // Laid down beside him: it leaves the chest for a place on the grass, on its side, the muzzle forward (r.lay 0 to 1, see rfTickMore)
     if (r.lay > 0.001) { const e = knSmooth(0, 1, r.lay), X = rfBlend(W, rfLaid.W, e); W.set(X), G = rfAdd(rfMix(G, rfLaid.G, e), [0, 9 * Math.sin(Math.PI * e), 0]), butt = rfAdd(G, rfV(W, ...rfGun.butt)); }
-    if (r.stow) W.set(rfTimes(R2, rfStowed.W)), G = inChest(rfStowed.G), butt = rfAdd(G, rfV(W, ...rfGun.butt)); // slung across the back: he needs both hands
+    if (r.stow) W.set(rfTimes(R2, rfStowed.W)), G = inChest([rfStowed.G[0], rfStowed.G[1], rfStowPack[d.role] ?? rfStowed.G[2]]), butt = rfAdd(G, rfV(W, ...rfGun.butt)); // slung across the back: he needs both hands
     // No part of it goes into the ground
     { let e = 0; for (const q of rfGun.low) e = Math.max(e, 1.2 - (G[1] + rfV(W, ...q)[1])); e > 0 && (G[1] += e, butt[1] += e); }
-    knPut(B, 21, W, G, J[21]);
+    knPut(B, 21, W, G, J[21]); O.W = W, O.G = G; /* (the arms go round it) */
     // Right hand, always on its grip
     const place = (q) => rfAdd(G, rfV(W, ...q)), way = (q) => rfNorm(rfV(W, ...q)), arm = (k, sh, g, a, e, at, hold = 3) => {
       { const v = rfAdd(g, sh, -1), l = rfLen(v), more = l - rfReach; if (more > 0) sh = rfAdd(sh, v, Math.min(rfGive, more) / l); } // (the shoulder goes along when the arm is too short)

@@ -1,7 +1,7 @@
   // ===== Eras: men who do not carry a rifle for a living =====
   // Officer, tank crew, aircrew, the men at the howitzer and the mortar, the sapper, stretcher bearers and whom they carry.
   // They walk, kneel and duck as the others do. What is new: their hands are free, a rifle lies across the back (r.stow), and one thing at a time can be held (r.held).
-  var rfStowed = { W: rfBasis([0.52, 0.854, 0.02], [-0.854, 0.52, 0.0]), G: [-6, 113, -21.5] };
+  var rfStowed = { W: rfBasis([0.52, 0.854, 0.02], [-0.854, 0.52, 0.0]), G: [-6, 113, -21.5] }, rfStowPack = { mortar: -28, bearer: -28, flyer: -30 }; // (over the pack, not in it)
   var rfNoGun = { ...rfGun, low: [] }, rfDetector = { ...rfGun, butt: [0, -34, 0], muzzle: [0, 100, 0], bore: 0, sight: 12, fore: [0, 14, 1], back: [0, 14, 1], low: [[0, 110, -8], [0, 95, -4]], pod: null };
   // Hand k (0 left, 1 right) of a man who holds nothing: it hangs and swings against the legs; on one knee it lies on the thigh
   function rfHangs(k, c) {
@@ -28,9 +28,9 @@
   }
   function rfHold(r, how, secs = 0.25) { r.heldWas = r.heldNow || null, r.held = how, r.heldT = 0, r.heldSecs = secs; }
   { const place = rfPlaceItems; rfPlaceItems = function (d, C) {
-    place(d, C); const r = d.rf, B = d.B; if (!r.crew) return; r.C = C; if (r.held?.cord) { const a = rfCordAt, b = C.right, l = rfLen(rfAdd(b, a, -1)) || 1, y = rfNorm(rfAdd(b, a, -1)), slack = 26 * knSmooth(112, 92, l) + 0.5, z = rfNorm(rfAdd([0, -1, 0], y, y[1])), x = rfX(y, z); knPut(B, 17, Float32Array.from([...x, y[0] * l, y[1] * l, y[2] * l, ...z.map((v) => v * slack)]), a, [0, 0, 0]); } else if (r.cord) B.set(rfHidden, 17 * 12), B[17 * 12 + 7] = -500;
+    place(d, C); const r = d.rf, B = d.B; if (!r.crew) return; r.C = C; if (r.held?.cord) { const a = rfCordAt, b = C.right, l = rfLen(rfAdd(b, a, -1)) || 1, y = rfNorm(rfAdd(b, a, -1)), slack = 26 * knSmooth(112, 92, l) + 0.5, z = rfNorm(rfAdd([0, -1, 0], y, y[1])), x = rfX(y, z); knPut(B, 17, Float32Array.from([...x, y[0] * l, y[1] * l, y[2] * l, ...z.map((v) => v * slack)]), a, rfHigh); } else if (r.cord) B.set(rfHidden, 17 * 12), B[17 * 12 + 7] = -500;
     if (d.role === "casualty") r.litter = 1;
-    if (r.thing) { let q = rfHeldAt(r, r.held, C); if (q && r.heldWas && r.heldT < r.heldSecs) { const u = knSmooth(0, 1, r.heldT / r.heldSecs); q = [rfTurnTo(r.heldWas[0], q[0], u), rfMix(r.heldWas[1], q[1], u)]; } r.heldNow = q ? [Float32Array.from(q[0]), Array.from(q[1])] : null; q ? knPut(B, 18, q[0], q[1], [0, 0, 0]) : (B.set(rfHidden, 18 * 12), B[18 * 12 + 7] = -500); }
+    if (r.thing) { let q = rfHeldAt(r, r.held, C); if (q && r.heldWas && r.heldT < r.heldSecs) { const u = knSmooth(0, 1, r.heldT / r.heldSecs); q = [rfTurnTo(r.heldWas[0], q[0], u), rfMix(r.heldWas[1], q[1], u)]; } r.heldNow = q ? [Float32Array.from(q[0]), Array.from(q[1])] : null; q ? knPut(B, 18, q[0], q[1], rfHigh) : (B.set(rfHidden, 18 * 12), B[18 * 12 + 7] = -500); }
   }; }
   { const tick = rfTickMore; rfTickMore = function (d, dt) { tick(d, dt); const r = d.rf; if (!r.crew) return; r.heldT = (r.heldT || 0) + dt; r.hand || rfFree(r, 0, "rest"), r.handR || rfFree(r, 1, "rest");
     for (const e of r.events.slice()) if (typeof e === "string" && e.startsWith("held ")) { const [, how, secs] = e.split(" "); rfHold(r, how === "tube" ? rfMortarWays.way1 : how === "breech0" ? rfHowWays.way0 : how === "breech" ? rfHowWays.way2 : how, +(secs || 0.25)); r.events.splice(r.events.indexOf(e), 1); } }; }
@@ -47,7 +47,7 @@
   }; }
   function rfCrewed(d, add) {
     const r = d.rf, R = rsRoles[d.role], C = R.crew; r.crew = 1, r.stow = C.stow ? 1 : 0, r.side = d.seed & 1 ? 1 : -1, r.hold = C.hold || "free", r.hand = "rest", r.handR = C.gun ? null : "rest", r.from9 = null; if (C.gun) r.handR = null, r.crewGun = 1; rfFree(r, 0, "rest"); if (!C.gun) rfFree(r, 1, "rest");
-    if (C.thing) r.thing = C.thing, r.held = C.held || "chest", add("gear/" + C.thing, rfThingBuild[C.thing]); if (d.role === "casualty") add("gear/litter", rfLitter); if (d.role === "loader") r.cord = 1, add("gear/cord", rfCord); if (rsSide(d.role)) add("arm2/pistol", rfPistol); if (R.set) r.set = "strap";
+    if (C.thing) r.thing = C.thing, r.held = C.held || "chest", add("gear/" + C.thing, rfThingBuild[C.thing]); if (d.role === "casualty") add("gear/litter", rfLitter); if (d.role === "loader") r.cord = 1, add("gear/cord", rfHi(rfCord)); if (rsSide(d.role)) add("arm2/pistol", rfPistol); if (R.set) r.set = "strap";
   }
   // The hands of a man with a tool stay on it
   { const free = rfFree; rfFree = function (r, side, name) { if (side && r.crewGun) return void (r.handR = null); return free(r, side, name); }; }
@@ -65,7 +65,7 @@
   // Field glasses: y the way they look, z up
   function rfGlass(p) { for (const k of xe) p.use("bone", 0x262a2b), rfTurned(p, k * 3.3, 0, [[-7.4, 1.6], [-7.4, 2.0], [-5, 1.9], [-1, 2.4], [6, 2.6], [8.4, 3.0], [8.4, 2.4]], p.far ? 6 : 11), p.use("steel", 0x31485a), p.tube([[k * 3.3, 8.0, 0], [k * 3.3, 8.2, 0]], 2.4, { seg: 8, cap: "t" }); p.use("bone", 0x33383a), p.box(0, 0, 0.4, 4, 5, 2.2); }
   function rfMapPad(p) { p.use("bone", 0x2b2f2c), p.box(0, 3, 3, 1.2, 17, 24); p.use("linen", 0xcfc6a2), p.box(-0.8, 3, 3, 0.3, 15, 22); if (p.far) return; p.use("linen", 0x6f8a55), p.box(-1.0, 6, -1, 0.1, 5, 8), p.use("linen", 0x5f86a0), p.box(-1.0, 0, 6, 0.1, 1.2, 14), p.use("linen", 0xa8432f), p.box(-1.05, 3, 3, 0.1, 0.8, 9); }
-  var rfOn18 = (build) => (p) => { p.on(18), build(p); }, rfThingBuild = { bomb: rfOn18(rfBomb), shell: rfOn18(rfShell), glass: rfOn18(rfGlass), pad: rfOn18(rfMapPad) };
+  var rfOn18 = (build) => rfHi((p) => { p.on(18), build(p); }), rfThingBuild = { bomb: rfOn18(rfBomb), shell: rfOn18(rfShell), glass: rfOn18(rfGlass), pad: rfOn18(rfMapPad) };
   function rfNothing(p) { p.on(21).use("bone", 0x24262a), p.ball(0, 0, 0, 0.01, 0.01, 0.01, 4, 3); }
   // The mine detector: a cuff round the forearm, a grip, a long pole, a flat ring at its end
   function rfSweeper(p) {
@@ -142,7 +142,7 @@
     });
   }
   // Men who hold a shell against the body: both arms under it
-  Object.assign(rfHandTables, { hug: [rfFrom(0), [0.5, 1, [11, 109, 34], [0.85, 0.45, 0.1], [-0.35, 0.30, 1]], [1, 1, [11, 109, 34], [0.85, 0.45, 0.1], [-0.35, 0.30, 1]]] }), Object.assign(rfRightTables, { hug: [rfFrom(1), [0.5, 1, [-13, 106.5, 35], [-0.85, 0.45, 0.1], [0.35, 0.30, 1]], [1, 1, [-13, 106.5, 35], [-0.85, 0.45, 0.1], [0.35, 0.30, 1]]] }), rfStays.add("hug");
+  Object.assign(rfHandTables, { hug: [rfFrom(0), [0.5, 1, [11, 111.8, 33], [0.85, 0.45, 0.1], [-0.35, 0.30, 1]], [1, 1, [11, 111.8, 33], [0.85, 0.45, 0.1], [-0.35, 0.30, 1]]] }), Object.assign(rfRightTables, { hug: [rfFrom(1), [0.5, 1, [-13, 110.2, 33], [-0.85, 0.45, 0.1], [0.35, 0.30, 1]], [1, 1, [-13, 110.2, 33], [-0.85, 0.45, 0.1], [0.35, 0.30, 1]]] }), rfStays.add("hug");
   // A bomb held ready before the belt
   rfHandTables.ready = [rfFrom(0), [0.5, 1, [6, 124, 27], [0, 1, 0.1], [-0.8, 0, 0.6]], [1, 1, [6, 124, 27], [0, 1, 0.1], [-0.8, 0, 0.6]]], rfRightTables.ready = [rfFrom(1), [0.5, 1, [-5, 111, 28], [0, 1, 0.1], [0.8, 0, 0.6]], [1, 1, [-5, 111, 28], [0, 1, 0.1], [0.8, 0, 0.6]]], rfStays.add("ready");
   // Both thumbs on the sticks: the hands tremble with small moves

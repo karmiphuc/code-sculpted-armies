@@ -39,6 +39,16 @@ function away(q, a, b, r) {
 }
 // A hole in a thing (the hatches of the tank) may hold a man: what of the rod lies in it is not asked
 function holes(n, a, b) { if (n !== 'rfTank') return [[a, b]]; const H = X('rfHatches'), out = []; for (let i = 0; i < 8; i++) { const p = add(a, sub(b, a), i / 8), q = add(a, sub(b, a), (i + 1) / 8), m = add(p, sub(q, p), 0.5); H.some(([x, z, r]) => Math.hypot(m[0] - x, m[2] - z) < r - 2 && m[1] < 222) || out.push([p, q]) } return out }
+// What he holds, against his own hands, arms and breast. In the fist it lies on the palm (4.6 cm from the middle), in the arms it rests on both forearms
+const HELD = { bomb: 'rfBomb', shell: 'rfShell', glass: 'rfGlass' }
+function holding(d) {
+  const r = d.rf, h = r.heldNow, how = r.held; if (!h || !HELD[r.thing] || (r.heldT ?? 9) < 0.45) return []; const M = mesh(HELD[r.thing]), [W, at] = h, to = (p) => { const v = sub(p, at); return [W[0] * v[0] + W[1] * v[1] + W[2] * v[2], W[3] * v[0] + W[4] * v[1] + W[5] * v[2], W[6] * v[0] + W[7] * v[1] + W[8] * v[2]] }
+  const [L, H] = rods(d), near = (a, b, rad) => Math.min(...[...M].map(([, q]) => away(q, to(a), to(b), rad))), out = [], hands = how === 'both' ? ['L', 'R'] : how === 'L' || how === 'R' ? [how] : how === 'chest' && r.thing === 'shell' ? ['L', 'R'] : []
+  if (how === 'chest' && r.thing === 'glass') return out // (it hangs)
+  for (const k of hands) { const g = near(H[k], H[k], 30); if (g > (r.thing === 'shell' ? 5.5 : 4.6)) out.push([`hand ${k} does not hold his ${r.thing}, cm away:`, g > 1e8 ? 30 : g]) }
+  for (const [n, a, b, rad] of L) { if (/thigh|shin|foot|rifle/.test(n)) continue; const e = /forearm/.test(n) ? 0.8 : 1, g = near(a, add(a, sub(b, a), e), rad); if (rad - g > min) out.push([`${n} in his own ${r.thing}`, rad - g]) }
+  return out
+}
 // ----- a man as rods: [name, from, to, radius] -----
 function rods(d) {
   const B = d.B, at = (i, q = J[i]) => [0, 4, 8].map((r) => B[i * 12 + r] * q[0] + B[i * 12 + r + 1] * q[1] + B[i * 12 + r + 2] * q[2] + B[i * 12 + r + 3]), L = [['trunk', at(0), at(3), 12], ['head', at(4, [0, 168, 0]), at(4, [0, 172, 0]), 10]]
@@ -60,7 +70,7 @@ for (const [name, c] of Object.entries(scenes)) {
   const props = (c.props || []).map(([n, x, z, turn, gun]) => ({ n, at: [x / CM, 0, z / CM], a: turn * Math.PI / 180, gun, soft: SOFT.has(n) }))
   const men = (c.men || []).map((m, i) => { const q = m[4] || {}, plan = q.plan ? q.plan : 'rifle', { F, P } = man(g, q.role || 'rifle', q.army || c.armies?.[q.team || 0] || 'west', X('rfPlans')[plan] ? plan : plan.startsWith('[') ? plan : `[0,"sink"],${plan}`, 7 + i * 4, (d) => { if (q.ride?.hands) d.rf.restAt = q.ride.hands }); return { i, q, plan, d: F.d, P, lag: m[0], at: [m[1] / CM, 0, m[2] / CM], a: m[3] * Math.PI / 180, L: [], way: [] } })
   // A cover stands where the man who uses it is at that second
-  for (const m of men) { const end = Math.min(m.P.end, (c.from || 0) + c.secs + 0.2 - m.lag); while (m.P.t < end) { m.P.tick(1 / 60); m.way.push([m.P.x, m.P.z, m.P.yaw]); const n = m.way.length; if (n % Math.round(step * 60) === 0) m.L.push([m.P.t, ...rods(m.d), m.d.rf.dead ? 1 : 0]) } }
+  for (const m of men) { const end = Math.min(m.P.end, (c.from || 0) + c.secs + 0.2 - m.lag); while (m.P.t < end) { m.P.tick(1 / 60); m.way.push([m.P.x, m.P.z, m.P.yaw]); const n = m.way.length; if (n % Math.round(step * 60) === 0) m.L.push([m.P.t, ...rods(m.d), m.d.rf.dead ? 1 : 0, holding(m.d)]) } }
   for (const m of men) if (m.q.be) { const w = m.way[Math.min(Math.round(m.q.be * 60), m.way.length - 1)], p = turned([w[0], 0, w[1]], m.a, [0, 0, 0]); m.at = sub(m.at, p) }
   for (const m of men) if (m.q.cover && m.way.length) { const w = m.way[Math.min(Math.round(m.q.at * 60), m.way.length - 1)], y = w[2]; props.push({ n: m.q.cover, at: turned([w[0] + Math.sin(y) * (m.q.ahead ?? 44), 0, w[1] + Math.cos(y) * (m.q.ahead ?? 44)], m.a, m.at), a: m.a + y, own: m.i }) }
   const place = (m, k, p) => { const w = m.way[Math.min(Math.round((m.L[k][0]) * 60) - 1, m.way.length - 1)]; let base = m; if (m.q.ride?.prop != null) { const g_ = props[m.q.ride.prop], r = m.q.ride.at; return turned(add(p, r), g_.a, g_.at) } if (m.q.ride) { base = men[m.q.ride.on]; const v = base.way[Math.min(Math.round(m.L[k][0] * 60) - 1, base.way.length - 1)], y = 0; return turned(turned(add(p, [0, m.q.ride.y || 0, 0]), v[2], [v[0], 0, v[1] + 0]).map((q, i) => q + (i === 1 ? y : 0) + [Math.sin(v[2]) * m.q.ride.ahead, 0, Math.cos(v[2]) * m.q.ride.ahead][i]), base.a, base.at) } return turned(turned(p, w[2], [w[0], 0, w[1]]), m.a, m.at) }
@@ -71,6 +81,7 @@ for (const [name, c] of Object.entries(scenes)) {
     const now = men.map((m) => { const k = Math.round((T - m.lag) / step) - 1; if (k < 0 || k >= m.L.length) return null; const [t, L, H, dead] = m.L[k]; return { m, t, k, dead, L: L.map(([n, a, b, r]) => [n, place(m, k, a), place(m, k, b), r]), H: { L: place(m, k, H.L), R: place(m, k, H.R) } } }).filter(Boolean)
     const solids = things.map((p) => { const parts = []; B.fill(0); for (let b = 0; b < 26; b++) B[b * 12] = B[b * 12 + 5] = B[b * 12 + 10] = 1; X('rfPropMoves')[p.n]?.(B, T, fired); for (const [b, q] of p.mesh) parts.push([q, [B[b * 12 + 3], B[b * 12 + 7], B[b * 12 + 11]]]); return { n: p.n, own: p.own, to: (v) => inv(v, p.a, p.at), parts } })
     if (carried) { const u = now.find((q) => q.m === carried); if (u) { const M = mesh('rfLitter'), b0 = men[carried.q.ride.on], v = b0.way[Math.min(Math.round(u.t * 60) - 1, b0.way.length - 1)], o0 = place(carried, u.k, [0, 0, 0]); solids.push({ n: 'litter', to: (p) => inv(p, b0.a + v[2], o0), parts: [...M].map(([, q]) => [q, [0, 0, 0]]) }) } }
+    for (const u of now) for (const [n, w] of u.m.L[u.k][4]) note(`${who(u.m)} ${n}`, T, w)
     for (const u of now) for (const s of solids) {
       if (s.n === 'litter' && u.m === carried) continue; const works = [...(HANDS[u.m.plan] || []), ...(u.m.q.touch || [])].filter((h) => h[1] === s.n)
       for (const [n, a, b, r] of u.L) { if (s.own === u.m.i && /forearm|rifle|upper/.test(n)) continue; const A = s.to(a), Z = s.to(b); for (const [q, m] of s.parts) { const p0 = sub(A, m), p1 = sub(Z, m), l = Math.hypot(...sub(p1, p0)), e = /forearm/.test(n) && works.length ? 0.72 : 1; const d = holes(s.n, p0, add(p0, sub(p1, p0), e), m).reduce((w, [x, y]) => Math.min(w, away(q, x, y, r)), 1e9); if (r - d > min && d < 1e8) note(`${who(u.m)} ${n} in ${s.n}`, T, r - d) } }

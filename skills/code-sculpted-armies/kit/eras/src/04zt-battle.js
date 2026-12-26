@@ -183,14 +183,14 @@
     const r = d.rf, B = d.B;
     if (r.tube) { if (!r.tube.loose) knPut(B, 22, c.W2, c.G2, [0, 0, 0]), r.tube.last = [c.W2, c.G2]; }
     if (!r.tube && r.item === "pistol" && r.handR !== null) { const W = rfBasis(c.eR, c.aR); knPut(B, 22, W, c.right, [0, 0, 0]), c.O.W2 = W, c.O.G2 = c.right; }
-    if (r.tube?.load && !r.shotTube) knPut(B, 18, c.W2, c.G2, [0, 0, 0]); /* the round sits in the mouth of the tube till it flies */ else if (r.nade === "fist") knPut(B, 18, rfBasis(c.eR, c.aR), rfAdd(c.right, c.eR, 1.9), [0, 0, 0]); else if (r.nade !== "fly") B.set(rfHidden, 18 * 12), B[18 * 12 + 7] = -500;
+    if (r.tube?.load && !r.shotTube) knPut(B, 18, c.W2, c.G2, rfHigh); /* the round sits in the mouth of the tube till it flies */ else if (r.nade === "fist") knPut(B, 18, rfBasis(c.eR, c.aR), rfAdd(c.right, c.eR, 1.9), rfHigh); else if (r.nade !== "fly") B.set(rfHidden, 18 * 12), B[18 * 12 + 7] = -500;
     if (r.lay > 0.6) B.set(rfHidden, 17 * 12), B[17 * 12 + 7] = -500; else rfSling(B, c.inChest([8.8, 143.5, 15.5]), c.place(rfSlingAt), c.R2);
   }
   // In the holster: with the thigh, after the legs are done
   function rfSheathed(d) { const r = d.rf, B = d.B, o = 14 * 12; if (r.tube || r.item === "pistol") return; const R = Float32Array.from([B[o], B[o + 4], B[o + 8], B[o + 1], B[o + 5], B[o + 9], B[o + 2], B[o + 6], B[o + 10]]), p = [0, 4, 8].map((k) => B[o + k] * rfSheath[0] + B[o + k + 1] * rfSheath[1] + B[o + k + 2] * rfSheath[2] + B[o + k + 3]); knPut(B, 22, rfTimes(R, rfBasis([0, -1, 0.02], [0, 0, 1])), p, [0, 0, 0]); }
   // The sling: a strap of length 1 that is drawn out from the shoulder to the gun
   var rfSlingAt = [-1.6, -7, 8.5];
-  function rfSling(B, a, b, R2) { const v = rfAdd(b, a, -1), l = rfLen(v) || 1, y = v.map((q) => q / l), f = [R2[6], R2[7], R2[8]]; let z = rfAdd(f, y, -rfDot(f, y)); z = rfLen(z) < 0.1 ? rfNorm(rfAdd([R2[0], R2[1], R2[2]], y, -rfDot([R2[0], R2[1], R2[2]], y))) : rfNorm(z); const x = rfX(y, z); knPut(B, 17, Float32Array.from([...x, y[0] * l, y[1] * l, y[2] * l, ...z]), a, [0, 0, 0]); }
+  function rfSling(B, a, b, R2) { const v = rfAdd(b, a, -1), l = rfLen(v) || 1, y = v.map((q) => q / l), f = [R2[6], R2[7], R2[8]]; let z = rfAdd(f, y, -rfDot(f, y)); z = rfLen(z) < 0.1 ? rfNorm(rfAdd([R2[0], R2[1], R2[2]], y, -rfDot([R2[0], R2[1], R2[2]], y))) : rfNorm(z); const x = rfX(y, z); knPut(B, 17, Float32Array.from([...x, y[0] * l, y[1] * l, y[2] * l, ...z]), a, rfHigh); }
   function rfStrap(p) { p.on(17).use("linen", 0x4b4430), p.grid(1, 8, (s, t, o) => { const g = Math.sin(Math.PI * t); o.x = (s - 0.5) * 2.6 + 0.8 * g, o.y = t, o.z = 2.8 * g + 0.5 * Math.sin(t * 9) * g; }, { thick: 0.5 }); }
 
   // ----- Deaths -----
@@ -324,7 +324,7 @@
     for (const i of [19, 20]) knPut(B, i, R2_, inChest(J[i]), J[i]);
     if (r.nade === "fist") r.nade = null; if (r.nade !== "fly" && !r.tube?.load) B.set(rfHidden, 18 * 12), B[18 * 12 + 7] = -500;
     B.set(rfHidden, 17 * 12), B[17 * 12 + 7] = -500; // (the sling is off)
-    if (r.tube && !r.tube.loose) { const Wb = rfTimes(R2_, rfOnBack); for (const b of r.tube.load ? [22, 18] : [22]) knPut(B, b, Wb, rfAdd(inChest(rfTubeRest(r.tube.gun)), rfV(Wb, ...rfTubeMid), -1), [0, 0, 0]); } else if (!r.tube) rfSheathed(d);
+    if (r.tube && !r.tube.loose) { const Wb = rfTimes(R2_, rfOnBack); for (const b of r.tube.load ? [22, 18] : [22]) knPut(B, b, Wb, rfAdd(inChest(rfTubeRest(r.tube.gun)), rfV(Wb, ...rfTubeMid), -1), b === 18 ? rfHigh : [0, 0, 0]); } else if (!r.tube) rfSheathed(d);
     O.hips = p0;
   }
   // The turn that takes direction a to b, laid on R
@@ -356,9 +356,9 @@
   function rfThings(d, P, dt) {
     const r = d.rf, B = d.B;
     if (r.nade === "fly") {
-      let N = P.nade; if (!N) { const p = P.world(rfMatV(B, 18, [0, 0, 0])), far = P.throwTo || 900, T = 1.25, s = Math.sin(P.yaw), c = Math.cos(P.yaw); N = P.nade = { p, v: [s * far / T, (490.5 * T * T - p[1] + 3) / T, c * far / T], t: 0, a: 0 }; }
+      let N = P.nade; if (!N) { const p = P.world(rfMatV(B, 18, rfHigh)), far = P.throwTo || 900, T = 1.25, s = Math.sin(P.yaw), c = Math.cos(P.yaw); N = P.nade = { p, v: [s * far / T, (490.5 * T * T - p[1] + 3) / T, c * far / T], t: 0, a: 0 }; }
       N.t += dt, N.v[1] -= 981 * dt, N.a += dt * 9; for (let i = 0; i < 3; i++) N.p[i] += N.v[i] * dt; if (N.p[1] < 3.2 && N.v[1] < 0) { N.p[1] = 3.2, N.v[1] *= -0.28, N.v[0] *= 0.42, N.v[2] *= 0.42; if (N.v[1] > 40) r.events.push("bounce"); else N.v[1] = 0; }
-      if (N.t > 1.9) r.nade = null, P.nade = null, r.events.push("burst"), P.fx.push({ t: P.t, kind: "burst", at: N.p.slice() }); else { const m = P.man(N.p); knPut(B, 18, rfRot(N.a, 0.3, 0).map((v) => v * 1.3), m, [0, 0.8, 6.4]); /* turns about its own middle, a little larger so that it is seen */ }
+      if (N.t > 1.9) r.nade = null, P.nade = null, r.events.push("burst"), P.fx.push({ t: P.t, kind: "burst", at: N.p.slice() }); else { const m = P.man(N.p); knPut(B, 18, rfRot(N.a, 0.3, 0).map((v) => v * 1.3), m, [0, 300.8, 6.4]); /* turns about its own middle, a little larger so that it is seen */ }
     }
     if (r.tube?.loose) { // it slides from his shoulder and rolls beside him
       const T = r.tube; if (!T.f) { const [W, G] = T.last, c = rfAdd(G, rfV(W, 0, -8, 12)); T.f = { W: Float32Array.from(W), c: P.world(c), v: [-Math.cos(P.yaw) * 55, -30, Math.sin(P.yaw) * 55], yaw: P.yaw, tip: 0, t: 0 }; }
@@ -372,7 +372,7 @@
   {
     const rig = knRig; knRig = function (actor, c, seed) {
       const d = rig(actor, c, seed); if (!d.rf) return d; const r = d.rf, add = (key, build, body = 0) => { let piece = knPieces.get(key); piece || knPieces.set(key, piece = { key, build: key === "gear/sling" ? build : rfClean(build), body }); piece.worn = (piece.worn || 0) + 1; d.pieces.splice(d.pieces.length - 1, 0, { piece, shot: false, hand: false }); };
-      r.side = d.seed & 1 ? 1 : -1; const T = rsArmies[d.army]?.tube, crew = rsRoles[d.role]?.crew; if (crew) return rfCrewed(d, add), d; add("gear/sling", rfStrap); d.role !== "marksman" && !(T && d.role === "rocket") && add("gear/nade", rfMoved(rfGrenade, 22, 18)); if (d.role === "rocket") r.tube = { u: 0, to: null, gun: T?.table, load: T ? 1 : 0 }, T ? (add(T.key, T.build), add(T.key + "/round", T.round)) : add("arm2/tube", rfTube); else (!d.role || rsSide(d.role)) && d.role === "grenadier" ? (r.itemUp = 0.26, add("arm2/forty", rfForty)) : add("arm2/pistol", rfPistol); // only some have a holster
+      r.side = d.seed & 1 ? 1 : -1; const T = rsArmies[d.army]?.tube, crew = rsRoles[d.role]?.crew; if (crew) return rfCrewed(d, add), d; add("gear/sling", rfHi(rfStrap)); d.role !== "marksman" && !(T && d.role === "rocket") && add("gear/nade", rfHi(rfMoved(rfGrenade, 22, 18))); if (d.role === "rocket") r.tube = { u: 0, to: null, gun: T?.table, load: T ? 1 : 0 }, T ? (add(T.key, T.build), add(T.key + "/round", T.round)) : add("arm2/tube", rfTube); else (!d.role || rsSide(d.role)) && d.role === "grenadier" ? (r.itemUp = 0.26, add("arm2/forty", rfForty)) : add("arm2/pistol", rfPistol); // only some have a holster
       return d;
     };
   }

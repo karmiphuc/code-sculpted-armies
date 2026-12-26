@@ -1,5 +1,11 @@
 # Changes
 
+## Unreleased
+
+- **Arms go round what is there:** the arm knows the breadth of the vest, the man's own gun and his thighs. The medic opens his front knee, so both arms have room. A slung rifle lies over the pack.
+- **What is held is held:** shell on both forearms, bomb between the palms until it is let go, grenade in the hand. `touch.mjs` checks it. The shell is laid to the breech and rammed; it used to hang in the air.
+- **No more bent shells and slings:** things on bones 17 and 18 were pushed off the legs like the skirt of a coat (`rfHi`, `rfHigh`).
+
 ## 3.6.0, 26 December 2026
 
 The modern squad, built again for realism after a study of Defilade, Escape from Tarkov and photographs of real soldiers (`kit/docs/RESEARCH-MODERN.md`). The medieval men and all buildings stay as they were: 455 kinds move bone for bone as before.
