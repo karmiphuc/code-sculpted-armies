@@ -4,7 +4,7 @@
   // Everything is in the thing's own cm. Plans name places; nobody writes a number that belongs to a thing a second time.
   var rfObjects = {}, rfMarked = new Map();
   // Things from before the contract. This list only gets shorter: a name leaves it when its contract is written, and no new one may enter (eras/tools/contract.mjs counts)
-  var rfOwed = ["rfPrints", "rfHouse", "rfYard", "rfRubble", "rfRuts", "rfDebris", "rfWreck", "rfPole", "rfDrone", "rfTank", "rfMapTable", "rfLane", "rfTrodden", "rfPath", "rfCrater", "rfCraterBig", "rfCraterSmall", "rfHedgehog", "rfCrates", "rfBrass", "rfBags", "rfWall", "rfLog", "rfLitter", "rfGlass", "rfMapPad", "rfSticks"];
+  var rfOwed = ["rfPrints", "rfHouse", "rfYard", "rfRubble", "rfRuts", "rfDebris", "rfPole", "rfDrone", "rfTank", "rfMapTable", "rfLane", "rfTrodden", "rfPath", "rfCrater", "rfCraterBig", "rfCraterSmall", "rfHedgehog", "rfCrates", "rfBrass", "rfBags", "rfWall", "rfLog", "rfLitter", "rfGlass", "rfMapPad", "rfSticks"];
   // rfObject("rfMortar", { build, touch, grips, stands, openings, moves, beside })
   //   touch     "solid" | { soft: cm it gives way } | "underfoot" (ruts, brass: one walks on it)
   //   grips     { name: { hand: "L" | "R" | "both" } }: each must be marked in the builder, and each mark must stand here
