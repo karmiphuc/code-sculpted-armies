@@ -13,7 +13,7 @@
   var rfHolds = {
     low: { b: [0, -1.5, 1.4], a: [0.24, -0.66, -0.05], aim: 0, look: [0, -0.05, 0], out: 0.8, slide: 0 },
     aim: { b: [0, 0, 0.9], a: [0, 0, 0], aim: 1, look: [0, 0, 0], out: 0.65, slide: 0 },
-    port: { b: [-1, -21, 9], a: [0.92, 0.62, -0.25], aim: 0, look: [0, 0.02, 0], out: 1.5, slide: 0 },
+    port: { b: [-2.3, -20.8, 7.7], a: [0.88, 0.73, -0.31], aim: 0, look: [0, 0.02, 0], out: 1.6, slide: 0 },
     work: { b: [2, -5, 3], a: [0.10, 0.30, 0.25], aim: 0, look: [0.12, 0.34, -0.06], out: 0.95, slide: 0 },
     carry: { b: [-1, -12, 8], a: [0.60, 0.05, -0.12], aim: 0, look: [0, 0.02, 0], out: 1.5, slide: 0 }, // the heavy gun before the hips, level
     crawl: { b: [1, 0, 6.5], a: [0.10, 0.16, 0], aim: 0, look: [0, -0.10, 0], out: 0.7, slide: 1 },

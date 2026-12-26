@@ -7,7 +7,7 @@
     flat: { b: [2, -4, 7], a: [0.10, 0.02, 0.35], aim: 0, look: [0.25, 0.42, 0.12], out: 0.8, slide: 1 }, // face in the grass
     one: { b: [-10.6, -58.3, 13.7], a: [0.69, 0.74, -0.31], aim: 0, look: [0, 0.02, 0], out: 1.0, slide: 0 },
     one2: { b: [-22.7, -41.2, 17.1], a: [0.53, 0.50, -0.44], aim: 0, look: [0, 0.02, 0], out: 1.0, slide: 0 }, // in the left hand alone, across the belly
-    dash: { b: [-2, -30, 13], a: [0.94, 0.42, -0.20], aim: 0, look: [0, 0.02, 0], out: 1.4, slide: 0 }, // running for his life: low across the chest
+    dash: { b: [0.5, -23.3, 8.9], a: [0.92, -0.02, -0.26], aim: 0, look: [0, 0.02, 0], out: 1.10, slide: 0 }, // running for his life: low across the chest
     hang: { b: [9, -38, 5.5], a: [0.42, -1.24, 0.15], aim: 0, look: [0, 0.0, 0], out: 1.0, slide: 0 }, // on its sling, nose down before the left hip
   });
   // ----- The body -----

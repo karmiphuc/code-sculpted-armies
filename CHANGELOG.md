@@ -4,6 +4,7 @@
 
 - **Arms go round what is there:** the arm knows the breadth of the vest, the man's own gun and his thighs. A slung rifle lies over the pack.
 - **The medic works like one:** he stops a step short, pushes the rifle behind his hip on its sling, goes down on both knees, comes close and has both hands on the man. Before, he knelt in the casualty's legs.
+- **High port and sprint:** both carrying poses were searched for one that a wrist can hold through the whole movement; the rifle runs low across the body.
 - **The checks look at the men of the film.** `hands.mjs`, `clip.mjs` and `touch.mjs` had been given other men, by another seed: 3.6.0 called scenes clean in which a few short contacts were left. They now walk to the same centimetre as in the film, men who have finished stay in place, and the fallen count too.
 - **What is held is held:** shell on both forearms, bomb between the palms until it is let go, grenade in the hand. `touch.mjs` checks it. The shell is laid to the breech and rammed; it used to hang in the air.
 - **No more bent shells and slings:** things on bones 17 and 18 were pushed off the legs like the skirt of a coat (`rfHi`, `rfHigh`).
