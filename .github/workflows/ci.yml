@@ -1,9 +1,11 @@
 name: Checks
 
+# Not on every push: runner minutes are shared between projects, and `npm test` does the same on your own computer.
+# By hand: gh workflow run ci.yml
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
   pull_request:
+    paths: ['skills/**', 'scripts/**', 'package*.json', '.github/workflows/**']
 
 permissions:
   contents: read
@@ -31,3 +33,5 @@ jobs:
         run: python3 skills/code-sculpted-armies/kit/tools/build.py out/game.html --debug
       - name: The kit still meets the measured bar
         run: npm run bench:check
+      - name: No pose crashes or jumps in a battle
+        run: npm run gaps

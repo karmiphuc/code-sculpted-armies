@@ -1,6 +1,6 @@
 # Changes
 
-## 3.4.0, 26 December 2026
+## 3.6.0, 26 December 2026
 
 The modern squad, built again for realism after a study of Defilade, Escape from Tarkov and photographs of real soldiers (`kit/docs/RESEARCH-MODERN.md`). The medieval men and all buildings stay as they were: 455 kinds move bone for bone as before.
 
@@ -8,10 +8,44 @@ The modern squad, built again for realism after a study of Defilade, Escape from
 - **The side shows as in the field:** tape round arm and helmet, a square on each shoulder, panels on chest and back, no more blue shirts. `rsLivery = "cloth"` brings the shirts back.
 - **The man:** slimmer sleeves with real folds, boots of rough hide with soles and laces, gloves with knuckle guards, glasses, neck cloths, face paint and stubble. Only four roles have a pistol.
 - **Three new roles:** medic with stretcher, grenadier, drone pilot. A section is nine men.
+- **How they stand:** seven ways to wait, with the weight on one leg, in place of two. A slung rifle hangs plumb and swings out.
+- **First aid:** the medic runs to a casualty, lays the rifle down, presses, binds and takes the rifle up again (`aid`).
 - **The ground:** craters in three sizes, trodden earth, tank traps, ammunition boxes, spent brass.
 - **Tools:** `tris.mjs` counts triangles; `film.mjs` places things on the field (`props`).
 
 Four blind judges, all AI agents, chose this build over 3.3.0 in all seven scenes for realism, with 5 to 5.5 of 10 against 3. What is still weak: `kit/eras/README.md`.
+
+## 3.5.0, 26 December 2026
+
+The owner allowed two repairs in the frozen kit. Costumes, bodies, holds, blows and buildings are the same.
+
+- **No more crash in the middle of a blow** when a man comes back into the picture and his foe is gone: 0 of 270 staged men, 66 before.
+- **A pike no longer leaps in the hands** when a foe walks up: 64 cm from one pose to the next at most, 101 before. The hands run along the shaft, and iron that rested on a foe lets go bit by bit.
+- `gaps.mjs` belongs to `npm test` now.
+- **The audit:** `docs/audit.md` and `npm run audit` try new guidance on two outside critics before a release. Claude Code is reminded after a commit, once for each state, and nothing is stopped.
+- Benchmark version stays 3: tasks and numbers are the same, and no model has been measured on it yet.
+
+## 3.4.1, 26 December 2026
+
+Two AI critics, GPT-6.3 Astra and Claude Fable 5.2, compared 3.4.0 with 3.3.0: six jobs worked out from each version, claims tested against the code, a mark for every new piece. Models, baseline and tasks are unchanged.
+
+- **`process.md` left the skill.** Both gave every part of it less than 30 of 100. What people may want to read is now `docs/how-we-worked.md`; three of its points became rows in `treatments.md`.
+- **`MOTION.md` is shorter** and has a new blow worked out step by step, tried with the gauges. It says which man fights with which set.
+- **Corrected:** `pace.mjs poses=1` was recommended but did not exist here; it does now. `gaps.mjs` takes `against=OLDSRC`, because this kit can never pass it alone. Run times, the room left in `d.tread` and the cause of the crash are right now.
+- The advice to judge from five sides is said once, in `kit/docs/ART.md`, no longer in `judging.md` too.
+- The repair of the crash is named where people look who take the kit into a game: `references/reuse.md`.
+
+## 3.4.0, 26 December 2026
+
+Guides and tools. Soldiers, buildings, baseline and benchmark tasks are the same files as before.
+
+- **`kit/docs/MOTION.md`:** how men walk, strike, take hits, fall and bend their joints, and how to test it. The code had been here since version 2, this guide had not.
+- **`process.md`:** the way from an owner's remark to a release, what was learned about weapons, speed and working with many hands, and what went wrong.
+- **Tools:** `speed.mjs` for the price of a pose, `gaps.mjs` for men who come back into the picture in the middle of a blow.
+- Treatments, judging and the list of weak points brought up to version 3.2. `CONTRIBUTING.md` says how work comes over from the game.
+
+Not yet good:
+- `gaps.mjs` finds two old faults in the frozen kit. A pose can throw when a man's foe is gone in the middle of a blow (66 of 270 staged men), and a pikeman's hands can leap 101 cm along the shaft. `MOTION.md`, section 5, says how to get round them.
 
 ## 3.3.0, 25 December 2026
 

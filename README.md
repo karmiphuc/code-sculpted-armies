@@ -30,7 +30,7 @@ The [full journey](JOURNEY.md) follows four cultures.
 
 ![Six soldiers of a modern rifle squad, from the front](skills/code-sculpted-armies/references/modern/squad-front.jpg)
 
-Version 3.4.0 rebuilds the rifle squad after a study of real loadouts and the game Defilade. The camouflage is computed for every pixel, and coloured tape and panels mark the side. Look for the machine gunner's barrel bag, the marksman's cape and the radio man's aerial: each role has one big shape to read from game distance.
+Version 3.6.0 rebuilds the rifle squad after a study of real loadouts and the game Defilade. The camouflage is computed for every pixel, and coloured tape and panels mark the side. Look for the machine gunner's barrel bag, the marksman's cape and the radio man's aerial: each role has one big shape to read from game distance.
 
 ![A squad fighting from cover at game distance](skills/code-sculpted-armies/references/modern/fight.jpg)
 
@@ -40,7 +40,7 @@ The medic carries a folded stretcher, the grenadier a short launcher and the dro
 
 ![The first build on the left, the second on the right](skills/code-sculpted-armies/references/modern/before-after.jpg)
 
-The squad of 3.3.0 is on the left, 3.4.0 on the right. Compare the cloth, the marks of the side and the ground.
+The squad of 3.3.0 is on the left, 3.6.0 on the right. Compare the cloth, the marks of the side and the ground.
 
 Watch the [new fight with sound](film/modern-fight.mp4) or the [longer film of the first build](film/modern-squad.mp4), or read [how they are built](skills/code-sculpted-armies/kit/eras/README.md).
 
@@ -51,6 +51,8 @@ To build on the kit and judge new work at game distance, use the [skill for Clau
 ![French halberdier before and after an agent used the skill](skills/code-sculpted-armies/references/example/halberdier-before-and-after.jpg)
 
 An agent working from the skill alone made the redesign on the right. Look for the broader halberd blade and striped plume in the distant views.
+
+To learn the way of working rather than the kit, read [how we worked](docs/how-we-worked.md). [How soldiers move and fight](skills/code-sculpted-armies/kit/docs/MOTION.md) explains the animation.
 
 ## Try it
 
