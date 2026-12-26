@@ -15,6 +15,8 @@ The modern squad, built again for realism after a study of Defilade, Escape from
 - **Men who carry no rifle for a living:** officer, tank crew, aircrew, shell handler, mortar crew, sapper, stretcher bearers and a casualty, each with free hands and work to do.
 - **Faces:** near the camera every head is one sculpted skin with brow, nose, lips and lids; five heads, beards and hair that lie on it.
 - **Paint:** vehicles and guns have worn two-tone paint with streaks, chips and dirt, made for each pixel.
+- **Arms and hands, built anew after the owner's remark:** wrists, forearms and elbows stay within what a man can do, hands have the shape of their work, cuffs close on the wrist, the launcher comes from the back to the shoulder the way a man does it. `eras/tools/hands.mjs` shows and measures it for every role.
+- **Ruins:** broken houses and walls, a burnt car, ruts and footprints, on sand, steppe and snow.
 - **Heavy things:** a mortar and a howitzer that are served and fired, a tank with open hatches, a post of command with its map.
 - **The ground:** craters in three sizes, trodden earth, tank traps, ammunition boxes, spent brass.
 - **Tools:** `tris.mjs` counts triangles; `film.mjs` places things on the field (`props`).

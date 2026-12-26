@@ -4,11 +4,9 @@
   var rfEarthy = ["wool", 0x6f5a3e], rfMoss = [0x5a6a30, 0x6b7738, 0x4c5c2c];
   // Earth trodden up against the foot: a low bank on both sides, x from a to b, front and back so far out
   function rfBank(p, a, b, front, back, high, seed, feet = [3, 30]) {
-    const n = p.far ? 8 : 22;
-    p.use(...rfEarthy); for (const [z0, out] of [[feet[0], -front], [feet[1], back]]) p.grid(n, p.far ? 2 : 4, (s, t, o) => {
-      const x = a + (b - a) * s, e = Math.sin(Math.PI * knClamp(s, 0.02, 0.98)) ** 0.4, w = 0.72 + 0.28 * Math.sin(x * 0.11 + seed) + 0.16 * Math.sin(x * 0.29 + seed * 3 + t * 2);
-      o.x = x + (s - 0.5) * 26 * t, o.z = z0 + out * t * w * (0.4 + 0.6 * e), o.y = (high * w * (1 - t) ** 1.3 + (p.far ? 0 : 0.9 * Math.sin(x * 0.6 + t * 9 + seed) * (1 - t))) * e - 7 * t * t - 1, o.shade = 0.92 + 0.22 * Math.sin(x * 0.47 + t * 5) * Math.sin(x * 0.17 + seed) + 0.12 * t;
-    }, { flip: out > 0 });
+    const n = p.far ? 8 : 26, m = p.far ? 3 : 6; for (const [z0, out] of [[feet[0] + 3, -front * 1.9], [feet[1] - 3, back * 1.9]]) { p.use("soil", 0x7d684a); const from = p.P.length / 3, keep = []; p.grid(n, m, (s, t, o) => {
+      const x = a + (b - a) * s, e = Math.sin(Math.PI * knClamp(s, 0.02, 0.98)) ** 0.5, w = 0.78 + 0.22 * Math.sin(x * 0.11 + seed) + 0.12 * Math.sin(x * 0.29 + seed * 3); o.x = x + (s - 0.5) * 30 * t, o.z = z0 + out * t * w * (0.5 + 0.5 * e), o.y = high * w * e * (1 - t) ** 1.7 - 0.6 * t + (p.far ? 0 : 0.7 * Math.sin(x * 0.6 + t * 9) * (1 - t)), o.shade = 0.88 + 0.20 * Math.sin(x * 0.47 + t * 5) * Math.sin(x * 0.17 + seed); keep.push(0.98 * (1 - t ** 1.6) * Math.min(1, Math.min(s, 1 - s) * 9)); }, { flip: out > 0 });
+      keep.forEach((k, v) => { p.C[(from + v) * 4 + 3] = k; }); }
   }
   function rfClod(p, x, y, z, r, hex, R, mat = "wool") { const q = R() * 9, k = 0.55 + 0.3 * R(); p.use(mat, hex), p.at(x, y, z, 0, q, 0, () => p.grid(p.far ? 5 : 8, p.far ? 3 : 5, (s, t, o) => { const a = s * knTau, b = (t - 0.5) * Math.PI, c = Math.pow(Math.cos(b), 0.7) * r * (1 + 0.16 * Math.sin(a * 3 + q) + 0.10 * Math.sin(a * 5 + b * 4)); o.x = c * Math.sin(a), o.y = r * k * Math.sin(b), o.z = c * Math.cos(a) * 0.85; })); }
 
@@ -183,7 +181,7 @@
   // Three beams of angle iron, bolted crosswise: no vehicle goes over it
   function rfHedgehog(p) {
     const near = !p.far, L = 74, c = [0, 46, 0]; for (const [i, d] of [[0.80, 0.55, 0.24], [-0.62, 0.56, 0.55], [-0.12, 0.60, -0.79]].entries()) { const q = (t) => c.map((v, j) => v + d[j] * t); p.on(0).use("steel", 0x5a4a3d); p.tube([q(-L), q(L)], near ? [[5.6, 1.1]] : [[6.4, 2.6]], { seg: 4, cap: "bt", up: [0.3, 0, 1] }), near && (p.use("steel", 0x6e5442), p.tube([q(-L), q(L)], [[1.1, 5.6]], { seg: 4, cap: "bt", up: [0.3, 0, 1] })); }
-    p.use("steel", 0x4a3f38), p.box(0, 46, 0, 17, 17, 3.2); if (near) { p.use("steel", 0x8b7a68); for (const x of [-5, 5]) for (const y of [41, 51]) p.ball(x, y, 2.4, 1.3, 1.3, 0.9, 6, 4); } rfBank(p, -26, 26, 12, 12, 5, 4, [-8, 8]);
+    p.use("steel", 0x4a3f38), p.box(0, 46, 0, 17, 17, 3.2); if (near) { p.use("steel", 0x8b7a68); for (const x of [-5, 5]) for (const y of [41, 51]) p.ball(x, y, 2.4, 1.3, 1.3, 0.9, 6, 4); } rfBareEarth(p, 0, 0, 44, 40, 6);
   }
   // Boxes of ammunition: wood with rope handles, one open, a steel can beside them
   function rfCrates(p) {

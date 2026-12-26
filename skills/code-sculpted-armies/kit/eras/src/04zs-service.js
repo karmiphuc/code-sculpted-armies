@@ -53,15 +53,6 @@
       if (!rsPot.shoe) p.on(shin).use("linen", 0x54432e); if (!rsPot.shoe) for (let i = 0; i < 4; i++) { const q = knLimbPoint(k, true, 1.63 + i * 0.075, 0, 2.15 - 0.12 * i); p.at(q[0], q[1], q[2], 0, 0, (i % 2 ? 1 : -1) * 0.24, () => p.box(0, 0, -0.1, 4.2, 0.55, 0.5)); }
     }
   }
-  // Gloves: a light back, a hard guard over the knuckles, dark palms, a cuff with its tab
-  function rsGloves(p) {
-    const from = p.P.length / 3; knHands(p, { skin: rsPot.skin, open: 0 }, ["suede", rsPot.glove]); rsPaint(p, from, (x, y, z) => y < 84.5 ? [0.80, rsPot.palm, 1] : [0, 0, 1]);
-    for (const k of xe) {
-      p.use("knit", rsPot.palm), knLimb(p, k, false, 1.80, 1.955, 1.55, { seg: 10, step: 0.05, thick: 0.4 }); if (p.far) continue;
-      const [x, y, z] = knLimbAt(k, false, 2); p.use("bone", 0x26282a), p.at(x + 0.242 * k * 5.6, y - 0.970 * 5.6, z, 0, 0, k * 0.245, () => { p.on(k > 0 ? knB.handL : knB.handR); for (const w of [3.1, 1.05, -1.05, -3.0]) p.ball(k * 3.9, 0.3, w, 0.75, 1.15, 0.95, 6, 4); p.on(knArmBone(k)); p.box(k * 3.1, 4.6, 0, 0.9, 1.1, 5.2); });
-      p.use("bone", 0x33342e); const q = knLimbPoint(k, false, 1.87, k * 1.2, 2.2); p.on(knArmBone(k)).ball(q[0], q[1], q[2], 0.5, 1.0, 1.6, 6, 4);
-    }
-  }
   // ----- What a man has of his own (from his number): what covers his head, how he wears his sleeves, the shade of his kit, what he carries -----
   // All in one family of cloth. 18 bodies in all, so a company does not fill the memory with cloth of its own.
   var rsTones = [{}, { cloth: rsCam(116), pocket: rsCam(106), knit: 0x8a8460, boot: 0x7a5f42, glove: 0x7c6a48, palm: 0x4b4232 }, { cloth: rsCam(94), pocket: rsCam(86), knit: 0xa8946c, boot: 0x947552, glove: 0x4d5040, palm: 0x2f312a }]; // the same print, new, washed pale, or worn dark; shirt, boots and gloves with it
@@ -269,8 +260,6 @@
   function rsBody(p, look, gear = 0, role = "rifle", kit = -1) {
     const K = kit >= 100 && rsWearNow ? [rsWearNow.rolled || 0, 0, 0, rsWearNow.pads || 0, role === "rifle" ? ["", "", "bandolier", "bed"][kit % 4] : "", rsWearNow.scarf || 0] : rsKits[kit] || rsRoleKits[role] || [0, 0, 0, 3, "", 0], was = { ...rsPot }; Object.assign(rsPot, rsTones[K[1]], rsWebs[K[2]]); try { rsBody1(p, look, gear, role, K, kit); } finally { Object.assign(rsPot, was); }
   }
-  // A sleeve rolled above the elbow; the bare forearm is a piece of its own, or every body would be needed in five skins
-  function rsBareArms(p, face, sleeve = 1, hand = 0) { if (hand) knHands(p, { skin: rsSkins[face], open: 0 }); if (!sleeve) return; p.use("skin", rsSkins[face]); const from = p.P.length / 3; for (const k of xe) knLimb(p, k, false, 0.94, p.far ? 1.96 : 1.86, 0.1, { seg: p.far ? 7 : 9, step: p.far ? 0.4 : 0.22 }); rsPaint(p, from, (x, y, z) => [0.22 * knSmooth(0.2, 0.9, Math.sin(y * 0.5 + z * 0.7)) + 0.12, 0x6b5136, y < 93 ? 0.85 : 1]); }
   var rsLegs = () => rsPot.legs ? [rsPot.legMat || "knit", rsPot.legs] : ["linen", rsPot.cloth]; // trousers of another cloth than the jacket
   var rsDress = {}; // role => what he wears over his clothes in place of plates and pouches (04zu-crew.js)
   // What men of the west have on their heads and in their hands
@@ -301,8 +290,8 @@
     if (!p.far && !rsPot.shoe) { p.use("linen", 0x2b2620); for (const k of xe) { for (let i = 0; i < 4; i++) p.on(k > 0 ? 12 : 15).at(k * 10.2, 25 - i * 4, 6.6 - i * 0.2, 0, k * 0.1, (i % 2 ? 1 : -1) * 0.22, () => p.box(0, 0, -0.5, 3.6, 0.6, 0.5)); p.on(k > 0 ? knB.footL : knB.footR).at(k * 10.2, 0, 0, 0, k * 0.1, 0, () => { for (let i = 0; i < 3; i++) p.box(0, 8.9 - i * 1.3, 4.6 + i * 2.5, 3.4, 0.5, 0.6); p.use("leather", rsPot.boot), p.ball(0, 3.2, 14.6, 5.3, 3.6, 5.6, 10, 6), p.use("linen", 0x2b2620); }); } }
     p.use("leather", rsPot.sole || 0x231d18); for (const k of xe) p.on(k > 0 ? knB.footL : knB.footR).at(k * 10.2, 0, 0, 0, k * 0.1, 0, () => { p.loft([[0.1, 4.7, 20.6, 9.0, 0], [2.3, 5.1, 21.0, 9.4, 0]], { seg: 12, square: 2.7, cap: "bt" }); });
     // Smock or shirt in one piece with its sleeves
-    const tape = rsLivery === "tape", own = look === 3 || tape ? [c, 0] : [1, 0.95], end = rolled ? 0.99 : 1.9; mark();
-    p.use(rsPot.mat || "linen", ...own), rsFlat(p, () => xe.forEach((k) => { const f = rsFold(k, 0); knLimb(p, k, false, -0.14, end, (t, th) => 1.15 * (1 - 0.75 * knSmooth(1.10, 1.80, t)) + 0.4 * Math.exp(-(((t - 1.0) / 0.16) ** 2)) - (tape ? 1.0 * rsNip(t, 0.70) : 0) + (p.far ? 0 : 1.85 * f(t, th)), { seg: 13, step: p.far ? 0.2 : 0.056, folds: 0.5, bag: 0.25, arc: rsInseam(k, 0), seed: k * 3 + 1, shade: (t, th) => lit(f(t, th)) }), rolled ? knLimb(p, k, false, 0.85, 1.01, (t, th) => 2.7 + 1.5 * Math.sin(Math.PI * knClamp((t - 0.85) / 0.16)) + 0.25 * Math.sin(th * 3 + k), { seg: p.far ? 8 : 12, step: p.far ? 0.08 : 0.032, shade: (t) => 0.78 + 0.42 * Math.sin(Math.PI * knClamp((t - 0.85) / 0.16)) }) : p.far || knLimb(p, k, false, 1.80, 1.91, 2.0, { seg: 10, step: 0.05, thick: 0.6 }); }));
+    const tape = rsLivery === "tape", own = look === 3 || tape ? [c, 0] : [1, 0.95], end = rolled ? rsRolledEnd - 0.02 : 1.895; mark();
+    p.use(rsPot.mat || "linen", ...own), rsFlat(p, () => xe.forEach((k) => { const f = rsFold(k, 0); knLimb(p, k, false, -0.14, end, (t, th) => 1.15 * (1 - 0.42 * knSmooth(1.10, 1.80, t)) - 0.32 * knSmooth(1.74, 1.88, t) + 0.4 * Math.exp(-(((t - 1.0) / 0.16) ** 2)) - (tape ? 1.0 * rsNip(t, 0.70) : 0) + (p.far ? 0 : 1.85 * f(t, th)), { seg: 13, step: p.far ? 0.2 : 0.056, folds: 0.5, bag: 0.25, arc: rsInseam(k, 0), seed: k * 3 + 1, shade: (t, th) => lit(f(t, th)) }), rolled ? knLimb(p, k, false, rsRolledEnd - 0.15, rsRolledEnd + 0.01, (t, th) => 1.0 + 1.6 * Math.sin(Math.PI * knClamp((t - rsRolledEnd + 0.15) / 0.16)) ** 0.7 + 0.25 * Math.sin(th * 3 + k), { seg: p.far ? 8 : 12, step: p.far ? 0.08 : 0.032, shade: (t) => 0.78 + 0.42 * Math.sin(Math.PI * knClamp((t - rsRolledEnd + 0.15) / 0.16)) }) : p.far || knLimb(p, k, false, 1.80, 1.905, (t) => 0.80 + 0.10 * Math.sin((t - 1.8) * 30), { seg: 12, step: 0.035, thick: 0.35 }); }));
     // Sun on the shoulders, sweat under the arms, earth on the elbows
     rsPaint(p, from, (x, y, z) => { const a = Math.abs(x), pit = Math.exp(-(((a - 16.5) / 3) ** 2) - (((y - 131) / 7) ** 2)), elbow = Math.exp(-(((y - 114) / 6) ** 2)) * knSmooth(-1, -5, z); return [0.62 * elbow + (y < 96 ? 0.18 : 0), rsMud, (y > 140 ? 1.06 : 1) * (1 - 0.36 * pit)]; });
     // A pocket with its flap on the upper arm, and the seam of the shoulder
@@ -321,7 +310,7 @@
     rsWaist(p, smock), p.use("linen", rsPot.pouch), gear === 2 || rsPouch(p, 1.62, 97.5, smock ? 2.4 : 1.8, 11, 15, 5.4, role === "gunner" ? "" : "bag"), carries === "bed" || rsPouch(p, Math.PI + 0.62, 99, smock ? 2.2 : 1.6, 9, 9, 5.4);
     if (armed) rsNades(p);
     if (gear === 2) { p.on(knTorsoBone).use("linen", rsPot.pouch), p.at(18.4, 96, -4, 0, 0, 0, () => p.loft([[-7, 3.0, 5.2, 5.2, 0], [4, 3.2, 5.6, 5.6, 0], [7, 1.6, 2.4, 2.4, 0]], { seg: 10, square: 2.8, smooth: 2, cap: "bt" })), p.use("bone", rsPot.poly), p.ball(18.4, 104, -4, 1.6, 1.4, 1.6, 7, 4); }
-    if (rolled && !p.far) { p.use("knit", rsPot.palm), xe.forEach((k) => knLimb(p, k, false, 1.76, 1.88, 1.2, { seg: 9, step: 0.08 })); if (!p.far) { p.use("leather", 0x2e2a24), knLimb(p, 1, false, 1.62, 1.68, 0.8, { seg: 9, step: 0.06 }); const q = knLimbPoint(1, false, 1.65, 1.4, 1.1); p.use("steel", rsMetal), p.ball(q[0], q[1], q[2], 0.7, 1.3, 1.3, 7, 4); } } // the cuff of the glove, and a watch
+    if (rolled && !p.far) { if (!p.far) { p.use("leather", 0x2e2a24), knLimb(p, 1, false, 1.62, 1.68, 0.8, { seg: 9, step: 0.06 }); const q = knLimbPoint(1, false, 1.65, 1.4, 1.1); p.use("steel", rsMetal), p.ball(q[0], q[1], q[2], 0.7, 1.3, 1.3, 7, 4); } } // the cuff of the glove, and a watch
     rsPot.bare || rsGloves(p);
     if (role === "casualty") return; // his pack stayed behind
     if (role === "sapper") return rsFlags(p);
@@ -340,9 +329,9 @@
       f.plan = role !== "rifle" ? (rfPlans[role] ? role : "rifle") : rsLook === "mix" && rsDice(seed, 4) % 5 < 2 ? "cover" : "rifle", f.set = role === "radio" ? "strap" : null;
       if (rsLook === "mix") f.alt = { kneel: role === "radio" ? "kneelLow" : ["kneel", "kneelLow", "kneelTall"][rsDice(seed, 5) % 3], down: role === "gunner" ? "down" : ["down", "downDrawn", "downClose"][rsDice(seed, 6) % 3] };
       // Gun, head, body, bare skin: each army answers for itself, what it leaves open is as in the west (04zs2-armies.js)
-      const W = A.wear?.(seed, role, o) || {}, plain = role === "rifle", kit = W.kit ?? (plain ? rsKitOf(seed, L, o.gear) : -1), G = R.gun ? R.gun(seed, A) : (A.guns?.[role] || rsGunWest(seed, role)); f.gun = G.table, Object.assign(o, W.face);
-      const pot = R.pot ? { ...W.pot, ...(R.pot[army] || R.pot.west) } : W.pot, as = (build) => (p) => rsAs(army, pot, () => build(p)), pre = army === "west" ? "" : army + "/", head = R.head ? [R.head[0], R.head[1]] : W.head || rsHeadWest(seed, role, L, o), arms = W.bare ? [["bare/hands" + o.face + (W.rolled ? 1 : 0), (p) => rfDress(() => rsBareArms(p, o.face, W.rolled, 1)), 1]] : W.rolled ?? (plain ? rsKits[kit][0] : rsRoleKits[role]?.[0]) ? [["bare/arms" + o.face, (p) => rfDress(() => rsBareArms(p, o.face)), 1]] : [];
-      d.pieces = [["face/service" + o.face + o.beard + o.mask + (o.style ?? ""), (p) => rsFace(p, o), 2], [pre + head[0], as(head[1]), 1], [pre + "body/service" + L + o.gear + role + kit, (p) => as(() => rfDress(() => rsBody(p, L, o.gear, role, kit)))(p), 1], ...arms, [G.key, G.build, 0, 1]].map(([key, build, body, gun]) => { let piece = knPieces.get(key); piece || knPieces.set(key, piece = { key, build: gun ? rfClean(build) : build, body }); piece.worn = (piece.worn || 0) + 1; return { piece, shot: false, hand: !!gun }; });
+      const W = A.wear?.(seed, role, o) || {}, plain = role === "rifle", kit = W.kit ?? (plain ? rsKitOf(seed, L, o.gear) : -1), G = R.gun ? R.gun(seed, A) : (A.guns?.[role] || rsGunWest(seed, role)); f.gun = G.table, Object.assign(o, W.face); const hands = rsHandsOf(role, G.table);
+      const pot = R.pot ? { ...W.pot, ...(R.pot[army] || R.pot.west) } : W.pot, as = (build) => (p) => rsAs(army, pot, () => build(p)), pre = army === "west" ? "" : army + "/", head = R.head ? [R.head[0], R.head[1]] : W.head || rsHeadWest(seed, role, L, o), arms = W.bare ? [["bare/hands" + o.face + (W.rolled ? 1 : 0) + hands.join(), (p) => rfDress(() => { rsHandsNow = hands; rsBareArms(p, o.face, W.rolled, 1); }), 1]] : W.rolled ?? (plain ? rsKits[kit][0] : rsRoleKits[role]?.[0]) ? [["bare/arms" + o.face, (p) => rfDress(() => rsBareArms(p, o.face)), 1]] : [];
+      d.pieces = [["face/service" + o.face + o.beard + o.mask + (o.style ?? ""), (p) => rsFace(p, o), 2], [pre + head[0], as(head[1]), 1], [pre + "body/service" + L + o.gear + role + kit + (hands[0] === "cup" ? "c" : ""), (p) => as(() => rfDress(() => { rsHandsNow = hands; rsBody(p, L, o.gear, role, kit); }))(p), 1], ...arms, [G.key, G.build, 0, 1]].map(([key, build, body, gun]) => { let piece = knPieces.get(key); piece || knPieces.set(key, piece = { key, build: gun ? rfClean(build) : build, body }); piece.worn = (piece.worn || 0) + 1; return { piece, shot: false, hand: !!gun }; });
       return d;
     };
   }

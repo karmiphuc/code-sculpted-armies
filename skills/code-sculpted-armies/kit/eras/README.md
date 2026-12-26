@@ -6,6 +6,9 @@ The owner liked the first squad and its sound in film, and asked for far more re
 
 | File | What it is |
 |---|---|
+| `src/04zr2-arm.js` | The arm: shoulder, elbow, forearm and wrist found together inside what a man's joints can do (`rfArm`) |
+| `src/04zr3-hands.js` | Hands in four shapes (trigger, grip, cup, loose), gloves, rolled sleeves and bare arms |
+| `src/04zw3-ruins.js` | Broken houses and yard walls, rubble, a burnt car, pole, ruts, footprints, snow on what looks up (`rfSnowed`), light of three lands |
 | `src/04zr-rifle.js` | The gun leads: butt in the shoulder, eye on the sight, hands on their grips. Postures, magazine change, plans |
 | `src/04zp-cloth.js` | Materials: the print, webbing, rough hide, tape, bare earth. `rsField` says which print an army wears |
 | `src/04zs-service.js` | The dressed man: three outlines (`rsLook` 1, 2, 3 or `"mix"`), nine roles (`rsRoles`), boots, gloves, faces, tape |
@@ -28,6 +31,9 @@ Run them from the copy of the kit (`node eras/tools/...`).
 | Command | Time | For |
 |---|---|---|
 | `part.mjs OUT COLS WxH "BUILD\|YAW\|PITCH\|CM ACROSS\|CX,CY,CZ\|GUN"` | 1 s | one piece up close. Shape only: judge colour and cloth in `film.mjs` |
+| `hands.mjs look OUT "rocket\|west\|rocket\|4.2" ...` | 1 s a man | **first for every pose:** arms and hands close up, upper arm blue, forearm green, hands orange, from several sides |
+| `hands.mjs measure [roles=...]` | 40 s | wrist, roll of the forearm and elbow of every role in every plan, against what a man can do |
+| `clip.mjs acts=all roles=officer step=0.4 min=3` | minutes | the same as below for every role in its own dress |
 | `rifle.mjs gauge`, with `PLAN=name` for one plan | seconds | hands, sight, feet, joints, ground, 60 poses a second |
 | `rifle.mjs spoil` | 1 min | faults planted on purpose: every one must be caught |
 | `rifle.mjs draw NAME 7.3,13.4 turns=50/-80` | seconds | moments without a browser |
@@ -73,6 +79,11 @@ Run them from the copy of the kit (`node eras/tools/...`).
 ## What we learned
 
 - Place the gun first, from shoulder and eye. The hands follow. What the arm cannot reach, the shoulder gives, up to 4 cm.
+- **Look at the arms close up before anything else is added.** The owner found wrong hands, wrists and elbows in all roles at once. The checks had tested a bare grey rifleman only, and what they did find had been written down here as "weak" instead of being repaired. `hands.mjs` found 72 joints bent further than a man can; 15 are left, most of them for less than a second.
+- **A hand has the shape of its work.** One closed fist for all looked wrong everywhere: the forefinger lies along the guard, the left hand lies under a wooden fore-end and closes round an upright grip only where the gun has one (`cup` in the gun's table).
+- **Wrist, glove and cuff are one tube** with the same shares of the bones. A wide cuff on a turning wrist is an open pipe. A rolled sleeve ends above the elbow (`rsRolledEnd`), never on it.
+- **No hand goes behind the back to lift a weight.** The launcher hangs mouth down behind the shoulder, comes under the arm to the front, both hands take it there, then it rises (`rfTubeWay`). For a new movement ask first how a man would do it with twelve kilos.
+- **Two things of one name** replace each other in silence, for all files are one program. A heap of debris had taken the place of the stretcher. `bundle.mjs` now refuses it.
 - The elbow's direction depends on where the hand is. One fixed direction swings it through the body. Search wrist and upper arm together: the straightest wrist can turn the arm over.
 - Do not reuse a melee stance for a shooter. It shifts the feet all the time.
 - Do not lift the gait's wrong foot when he walks backwards: swap the feet.
@@ -110,7 +121,7 @@ Then the faces were sculpted anew and vehicles got paint of their own. A sixth j
 - Legs are tubes: knee, calf and hip hardly show.
 - Crews: the hand at the mortar misses its place by up to 7.6 cm for half a second, the hand to the ear by 7 cm. The man at the breech slides a foot 7.6 cm as he stops.
 - Boots, packs and cloth share one dull finish; guns lack a hard glint at the edge.
-- The marksman's foot slides 6 to 8 cm for 4 frames as he sets off. The right wrist bends 57 degrees (limit 55) when the launcher comes up. Lying, the shoulder comes 5.5 to 5.8 cm up to the stock (limit 5).
+- The marksman's foot slides 6 to 8 cm for 4 frames as he sets off. In a throw, when the launcher is laid down and when a hand goes to the helmet, a wrist is bent up to 50 degrees to the thumb (limit 22) for less than a second; with the rifle at the port on the run 33 degrees. Lying, the shoulder comes 5.5 to 5.8 cm up to the stock (limit 5).
 - Lying and aiming, the rifle sits 2.1 cm in the body for moments (limit 2).
 - While the grenadier draws his launcher the hanging rifle sits up to 4.9 cm in his knee for a third of a second. The drone and the grenade launcher have no sound of their own. The rocket launcher of the east is thrown away after the shot like the one of the west, though it could be loaded again. The tank stands still.
 - Craters are bowls laid on the land. Nobody can lie in one. Men do not know what lies on the field (`props`): nothing keeps them from walking through it, and in the film the gunner brushes the boxes.

@@ -12,7 +12,8 @@
   // ----- Guns of the east: magazine before the grip, wood or black plastic -----
   // Places as in rfGun, so every hold fits; the magazine is changed as on the marksman's rifle
   var rfAK = { butt: [0, -31, 4.2], muzzle: [0, 57, 8], bore: 8, sight: 17, grip: [0, 0, 0], fore: [0, 19.6, 1.4], back: [0, 18, 1.8], mag: [0, 11, -5], handle: [4.2, 5, 9], tilt: [0, -0.22, 0.975], foreTilt: [0, 0.12, 0.993], low: [[0, 57, 8], [0, -31, -4], [0, 15, -15]], pod: null, load: "magFront" };
-  var rfPK = { ...rfMG, heavy: 1 }, rfSV = { ...rfDMR, pod: null, low: [[0, 78, 8], [0, -36, -4], [0, 13, -10]] };
+  var rfUnder = (y, z) => ({ cup: 1, fore: [0, y, z], back: [0, y - 1.5, z], foreTilt: [0, 1, 0], foreWay: [1, 0, 0.1] }), rfAKwood = { ...rfAK, ...rfUnder(25.5, 6.3) }; // no upright grip in front: the hand lies under the wood
+  var rfPK = { ...rfMG, heavy: 1 }, rfSV = { ...rfDMR, ...rfUnder(27, 6.6), pod: null, low: [[0, 78, 8], [0, -36, -4], [0, 13, -10]] };
   // The curved magazine: rows of its middle and how it leans, each lower and further forward
   function rfBanana(p, hex, foot, long = 1) {
     const f = p.far ? 1.2 : 1, C = [[0, -0.4, 9.4], [0, 0, 4.6], [0, 1.2, -0.4], [0, 3.2, -5.2], [0, 6.0, -9.6 * long]]; p.on(23).use("bone", hex), p.tube(C, [[1.35 * f, 3.0], [1.35 * f, 3.0], [1.35 * f, 3.0], [1.35 * f, 2.95], [1.35 * f, 2.8]], { seg: 8, up: [0, 1, 0], smooth: p.far ? 1 : 2 });
@@ -201,7 +202,7 @@
     },
   };
   // Rifles of an army are dealt out by the man's number
-  { const deal = (L, seed) => { const i = L[rsDice(seed, 21) % L.length]; return { table: rfAK, key: "arm/ak" + i, build: (p) => rfAKOf(p, rfAKs[i]) }; }, G = rsGunWest; rsGunWest = function (seed, role) { const a = rsArmyOf(seed); return a === "east" ? deal([0, 1, 0], seed) : a === "rebel" ? deal([2, 3, 4, 2, 3, 5], seed) : G(seed, role); }; }
+  { const deal = (L, seed) => { const i = L[rsDice(seed, 21) % L.length]; return { table: rfAKs[i].rail ? rfAK : rfAKwood, key: "arm/ak" + i, build: (p) => rfAKOf(p, rfAKs[i]) }; }, G = rsGunWest; rsGunWest = function (seed, role) { const a = rsArmyOf(seed); return a === "east" ? deal([0, 1, 0], seed) : a === "rebel" ? deal([2, 3, 4, 2, 3, 5], seed) : G(seed, role); }; }
   // Whoever builds a vest, a belt or a pack asks first whose it is
   var rsCarrierWest = rsCarrier; rsCarrier = function (p, ...a) { return (rsArmies[rsArmyNow].carrier || rsCarrierWest)(p, ...a); };
   { const waist = rsWaist; rsWaist = function (p, smock) { return (rsArmies[rsArmyNow].belt || waist)(p, smock); }; }

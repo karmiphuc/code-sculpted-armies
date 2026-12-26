@@ -78,7 +78,7 @@
   }
 
   // ----- How the crews work. Places in the man's own cm; what lies where follows from where he stands beside his gun -----
-  { const E = (k) => [3, [k * 12.6, 160, 11], [-k * 0.15, 0.75, -0.65], [-k * 0.6, 0.4, -0.3]], G = (x, y, z, a, e) => [2, [x, y, z], a, e], n3 = rfNorm;
+  { const E = (k) => [3, [k * 15.4, 161.5, 1.5], [-k * 0.05, 0.30, -0.95], [-k * 0.12, 0.95, 0.10]], G = (x, y, z, a, e) => [2, [x, y, z], a, e], n3 = rfNorm;
     // The man at the tube stands beside it and looks across it: mouth and way of the tube as he sees them (he stands at -48, 0, 28 and looks along +x)
     const mouth = [28 - rfMortarMouth[2], rfMortarMouth[1], 48], up = [-rfAlong(rfMortarAt.e)[2], rfAlong(rfMortarAt.e)[1], 0], over = (s) => rfAdd(mouth, up, s), turn = 4.4, rounds = 4; rfHandTables.serve = [rfFrom(0)], rfRightTables.serve = [rfFrom(1)], rfHandTables.give = [rfFrom(0)], rfRightTables.give = [rfFrom(1)], rfHandTables.lay = [rfFrom(0)], rfRightTables.lay = [rfFrom(1)];
     const L = rfHandTables, R = rfRightTables, aL = [0.1, 1, 0], eL = [-0.75, 0, 0.65], aR = [0, 1, 0], eR = [0.75, 0, 0.65], serve = [], give = [], lay = [], take = [46, 100, 16];
@@ -89,7 +89,7 @@
       // He gives the bombs up from the crate at his right
       const g = c - 2.0, U = (t, L_) => { if (g + t > 0.12) R.give.push([g + t, ...L_]); }, V = (t, L_) => { if (g + t > 0.12) L.give.push([g + t, ...L_]); }, bin = G(-31, 33, 29, [0, 1, 0], [-0.2, 0, 1]), top = G(0, take[1] - 6 + 2, 46, [0, 1, 0], [0.3, 0, 1]);
       U(-0.35, bin), U(0, [...bin, "held R 0.01"]), U(0.55, G(-24, 72, 38, [0, 1, 0], [0, 0, 1])), U(1.35, G(-4, 88, 40, [0, 1, 0], [0.2, 0, 1])), U(1.85, top), U(2.30, top), U(2.36, top), U(2.8, G(-14, 82, 34, [0, 1, 0], [0.2, 0, 1])), i < rounds && give.push([c + 0.32, "held", "gone", 0], [Math.max(0.2, g - 1.25), "post", "giveDown"], [g + 0.15, "post", "giveUp"]);
-      V(0, G(20, 62, 30, [-0.8, 0.2, 0.5], [0, -0.75, 0.7])), V(1.3, G(9, 84, 38, [-0.4, 0.9, 0], [-0.7, 0, 0.7])), V(1.85, G(9, 90, 42, [-0.4, 0.9, 0], [-0.7, 0, 0.7])), V(2.25, G(14, 80, 34, [-0.4, 0.9, 0], [-0.7, 0, 0.7]));
+      V(0, G(21, 60, 36, [-0.9, 0.1, 0.3], [0, -0.6, 0.8])), V(1.3, G(9, 84, 38, [-0.4, 0.9, 0], [-0.7, 0, 0.7])), V(1.85, G(9, 90, 42, [-0.4, 0.9, 0], [-0.7, 0, 0.7])), V(2.25, G(14, 80, 34, [-0.4, 0.9, 0], [-0.7, 0, 0.7]));
       // The layer: left hand at the wheel below, right hand on the sight; ears shut when it fires
       const W = (t, L_) => L.lay.push([c + t, ...L_]), X = (t, L_) => R.lay.push([c + t, ...L_]), wheel = (a) => G(30 + 4 * Math.cos(a), 56 + 5 * Math.sin(a), 45, [0, 0.6, 0.8], [-0.2, -0.3, 1]), sight = G(9, 80, 38, [0.2, 0.9, 0.3], [0.3, 0.1, 1]);
       W(0, wheel(0)); for (let j = 1; j < 7; j++) W(0.18 * j, wheel(j * 1.6)); W(1.45, wheel(9)), W(2.02, E(1)), W(2.95, E(1)), W(3.6, wheel(-1)), X(0, sight), X(1.4, sight), X(1.98, E(-1)), X(2.95, E(-1)), X(3.7, sight), lay.push([c + 1.55, "post", "layDuck"], [c + 3.0, "post", "layUp"]);
