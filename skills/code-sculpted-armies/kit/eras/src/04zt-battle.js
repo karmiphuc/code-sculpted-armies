@@ -8,7 +8,7 @@
     one: { b: [-10.6, -58.3, 13.7], a: [0.69, 0.74, -0.31], aim: 0, look: [0, 0.02, 0], out: 1.0, slide: 0 },
     one2: { b: [-22.7, -41.2, 17.1], a: [0.53, 0.50, -0.44], aim: 0, look: [0, 0.02, 0], out: 1.0, slide: 0 }, // in the left hand alone, across the belly
     dash: { b: [-2, -30, 13], a: [0.94, 0.42, -0.20], aim: 0, look: [0, 0.02, 0], out: 1.4, slide: 0 }, // running for his life: low across the chest
-    hang: { b: [9, -40, 7], a: [0.42, -1.02, 0.15], aim: 0, look: [0, 0.0, 0], out: 1.0, slide: 0 }, // on its sling, nose down before the left hip
+    hang: { b: [9, -38, 5.5], a: [0.42, -1.24, 0.15], aim: 0, look: [0, 0.0, 0], out: 1.0, slide: 0 }, // on its sling, nose down before the left hip
   });
   // ----- The body -----
   var rfHid = { hx: -1, hy: 37, hz: -26, hp: 0.46, hw: -0.30, hr: 0, sp: 0.60, sw: -0.06, sr: 0, ly: 1, lz: 22, lp: 0, lw: 0.06, lkx: 0.28, lky: 0.05, lkz: 1, lo: 0, rx: -14, ry: 7.4, rz: -45, rp: 1.02, rw: -0.12, rkx: -0.45, rky: -0.5, rkz: 1, ro: 0 };
@@ -78,7 +78,7 @@
   });
   // ----- The hands -----
   // Rows as in rfHandTables. More spaces: 5 the right thigh (as in the bind pose), 6 the second weapon. A seventh place: where the elbow is to be, in the chest
-  var rfGrip = [0, [0, 0, 0], "tilt", [0, 1, 0]], rfSheath = rsHolsterAt, rfStays = new Set(["call", "helm", "pair", "draw", "tube", "tubeL"]);
+  var rfGrip = [0, [0, 0, 0], "tilt", [0, 1, 0]], rfSheath = rsHolsterAt, rfStays = new Set(["aid", "call", "helm", "pair", "draw", "tube", "tubeL"]);
   Object.assign(rfHandTables, {
     drop: [[0, ...rfFore], [0.24, 2, [25, 26, 46], [0.2, 0.2, 1], [0, -1, 0.1]], [0.30, 2, [27, 6, 66], [0.25, 0, 1], [0, -1, 0]], [0.52, 2, [27, 6, 72], [0.25, 0, 1], [0, -1, 0]], [0.92, ...rfFore]],
     helm: [[0, ...rfFore], [0.34, 3, [5.5, 183, 1], [-0.75, 0, -0.5], [-0.4, 0.2, -1]]],
@@ -88,7 +88,18 @@
     tubeL: [[0, ...rfFore], [0.03, ...rfFore], [0.36, 1, [17, 120, 27], [0, 1, 0.1], [-0.5, 0, 1]], [0.84, 1, [12, 126, 31], [0, 1, 0.1], [-0.4, 0.4, 1]], [1.16, 1, [2, 138, 40], [0, 1, 0], [-0.4, 0.5, 0.8]], [1.52, 6, "fore", "foreTilt", [0, 1, 0]]],
     tubeLOff: [[0, 6, "fore", "foreTilt", [0, 1, 0]], [0.08, 6, "fore", "foreTilt", [0, 1, 0]], [0.34, 1, [9, 118, 24], [0, 1, 0.1], [-0.6, 0, 0.8]], [0.98, ...rfFore]],
   });
+  // First aid. The casualty lies across before him: the left hand presses, the right one takes a band from the vest, lays it round the limb, pulls it tight and winds the rod
+  {
+    const T = (x, y, z) => [2, [x, y, z], [0.35, 0.05, 1], [0, -1, 0.15]], press = []; for (let i = 0; i < 26; i++) press.push([1.95 + i * 0.42, ...T(9 + (i % 5 === 4 ? 2 : 0), i % 2 ? 27.5 : 25.2, 45)]);
+    rfHandTables.aid = [[0, ...rfFore], [0.12, ...rfFore], [0.75, 1, [13, 118, 28], [0, 1, 0.2], [-0.4, -0.4, 1]], [1.25, 1, [12, 114, 34], [0, 1, 0.1], [-0.3, -0.8, 0.6]], ...press];
+    rfHandTables.aidOff = [[0, ...T(9, 26, 45)], [0.7, 1, [13, 116, 28], [0, 1, 0.1], [-0.5, 0, 1]], [1.25, 1, [11, 118, 30], [0, 1, 0.1], [-0.5, 0, 1]], [1.7, ...rfFore]];
+  }
   var rfRightTables = {
+    aid: (() => {
+      const T = (x, y, z) => [2, [x, y, z], [-0.35, 0.05, 1], [0, -1, 0.15]], wind = []; for (let i = 0; i < 20; i++) { const a = i * 1.9; wind.push([5.8 + i * 0.25, ...T(-11 + 4.2 * Math.cos(a), 31 + 1.2 * Math.sin(a * 2), 47 + 4.2 * Math.sin(a))]); }
+      return [[0, ...rfGrip], [0.85, ...rfGrip, "lay"], [1.35, ...rfGrip], [1.85, 1, [-14, 118, 30], [0, 1, 0.1], [0.3, -0.8, 0.6]], [2.35, ...T(-9, 28, 44)], [2.5, ...T(-7, 26, 46)], [3.0, 1, [-9.5, 137, 20], [0, 1, 0.2], [0.4, 0, 1], "take band"], [3.2, 1, [-9.5, 138, 20], [0, 1, 0.2], [0.4, 0, 1]], [3.8, ...T(-13, 27, 50)], [4.2, ...T(-5, 22, 50)], [4.6, ...T(-14, 24, 42)], [5.05, ...T(-18, 36, 40), "cloth"], [5.4, ...T(-12, 30, 46)], ...wind, [10.8, ...T(-10, 27, 46)], [12.0, ...T(-9, 26, 46)]];
+    })(),
+    aidOff: [[0, 2, [-9, 26, 46], [-0.35, 0.05, 1], [0, -1, 0.15]], [0.45, 2, [-30, 11, 27], [-0.2, 0, 1], [0, -1, 0.1]], [0.55, 2, [-30, 11, 27], [-0.2, 0, 1], [0, -1, 0.1], "lift"], [1.25, ...rfGrip]],
     nade: [[0, ...rfGrip], [0.14, ...rfGrip], [0.46, 1, [8, 114, 21], [0.1, 1, 0.2], [0.8, 0, 0.5], "take"], [0.56, 1, [8, 114, 21], [0.1, 1, 0.2], [0.8, 0, 0.5]], [0.84, 1, [7, 124, 28], [0.2, 1, 0], [0.9, 0.1, 0.4]], [0.96, 1, [6, 124, 28], [0.2, 1, 0], [0.9, 0.1, 0.4], "pin"], [1.06, 1, [-4, 124, 28], [0.2, 1, 0], [0.9, 0.1, 0.4]],
       [1.36, 1, [-38, 162, -4], [0.6, 0.3, 0.6], [-0.1, 1, -0.2], null, [-47, 143, -8]], [1.52, 1, [-39, 168, -14], [0.7, 0.2, 0.5], [0, 1, -0.3], null, [-47, 148, -6]], [1.68, 1, [-22, 183, 26], [0.8, 0, -0.2], [0, 0.6, 1], "throw", [-36, 160, 12]], [1.88, 1, [2, 128, 44], [0.7, 0.6, 0], [0.3, -0.7, 0.7], null, [-20, 132, 26]], [2.36, ...rfGrip]],
     draw: [[0, ...rfGrip], [0.10, ...rfGrip], [0.34, 1, [-19, 108, 19], [0, 0.6, 1], [0, -0.6, 0.8]], [0.56, 5, rfSheath, [0, 0.05, 1], [0, -1, 0.05], "clasp"], [0.64, 5, rfSheath, [0, 0.05, 1], [0, -1, 0.05], "draw"], [0.84, 1, [-20, 112, 20], [0, 1, 0.3], [0, -0.2, 1]], [1.10, 6, "grip", "tilt", [0, 1, 0]]],
@@ -99,10 +110,11 @@
   rfPost = function (d, name) {
     const r = d.rf, M = rfMoves[r.alt?.[name] || name] || rfMoves[name]; r.pure && r.S.set(r.pure);
     if (name === "stop") return r.post = rfStop(r.S, r.pace), r.at = 0, r.name = name, void 0;
-    if (!r.home || name === "kneel") r.home = r.name === "stance" || name === "kneel" ? Float32Array.from(r.S) : rfHome;
+    if (!r.home || name === "kneel" || name === "aid") r.home = r.name === "stance" || name === "kneel" || name === "aid" ? Float32Array.from(r.S) : rfHome;
     const rows = typeof M === "function" ? M(r.S, r.pace) : M; r.post = rfKeys(r.S, rows, r.home), r.at = 0, r.name = name;
     r.comes = typeof M === "function" ? rfComes[name] : null;
     if (r.comes != null) { const h = rfIx.hz, X = r.post; X.G[0][h] = Math.min(r.pace, 3 * (X.V[1][h] - X.V[0][h]) / X.T[1]); }
+    if (name === "aid") r.hand = r.handR = "aid", r.handAt = r.handRAt = 0;
     if (name === "down" || name === "up" || name === "drop") r.hand = name, r.handAt = 0;
   };
   // ----- Every frame: right hand, starts and ducks, what he carries -----
@@ -111,10 +123,11 @@
     const r = d.rf; r.dtNow = dt; r.jolt = (r.jolt || 0) + ((r.jolted || 0) - (r.jolt || 0)) * (1 - Math.exp(-dt * 21)), r.jolted = (r.jolted || 0) * Math.exp(-dt * (r.jolted > 0.4 ? 3.2 : 5));
     r.push2 = (r.push2 || 0) + ((r.pushed2 || 0) - (r.push2 || 0)) * (1 - Math.exp(-dt * 80)), r.pushed2 = (r.pushed2 || 0) * Math.exp(-dt * 15);
     if (r.tube) { const T = r.tube; T.to != null && (T.u = Math.min(1, T.u + dt / 0.92)); T.down && (T.down = Math.min(1, T.down + dt / 0.56)); }
+    r.lay = knClamp((r.lay || 0) + (r.layTo ? dt : -dt) / 0.75);
     if (!r.handR) return;
     const T = rfRightTables[r.handR], was = r.handRAt; r.handRAt += dt;
     for (const k of T) if (k[5] && k[0] > was && k[0] <= r.handRAt) { const e = k[5]; r.events.push(e);
-      if (e === "take") r.nade = "fist"; if (e === "throw") r.nade = "fly"; if (e === "draw") r.item = "pistol"; if (e === "sheath") r.item = null; if (e === "sling") r.tube && (r.tube.to = 1); if (e === "tubedown") r.tube && (r.tube.down = 1e-4); if (e === "tubeoff") r.tube && (r.tube.loose = 1); }
+      if (e === "take") r.nade = "fist"; if (e === "throw") r.nade = "fly"; if (e === "draw") r.item = "pistol"; if (e === "sheath") r.item = null; if (e === "sling") r.tube && (r.tube.to = 1); if (e === "tubedown") r.tube && (r.tube.down = 1e-4); if (e === "tubeoff") r.tube && (r.tube.loose = 1); if (e === "lay") r.layTo = 1; if (e === "lift") r.layTo = 0; }
     if (r.handRAt >= T[T.length - 1][0] && !rfStays.has(r.handR)) r.handR = null;
   }
   { const tick = rfTick; rfTick = function (d, dt) { tick(d, dt), rfTickMore(d, dt); }; }
@@ -163,14 +176,14 @@
     if (r.tube) { if (!r.tube.loose) knPut(B, 22, c.W2, c.G2, [0, 0, 0]), r.tube.last = [c.W2, c.G2]; }
     else if (r.item === "pistol" && r.handR !== null) { const W = rfBasis(c.eR, c.aR); knPut(B, 22, W, c.right, [0, 0, 0]), c.O.W2 = W, c.O.G2 = c.right; }
     if (r.nade === "fist") knPut(B, 18, rfBasis(c.eR, c.aR), rfAdd(c.right, c.eR, 3.4), [0, 0, 0]); else if (r.nade !== "fly") B.set(rfHidden, 18 * 12), B[18 * 12 + 7] = -500;
-    rfSling(B, c.inChest([8.8, 143.5, 15.5]), c.place(rfSlingAt), c.R2);
+    if (r.lay > 0.6) B.set(rfHidden, 17 * 12), B[17 * 12 + 7] = -500; else rfSling(B, c.inChest([8.8, 143.5, 15.5]), c.place(rfSlingAt), c.R2);
   }
   // In the holster: with the thigh, after the legs are done
   function rfSheathed(d) { const r = d.rf, B = d.B, o = 14 * 12; if (r.tube || r.item === "pistol") return; const R = Float32Array.from([B[o], B[o + 4], B[o + 8], B[o + 1], B[o + 5], B[o + 9], B[o + 2], B[o + 6], B[o + 10]]), p = [0, 4, 8].map((k) => B[o + k] * rfSheath[0] + B[o + k + 1] * rfSheath[1] + B[o + k + 2] * rfSheath[2] + B[o + k + 3]); knPut(B, 22, rfTimes(R, rfBasis([0, -1, 0.02], [0, 0, 1])), p, [0, 0, 0]); }
   // The sling: a strap of length 1 that is drawn out from the shoulder to the gun
   var rfSlingAt = [-1.6, -7, 8.5];
   function rfSling(B, a, b, R2) { const v = rfAdd(b, a, -1), l = rfLen(v) || 1, y = v.map((q) => q / l), f = [R2[6], R2[7], R2[8]]; let z = rfAdd(f, y, -rfDot(f, y)); z = rfLen(z) < 0.1 ? rfNorm(rfAdd([R2[0], R2[1], R2[2]], y, -rfDot([R2[0], R2[1], R2[2]], y))) : rfNorm(z); const x = rfX(y, z); knPut(B, 17, Float32Array.from([...x, y[0] * l, y[1] * l, y[2] * l, ...z]), a, [0, 0, 0]); }
-  function rfStrap(p) { p.on(17).use("linen", 0x4b4430), p.grid(1, 1, (s, t, o) => { o.x = (s - 0.5) * 2.6, o.y = t, o.z = 0; }, { thick: 0.5 }); }
+  function rfStrap(p) { p.on(17).use("linen", 0x4b4430), p.grid(1, 8, (s, t, o) => { const g = Math.sin(Math.PI * t); o.x = (s - 0.5) * 2.6 + 0.8 * g, o.y = t, o.z = 2.8 * g + 0.5 * Math.sin(t * 9) * g; }, { thick: 0.5 }); }
 
   // ----- Deaths -----
   // A dead man is no pose. Twenty points with weight (hips, loins, chest, head, elbows, fists, knees, ankles, toes) are held together by his bones; the
@@ -368,6 +381,8 @@
     toss: [...rfStand, [2.6, "hold", "one"], [2.65, "right", "nade"], [2.65, "post", "toss"], [4.95, "hold", "low"], [7.5, "end"]],
     lob: [...rfRun, [3.0, "leap", "slide"], [4.9, "hold", "one2"], [4.95, "right", "nade"], [4.95, "post", "lob"], [7.1, "hold", "hug"], [7.7, "jolt", 1], [9, "end"]],
     pistol: [...rfStand, [2.4, "hold", "aim"], ...rfShots(3.4, 3.8), [4.4, "hold", "hang"], [4.4, "right", "draw"], [4.4, "hand", "pair"], ...rfShots(6.0, 6.3, 6.6, 7.1), [7.9, "right", "sheath"], [7.9, "hand", "unpair"], [8.2, "hold", "low"], [10, "end"]],
+    // The medic: runs to the casualty, kneels, slings the rifle, works with both hands, looks up once, takes the rifle again
+    aid: [...rfRun, [2.0, "go", 1.75], [2.4, "stop"], [3.25, "post", "aid"], [8.6, "look", 0.5], [9.5, "look", 0], [14.1, "hold", "low"], [14.2, "right", "aidOff"], [14.2, "hand", "aidOff"], [16.0, "post", "rise"], [18, "end"]],
     rocket: [...rfStand, [2.4, "post", "kneel"], [3.4, "hold", "hang2"], [3.4, "right", "tube"], [3.4, "hand", "tubeL"], [5.9, "launch"], [6.7, "right", "tubeOff"], [6.7, "hand", "tubeLOff"], [7.15, "hold", "low"], [9.5, "end"]],
     // Shoots, walks back shooting, turns and runs, turns again and kneels
     back: [...rfStand, [2.4, "hold", "aim"], ...rfShots(3.3, 3.6), [3.8, "low", 1], [4.0, "go", -0.52], ...rfShots(4.6, 5.0, 5.5, 5.9), [6.05, "snap"], [6.1, "jolt", 0.6], [6.1, "go", 0], [6.15, "hold", "dash"], [6.2, "turn", [Math.PI, 0.6]], [6.9, "go", 2.8], [9.2, "turn", [Math.PI, 0.7]], [9.2, "go", 1.2], [9.7, "stop"], [10.0, "low", 0], [10.6, "hold", "low"], [10.9, "post", "kneel"], [11.6, "hold", "aim"], ...rfShots(12.7, 13.0), [14, "end"]],

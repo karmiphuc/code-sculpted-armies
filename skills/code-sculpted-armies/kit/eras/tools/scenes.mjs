@@ -44,6 +44,11 @@ export const scenes = {
     M(0, -0.5, -0.85, 58, 'back', { role: 'rifle' }), M(0, -3.0, 0.1, 58, `${stand},[2.4,"post","kneel"],[3.1,"hold","aim"],${shots(4.3, 5.4)},[5.9,"hold","low"],[6.0,"look",0.6],[6.9,"look",0],[7.0,"hold","aim"],${shots(8.0, 9.4)},[15,"end"]`, { role: 'marksman' })] },
   // the marksman changes his magazine, from both sides
   dmr: { from: 8.7, secs: 5.4, pitch: 0.34, span: 1.4, up: 0.38, still: [0, 0], js: 'rsLook="mix";rsRoles.marksman??={look:1}', word: 'marksman reloads', men: [-1, 1].map((k) => M(0, k * 0.52, 0, k < 0 ? 62 : -20, `[0,"hold","low"],[2.4,"post","kneel"],[3.1,"hold","aim"],${shots(8.9)},[9.6,"hold","work"],[9.7,"mag"],[13.1,"hold","aim"],[30,"end"]`, { role: 'marksman' })) },
+  // First aid: a man is hit, the medic runs to him, lays the rifle down and works on him while two others cover them
+  aid: { from: 0.8, secs: 17.4, pitch: 0.5, span: 2.7, up: 0.3, still: [0.1, 0.05], js: 'rsLook="mix"', word: 'first aid', props: [['rfTrodden', 0.05, 0.05, 30], ['rfCraterSmall', -1.35, 1.0, 0], ['rfBrass', 1.05, 0.75, 0]], men: [
+    M(-2.4, -0.594, -1.54, 13.8, 'dieBack', { role: 'rifle' }), M(0.5, -4.2, -2.0, 60, 'aid', { role: 'medic' }),
+    M(0, 0.85, 1.05, 60, `[0,"war",1],[0,"hold","low"],[0.2,"post","kneel"],[1.0,"hold","aim"],${shots(1.7, 2.2, 3.4, 3.9, 5.6, 6.0, 8.2, 8.6, 9.0)},[9.8,"hold","work"],[9.9,"mag"],[13.4,"hold","aim"],${shots(14.4, 14.9, 16.2)},[30,"end"]`, { role: 'rifle' }),
+    M(0, 0.9, -1.15, 66, `[0,"hold","low"],[0.1,"post","kneel"],[0.9,"hold","crawl"],[1.0,"post","down"],[2.6,"hold","aim"],...rfBurst(3.2,5),...rfBurst(4.8,7),...rfBurst(7.0,5),...rfBurst(9.4,8),...rfBurst(12.0,6),...rfBurst(15.0,5),[30,"end"]`, { role: 'gunner' })] },
   // six ways to fall
   falls: { from: 3.0, secs: 6.4, pitch: 0.5, span: 4.2, up: 0.3, still: [0, 0.2], js: 'rsLook="mix";rsRoles.rocket??={look:1};rsRoles.marksman??={look:1}', word: 'falls', men: [
     M(0, -4.5, -1.5, 62, 'dieBack'), M(0.7, -3.2, 0.1, 50, 'dieSink'), M(1.4, -2.4, -2.2, 66, 'dieSpin'), M(0.4, -5.6, -6.2, 62, 'dieRun'), M(2.1, 1.0, -0.6, 58, 'dieKneel'), M(2.8, -1.1, 0.4, 40, 'dieProne')] },
