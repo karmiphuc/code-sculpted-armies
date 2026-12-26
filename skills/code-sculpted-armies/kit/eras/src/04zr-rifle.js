@@ -182,6 +182,19 @@
   };
   var rfShoot = (d) => { d.rf.kicked = d.rf.gun === rfMG || d.rf.gun.heavy ? 0.8 : 1.35; };
   // ----- From the numbers to the bones -----
+  var rfKneeOn = 9.9; // how high the joint of a knee is when its pad lies on the ground
+  // How much he kneels on this knee, 0 to 1: his hips are low and the knee looks down
+  var rfKneels = (S, p) => knClamp((62 - S[rfIx.hy]) / 8) * knClamp((-0.05 - S[rfIx[p + "ky"]]) / 0.1);
+  // With hip and ankle where they are the knee can only go round on a circle. Its middle, its radius, the way down and the way across on it
+  function rfKneeRing(a, b) { const v = rfAdd(b, a, -1), l = Math.max(1, rfLen(v)), u = v.map((q) => q / l), m = knClamp((l * l + knLeg1 * knLeg1 - knLeg2 * knLeg2) / (2 * l), 0, knLeg1), R = Math.sqrt(Math.max(0, knLeg1 * knLeg1 - m * m)), c = rfAdd(a, u, m), k = Math.sqrt(Math.max(1e-4, 1 - u[1] * u[1])), e = [u[1] * u[0] / k, (u[1] * u[1] - 1) / k, u[1] * u[2] / k]; return { c, R, k, e, f: rfX(u, e) }; }
+  // The way the knee must look for its joint to be so high; it stays on the side it is on
+  function rfKneeAt(a, b, high, pole) { const { c, R, k, e, f } = rfKneeRing(a, b), q = knClamp((c[1] - high) / Math.max(0.1, R * k), -1, 1), s = Math.sqrt(1 - q * q) * (rfDot(pole, f) < 0 ? -1 : 1); return [0, 1, 2].map((i) => e[i] * q + f[i] * s); }
+  // By how much his hips are too high for that knee to touch the ground; and how much it is on its way there (1), or still up in the air (0): who shifts his feet or rises keeps his knee
+  function rfKneeShort(S, i, p) {
+    const I = rfIx, J = knJoint, R = rfRot(S[I.hp], S[I.hw], S[I.hr]), h = rfAdd([S[I.hx], S[I.hy], S[I.hz]], rfV(R, J[i][0] - J[0][0], J[i][1] - J[0][1], J[i][2] - J[0][2])), T = rfAdd([S[I[p + "x"]], S[I[p + "y"]], S[I[p + "z"]]], rfV(rfTimes(rfRot(0, 0, S[I[p + "o"]]), rfRot(S[I[p + "p"]], S[I[p + "w"]], 0)), ...rfBall), -1);
+    const low = (d) => { const g = rfKneeRing([h[0], h[1] - d, h[2]], T); return g.c[1] - g.R * g.k - rfKneeOn; }; const g = rfKneeRing(h, T), P = [S[I[p + "kx"]], S[I[p + "ky"]], S[I[p + "kz"]]], x = rfDot(P, g.e), y = rfDot(P, g.f), near = knClamp((27 - (g.c[1] - g.R * g.k * x / Math.max(1e-3, Math.hypot(x, y)))) / 9);
+    if (low(0) <= 0 || !near) return [0, near]; let a = 0, b = 14; if (low(b) <= 0) for (let n = 0; n < 12; n++) { const m = (a + b) / 2; low(m) > 0 ? a = m : b = m; } return [b, near];
+  }
   function rfSolve(d, F) {
     const r = d.rf, S = r.S, I = rfIx, J = knJoint, B = d.B, O = r.out, rfGun = r.gun; if (r.dead) return rfDeadSolve(d); rfBeltPole = r.crew ? [11, -6, -26] : [24, -6, -18]; // (arms that only hang bend backwards, not out to the side)
     // On his feet: hips, spine and feet as the gait gives them
@@ -190,11 +203,13 @@
       for (const [k, i, p] of [[1, 12, "l"], [-1, 17, "r"]]) { const yaw = F[i + 4] * 0.6 + F[4] * 0.4; { const q = rfAdd([F[i], F[i + 1], F[i + 2]], rfV(rfRot(F[i + 3], F[i + 4], 0), ...rfBall)); S[I[p + "x"]] = q[0], S[I[p + "y"]] = q[1], S[I[p + "z"]] = q[2]; } S[I[p + "p"]] = F[i + 3], S[I[p + "w"]] = F[i + 4], S[I[p + "kx"]] = Math.sin(yaw) + k * 0.10, S[I[p + "ky"]] = 0.05, S[I[p + "kz"]] = Math.cos(yaw), S[I[p + "e"]] = 0, S[I[p + "o"]] = 0; }
       { const a = r.H[6] * knStep(66, 80, S[I.hy]); if (a > 0.01) S[I.hw] -= 0.16 * a, S[I.sw] -= 0.26 * a, S[I.sp] += 0.08 * a; } // (who shoots as he goes turns his left shoulder to the front)
       if (r.from) rfLeave(r, S, Float32Array.from(S)), (r.leave += d.dt || 0) >= 0.6 && (r.from = null);
-      if (r.keep) rfKeep(r, S, d.dt || 0);
+      r.sunk = 0; if (r.keep) rfKeep(r, S, d.dt || 0);
     } else {
       rfRead(r.post, r.at, S);
       if (r.name === "rise" && r.at >= r.post.end) r.post = null, r.home = null, r.from = Float32Array.from(S), r.leave = 0, r.sown = false;
       const t = (d.last || 0) + d.seed; S[I.sp] += 0.007 * Math.sin(t * 1.9), S[I.hx] += 0.35 * Math.sin(t * 0.83), S[I.sw] += 0.006 * Math.sin(t * 0.61); // (he breathes)
+      // If the knee he kneels on cannot reach the ground, his hips come down till it does
+      r.sunk = 0; for (const [k, i, p] of [[1, 11, "l"], [-1, 14, "r"]]) { const w = rfKneels(S, p), q = w > 0 ? rfKneeShort(S, i, p) : null; (r.kneels ??= {})[p] = q ? w * q[1] : 0; if (q) r.sunk += w * q[1] * q[0], S[I.hy] -= w * q[1] * q[0]; }
     }
     const flatOut = knClamp((S[I.hp] - 0.9) / 0.6); rfJolt(r, S, I, flatOut);
     knHung = false, knMemo = d.memo ??= new Float32Array(12), knFar_(d.dt > 0 ? d.dt * 12 : 0), knSwingE = d.dt > 0 ? 1 - Math.exp(-d.dt * 18) : 1;
@@ -267,7 +282,9 @@
     // Legs
     for (const [k, i, p] of [[1, 11, "l"], [-1, 14, "r"]]) {
       let Rf; const s = knKs_[4], T = knKs_[5]; s.set(knGo([0, 0, 0], p0, R0, J[i], J[0])), Rf = rfTimes(rfRot(0, 0, S[I[p + "o"]]), rfRot(S[I[p + "p"]], S[I[p + "w"]], 0)); T.set(rfAdd([S[I[p + "x"]], S[I[p + "y"]], S[I[p + "z"]]], rfV(Rf, ...rfBall), -1));
-      const kn = i + 1, s_ = s.slice(), T_ = T.slice(); for (let n = 0, ox = 0, oy = 0; n < 14; n++, ox += k * 0.25, oy += 0.2) { s.set(s_), T.set(T_), knChain(B, i, s, T, knLeg1, knLeg2, S[I[p + "kx"]] + ox, S[I[p + "ky"]] + oy, S[I[p + "kz"]], 1, J, knManBind); if (!r.post || B[kn * 12 + 4] * J[kn][0] + B[kn * 12 + 5] * J[kn][1] + B[kn * 12 + 6] * J[kn][2] + B[kn * 12 + 7] > 6.2) break; } // (nor a knee)
+      const kn = i + 1, s_ = s.slice(), T_ = T.slice(), bend = (x, y, z) => { s.set(s_), T.set(T_), knChain(B, i, s, T, knLeg1, knLeg2, x, y, z, 1, J, knManBind); return B[kn * 12 + 4] * J[kn][0] + B[kn * 12 + 5] * J[kn][1] + B[kn * 12 + 6] * J[kn][2] + B[kn * 12 + 7]; };
+      // No knee goes under the ground, and the knee he kneels on (it looks down) lies on it, not a hand's breadth above
+      const y0 = bend(S[I[p + "kx"]], S[I[p + "ky"]], S[I[p + "kz"]]); if (r.post) { const want = y0 < 6.2 ? 6.2 : y0 + (Math.min(y0, rfKneeOn) - y0) * r.kneels[p]; if (Math.abs(want - y0) > 0.02) bend(...rfKneeAt(s_, T_, want, [S[I[p + "kx"]], S[I[p + "ky"]], S[I[p + "kz"]]])); }
        knPut(B, i + 2, Rf, T, J[i + 2]);
     }
     rfSheathed(d);

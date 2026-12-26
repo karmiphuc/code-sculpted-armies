@@ -19,7 +19,7 @@
     // The sight: an arm from the collar, a column a hand has room round, the glass on top
     { const x = 14, z = C[2] - 2, y = C[1] + 1; p.on(0).use("paint", 0x525a40), p.tube([[6.4, y + 2, z - 3], [x, y, z]], 1.8, { seg: 8, cap: "bt" }), p.use("bone", 0x2b2f2c), p.tube([[x, y - 1.5, z], [x, y + 14, z]], 1.9, { seg: 10, cap: "bt" }), rfMark(p, "sight", [x, y + 7, z], { bar: [0, 1, 0], from: [1, 0, -0.3], r: 1.9 });
       p.box(x, y + 17.4, z, 5.6, 7, 8), p.tube([[x, y + 19, z - 9], [x, y + 19, z + 6]], [2.4, 2.0], { seg: 9 }), p.use("steel", 0x31485a), p.tube([[x, y + 19, z - 9.4], [x, y + 19, z - 9.1]], 1.9, { seg: 8 }); }
-    rfMark(p, "handover", [-33, 101, -14], { bar: [0, 1, 0] });
+    rfMark(p, "handover", [-33, 97, -14], { bar: [0, 1, 0] });
   }
   // The drill of its crew: the first bomb goes in at 3.2 s, then one every 4.4 s. A bomb leaves the crate 2 s before the loader has it, the shot falls 2.35 s after
   var rfDrill = { first: 3.2, every: 4.4, rounds: 4, turns: 1.4 }, rfRound = (i) => rfDrill.first + i * rfDrill.every, rfPick = (i) => rfRound(i) - 2.0, rfShotAt = (i) => rfRound(i) + 2.35;
@@ -42,7 +42,7 @@
       layer: { at: [46, 37], faces: -90, role: "mortar", plan: "mortarLay", left: "wheel", right: "sight", hands: ["grip", "grip"] },
       leader: { at: [-160, 30], faces: 40, role: "officer", plan: "command" },
     },
-    beside: { crate: { thing: "rfBombCrate", at: [-90, -28], faces: 90 } },
+    beside: { crate: { thing: "rfBombCrate", at: [-95, -28], faces: 90 } },
   });
   // ----- The howitzer -----
   var rfHowAt = { e: 0.44, breech: [0, 112, -96], long: 420 }, rfHowMouth = rfAdd(rfHowAt.breech, rfAlong(rfHowAt.e), rfHowAt.long);

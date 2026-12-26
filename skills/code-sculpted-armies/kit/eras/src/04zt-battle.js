@@ -134,7 +134,7 @@
   { const tick = rfTick; rfTick = function (d, dt) { tick(d, dt), rfTickMore(d, dt); }; }
   // He starts: the head goes between the shoulders, the back bows, the knees give
   function rfJolt(r, S, I, prone) {
-    (r.pure ??= new Float32Array(S.length)).set(S); const a = r.jolt || 0, dt = r.dtNow || 0;
+    (r.pure ??= new Float32Array(S.length)).set(S), r.pure[rfIx.hy] += r.sunk || 0 /* (his posture without what his knee took off it, or the next movement takes it off again) */; const a = r.jolt || 0, dt = r.dtNow || 0;
     // low: bent and with soft knees while they shoot at him. press: the breast flat on the ground
     r.low = (r.low || 0) + ((r.lowTo || 0) - (r.low || 0)) * (1 - Math.exp(-dt * 7)), r.press = (r.press || 0) + ((r.hold === "flat" ? 1 : 0) - (r.press || 0)) * (1 - Math.exp(-dt * 13));
     { const l = r.low * (1 - prone) * knSmooth(56, 74, S[I.hy]); if (l > 0.004) S[I.hy] -= 10 * l, S[I.hp] += 0.17 * l, S[I.sp] += 0.27 * l, S[I.hz] -= 3 * l; if (r.press > 0.004) S[I.sp] += 0.13 * r.press * prone, S[I.hy] -= 0.6 * r.press * prone; }
@@ -236,6 +236,10 @@
   var rfMatV = (B, i, q) => { const k = i * 12; return [B[k] * q[0] + B[k + 1] * q[1] + B[k + 2] * q[2] + B[k + 3], B[k + 4] * q[0] + B[k + 5] * q[1] + B[k + 6] * q[2] + B[k + 7], B[k + 8] * q[0] + B[k + 9] * q[1] + B[k + 10] * q[2] + B[k + 11]]; };
   var rfColsOf = (B, i) => { const o = i * 12; return Float32Array.from([B[o], B[o + 4], B[o + 8], B[o + 1], B[o + 5], B[o + 9], B[o + 2], B[o + 6], B[o + 10]]); }, rfBack_ = (A) => Float32Array.from([A[0], A[3], A[6], A[1], A[4], A[7], A[2], A[5], A[8]]);
   // was: the bones a frame ago, dt between them; speed: how fast his place itself moves (cm/s ahead)
+  // The cover a man lies or kneels behind, for the case that he falls against it. m: { cover, at: second at which he is there, ahead }, way: his places so far. Film and checks ask here:
+  // they once had their own answers, and the check looked at other dead than the film showed. [half its breadth, near side, far side, height] without the loose stones
+  var rfCoverSize = { rfBags: [86, -2, 37, 82], rfWall: [96, -2, 36, 88], rfLog: [108, 0, 50, 54] };
+  function rfCoverOf(P, m, way) { const w = m.cover && way[Math.round(m.at * 60)]; if (!w) return null; const o = m.ahead ?? 44, q = P.man([w[0] + Math.sin(w[2]) * o, 0, w[1] + Math.cos(w[2]) * o]), [x, a, b, h] = rfCoverSize[m.cover]; return [{ x0: q[0] - x, x1: q[0] + x, z0: q[2] + a, z1: q[2] + b, h }]; }
   function rfDie(d, kind, was, dt, speed, walls) {
     const r = d.rf, B = d.B, D = rfDeaths[kind] || rfDeaths.back, n = rfPts.length, X = new Float64Array(n * 3), V = new Float64Array(n * 3), dice = (k) => rsDice(d.seed, 40 + k) / 4294967296 - 0.5;
     const side = r.mirror ? -1 : 1; for (let i = 0; i < n; i++) { const [name, b, q, , m] = rfPts[i], p = rfMatV(B, b, q), o = was ? rfMatV(was, b, q) : p; for (let c = 0; c < 3; c++) { let v = was ? knClamp((p[c] - o[c]) / dt, -700, 700) : 0; if (c === 2) v += speed; X[i * 3 + c] = p[c], V[i * 3 + c] = v; }
@@ -280,16 +284,24 @@
       for (const [a, b, l] of Q.bones) pull(a, b, l, 1);
       for (let i = 0; i < n; i++) { const y = rfPts[i][3], k = i * 3; X[k + 1] < y && (X[k + 1] += (y - X[k + 1]) * 0.9);
         if (Q.walls) for (const w of Q.walls) { const R = y * 0.9; if (X[k] > w.x0 - R && X[k] < w.x1 + R && X[k + 2] > w.z0 - R && X[k + 2] < w.z1 + R && X[k + 1] < w.h + R) { const up = w.h + R - X[k + 1], near = X[k + 2] - (w.z0 - R), far = w.z1 + R - X[k + 2]; up < near && up < far ? X[k + 1] += up * 0.7 : near < far ? X[k + 2] -= near * 0.7 : X[k + 2] += far * 0.7; } } }
+      // Nor a shin, a thigh or a forearm: the middle of each bone and what lies between
+      if (Q.walls) for (const w of Q.walls) for (const [a, b, m] of Q.long ??= [["hipL", "knL", 8], ["hipR", "knR", 8], ["knL", "anL", 7], ["knR", "anR", 7], ["elL", "fiL", 5], ["elR", "fiR", 5]].map(([a, b, m]) => [rfPn[a] * 3, rfPn[b] * 3, m])) for (const s of [0.3, 0.6, 0.85]) {
+        const x = X[a] + (X[b] - X[a]) * s, y = X[a + 1] + (X[b + 1] - X[a + 1]) * s, z = X[a + 2] + (X[b + 2] - X[a + 2]) * s; if (x < w.x0 - m || x > w.x1 + m || y > w.h + m || z < w.z0 - m || z > w.z1 + m) continue; const up = w.h + m - y, near = z - (w.z0 - m), far = w.z1 + m - z, c = up < near && up < far ? 1 : 2, e = (c === 1 ? up : near < far ? -near : far) * 0.6; X[a + c] += e * (1 - s), X[b + c] += e * s;
+      }
       // The gun: in his hand till the hand opens, then a thing that falls
       const gx = Q.GX; for (let a = 0; a < 5; a++) for (let b = a + 1; b < 5; b++) { const i = a * 3, j = b * 3, x = gx[i] - gx[j], y = gx[i + 1] - gx[j + 1], z = gx[i + 2] - gx[j + 2], d = Math.hypot(x, y, z) || 1e-6, k = (d - Q.gl[a][b]) / d / 2; gx[i] -= x * k, gx[i + 1] -= y * k, gx[i + 2] -= z * k, gx[j] += x * k, gx[j + 1] += y * k, gx[j + 2] += z * k; }
       for (let i = 0; i < 5; i++) { const y = i > 2 ? 2.4 : 2.0; gx[i * 3 + 1] < y && (gx[i * 3 + 1] = y); }
       if (!Q.gunHeld) for (const [k, R] of [[2, 15], [6, 16], [7, 13], [9, 14], [14, 9], [15, 9], [0, 14], [1, 14]]) { // not into him
         const p = [X[k * 3], X[k * 3 + 1], X[k * 3 + 2]], a = [gx[0], gx[1], gx[2]], b = [gx[3], gx[4], gx[5]], u = rfAdd(b, a, -1), s = knClamp(rfDot(rfAdd(p, a, -1), u) / rfDot(u, u)), q = rfAdd(rfMix(a, b, s), p, -1), l = rfLen(q) || 1; if (l < R) { const e = (R - l) / l * 0.35; for (let c = 0; c < 3; c++) gx[c] += q[c] * e * (1 - s) * 1.6, gx[3 + c] += q[c] * e * s * 1.6, gx[6 + c] += q[c] * e * 0.6, gx[9 + c] += q[c] * e * 0.6, gx[12 + c] += q[c] * e * 0.8; } }
+      // It hangs on its sling: farther than that from his shoulder it never gets
+      if (!Q.gunHeld) { const c0 = rfPn.shR * 3, w = [0, 1, 2].map((c) => gx[6 + c] - X[c0 + c]), l = rfLen(w); if (l > 82) for (let c = 0; c < 3; c++) { const e = w[c] * (l - 82) / l; for (let i = 0; i < 5; i++) gx[i * 3 + c] -= e * 0.5; X[c0 + c] += e * 0.02; } }
       if (Q.gunHeld) { const f = 13 * 3, m = 6; for (let c = 0; c < 3; c++) { const e = gx[m + c] - X[f + c]; gx[c] -= e * 0.4, gx[3 + c] -= e * 0.4, gx[m + c] -= e * 0.8, gx[9 + c] -= e * 0.4, gx[12 + c] -= e * 0.6, X[f + c] += e * 0.12; } }
     }
     // What touches the ground is held by it
     for (let i = 0; i < n; i++) { const k = i * 3, on = X[k + 1] < rfPts[i][3] + 0.6, f = on ? Math.exp(-h * (i >= 18 ? 26 - 20 * knStep(0.6, 1.0, t) : i >= 16 ? 26 : 15)) : 1; for (let c = 0; c < 3; c++) V[k + c] = knClamp((X[k + c] - P0[k + c]) / h, -900, 900) * (c === 1 ? 1 : f); if (on && V[k + 1] > 0) V[k + 1] *= 0.2; }
     for (let i = 0; i < 5; i++) { const on = Q.GX[i * 3 + 1] < 2.8, f = on ? Math.exp(-h * 18) : 1; for (let c = 0; c < 3; c++) Q.GV[i * 3 + c] = knClamp((Q.GX[i * 3 + c] - G0[i * 3 + c]) / h, -900, 900) * (c === 1 ? (on ? 0.6 : 1) : f); }
+    // On magazine and butt it does not stand: it tips over to the side it leans to
+    if (!Q.gunHeld && Q.GX[7] < 12 && Q.GX[10] > 4.5) { const G = Q.GX, u = rfNorm([G[3] - G[0], 0, G[5] - G[2]]), v = [-u[2], 0, u[0]], lean = (G[9] - G[6]) * v[0] + (G[11] - G[8]) * v[2] < 0 ? -1 : 1; for (const c of [0, 2]) Q.GV[9 + c] += v[c] * lean * 2600 * h; }
     if (Q.gunHeld && t > Q.D.open) { Q.gunHeld = false; const L = Q.D.loose, m = r.mirror ? -1 : 1; if (L) for (const [k, v, w] of [["fiL", L[0], 1], ["elL", L[0], 0.45], ["fiR", L[1], 1], ["elR", L[1], 0.45]]) for (let c = 0; c < 3; c++) V[rfPn[k] * 3 + c] += v[c] * w * (c ? 1 : m); } // (the arms lose what they held on to, each goes its own way)
     if (!Q.fell && Math.min(X[1], X[4]) < 17) Q.fell = 1, r.name !== "gone" && r.events.push("fall"); if (!Q.gunHeld && !Q.gunDown && Math.min(Q.GX[1], Q.GX[4]) < 4) Q.gunDown = 1, r.events.push("gundrop");
   }
