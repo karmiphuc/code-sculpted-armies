@@ -13,7 +13,7 @@
   var rfHolds = {
     low: { b: [0, -1.5, 1.4], a: [0.24, -0.66, -0.05], aim: 0, look: [0, -0.05, 0], out: 0.8, slide: 0 },
     aim: { b: [0, 0, 0.9], a: [0, 0, 0], aim: 1, look: [0, 0, 0], out: 0.65, slide: 0 },
-    port: { b: [-1, -21, 9], a: [0.92, 0.62, -0.25], aim: 0, look: [0, 0.02, 0], out: 1.5, slide: 0 },
+    port: { b: [-2.3, -20.8, 7.7], a: [0.88, 0.73, -0.31], aim: 0, look: [0, 0.02, 0], out: 1.6, slide: 0 },
     work: { b: [2, -5, 3], a: [0.10, 0.30, 0.25], aim: 0, look: [0.12, 0.34, -0.06], out: 0.95, slide: 0 },
     carry: { b: [-1, -12, 8], a: [0.60, 0.05, -0.12], aim: 0, look: [0, 0.02, 0], out: 1.5, slide: 0 }, // the heavy gun before the hips, level
     crawl: { b: [1, 0, 6.5], a: [0.10, 0.16, 0], aim: 0, look: [0, -0.10, 0], out: 0.7, slide: 1 },
@@ -96,7 +96,9 @@
   {
     const M = rfMoves, last = (L, set) => L.map((k, i) => i === L.length - 1 ? [k[0], { ...k[1], ...set }] : k);
     M.kneelLow = [...M.kneel, [1.25, { hy: 42, hz: -26, hp: 0.16, sp: 0.22, rkx: -0.35, rky: -0.5, rx: -14 }]]; // sits on his heel
-    M.aid = [...M.kneel, [1.45, { lkx: 0.95, lky: 0, lkz: 0.8, hx: 0, hy: 43, hz: -22, hp: 0.46, hw: 0.04, hr: 0, sp: 0.46, sw: 0.02, sr: 0, np: 0.18, rkx: -0.3, rky: -0.55, rx: -14 }], [1.85, { hy: 41.5, hz: -20, hp: 0.56, sp: 0.54, np: 0.24 }]]; // bent low over the man who lies before him
+    // Over the man who lies before him: on both knees, close to him, sitting back on his heels, bent low. He stops a step short, goes down and comes close on his knees, or his foot would land on the man. aidUp: the left foot comes forward again, then he can rise
+    M.aid = [...M.kneel, [1.25, { hx: 0, hy: 52, hz: -10, hp: 0.16, hw: -0.1, sp: 0.26, lx: 14, ly: 9, lz: 6, lp: 0.5, lw: 0.1, lkx: 0.3, lky: -0.2, lkz: 1 }], [1.6, { hy: 51.5 }], [1.95, { hy: 51, hz: -2, ry: 11, rz: -34, ly: 10, lz: -14, lp: 0.9 }], [2.2, { hy: 50, hz: 6, hp: 0.24, hw: 0, sp: 0.34, lx: 13.5, ly: 7.4, lz: -17, ry: 7.4, lp: 1.02, lw: 0.12, lkx: 0.35, lky: -0.55, lkz: 1, rx: -13.5, rz: -19, rkx: -0.35, rky: -0.55 }], [2.5, { hy: 43.5, hz: 1, hp: 0.52, sp: 0.50, sw: 0.02, np: 0.20 }], [2.85, { hy: 42.5, hz: 2, hp: 0.58, sp: 0.56, np: 0.24 }]];
+    M.aidUp = [[0.35, { hy: 50, hz: -8, ry: 10, rz: -34, hp: 0.26, sp: 0.34, np: 0.05, ly: 11, lz: -10, lp: 0.7, lkx: 0.5, lky: -0.2 }], [0.75, { home: rfLeftLeg, ...rfKneeled, ...rfToes, rky: -0.5 }]];
     M.kneelTall = last(M.kneel, { hy: 52, hz: -13, hp: 0.04, sp: 0.14, hw: -0.42 }); // tall
     M.downDrawn = [...M.down.slice(0, -1), [1.32, { ...M.down.at(-2)[1], hx: 3, hr: 0.10, rx: -47, rz: -34, rw: 0, rkx: -1, rky: 0.05, rkz: 0.35 }], [1.6, { hy: 14.6, sp: rfLie[2] }]].filter((k, i, L) => i === L.length - 1 || k[0] !== 1.32 || k[1].rx === -47); // the right knee drawn up beside him
     M.downClose = [...M.down.slice(0, -2), [1.32, { ...M.down.at(-2)[1], lx: 25, lz: -64, rx: -21, rz: -65, lkx: 0.9, lky: -0.4 }], [1.55, { hy: 13.8, sp: rfLie[2] }]]; // legs close together
@@ -134,7 +136,7 @@
   var rfReach = 52.4, rfGive = 3.6; // cm from shoulder to fist, and how far the shoulder may follow
   var rfWrist = 0.45, rfSwing = 7; // (and how fast an elbow goes round, in radians a second)
   var rfEar = [13, 159, 17], rfClip = [13, 138, 21], rfHidden = new Float32Array(12);
-  var rfLaid = { G: [-31, 4, 25], W: rfBasis([0.16, 0, 1], [-1, 0.06, 0.16]) }; // where a man on his knees puts his rifle: right of him, in his own cm
+  var rfSlung = { G: [-31, 108, -4], W: rfBasis([-0.12, -0.80, -0.58], [-1, 0.1, 0]), by: [-41, 112, 24], mid: rfBasis([-0.12, -1, 0.12], [-0.75, 0.1, 0.6]) }; // where a man on his knees has his rifle while he works, in his chest
   // One frame of what the plan wants: tables go on, holds follow
   var rfTick = function (d, dt) {
     const r = d.rf, h = rfHolds[r.hold], G = [...h.b, ...h.a, h.aim, h.look[0] + (r.glance || 0) * (1 - h.aim), h.look[1], h.look[2], h.out, h.slide], e = 1 - Math.exp(-dt * r.rate);
@@ -220,8 +222,8 @@
     } else O.give = 0;
     const chin = rfNorm(rfAdd(N, p3, -1)), Rt = rfBlend(R2, R4, 0.5), R3 = rfBasis([0, 1, 0].map((_, i) => chin[i]), [Rt[6], Rt[7], Rt[8]]);
     knPut(B, 3, R3, p3, J[3]), knPut(B, 4, R4, N, J[4]), knPut(B, 25, R4, knGo([0, 0, 0], N, R4, J[25], J[4]), J[25]);
-    // Laid down beside him: it leaves the chest for a place on the grass, on its side, the muzzle forward (r.lay 0 to 1, see rfTickMore)
-    if (r.lay > 0.001) { const e = knSmooth(0, 1, r.lay), X = rfBlend(W, rfLaid.W, e); W.set(X), G = rfAdd(rfMix(G, rfLaid.G, e), [0, 9 * Math.sin(Math.PI * e), 0]), butt = rfAdd(G, rfV(W, ...rfGun.butt)); }
+    // Pushed behind the right hip on its sling: the muzzle drops and swings back, both hands are free (r.lay 0 to 1, see rfTickMore)
+    if (r.lay > 0.001) { const e = knSmooth(0, 1, r.lay), u = e < 0.5 ? e * 2 : e * 2 - 1, mid = rfTimes(R2, rfSlung.mid), X = e < 0.5 ? rfTurnTo(W, mid, u) : rfTurnTo(mid, rfTimes(R2, rfSlung.W), u), a = rfMix(G, inChest(rfSlung.by), e), b = rfMix(inChest(rfSlung.by), inChest(rfSlung.G), e); W.set(X), G = rfMix(a, b, e), butt = rfAdd(G, rfV(W, ...rfGun.butt)); } // (by way of straight down at his side, not across the breast)
     if (r.stow) W.set(rfTimes(R2, rfStowed.W)), G = inChest([rfStowed.G[0], rfStowed.G[1], rfStowPack[d.role] ?? rfStowed.G[2]]), butt = rfAdd(G, rfV(W, ...rfGun.butt)); // slung across the back: he needs both hands
     // No part of it goes into the ground
     { let e = 0; for (const q of rfGun.low) e = Math.max(e, 1.2 - (G[1] + rfV(W, ...q)[1])); e > 0 && (G[1] += e, butt[1] += e); }

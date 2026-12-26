@@ -7,7 +7,7 @@
     flat: { b: [2, -4, 7], a: [0.10, 0.02, 0.35], aim: 0, look: [0.25, 0.42, 0.12], out: 0.8, slide: 1 }, // face in the grass
     one: { b: [-10.6, -58.3, 13.7], a: [0.69, 0.74, -0.31], aim: 0, look: [0, 0.02, 0], out: 1.0, slide: 0 },
     one2: { b: [-22.7, -41.2, 17.1], a: [0.53, 0.50, -0.44], aim: 0, look: [0, 0.02, 0], out: 1.0, slide: 0 }, // in the left hand alone, across the belly
-    dash: { b: [-2, -30, 13], a: [0.94, 0.42, -0.20], aim: 0, look: [0, 0.02, 0], out: 1.4, slide: 0 }, // running for his life: low across the chest
+    dash: { b: [0.5, -23.3, 8.9], a: [0.92, -0.02, -0.26], aim: 0, look: [0, 0.02, 0], out: 1.10, slide: 0 }, // running for his life: low across the chest
     hang: { b: [9, -38, 5.5], a: [0.42, -1.24, 0.15], aim: 0, look: [0, 0.0, 0], out: 1.0, slide: 0 }, // on its sling, nose down before the left hip
   });
   // ----- The body -----
@@ -90,16 +90,16 @@
   });
   // First aid. The casualty lies across before him: the left hand presses, the right one takes a band from the vest, lays it round the limb, pulls it tight and winds the rod
   {
-    const T = (x, y, z) => [2, [x, y, z], [0.35, 0.05, 1], [0, -1, 0.15]], press = []; for (let i = 0; i < 26; i++) press.push([1.95 + i * 0.42, ...T(9 + (i % 5 === 4 ? 2 : 0), i % 2 ? 27.5 : 25.2, 45)]);
+    const T = (x, y, z) => [2, [x, y, z + 26], [0.35, 0.05, 1], [0, -1, 0.15]], press = []; for (let i = 0; i < 25; i++) press.push([2.55 + i * 0.42, ...T(9 + (i % 5 === 4 ? 2 : 0), i % 2 ? 27.5 : 25.2, 45)]);
     rfHandTables.aid = [[0, ...rfFore], [0.12, ...rfFore], [0.75, 1, [13, 118, 28], [0, 1, 0.2], [-0.4, -0.4, 1]], [1.25, 1, [12, 114, 34], [0, 1, 0.1], [-0.3, -0.8, 0.6]], ...press];
     rfHandTables.aidOff = [[0, ...T(9, 26, 45)], [0.7, 1, [13, 116, 28], [0, 1, 0.1], [-0.5, 0, 1]], [1.25, 1, [11, 118, 30], [0, 1, 0.1], [-0.5, 0, 1]], [1.7, ...rfFore]];
   }
   var rfRightTables = {
     aid: (() => {
-      const T = (x, y, z) => [2, [x, y, z], [-0.35, 0.05, 1], [0, -1, 0.15]], wind = []; for (let i = 0; i < 20; i++) { const a = i * 1.9; wind.push([5.8 + i * 0.25, ...T(-11 + 4.2 * Math.cos(a), 31 + 1.2 * Math.sin(a * 2), 47 + 4.2 * Math.sin(a))]); }
-      return [[0, ...rfGrip], [0.85, ...rfGrip, "lay"], [1.35, ...rfGrip], [1.85, 1, [-14, 118, 30], [0, 1, 0.1], [0.3, -0.8, 0.6]], [2.35, ...T(-9, 28, 44)], [2.5, ...T(-7, 26, 46)], [3.0, 1, [-9.5, 137, 20], [0, 1, 0.2], [0.4, 0, 1], "take band"], [3.2, 1, [-9.5, 138, 20], [0, 1, 0.2], [0.4, 0, 1]], [3.8, ...T(-13, 27, 50)], [4.2, ...T(-5, 22, 50)], [4.6, ...T(-14, 24, 42)], [5.05, ...T(-18, 36, 40), "cloth"], [5.4, ...T(-12, 30, 46)], ...wind, [10.8, ...T(-10, 27, 46)], [12.0, ...T(-9, 26, 46)]];
+      const T = (x, y, z) => [2, [x, y, z + 26], [-0.35, 0.05, 1], [0, -1, 0.15]], wind = []; for (let i = 0; i < 20; i++) { const a = i * 1.9; wind.push([5.8 + i * 0.25, ...T(-11 + 4.2 * Math.cos(a), 31 + 1.2 * Math.sin(a * 2), 47 + 4.2 * Math.sin(a))]); }
+      return [[0, ...rfGrip], [0.85, ...rfGrip, "lay"], [1.0, ...rfGrip], [1.6, 1, [-14, 118, 30], [0, 1, 0.1], [0.3, -0.8, 0.6]], [2.6, ...T(-9, 28, 44)], [2.8, ...T(-7, 26, 46)], [3.0, 1, [-9.5, 137, 20], [0, 1, 0.2], [0.4, 0, 1], "take band"], [3.2, 1, [-9.5, 138, 20], [0, 1, 0.2], [0.4, 0, 1]], [3.8, ...T(-13, 27, 50)], [4.2, ...T(-5, 22, 50)], [4.6, ...T(-14, 24, 42)], [5.05, ...T(-18, 36, 40), "cloth"], [5.4, ...T(-12, 30, 46)], ...wind, [10.8, ...T(-10, 27, 46)], [12.0, ...T(-9, 26, 46)]];
     })(),
-    aidOff: [[0, 2, [-9, 26, 46], [-0.35, 0.05, 1], [0, -1, 0.15]], [0.45, 2, [-30, 11, 27], [-0.2, 0, 1], [0, -1, 0.1]], [0.55, 2, [-30, 11, 27], [-0.2, 0, 1], [0, -1, 0.1], "lift"], [1.25, ...rfGrip]],
+    aidOff: [[0, 2, [-9, 26, 72], [-0.35, 0.05, 1], [0, -1, 0.15]], [0.5, 1, [-17, 116, 26], [0, 1, 0.2], [0.3, -0.2, 0.9], "lift"], [0.95, 1, [-19, 114, 24], [0, 1, 0.2], [0.3, -0.2, 0.9]], [1.45, ...rfGrip]],
     nade: [[0, ...rfGrip], [0.14, ...rfGrip], [0.46, 1, [8, 114, 21], [0.1, 1, 0.2], [0.8, 0, 0.5], "take"], [0.56, 1, [8, 114, 21], [0.1, 1, 0.2], [0.8, 0, 0.5]], [0.84, 1, [7, 124, 28], [0.2, 1, 0], [0.9, 0.1, 0.4]], [0.96, 1, [6, 124, 28], [0.2, 1, 0], [0.9, 0.1, 0.4], "pin"], [1.06, 1, [-4, 124, 28], [0.2, 1, 0], [0.9, 0.1, 0.4]],
       [1.36, 1, [-38, 162, -4], [0.6, 0.3, 0.6], [-0.1, 1, -0.2], null, [-47, 143, -8]], [1.52, 1, [-39, 168, -14], [0.7, 0.2, 0.5], [0, 1, -0.3], null, [-47, 148, -6]], [1.68, 1, [-22, 183, 26], [0.8, 0, -0.2], [0, 0.6, 1], "throw", [-36, 160, 12]], [1.88, 1, [2, 128, 44], [0.7, 0.6, 0], [0.3, -0.7, 0.7], null, [-20, 132, 26]], [2.36, ...rfGrip]],
     draw: [[0, ...rfGrip], [0.10, ...rfGrip], [0.34, 1, [-19, 108, 19], [0, 0.6, 1], [0, -0.6, 0.8]], [0.56, 5, rfSheath, [0, 0.05, 1], [0, -1, 0.05], "clasp"], [0.64, 5, rfSheath, [0, 0.05, 1], [0, -1, 0.05], "draw"], [0.84, 1, [-20, 112, 20], [0, 1, 0.3], [0, -0.2, 1]], [1.10, 6, "grip", "tilt", [0, 1, 0]]],
@@ -390,7 +390,7 @@
     lob: [...rfRun, [3.0, "leap", "slide"], [4.9, "hold", "one2"], [4.95, "right", "nade"], [4.95, "post", "lob"], [7.1, "hold", "hug"], [7.7, "jolt", 1], [9, "end"]],
     pistol: [...rfStand, [2.4, "hold", "aim"], ...rfShots(3.4, 3.8), [4.4, "hold", "hang"], [4.4, "right", "draw"], [4.4, "hand", "pair"], ...rfShots(6.0, 6.3, 6.6, 7.1), [7.9, "right", "sheath"], [7.9, "hand", "unpair"], [8.2, "hold", "low"], [10, "end"]],
     // The medic: runs to the casualty, kneels, slings the rifle, works with both hands, looks up once, takes the rifle again
-    aid: [...rfRun, [2.0, "go", 1.75], [2.4, "stop"], [3.25, "post", "aid"], [8.6, "look", 0.5], [9.5, "look", 0], [14.1, "hold", "low"], [14.2, "right", "aidOff"], [14.2, "hand", "aidOff"], [16.0, "post", "rise"], [18, "end"]],
+    aid: [...rfRun, [2.0, "go", 1.75], [2.4, "stop"], [3.25, "post", "aid"], [8.6, "look", 0.5], [9.5, "look", 0], [14.0, "right", "aidOff"], [14.0, "hand", "aidOff"], [14.0, "post", "aidUp"], [15.0, "hold", "low"], [16.2, "post", "rise"], [18, "end"]],
     // The grenadier: the rifle hangs, the short launcher comes from the thigh; it lobs, so he aims high
     grenadier: [...rfStand, [2.4, "post", "kneel"], [3.3, "hold", "hang2"], [3.3, "right", "draw"], [3.3, "hand", "pair"], [5.4, "fire"], [6.6, "right", "sheath"], [6.6, "hand", "unpair"], [6.9, "hold", "low"], [7.4, "hold", "aim"], ...rfShots(8.6, 9.1), [11, "end"]],
     rocket: [...rfStand, [2.4, "post", "kneel"], [3.4, "hold", "hang2"], [3.4, "right", "tube"], [3.4, "hand", "tubeL"], [5.9, "launch"], [6.7, "right", "tubeOff"], [6.7, "hand", "tubeLOff"], [7.15, "hold", "low"], [9.5, "end"]],

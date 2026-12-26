@@ -8,7 +8,7 @@ const blue = (lag, u, v, plan, more) => M(lag, ...uv(u, v), 62, plan, { team: 0,
 const shots = (...t) => t.map((x) => `[${x},"fire"]`).join(), dmr = shots
 const RUN = '[0,"go",2.5],[0,"low",0.6],[0,"hold","port"]', DOWN = (t, s) => `[${t},"hold","hug"],[${t},"post","hide"]${s ? `,[${t - 0.15},"snap"],[${t - 0.1},"jolt",${s}]` : ''}`, UP = (t) => `[${t},"hold","low"],[${t + 0.1},"post","over"],[${t + 0.35},"hold","aim"]`
 // What the fight has left on the field: [thing, to the side, ahead, turn], tiles from the middle
-const field = [['rfCraterBig', 2.75, -3.9, 0], ['rfCrater', -3.4, 3.8, 100], ['rfCrater', 5.0, -3.2, 40], ['rfCraterSmall', 0.9, -1.9, 70], ['rfCraterSmall', -4.6, 1.2, 150], ['rfCraterSmall', 0.35, 0.1, 20], ['rfHedgehog', 1.7, 0.35, 20], ['rfHedgehog', -0.27, 4.73, 75], ['rfHedgehog', 3.05, 0.8, 130], ['rfCrates', -1.6, -3.6, 30], ['rfBrass', 5.0, -1.5, 0], ['rfTrodden', -2.6, 0.2, 62], ['rfTrodden', 4.9, 1.2, 20], ['rfPath', -3.0, -1.6, 62], ['rfPath', 3.6, 1.6, 62]]
+const field = [['rfCraterBig', 2.75, -3.9, 0], ['rfCrater', -3.4, 3.8, 100], ['rfCrater', 5.0, -3.2, 40], ['rfCraterSmall', 0.9, -1.9, 70], ['rfCraterSmall', -4.6, 1.2, 150], ['rfCraterSmall', 0.35, 0.1, 20], ['rfHedgehog', 1.7, 0.35, 20], ['rfHedgehog', -0.27, 4.73, 75], ['rfHedgehog', 3.05, 0.8, 130], ['rfCrates', -1.75, -3.85, 30], ['rfBrass', 5.0, -1.5, 0], ['rfTrodden', -2.6, 0.2, 62], ['rfTrodden', 4.9, 1.2, 20], ['rfPath', -3.0, -1.6, 62], ['rfPath', 3.6, 1.6, 62]]
 // Men who wait do not all stand alike: how each of the row holds his rifle, and where he looks
 const idle = [['low',0.35],['port',-0.3],['low',-0.45],['low',0.15],['low',0.5],['low',-0.1]], waits = (i, role) => `[0,"hold","${role === 'gunner' ? 'low' : idle[i][0]}"],[0,"look",${idle[i][1]}],[30,"end"]`
 // A place beside a gun: x and z in its own cm, the gun at [side, ahead] and turned by turn; cm in tiles as the men are measured (rfPlayer's k)
@@ -56,7 +56,7 @@ export const scenes = {
   dmr: { from: 8.7, secs: 5.4, pitch: 0.34, span: 1.4, up: 0.38, still: [0, 0], js: 'rsLook="mix";rsRoles.marksman??={look:1}', word: 'marksman reloads', men: [-1, 1].map((k) => M(0, k * 0.52, 0, k < 0 ? 62 : -20, `[0,"hold","low"],[2.4,"post","kneel"],[3.1,"hold","aim"],${shots(8.9)},[9.6,"hold","work"],[9.7,"mag"],[13.1,"hold","aim"],[30,"end"]`, { role: 'marksman' })) },
   // First aid: a man is hit, the medic runs to him, lays the rifle down and works on him while two others cover them
   aid: { from: 0.8, secs: 17.4, pitch: 0.5, span: 2.7, up: 0.3, still: [0.1, 0.05], js: 'rsLook="mix"', word: 'first aid', props: [['rfTrodden', 0.05, 0.05, 30], ['rfCraterSmall', -1.35, 1.0, 0], ['rfBrass', 1.05, 0.75, 0]], men: [
-    M(-2.4, -0.594, -1.54, 13.8, 'dieBack', { role: 'rifle' }), M(0.5, -4.2, -2.0, 60, 'aid', { role: 'medic' }),
+    M(-2.4, -0.594, -1.54, 13.8, 'dieBack', { role: 'rifle' }), M(0.5, -3.97, -2.60, 57, 'aid', { role: 'medic' }),
     M(0, 1.12, 1.22, 60, `[0,"war",1],[0,"hold","low"],[0.2,"post","kneel"],[1.0,"hold","aim"],${shots(1.7, 2.2, 3.4, 3.9, 5.6, 6.0, 8.2, 8.6, 9.0)},[9.8,"hold","work"],[9.9,"mag"],[13.4,"hold","aim"],${shots(14.4, 14.9, 16.2)},[30,"end"]`, { role: 'rifle' }),
     M(0, 0.9, -1.15, 66, `[0,"hold","low"],[0.1,"post","kneel"],[0.9,"hold","crawl"],[1.0,"post","down"],[2.6,"hold","aim"],...rfBurst(3.2,5),...rfBurst(4.8,7),...rfBurst(7.0,5),...rfBurst(9.4,8),...rfBurst(12.0,6),...rfBurst(15.0,5),[30,"end"]`, { role: 'gunner' })] },
   // The mortar: one lays, one drops the bombs, one hands them up; the leader watches where they fall
@@ -99,7 +99,7 @@ export const scenes = {
     // marksman: kneels far back, slow shots
     blue(0, -9.2, -3.7, `${RUN},[1.6,"go",1.75],[1.9,"stop"],[2.7,"post","kneel"],[3.5,"hold","aim"],${shots(5.0, 7.0, 8.8, 10.4)},[10.9,"hold","work"],[11.0,"mag"],[14.45,"hold","aim"],[15.6,"hold","low"],[16.0,"post","rise"],[17.1,"hold","port"],[17.2,"go",1.75],[30,"end"]`, { role: 'marksman' }),
     // launcher: comes after the others, kneels, fires at the log
-    M(0, -11.7, -5.6, 73, `${RUN},[2.5,"go",1.75],[2.9,"stop"],[3.7,"hold","crawl"],[3.7,"post","drop"],[9.6,"hold","crawl"],[9.7,"post","up"],[11.0,"hold","hang2"],[11.0,"right","tube"],[11.0,"hand","tubeL"],[13.6,"launch"],[14.6,"right","tubeOff"],[14.6,"hand","tubeLOff"],[15.05,"hold","low"],[16.2,"post","rise"],[17.3,"hold","port"],[17.4,"go",1.75],[17.6,"turn",[0.08,0.6]],[30,"end"]`, { role: 'rocket', to: 1800, team: 0 }),
+    M(0, -11.7, -5.8, 73, `${RUN},[2.5,"go",1.75],[2.9,"stop"],[3.7,"hold","crawl"],[3.7,"post","drop"],[9.6,"hold","crawl"],[9.7,"post","up"],[11.0,"hold","hang2"],[11.0,"right","tube"],[11.0,"hand","tubeL"],[13.6,"launch"],[14.6,"right","tubeOff"],[14.6,"hand","tubeLOff"],[15.05,"hold","low"],[16.2,"post","rise"],[17.3,"hold","port"],[17.4,"go",1.75],[17.6,"turn",[0.08,0.6]],[30,"end"]`, { role: 'rocket', to: 1800, team: 0 }),
     // red: one behind each cover
     red(0, 5.4, -1.0, `${low},[0.2,"post","kneel"],[1.0,"hold","aim"],${shots(1.9, 2.3, 2.9, 3.4, 4.3)},${DOWN(4.8, 0.8)},${UP(6.4)},[7.55,"die","slump"],[30,"end"]`, { cover: 'rfBags', at: 1.2, ahead: 58 }),
     red(0, 5.0, 1.2, `${low},[0.3,"post","kneel"],[1.1,"hold","aim"],${shots(2.1, 2.6, 3.1, 3.6, 5.2, 5.9)},${DOWN(6.4, 1)},${UP(8.6)},${shots(9.8, 10.2)},[11.66,"die","blast"],[30,"end"]`, {}),
