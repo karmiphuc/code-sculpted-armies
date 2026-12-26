@@ -32,6 +32,7 @@ Run them from the copy of the kit (`node eras/tools/...`).
 |---|---|---|
 | `part.mjs OUT COLS WxH "BUILD\|YAW\|PITCH\|CM ACROSS\|CX,CY,CZ\|GUN"` | 1 s | one piece up close. Shape only: judge colour and cloth in `film.mjs` |
 | `hands.mjs look OUT "rocket\|west\|rocket\|4.2" ...` | 1 s a man | **first for every pose:** arms and hands close up, upper arm blue, forearm green, hands orange, from several sides |
+| `hands.mjs whole` | 40 s | every man of every scene from his first instant: no limb shrinks to nothing |
 | `hands.mjs measure [roles=...]` | 40 s | wrist, roll of the forearm and elbow of every role in every plan, against what a man can do |
 | `clip.mjs acts=all roles=officer step=0.4 min=3` | minutes | the same as below for every role in its own dress |
 | `rifle.mjs gauge`, with `PLAN=name` for one plan | seconds | hands, sight, feet, joints, ground, 60 poses a second |
@@ -83,6 +84,7 @@ Run them from the copy of the kit (`node eras/tools/...`).
 - **A hand has the shape of its work.** One closed fist for all looked wrong everywhere: the forefinger lies along the guard, the left hand lies under a wooden fore-end and closes round an upright grip only where the gun has one (`cup` in the gun's table).
 - **Wrist, glove and cuff are one tube** with the same shares of the bones. A wide cuff on a turning wrist is an open pipe. A rolled sleeve ends above the elbow (`rsRolledEnd`), never on it.
 - **No hand goes behind the back to lift a weight.** The launcher hangs mouth down behind the shoulder, comes under the arm to the front, both hands take it there, then it rises (`rfTubeWay`). For a new movement ask first how a man would do it with twelve kilos.
+- **Count the limbs in the real picture.** The owner saw a kneeling man without a front leg; the sketches showed both, and the first answer was "the camera angle". A plan that began with a movement found a man who had never stood: a knee without a direction shrinks thigh and shin to nothing. Six men in four scenes had lost a leg. A tool must start a man as the film does, and a new check must first fail on the broken state. `hands.mjs whole` looks at every man of every scene.
 - **Two things of one name** replace each other in silence, for all files are one program. A heap of debris had taken the place of the stretcher. `bundle.mjs` now refuses it.
 - The elbow's direction depends on where the hand is. One fixed direction swings it through the body. Search wrist and upper arm together: the straightest wrist can turn the arm over.
 - Do not reuse a melee stance for a shooter. It shifts the feet all the time.

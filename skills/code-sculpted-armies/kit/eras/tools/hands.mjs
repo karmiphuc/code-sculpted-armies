@@ -1,8 +1,9 @@
 // Arms and hands of everyone, close up, without a browser. Look first, then measure.
-// node eras/tools/hands.mjs look OUT "ROLE|ARMY|PLAN|SECOND[|SEED]" ... [turns=20/80/-50] [cm=92] [on=L|R] [cell=300x300] [plain=1]   writes out/look/sketch/OUT.png, a row for each turn
+// node eras/tools/hands.mjs look OUT "ROLE|ARMY|PLAN|SECOND[|SEED]" ... [turns=20/80/-50] [cm=92] [on=L|R] [cell=300x300] [legs=1]   writes out/look/sketch/OUT.png, a row for each turn
 //   upper arms blue, forearms green, hands orange (left light, right dark), what is held dark, the rest as it is
-//   PLAN: a name in rfPlans, a hold ("low", "aim" ...): he stands and holds it so, or "hand:halt", "right:nade": what one hand does. plain=1: true colours
+//   PLAN: a name in rfPlans, a hold ("low", "aim" ...): he stands and holds it so, or "hand:halt", "right:nade": what one hand does. legs=1: his left leg red, orange, yellow from thigh to foot, the right one blue, light blue, green
 // node eras/tools/hands.mjs measure [roles=rifle,gunner] [show=30]   every role in every plan it plays: how far wrist, forearm and elbow are bent against what a man can do, and whether the glove still meets the cuff
+// node eras/tools/hands.mjs whole      every man of every scene from his first instant: does a limb shrink to nothing? 40 s
 //   wrist: back (towards the back of the hand) 60, in 55, thumb side 22, little finger side 38, roll of the hand against the elbow's hinge 95 either way; elbow: at least 28 degrees open. It ends with an error when one is broken for longer than a blink
 import { bundle } from './bundle.mjs'
 import { openGame, fit, skin } from '../../tools/look/gauge.mjs'
@@ -14,14 +15,14 @@ import { root } from '../../tools/core.mjs'
 const [what, out, ...rest] = process.argv.slice(2), o = Object.fromEntries(rest.filter((a) => /^\w+=/.test(a)).map((a) => [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)])), men = rest.filter((a) => a.includes('|')), main = process.argv[1]?.endsWith('hands.mjs') && isMainThread, g = main ? openGame(process.env.SRC || bundle()) : null
 export function man(g, role, army, plan, seed = 7) {
   g.X(`rsLook="mix";rsHem=0;rsArmyOf=()=>${JSON.stringify(army || 'west')};rsRoleOf=()=>${JSON.stringify(role)}`)
-  const F = fit(g, 'vale', 'militia', { seed: +seed }), plans = g.X('rfPlans'), P = g.X('rfPlayer')(F.d, plans[plan] || g.X(/^(hand|right):/.test(plan) ? `[[0,"hold","low"],[0.5,"${plan.split(":")[0]}","${plan.split(":")[1]}"],[60,"end"]]` : `[[0,"hold",${JSON.stringify(plan)}],[60,"end"]]`)); return { F, P }
+  const F = fit(g, 'vale', 'militia', { seed: +seed }); F.d.rf.S.fill(0), F.d.rf.home = F.d.rf.pure = null /* as in a film: his first plan finds a man who has never stood */; const plans = g.X('rfPlans'), P = g.X('rfPlayer')(F.d, plans[plan] || g.X(plan.startsWith('[') ? `[${plan}]` : /^(hand|right):/.test(plan) ? `[[0,"hold","low"],[0.5,"${plan.split(":")[0]}","${plan.split(":")[1]}"],[60,"end"]]` : `[[0,"hold",${JSON.stringify(plan)}],[60,"end"]]`)); return { F, P }
 }
 if (main && what === 'look') {
   const S = 3, [w, h] = (o.cell || '300x300').split('x').map(Number), turns = (o.turns || '20/80/-50').split('/').map(Number), cm = +(o.cm || 92), W = w * men.length, H = h * turns.length, img = Buffer.alloc(W * H * 3)
   men.forEach((spec, col) => {
     const [role, army, plan, at, seed] = spec.split('|'), { F, P } = man(g, role, army, plan, seed || 7); while (P.t < +at) P.tick(1 / 60); const V = F.V; skin(F, F.d.B, V)
     const bone = (v) => (F.W[v] > 0.5 ? F.B[v] : F.A[v]), hand = (i) => { const k = i * 12, s = i === 7 ? 1 : -1, q = [32 * s, 84.2, -1]; return [0, 4, 8].map((r) => F.d.B[k + r] * q[0] + F.d.B[k + r + 1] * q[1] + F.d.B[k + r + 2] * q[2] + F.d.B[k + r + 3]) }, a = hand(7), b = hand(10), chest = [0, 1, 2].map((c) => F.d.B[24 + c * 4 + 1] * 128 + F.d.B[24 + c * 4 + 3]), mid = o.on === 'L' ? a : o.on === 'R' ? b : o.at ? o.at.split(',').map(Number) : [0, 1, 2].map((c) => (a[c] + b[c] + chest[c]) / 3)
-    const tint = (v) => { const n = bone(v); return n === 5 ? [0.16, 0.30, 0.85] : n === 8 ? [0.08, 0.16, 0.55] : n === 6 ? [0.20, 0.62, 0.22] : n === 9 ? [0.08, 0.36, 0.10] : n === 7 ? [0.95, 0.45, 0.10] : n === 10 ? [0.62, 0.20, 0.03] : n >= 17 && n <= 24 && n !== 19 && n !== 20 ? [0.11, 0.11, 0.13] : [0.50, 0.50, 0.45] }
+    const tint = (v) => { const n = bone(v); return n === 5 ? [0.16, 0.30, 0.85] : n === 8 ? [0.08, 0.16, 0.55] : n === 6 ? [0.20, 0.62, 0.22] : n === 9 ? [0.08, 0.36, 0.10] : n === 7 ? [0.95, 0.45, 0.10] : n === 10 ? [0.62, 0.20, 0.03] : o.legs && n >= 11 && n <= 16 ? [[0.85, 0.20, 0.20], [0.95, 0.55, 0.15], [0.95, 0.85, 0.20], [0.15, 0.30, 0.85], [0.15, 0.70, 0.85], [0.35, 0.85, 0.45]][n - 11] : n >= 17 && n <= 24 && n !== 19 && n !== 20 ? [0.11, 0.11, 0.13] : [0.50, 0.50, 0.45] }
     turns.forEach((turn, row) => {
       const A = turn * Math.PI / 180, ca = Math.cos(A), sa = Math.sin(A), t = +(o.pitch || 0.25), ct = Math.cos(t), st = Math.sin(t), k = w * S / cm, D = new Float32Array(w * h * S * S).fill(-1e9), B = new Float32Array(w * h * S * S * 3).fill(0.30), X = new Float64Array(F.total * 3)
       for (let v = 0; v < F.total; v++) { const x = V[v * 3] - mid[0], y = V[v * 3 + 1] - mid[1], z = V[v * 3 + 2] - mid[2], x1 = x * ca - z * sa, z1 = x * sa + z * ca; X[v * 3] = w * S / 2 + x1 * k, X[v * 3 + 1] = h * S / 2 - (y * ct - z1 * st) * k, X[v * 3 + 2] = y * st + z1 * ct }
@@ -37,7 +38,9 @@ if (main && what === 'look') {
 }
 
 // Who plays what
-export const ACTS = [['rifle', 'west', 'rifle cover dive drop pinned cover2 toss lob pistol back dieBack dieSink dieSpin dieRun dieKneel dieProne dieKnock dieBlast low port aim work crawl'], ['rifle', 'east', 'rifle low port aim'], ['rifle', 'rebel', 'rifle low port aim'], ['rifle', 'hired', 'rifle low port aim'], ['gunner', 'west', 'gunner low carry aim'], ['gunner', 'east', 'gunner carry'], ['marksman', 'west', 'marksman low aim'], ['marksman', 'east', 'marksman'], ['radio', 'west', 'radio'], ['leader', 'west', 'leader'], ['grenadier', 'west', 'grenadier'], ['rocket', 'west', 'rocket'], ['rocket', 'east', 'rocket'], ['medic', 'west', 'aid'], ['officer', 'west', 'command free'], ['tanker', 'west', 'free'], ['pilot', 'west', 'free'], ['loader', 'west', 'howRam howNext howLay howCord howWord free'], ['mortar', 'west', 'mortarServe mortarGive mortarLay free'], ['sapper', 'west', 'sweep'], ['bearer', 'west', 'bear'], ['drone', 'west', 'free'], ['flyer', 'west', 'free']].flatMap(([r, a, p]) => p.split(' ').map((q) => [r, a, q]))
+export const ACTS = [['rifle', 'west', 'rifle cover dive drop pinned cover2 toss lob pistol back dieBack dieSink dieSpin dieRun dieKneel dieProne dieKnock dieBlast low port aim work crawl'], ['rifle', 'east', 'rifle low port aim'], ['rifle', 'rebel', 'rifle low port aim'], ['rifle', 'hired', 'rifle low port aim'], ['gunner', 'west', 'gunner low carry aim'], ['gunner', 'east', 'gunner carry'], ['marksman', 'west', 'marksman low aim'], ['marksman', 'east', 'marksman'], ['radio', 'west', 'radio'], ['leader', 'west', 'leader'], ['grenadier', 'west', 'grenadier'], ['rocket', 'west', 'rocket'], ['rocket', 'east', 'rocket'], ['medic', 'west', 'aid'], ['officer', 'west', 'command free'], ['tanker', 'west', 'free'], ['pilot', 'west', 'free'], ['loader', 'west', 'howRam howNext howLay howCord howWord free'], ['mortar', 'west', 'mortarServe mortarGive mortarLay free'], ['sapper', 'west', 'sweep'], ['bearer', 'west', 'bear'], ['drone', 'west', 'free'], ['flyer', 'west', 'free'], ['radio', 'west', '[0,"post","kneel"],[1,"hold","aim"],[4,"end"]'], ['rocket', 'east', '[0,"post","kneel"],[4,"end"]'], ['rifle', 'west', '[0,"post","down"],[4,"end"]']].flatMap(([r, a, p]) => p.split(' ').map((q) => [r, a, q]))
+// A bone that is no true turn any more (a joint without a direction): its limb shrinks to nothing and cannot be seen. A kneeling man lost his leg so
+export const shrunk = (B) => { for (let b = 0; b < 17; b++) { const o = b * 12, det = B[o] * (B[o + 5] * B[o + 10] - B[o + 6] * B[o + 9]) - B[o + 1] * (B[o + 4] * B[o + 10] - B[o + 6] * B[o + 8]) + B[o + 2] * (B[o + 4] * B[o + 9] - B[o + 5] * B[o + 8]); if (!(det > 0.9 && det < 1.1)) return b } return -1 }
 export const LIMIT = { back: 60, in: 55, thumb: 22, little: 38, roll: 95, shut: 28 }
 export function joints(g, d) {
   const B = d.B, J = g.T.J, at = (i) => [0, 4, 8].map((r) => B[i * 12 + r] * J[i][0] + B[i * 12 + r + 1] * J[i][1] + B[i * 12 + r + 2] * J[i][2] + B[i * 12 + r + 3]), dir = (i, v) => [0, 4, 8].map((r) => B[i * 12 + r] * v[0] + B[i * 12 + r + 1] * v[1] + B[i * 12 + r + 2] * v[2]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], sub = (a, b) => { const v = [0, 1, 2].map((c) => a[c] - b[c]), l = Math.hypot(...v) || 1; return v.map((c) => c / l) }, x = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], deg = 180 / Math.PI
@@ -50,12 +53,22 @@ export function joints(g, d) {
   })
 }
 if (main && what === 'measure') {
-  const all = [out, ...rest].join(' '), want = /roles=(\S+)/.exec(all)?.[1].split(','), show = +(/show=(\d+)/.exec(all)?.[1] || 30), rows = []
+  const all = [out, ...rest].join(' '), want = /roles=(\S+)/.exec(all)?.[1].split(','), broken = new Set(), show = +(/show=(\d+)/.exec(all)?.[1] || 30), rows = []
   for (const [role, army, plan] of ACTS) {
-    if (want && !want.includes(role)) continue; const { F, P } = man(g, role, army, plan), d = F.d, held = !g.X('rfPlans')[plan], end = held ? 3 : Math.min(P.end, 28), most = {}; let n = 0
-    while (P.t < end) { P.tick(1 / 60); if (n++ % 3) continue; joints(g, d).forEach((q, i) => { const side = i ? 'R' : 'L', set = (k, v) => { const m = most[side + ' ' + k] ??= { v: 0, t: 0, n: 0 }; if (v > LIMIT[k]) m.n++; if (v > m.v) m.v = v, m.t = P.t }; set('back', q.out), set('in', -q.out), set('thumb', q.side), set('little', -q.side), q.open < 160 && set('roll', Math.abs(q.roll)), set('shut', 0); if (q.open < LIMIT.shut) { const m = most[side + ' shut']; m.n++; m.v = Math.max(m.v, LIMIT.shut + LIMIT.shut - q.open), m.t = P.t } }) }
+    if (want && !want.includes(role)) continue; const { F, P } = man(g, role, army, plan), d = F.d, held = !g.X('rfPlans')[plan] && !plan.startsWith('['), end = held ? 3 : Math.min(P.end, 28), most = {}; let n = 0
+    while (P.t < end) { P.tick(1 / 60); if (n++ % 3) continue; { const bad = shrunk(d.B); if (bad >= 0) { broken.add(`${role} ${army} ${plan}: bone ${bad} has lost its size at ${P.t.toFixed(2)} s, that limb cannot be seen`); continue } } joints(g, d).forEach((q, i) => { const side = i ? 'R' : 'L', set = (k, v) => { const m = most[side + ' ' + k] ??= { v: 0, t: 0, n: 0 }; if (v > LIMIT[k]) m.n++; if (v > m.v) m.v = v, m.t = P.t }; set('back', q.out), set('in', -q.out), set('thumb', q.side), set('little', -q.side), q.open < 160 && set('roll', Math.abs(q.roll)), set('shut', 0); if (q.open < LIMIT.shut) { const m = most[side + ' shut']; m.n++; m.v = Math.max(m.v, LIMIT.shut + LIMIT.shut - q.open), m.t = P.t } }) }
     for (const [k, m] of Object.entries(most)) if (m.n * 0.05 > 0.15) rows.push([role, army, plan, k, m.v, m.t, m.n * 0.05])
   }
   rows.sort((a, b) => b[6] * (b[4] - LIMIT[b[3].slice(2)]) - a[6] * (a[4] - LIMIT[a[3].slice(2)])); for (const r of rows.slice(0, show)) console.log(`${r[0]} ${r[1]} ${r[2]}`.padEnd(28), r[3].padEnd(9), `${r[4].toFixed(0)} degrees, limit ${LIMIT[r[3].slice(2)]}`.padEnd(26), `worst at ${r[5].toFixed(1)} s, over it for ${r[6].toFixed(1)} s`)
-  console.log(rows.length ? `${rows.length} joints bent further than a man can` : 'every joint within what a man can do'), process.exitCode = rows.length ? 1 : 0
+  console.log(rows.length ? `${rows.length} joints bent further than a man can` : 'every joint within what a man can do'), [...broken].slice(0, 20).forEach((b) => console.log('GONE', b)), process.exitCode = rows.length || broken.size ? 1 : 0
+}
+
+// Every man of every scene, from his first instant: has he all his limbs?
+if (main && what === 'whole') {
+  const { scenes } = await import('./scenes.mjs'); let n = 0, gone = 0
+  for (const [name, c] of Object.entries(scenes)) for (const m of c.men || []) {
+    const q = m[4] || {}, { F, P } = man(g, q.role || 'rifle', q.army || c.armies?.[q.team || 0] || 'west', q.plan ? (g.X('rfPlans')[q.plan] ? q.plan : q.plan.startsWith('[') ? q.plan : `[0,"sink"],${q.plan}`) : 'rifle'); let bad = -1; n++
+    while (P.t < Math.min(P.end, 24) && bad < 0) P.tick(1 / 60), bad = shrunk(F.d.B); if (bad >= 0) gone++, console.log('GONE', name, q.role || 'rifle', `bone ${bad} at ${P.t.toFixed(2)} s`)
+  }
+  console.log(`${n} men in all scenes, ${gone} lose a limb`), process.exitCode = gone ? 1 : 0
 }

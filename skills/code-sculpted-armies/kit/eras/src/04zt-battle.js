@@ -109,7 +109,7 @@
     tubeOff: [[0, 6, "grip", "tilt", [0, 1, 0]], [0.12, 6, "grip", "tilt", [0, 1, 0], "tubedown"], [0.70, 6, "grip", "tilt", [0, 1, 0], "tubeoff"], [1.20, ...rfGrip]],
   };
   rfPost = function (d, name) {
-    const r = d.rf, M = rfMoves[r.alt?.[name] || name] || rfMoves[name]; r.pure && r.S.set(r.pure);
+    const r = d.rf, M = rfMoves[r.alt?.[name] || name] || rfMoves[name]; r.pure && r.S.set(r.pure); if (!(r.S[rfIx.hy] > 1)) r.S.set(rfHome), r.home = Float32Array.from(rfHome); /* a plan that begins with a movement: he has not stood yet, and a knee without a direction shrinks thigh and shin to nothing */
     if (name === "stop") return r.post = rfStop(r.S, r.pace), r.at = 0, r.name = name, void 0;
     if (!r.home || name === "kneel" || name === "aid") r.home = r.name === "stance" || name === "kneel" || name === "aid" ? Float32Array.from(r.S) : rfHome;
     const rows = typeof M === "function" ? M(r.S, r.pace) : M; r.post = rfKeys(r.S, rows, r.home), r.at = 0, r.name = name;
