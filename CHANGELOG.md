@@ -1,5 +1,30 @@
 # Changes
 
+## 3.6.0, 26 December 2026
+
+The modern squad, built again for realism after a study of Defilade, Escape from Tarkov and photographs of real soldiers (`kit/docs/RESEARCH-MODERN.md`). The medieval men and all buildings stay as they were: 455 kinds move bone for bone as before.
+
+- **Field cloth.** Camouflage computed for every pixel, sharp at any distance: MultiCam from its published colours, digital flora, arid, snow, plain green, old woodland. Creases, dirt and wear belong to the material.
+- **The side shows as in the field:** tape round arm and helmet, a square on each shoulder, panels on chest and back, no more blue shirts. `rsLivery = "cloth"` brings the shirts back.
+- **The man:** slimmer sleeves with real folds, boots of rough hide with soles and laces, gloves with knuckle guards, glasses, neck cloths, face paint and stubble. Only four roles have a pistol.
+- **Three new roles:** medic with stretcher, grenadier, drone pilot. A section is nine men.
+- **How they stand:** seven ways to wait, with the weight on one leg, in place of two. A slung rifle hangs plumb and swings out.
+- **First aid:** the medic runs to a casualty, lays the rifle down, presses, binds and takes the rifle up again (`aid`).
+- **Three more armies:** the east with its own print, helmets, vests, rifles and a launcher that is loaded; irregulars in ten sets of everyday clothes with wooden rifles and chest rigs; hired men in caps and shirts.
+- **Gear in use:** the grenadier fires his launcher, a flyer steers a drone that rises and leaves.
+- **Men who carry no rifle for a living:** officer, tank crew, aircrew, shell handler, mortar crew, sapper, stretcher bearers and a casualty, each with free hands and work to do.
+- **Faces:** near the camera every head is one sculpted skin with brow, nose, lips and lids; five heads, beards and hair that lie on it.
+- **Paint:** vehicles and guns have worn two-tone paint with streaks, chips and dirt, made for each pixel.
+- **Arms and hands, built anew after the owner's remark:** wrists, forearms and elbows stay within what a man can do, hands have the shape of their work, cuffs close on the wrist, the launcher comes from the back to the shoulder the way a man does it. `eras/tools/hands.mjs` shows and measures it for every role.
+- **Nobody loses a leg:** a man whose plan began with kneeling was drawn without his front thigh and shin (mortar crew, drone flyer, radio man). The fault was there since 3.3.0 and showed when crews began on one knee. `npm run limbs` checks every man of every scene, in `npm test` and on every pull request. A slung rifle hangs before a kneeling man and no longer cuts into his shin.
+- **Things are solid:** crews stand beside, between and in what they serve, not through it. Howitzer with wheels and sight where the layer's hands and eye are, a firing cord, hatches that are holes, poles that stay in the bearers' hands. `npm run touch` plays 14 scenes and fails when anybody goes through a thing or another man.
+- **Ruins:** broken houses and walls, a burnt car, ruts and footprints, on sand, steppe and snow.
+- **Heavy things:** a mortar and a howitzer that are served and fired, a tank with open hatches, a post of command with its map.
+- **The ground:** craters in three sizes, trodden earth, tank traps, ammunition boxes, spent brass.
+- **Tools:** `tris.mjs` counts triangles; `film.mjs` places things on the field (`props`).
+
+Four blind judges, all AI agents, chose this build over 3.3.0 in all seven scenes for realism, with 5 to 5.5 of 10 against 3. What is still weak: `kit/eras/README.md`.
+
 ## 3.5.0, 26 December 2026
 
 The owner allowed two repairs in the frozen kit. Costumes, bodies, holds, blows and buildings are the same.

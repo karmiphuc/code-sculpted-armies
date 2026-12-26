@@ -35,3 +35,7 @@ jobs:
         run: npm run bench:check
       - name: No pose crashes or jumps in a battle
         run: npm run gaps
+      - name: No modern soldier loses a limb in any scene
+        run: npm run limbs
+      - name: Nobody goes through a thing or another man
+        run: npm run touch

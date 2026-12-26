@@ -16,7 +16,7 @@ description: Sculpt realistic people, medieval and modern soldiers, riders, sieg
 | Task | Way |
 |---|---|
 | New soldier, culture, armour, weapon | `kit/docs/WARDROBE.md`: an entry in a realm's book, `kit/src/04xr-REALM.js` |
-| Modern or future soldier, gun, gear, rifle pose, fall | `kit/eras/README.md`: a finished rifle squad with six roles, its weapons, reactions and sounds |
+| Modern or future soldier, gun, gear, rifle pose, fall | `kit/eras/README.md`: four finished armies, a rifle section of nine roles, crews for mortar, howitzer and tank, medics, officer, sapper, camouflage in six prints, weapons, reactions, sounds and battlefield |
 | New building, age or culture | `kit/docs/ARCHITECTURE.md`, then `ARCHITECTURE-SHARED.md`: a book in `kit/src/04tr-REALM.js` |
 | Change how men stand, walk, strike or fall | `kit/docs/MOTION.md`, then "Hands, edges, muzzles" in `kit/docs/ART.md` |
 | Improve something that looks weak | `references/treatments.md`: weak point, treatment, check |
@@ -74,10 +74,13 @@ Needs Node 20, Python 3, Chrome and `playwright-core` 1.66.0 (`npm install` in t
 
 ## Modern soldiers
 
-`kit/eras/` is a rifle squad on the same bones and cloth: rifleman in three looks, machine gunner, marksman, radio man, leader, rocket man. They aim, kneel, lie, reload, take cover, throw, fall back and fall. Pictures: `references/modern/`. It lies beside the approved men and changes none of them; `node eras/tools/same.mjs` proves it after every change.
+`kit/eras/` is a rifle squad on the same bones and cloth: rifleman in three looks, machine gunner, marksman, radio man, leader, rocket man, medic, grenadier, drone pilot. Beside it stand officer, tank crew, aircrew, shell handler, mortar crew, sapper and stretcher bearers, and all of them in four armies (`rsArmies`). They aim, kneel, lie, reload, take cover, throw, fall back and fall. Pictures: `references/modern/`. It lies beside the approved men and changes none of them; `node eras/tools/same.mjs` proves it after every change.
 
 - Start from it for anything with a rifle, also for future soldiers. Do not begin with a bare figure.
-- Its state is liked by the owner, not frozen. `kit/eras/README.md` ends with what is still weak; improving that is welcome.
+- Cloth is a material, not paint on the mesh: `rsField` picks the print, `rsCam` and `rsWeb` stand in for colours. The side shows in tape, squares and panels (`rsLivery`). `kit/docs/RESEARCH-MODERN.md` says what real kit and Defilade taught us.
+- **Every new object is solid, and somebody uses it. Before you draw it, answer three questions: where does he stand, what do his hands hold, how does he get there and away?** Build wheels, grips, sights and hatches to where a man's hands and eyes are (rfHowLayer), never the man to them afterwards. A hatch is a hole. Then `node eras/tools/touch.mjs`: it plays every scene and fails when a limb or gun goes through a thing or another man, or a hand is not on its work. `place=1` finds a free place. `npm test` runs it.
+- **After every pose, gun or tool: `node eras/tools/hands.mjs look` first, then `measure`.** Hands, wrists and elbows are what an owner sees first and what other tools miss. Repair them before you add anything.
+- Its state is not frozen. `kit/eras/README.md` ends with what is still weak; improving that is welcome.
 - `bench/` knows only the medieval men and towns. For rifles use `rifle.mjs gauge`, `clip.mjs`, strips of pictures and film with sound.
 - The rules of the game do not know the squad. It lives in staged films so far.
 

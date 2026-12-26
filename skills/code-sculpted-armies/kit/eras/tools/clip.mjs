@@ -1,9 +1,11 @@
 // What is drawn against what is drawn: rifle, magazine, arms, head and legs of the grey man, every vertex against the real faces of every other part.
 // rifle.mjs tests joints and round stand-in limbs and does not see a forearm in a thigh. This one does.
 // node eras/tools/clip.mjs [seeds=7,11,15,19] [from=0] [to=28] [step=0.1] [min=1.5] [plan=dive]
+// acts=all [roles=rifle,gunner]: the same for every role in its own dress, in every plan it plays (ACTS in hands.mjs)
 // A point is inside when the faces of the other part close round it (winding number above a half). deep = cm to the nearest face.
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
 import { bundle } from './bundle.mjs'
+import { ACTS, man } from './hands.mjs'
 import { openGame, fit, skin } from '../../tools/look/gauge.mjs'
 const NAME = ['trunk', 'trunk', 'trunk', 'neck', 'head', 'upper arm L', 'forearm L', 'hand L', 'upper arm R', 'forearm R', 'hand R', 'thigh L', 'shin L', 'foot L', 'thigh R', 'shin R', 'foot R', 'trunk', 'trunk', 'trunk', 'trunk', 'rifle', '', 'magazine', '', 'head']
 // What may never be inside what. The hands may touch the gun, neighbours in one limb may touch each other
@@ -15,12 +17,13 @@ const PAIRS = [['rifle', ['trunk', 'neck', 'head', 'upper arm L', 'forearm L', '
 const JOINT = { 'upper arm L>trunk': [5, 15], 'upper arm R>trunk': [8, 15], 'thigh L>trunk': [11, 20], 'thigh R>trunk': [14, 20], 'shin L>thigh L': [12, 14], 'shin R>thigh R': [15, 14], 'thigh L>thigh R': [11, 22], 'thigh R>thigh L': [14, 22] }
 if (isMainThread) {
   const o = { seeds: '7,11,15,19', from: 0, to: 28, step: 0.1, min: 1.5, ...Object.fromEntries(process.argv.slice(2).map((a) => [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)])) }, src = bundle(), rows = new Map(), seeds = o.seeds.split(','), T0 = performance.now()
-  await Promise.all(seeds.flatMap((seed) => [0, 1].map((half) => new Promise((ok, no) => { const w = new Worker(new URL(import.meta.url), { workerData: { src, seed: +seed, half, ...o } }); w.on('message', (L) => { for (const [k, t, deep, at] of L) { const r = rows.get(k) || rows.set(k, []).get(k); r.push([t, deep, +seed, at]) } ok() }), w.on('error', no) }))))
+  if (o.acts) { const jobs = ACTS.filter((a) => !o.roles || o.roles.split(',').includes(a[0])).flatMap((a) => [0, 1].map((half) => ({ act: a, half }))); await Promise.all(Array.from({ length: 4 }, async () => { while (jobs.length) { const j = jobs.shift(); await new Promise((ok, no) => { const w = new Worker(new URL(import.meta.url), { workerData: { src, seed: 7, ...o, ...j } }); w.on('message', (L) => { for (const [k, t, deep, at] of L) { const n = j.act.join(' ') + ': ' + k, r = rows.get(n) || rows.set(n, []).get(n); r.push([t, deep, 7, at]) } ok() }), w.on('error', no) }) } })) }
+  else await Promise.all(seeds.flatMap((seed) => [0, 1].map((half) => new Promise((ok, no) => { const w = new Worker(new URL(import.meta.url), { workerData: { src, seed: +seed, half, ...o } }); w.on('message', (L) => { for (const [k, t, deep, at] of L) { const r = rows.get(k) || rows.set(k, []).get(k); r.push([t, deep, +seed, at]) } ok() }), w.on('error', no) }))))
   const list = [...rows].map(([k, L]) => [k, L, L.reduce((a, b) => (b[1] > a[1] ? b : a)), L.reduce((n, q) => n + q[1], 0)]).sort((a, b) => b[3] - a[3])
-  for (const [k, L, w] of list) { const ts = [...new Set(L.map((q) => q[0]))].sort((a, b) => a - b), spans = []; for (const t of ts) { const s = spans.at(-1); s && t - s[1] < +o.step * 1.6 ? (s[1] = t) : spans.push([t, t]) } console.log(k.padEnd(28), 'deepest', w[1].toFixed(1).padStart(4), `at ${w[0].toFixed(2)} s, man ${w[2]} [${w[3]}]`.padEnd(38), 'in', String(L.length).padStart(4), 'poses:', spans.map((s) => s[0] === s[1] ? s[0].toFixed(1) : s[0].toFixed(1) + '-' + s[1].toFixed(1)).join(' ')) }
+  for (const [k, L, w] of list) { const ts = [...new Set(L.map((q) => q[0]))].sort((a, b) => a - b), spans = []; for (const t of ts) { const s = spans.at(-1); s && t - s[1] < +o.step * 1.6 ? (s[1] = t) : spans.push([t, t]) } console.log(k.padEnd(o.acts ? 56 : 28), 'deepest', w[1].toFixed(1).padStart(4), `at ${w[0].toFixed(2)} s, man ${w[2]} [${w[3]}]`.padEnd(38), 'in', String(L.length).padStart(4), 'poses:', spans.map((s) => s[0] === s[1] ? s[0].toFixed(1) : s[0].toFixed(1) + '-' + s[1].toFixed(1)).join(' ')) }
   console.log(list.length ? `${list.length} kinds of clipping` : 'nothing inside anything', `${((performance.now() - T0) / 1000).toFixed(0)} s`)
 } else {
-  const { src, seed, half, from, to, step, min } = workerData, g = openGame(src); g.X('rsHem=0'); workerData.js && g.X(workerData.js); const F = fit(g, 'vale', 'militia', { seed }), d = F.d, P = g.X('rfPlayer')(d, g.X('rfPlans')[workerData.plan || d.rf.plan || 'rifle']), V = F.V, out = [], J = g.T.J
+  const { src, seed, half, from, to, step, min } = workerData, g = openGame(src); g.X('rsHem=0'); workerData.js && g.X(workerData.js); const act = workerData.act, M = act && man(g, ...act, seed), F = M ? M.F : fit(g, 'vale', 'militia', { seed }), d = F.d, P = M ? M.P : g.X('rfPlayer')(d, g.X('rfPlans')[workerData.plan || d.rf.plan || 'rifle']), V = F.V, out = [], J = g.T.J
   const part = (v) => /knCoat|knRump|body\/grey/.test(F.who[v]) ? 'trunk' : NAME[F.W[v] > 0.5 ? F.B[v] : F.A[v]], pts = {}, tri = {}
   for (let v = 0; v < F.total; v++) part(v) === 'head' && F.P[v * 3 + 1] < 158 || (pts[part(v)] ??= []).push(v) // (the neck stands in the collar by right)
   // (the middle of long edges too, or a thin barrel slips through between its rings)
@@ -34,7 +37,7 @@ if (isMainThread) {
   // Open edges: the top of a sleeve and of a trouser leg must stay hidden under the shirt
   const sheet = [], seam = []; { const at = new Map(), id = (v) => { const k = [0, 1, 2].map((c) => Math.round(F.P[v * 3 + c] * 40)).join(); return at.get(k) ?? (at.set(k, at.size), at.size - 1) }, many = new Map(); for (let t = 0; t < F.tris.length; t += 3) { const q = [F.tris[t], F.tris[t + 1], F.tris[t + 2]]; (/knCoat|knRump|body\/grey/.test(F.who[q[0]]) || /body\/service/.test(F.who[q[0]]) && q.every((v) => F.P[v * 3 + 1] > 80 && F.P[v * 3 + 1] < 106 && Math.abs(F.P[v * 3]) < 19 && F.B[v] < 17)) && sheet.push(...q); if (/knLimb/.test(F.who[q[0]])) for (let c = 0; c < 3; c++) { const a = id(q[c]), b = id(q[(c + 1) % 3]), k = a < b ? a + '_' + b : b + '_' + a, m = many.get(k); m ? m[0]++ : many.set(k, [1, q[c], q[(c + 1) % 3]]) } } for (const [n, a, b] of many.values()) if (n === 1) for (const v of [a, b]) F.P[v * 3 + 1] > 88 && Math.abs(F.P[v * 3]) < 24 && seam.push(v) }
   let next = +from + half * step, n = 0
-  while (P.t < Math.min(P.end, +to)) {
+  while (P.t < Math.min(P.end, act && !g.X('rfPlans')[act[2]] ? 3 : 99, +to)) {
     P.tick(1 / 60); if (P.t < next) continue; next += step * 2; skin(F, d.B, V)
     for (const k in tri) { const b = box[k] = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (const v of tri[k]) for (let c = 0; c < 3; c++) { const q = V[v * 3 + c]; q < b[c] && (b[c] = q), q > b[c + 3] && (b[c + 3] = q) } }
     const hands = [7, 10].map((i) => { const k = i * 12, s = i === 7 ? 1 : -1, q = [30.6 * s + 0.242 * s * 5.6, 84.2, -1]; return [0, 4, 8].map((r) => d.B[k + r] * q[0] + d.B[k + r + 1] * q[1] + d.B[k + r + 2] * q[2] + d.B[k + r + 3]) })

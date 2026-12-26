@@ -30,11 +30,37 @@ The [full journey](JOURNEY.md) follows four cultures.
 
 ![Six soldiers of a modern rifle squad, from the front](skills/code-sculpted-armies/references/modern/squad-front.jpg)
 
-Version 3.3.0 adds a rifle squad on the same bones and cloth. Look for the machine gunner's barrel bag, the marksman's cape and the radio man's aerial: each role has one big shape to read from game distance.
+Version 3.6.0 rebuilds the rifle squad after a study of real loadouts and the game Defilade. The camouflage is computed for every pixel, and coloured tape and panels mark the side. Look for the machine gunner's barrel bag, the marksman's cape and the radio man's aerial: each role has one big shape to read from game distance.
 
 ![A squad fighting from cover at game distance](skills/code-sculpted-armies/references/modern/fight.jpg)
 
-Watch the [film with sound](film/modern-squad.mp4), or read [how they are built](skills/code-sculpted-armies/kit/eras/README.md).
+![Medic, grenadier, drone pilot, rocket man and two riflemen from behind](skills/code-sculpted-armies/references/modern/roles-back.jpg)
+
+The medic carries a folded stretcher, the grenadier a short launcher and the drone pilot a quadrotor on the pack.
+
+![Four armies: west, east, irregulars and hired men](skills/code-sculpted-armies/references/modern/armies.jpg)
+
+Four armies share the bones and the movements. Each has its own cloth, helmets, vests and guns; the irregulars have ten sets of everyday clothes.
+
+![Officer, tank crew, aircrew, shell handler, mortar crew and sapper, in the west and in the east](skills/code-sculpted-armies/references/modern/crews.jpg)
+
+![Mortar, howitzer, stretcher, mine lane, command post and tank with their crews](skills/code-sculpted-armies/references/modern/at-work.jpg)
+
+Behind the front, men serve a mortar and a howitzer, carry the wounded, clear a lane, plan and drive. The tank is still plainer than its crew.
+
+![The same fight in a ruined village, in the snow and on grass](skills/code-sculpted-armies/references/modern/ruins.jpg)
+
+Nobody and nothing goes through anything else: a check plays every scene against the real shape of each thing.
+
+![Irregulars near: before and after the heads were sculpted anew](skills/code-sculpted-armies/references/modern/faces.jpg)
+
+Above the old head, below the new one, sculpted in one piece.
+
+![The first build on the left, the second on the right](skills/code-sculpted-armies/references/modern/before-after.jpg)
+
+The squad of 3.3.0 is on the left, 3.6.0 on the right. Compare the cloth, the marks of the side and the ground.
+
+Watch the [crews at work](film/modern-crews.mp4), [arms and hands near](film/modern-arms.mp4), the [east against irregulars](film/modern-armies.mp4), a [medic at work](film/modern-aid.mp4), the [new fight with sound](film/modern-fight.mp4) or the [longer film of the first build](film/modern-squad.mp4), or read [how they are built](skills/code-sculpted-armies/kit/eras/README.md).
 
 ## The skill
 
