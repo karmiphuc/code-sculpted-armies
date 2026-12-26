@@ -2,22 +2,48 @@
   // Mortar, howitzer, table with a map, stretcher; and the plans by which their crews work. Everything stands at its own origin on the grass and fires along +z.
   // A thing may have moving parts: rfPropMoves[name](B, t, shots) sets its bones; shots are the seconds at which it fired.
   var rfSteelGreen = 0x717a52, rfAlong = (e) => [0, Math.sin(e), Math.cos(e)];
-  // ----- The mortar: a round plate, a tube, two legs with their screw between them, the sight on the left -----
-  var rfMortarAt = { e: 1.15, long: 112, foot: [0, 7, 0] }, rfMortarMouth = rfAdd(rfMortarAt.foot, rfAlong(rfMortarAt.e), rfMortarAt.long);
+  // ----- The mortar: a round plate, a tube, two legs with their screw between them; on the layer's side the wheel that turns it and the sight on its column -----
+  var rfMortarAt = { e: 1.15, long: 112, foot: [0, 7, 0] }, rfMortarHub = [9, 56, 52];
   function rfMortar(p) {
     const near = !p.far, n = near ? 16 : 8, d = rfAlong(rfMortarAt.e), at = (s, up = 0) => { const q = rfAdd(rfMortarAt.foot, d, s); return [0, q[1] + d[2] * up, q[2] - d[1] * up]; };
     p.on(0).use("paint", 0x626b4a), p.loft([[-3, 24, 24, 24, 0], [1.4, 25, 25, 25, 0], [1.4, 25, 25, 25, 0], [2.6, 22, 22, 22, 0], [2.8, 10, 10, 10, 0], [6.4, 6, 6, 6, 0]], { seg: near ? 24 : 10, cap: "t" }); if (near) for (let i = 0; i < 8; i++) p.at(0, 2.9, 0, 0, i * knTau / 8, 0, () => p.box(0, 0, 15, 1.6, 1.8, 13)); p.use(...rfEarthy); for (let i = 0; i < 7; i++) p.ball(Math.sin(i * 0.95) * 26, 0, Math.cos(i * 0.95) * 26, 7, 3.0, 6, 8, 5);
-    p.on(1).use("paint", 0x565e44), p.tube([at(-2), at(4), at(6), at(60), at(108), at(108), at(112)], [4.4, 5.0, 4.9, 4.9, 4.9, 5.5, 5.5], { seg: n, cap: "b" }), p.use("bone", 0x101112), p.tube([at(112.1), at(100)], [4.3, 4.2], { seg: n, cap: "t" }), p.use("steel", 0x6b7176); if (near) for (const s of [12, 58, 74]) p.tube([at(s), at(s + 2.4)], 5.5, { seg: n });
+    const ring = (a, b, r) => p.tube([at(a - 0.05), at(a), at(b), at(b + 0.05)], [4.85, r, r, 4.85], { seg: n, cap: "" }); // (a ring, not a disc: the bomb slides through it)
+    // The tube is hollow as far down as anybody can look
+    p.on(1).use("paint", 0x565e44), p.tube([at(-2), at(4), at(6), at(60), at(108), at(108), at(112)], [4.4, 5.0, 4.9, 4.9, 4.9, 5.5, 5.5], { seg: n, cap: "b" }), rfMark(p, "mouth", at(rfMortarAt.long), { bar: d.map((v) => -v), r: 4.2 }), p.use("bone", 0x101112), p.tube([at(112.1), at(48)], [4.3, 4.2], { seg: n, cap: "t" }), p.use("steel", 0x6b7176); if (near) for (const s of [12, 58, 74]) ring(s, s + 2.4, 5.5);
     // Collar, legs, the screw that lifts it, the spring boxes
-    const C = at(68, -8); p.on(0).use("paint", 0x626b4a), p.tube([at(63), at(73)], 6.6, { seg: n }), p.box(0, C[1], C[2], 9, 8, 6); const Y = [0, 40, C[2] + 19]; p.tube([C, Y], [2.6, 2.2], { seg: 9 }), p.use("steel", 0x8d9499), p.tube([rfMix(C, Y, 0.15), rfMix(C, Y, 0.55)], 1.5, { seg: 8 }), p.use("paint", 0x626b4a); for (const k of xe) p.tube([Y, [k * 34, 2, Y[2] + 13]], [2.3, 1.9], { seg: 8 }), p.use("paint", 0x525a40), p.loft([[0, 5, 5, 5, Y[2] + 13, k * 34], [2, 4, 4, 4, Y[2] + 13, k * 34]], { seg: 10, cap: "t" }), p.use("paint", 0x626b4a);
-    near && (p.use("steel", 0x596066), p.tube(Array.from({ length: 9 }, (_, i) => [-24 + i * 6, 15 - 5 * Math.sin(i / 8 * Math.PI), Y[2] + 8]), 0.5, { seg: 4 }), p.tube(Array.from({ length: 13 }, (_, i) => { const a = i / 12 * knTau; return [Math.sin(a) * 5, 56 + Math.cos(a) * 5, C[2] + 14]; }), 0.7, { seg: 5, cap: "" }), p.tube([[5, 56, C[2] + 14], [5, 56, C[2] + 19]], 0.9, { seg: 6 }));
-    p.use("bone", 0x2b2f2c), p.box(9, C[1] + 7, C[2] - 2, 5, 9, 6), p.tube([[9, C[1] + 12, C[2] - 8], [9, C[1] + 13, C[2] + 5]], [2.4, 2.0], { seg: 9 }), p.use("steel", 0x31485a), p.tube([[9, C[1] + 12.0, C[2] - 8.4], [9, C[1] + 12, C[2] - 8.1]], 1.9, { seg: 8 });
+    const C = at(68, -8); p.on(0).use("paint", 0x626b4a), ring(63, 73, 6.6), p.box(0, C[1] - 0.8, C[2] + 1.9, 9, 8, 6); const Y = [0, 40, C[2] + 19]; p.tube([C, Y], [2.6, 2.2], { seg: 9 }), p.use("steel", 0x8d9499), p.tube([rfMix(C, Y, 0.15), rfMix(C, Y, 0.55)], 1.5, { seg: 8 }), p.use("paint", 0x626b4a); for (const k of xe) p.tube([Y, [k * 34, 2, Y[2] + 13]], [2.3, 1.9], { seg: 8 }), p.use("paint", 0x525a40), p.loft([[0, 5, 5, 5, Y[2] + 13, k * 34], [2, 4, 4, 4, Y[2] + 13, k * 34]], { seg: 10, cap: "t" }), p.use("paint", 0x626b4a);
+    near && (p.use("steel", 0x596066), p.tube(Array.from({ length: 9 }, (_, i) => [-24 + i * 6, 15 - 5 * Math.sin(i / 8 * Math.PI), Y[2] + 8]), 0.5, { seg: 4 }));
+    // The wheel turns on bone 2 about its axle; a fist closes round its handle
+    { const [x, y, z] = rfMortarHub, a = 42.3; p.on(0).use("paint", 0x525a40), p.tube([[-1, y, a], [x, y, a]], 1.9, { seg: 9, cap: "bt" }), p.use("steel", 0x8d9499), p.tube([[x, y, a], [x, y, z]], 1.0, { seg: 8, cap: "bt" }); p.on(2).use("steel", 0x596066), p.tube(Array.from({ length: near ? 17 : 9 }, (_, i) => { const u = i / (near ? 16 : 8) * knTau; return [x + Math.sin(u) * 7, y + Math.cos(u) * 7, z]; }), 0.75, { seg: near ? 7 : 5, cap: "" }), p.box(x, y, z, 1.1, 13.4, 0.8), p.box(x, y, z, 13.4, 1.1, 0.8);
+      p.use("bone", 0x2b2f2c), p.tube([[x, y + 6, z], [x, y + 6, z + 0.8], [x, y + 6, z + 1.2], [x, y + 6, z + 10.2]], [0.8, 0.8, 1.7, 1.7], { seg: 10, cap: "bt" }), rfMark(p, "wheel", [x, y + 6, z + 5.8], { bar: [0, 0, -1], from: [1, 0.35, 0], r: 1.7 }); }
+    // The sight: an arm from the collar, a column a hand has room round, the glass on top
+    { const x = 14, z = C[2] - 2, y = C[1] + 1; p.on(0).use("paint", 0x525a40), p.tube([[6.4, y + 2, z - 3], [x, y, z]], 1.8, { seg: 8, cap: "bt" }), p.use("bone", 0x2b2f2c), p.tube([[x, y - 1.5, z], [x, y + 14, z]], 1.9, { seg: 10, cap: "bt" }), rfMark(p, "sight", [x, y + 7, z], { bar: [0, 1, 0], from: [1, 0, -0.3], r: 1.9 });
+      p.box(x, y + 17.4, z, 5.6, 7, 8), p.tube([[x, y + 19, z - 9], [x, y + 19, z + 6]], [2.4, 2.0], { seg: 9 }), p.use("steel", 0x31485a), p.tube([[x, y + 19, z - 9.4], [x, y + 19, z - 9.1]], 1.9, { seg: 8 }); }
+    rfMark(p, "handover", [-33, 101, -14], { bar: [0, 1, 0] });
   }
-  // Bombs in their open crate, some still in tubes of card
+  // The drill of its crew: the first bomb goes in at 3.2 s, then one every 4.4 s. A bomb leaves the crate 2 s before the loader has it, the shot falls 2.35 s after
+  var rfDrill = { first: 3.2, every: 4.4, rounds: 4, turns: 1.4 }, rfRound = (i) => rfDrill.first + i * rfDrill.every, rfPick = (i) => rfRound(i) - 2.0, rfShotAt = (i) => rfRound(i) + 2.35;
+  // How far the wheel has been turned: once round while the bomb is brought, never while it fires
+  var rfWheelTurn = (t) => { let a = 0; for (let i = 0; i < rfDrill.rounds; i++) a += knSmooth(0, 1, (t - rfRound(i)) / rfDrill.turns); return a * knTau; };
+  // Bombs in their open crate, on their fins; each on a bone of its own, for the crew takes them out one by one. The empty tubes of card lie behind it
   function rfBombCrate(p) {
     const R = knRand(12); p.on(0).use("wood", 0x7d7a4c); for (const x of [-21, 21]) p.box(x, 13, 0, 2, 22, 58); for (const z of [-28, 28]) p.box(0, 13, z, 42, 22, 2); p.box(0, 3, 0, 42, 2, 56), p.use("wood", 0x8f8a5a), p.at(-36, 9, -4, 0, -0.1, 1.15, () => p.box(0, 0, 0, 44, 2, 58)); if (!p.far) p.use("linen", 0x2b2c26), p.box(21.2, 14, 0, 0.3, 5, 26), p.box(0, 14, 29.2, 22, 5, 0.3);
-    for (let i = 0; i < 4; i++) for (const j of [-1, 1]) { if (i === 3 && j > 0) continue; p.at(-14 + i * 9.4, 14, j * 13, 0, 0, 0.03 * (R() - 0.5), () => rfBomb(p)); } for (const [x, z, a] of [[-6, -46, 1.4], [8, -58, 1.75]]) p.at(x, 4.2, z, 1.57, a, 0, () => { p.use("bone", 0x33372b), rfTurned(p, 0, 0, [[-24, 4.4], [22, 4.4], [22, 3.8], [10, 3.8]], p.far ? 7 : 12); });
+    for (let i = 0; i < 7; i++) { const x = 14 - (i % 4) * 9.4, z = i < 4 ? 13 : -13; p.on(3 + i).at(x, 23.4, z, 0, 0, 0.03 * (R() - 0.5), () => { const M = p.marks; p.marks = {}, rfBomb(p), p.marks = M; }); if (i < rfDrill.rounds) rfMark(p, "slot" + i, [x, 23.4, z], { bar: [0, 1, 0] }); } p.on(0); for (const [x, z, a] of [[-6, -46, 1.4], [8, -58, 1.75]]) p.at(x, 4.2, z, 1.57, a, 0, () => { p.use("bone", 0x33372b), rfTurned(p, 0, 0, [[-24, 4.4], [22, 4.4], [22, 3.8], [10, 3.8]], p.far ? 7 : 12); });
   }
+  rfObject("rfBomb", { build: rfBomb, touch: "solid", grips: { nose: { hand: "both" }, body: { hand: "both" }, tail: { hand: "both" } }, stands: "none", openings: "none", moves: "none" });
+  rfObject("rfBombCrate", { build: rfBombCrate, touch: "solid", grips: "none", stands: "none", openings: "none", places: { slot0: "the first bomb that is taken", slot1: "the second", slot2: "the third", slot3: "the fourth" }, moves: { bombs: { bone: 3, how: "bones 3 to 6 are gone once the feeder has taken them" } } });
+  rfObject("rfMortar", {
+    build: rfMortar, touch: "solid",
+    grips: { wheel: { hand: "L" }, sight: { hand: "R" } }, openings: { mouth: { takes: "rfBomb", deep: 60 } }, places: { handover: "the feeder gives the bomb to the loader" },
+    moves: { tube: { bone: 1, how: "2.6 cm back into its plate at the shot" }, wheel: { bone: 2, how: "once round for every bomb" } },
+    stands: {
+      loader: { at: [-46, 38], faces: 90, role: "mortar", plan: "mortarServe" },
+      feeder: { at: [-32, -57], faces: 0, role: "mortar", plan: "mortarGive" },
+      layer: { at: [46, 37], faces: -90, role: "mortar", plan: "mortarLay", left: "wheel", right: "sight", hands: ["grip", "grip"] },
+      leader: { at: [-160, 30], faces: 40, role: "officer", plan: "command" },
+    },
+    beside: { crate: { thing: "rfBombCrate", at: [-90, -28], faces: 90 } },
+  });
   // ----- The howitzer -----
   var rfHowAt = { e: 0.44, breech: [0, 112, -96], long: 420 }, rfHowMouth = rfAdd(rfHowAt.breech, rfAlong(rfHowAt.e), rfHowAt.long);
   var rfHowLayer = { x: 71, z: -80, wheels: [[84, 103], [58, 103]] }; // where he stands; left and right wheel
@@ -64,7 +90,8 @@
   var rfPropMoves = {
     rfDrone: (B, t) => { const p = rfDroneAt(t), q = rfDroneAt(t + 0.05), tip = knClamp((q[2] - p[2]) * 0.06, -0.5, 0.5), roll = -knClamp((q[0] - p[0]) * 0.05, -0.4, 0.4), R = rfRot(tip, 0, roll); knPut(B, 1, R, p, [0, 0, 0]); [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(([x, z], i) => { const c = [x * 17, 3.8, z * 17], W = rfTimes(R, rfRot(0, (i % 2 ? -1 : 1) * t * 47 + i, 0)); knPut(B, 2 + i, W, rfAdd(p, rfV(R, ...c)), c); }); },
     rfHowitzer: (B, t, shots) => { const k = -92 * rfBump(t, shots, 0.07, 1.5), d = rfAlong(rfHowAt.e), j = 1.6 * rfBump(t, shots, 0.04, 0.35); B[2 * 12 + 7] = d[1] * k + j, B[2 * 12 + 11] = d[2] * k; for (const b of [0, 1]) B[b * 12 + 7] = j, B[b * 12 + 11] = -j; },
-    rfMortar: (B, t, shots) => { const k = -2.6 * rfBump(t, shots, 0.03, 0.4), d = rfAlong(rfMortarAt.e); B[12 + 7] = d[1] * k, B[12 + 11] = d[2] * k, B[7] = 0.5 * k; },
+    rfMortar: (B, t, shots) => { const k = -2.6 * rfBump(t, shots, 0.03, 0.4), d = rfAlong(rfMortarAt.e); B[12 + 7] = d[1] * k, B[12 + 11] = d[2] * k, B[7] = 0.5 * k; const W = rfRot(0, 0, -rfWheelTurn(t)); knPut(B, 2, W, rfMortarHub, rfMortarHub); },
+    rfBombCrate: (B, t, shots) => { if (shots.length) for (let i = 0; i < rfDrill.rounds; i++) B[(3 + i) * 12 + 7] = t >= rfPick(i) - 1e-4 ? -500 : 0; },
   };
   // The report of a big gun: fire at the mouth, smoke that shoots out and rolls, dust torn up all round. way: where it fires, in the world
   function rfReport(air, x, y, z, w, big, ground) {
@@ -80,29 +107,32 @@
   }
 
   // ----- How the crews work. Places in the man's own cm; what lies where follows from where he stands beside his gun -----
-  { const E = (k) => [3, [k * 15.4, 161.5, 1.5], [-k * 0.05, 0.30, -0.95], [-k * 0.12, 0.95, 0.10]], G = (x, y, z, a, e) => [2, [x, y, z], a, e], n3 = rfNorm;
-    // The man at the tube stands beside it and looks across it: mouth and way of the tube as he sees them (he stands at -48, 0, 28 and looks along +x)
-    const mouth = [28 - rfMortarMouth[2], rfMortarMouth[1], 48], up = [-rfAlong(rfMortarAt.e)[2], rfAlong(rfMortarAt.e)[1], 0], over = (s) => rfAdd(mouth, up, s), turn = 4.4, rounds = 4; rfHandTables.serve = [rfFrom(0)], rfRightTables.serve = [rfFrom(1)], rfHandTables.give = [rfFrom(0)], rfRightTables.give = [rfFrom(1)], rfHandTables.lay = [rfFrom(0)], rfRightTables.lay = [rfFrom(1)];
-    const L = rfHandTables, R = rfRightTables, aL = [0.1, 1, 0], eL = [-0.75, 0, 0.65], aR = [0, 1, 0], eR = [0.75, 0, 0.65], serve = [], give = [], lay = [], take = [46, 100, 16];
-    for (let i = 0; i < rounds; i++) { const c = 0.6 + i * turn, b = c + 2.35, S = (t, L_) => L.serve.push([c + t, ...L_]), T = (t, L_) => R.serve.push([c + t, ...L_]);
-      S(0, G(take[0], take[1] + 6, take[2], aL, [0.5, 0, 0.85])), S(0.30, [...G(take[0], take[1] + 6, take[2], aL, [0.5, 0, 0.85]), "held L 0.10"]), S(0.95, G(8, 126, 38, aL, eL)), S(1.35, G(...rfAdd(over(23), [6, 1, -4]), up, eL)), S(1.55, G(...rfAdd(over(21), [6, 1, -4]), up, eL)), S(1.68, [...G(...rfAdd(over(14), [6, 1, -4]), up, eL), "held tube 0.42"]), S(1.88, G(...rfAdd(over(8), [11, 1, -7]), up, eL)), S(2.10, G(14, 118, 30, aL, eL)), S(2.42, E(1)), S(3.15, E(1)), S(3.75, G(30, 104, 26, aL, [0.5, 0, 0.85]));
-      T(0.1, G(-10, 108, 30, aR, eR)), T(0.75, G(0, 114, 34, aR, eR)), T(1.10, [...G(-14, 126, 41, aR, eR), "held both 0.2"]), T(1.35, G(...rfAdd(over(25), [-6, -1, -4]), up, eR)), T(1.55, G(...rfAdd(over(23), [-6, -1, -4]), up, eR)), T(1.68, G(...rfAdd(over(16), [-6, -1, -4]), up, eR)), T(1.88, G(...rfAdd(over(12), [-14, 2, -10]), up, eR)), T(2.12, G(-36, 122, 18, aR, eR)), T(2.36, E(-1)), T(3.10, E(-1)), T(3.8, G(-12, 104, 28, aR, eR));
-      serve.push([b, "boom", { at: mouth, way: up }], [c + 2.3, "held", "gone", 0], [c + 1.92, "post", "serveDuck"], [c + 3.25, "post", "serveUp"]);
-      // He gives the bombs up from the crate at his right
-      const g = c - 2.0, U = (t, L_) => { if (g + t > 0.12) R.give.push([g + t, ...L_]); }, V = (t, L_) => { if (g + t > 0.12) L.give.push([g + t, ...L_]); }, bin = G(-40, 34, 30, [0, 1, 0], [-0.2, 0, 1]), top = G(0, take[1] - 6 + 2, 46, [0, 1, 0], [0.3, 0, 1]);
-      U(-0.35, bin), U(0, [...bin, "held R 0.01"]), U(0.55, G(-24, 72, 38, [0, 1, 0], [0, 0, 1])), U(1.35, G(-4, 88, 40, [0, 1, 0], [0.2, 0, 1])), U(1.85, top), U(2.30, top), U(2.36, top), U(2.8, G(-14, 82, 34, [0, 1, 0], [0.2, 0, 1])), i < rounds && give.push([c + 0.32, "held", "gone", 0], [Math.max(0.2, g - 1.25), "post", "giveDown"], [g + 0.15, "post", "giveUp"]);
-      V(0, G(21, 60, 36, [-0.9, 0.1, 0.3], [0, -0.6, 0.8])), V(1.3, G(9, 84, 38, [-0.4, 0.9, 0], [-0.7, 0, 0.7])), V(1.85, G(9, 90, 42, [-0.4, 0.9, 0], [-0.7, 0, 0.7])), V(2.25, G(14, 80, 34, [-0.4, 0.9, 0], [-0.7, 0, 0.7]));
-      // The layer: left hand at the wheel below, right hand on the sight; ears shut when it fires
-      const W = (t, L_) => L.lay.push([c + t, ...L_]), X = (t, L_) => R.lay.push([c + t, ...L_]), wheel = (a) => G(20 + 4 * Math.cos(a), 56 + 4 * Math.sin(a), 46, [0, 0.8, 0.6], [-0.2, -0.2, 1]), sight = G(9, 80, 38, [0.2, 0.9, 0.3], [0.3, 0.1, 1]);
-      W(0, wheel(0)); for (let j = 1; j < 7; j++) W(0.18 * j, wheel(j * 1.6)); W(1.45, wheel(9)), W(2.02, E(1)), W(2.95, E(1)), W(3.6, wheel(-1)), X(0, sight), X(1.4, sight), X(1.98, E(-1)), X(2.95, E(-1)), X(3.7, sight), lay.push([c + 1.55, "post", "layDuck"], [c + 3.0, "post", "layUp"]);
+  { const E = (k) => [3, [k * 15.4, 161.5, 1.5], [-k * 0.05, 0.30, -0.95], [-k * 0.12, 0.95, 0.10]], G = (x, y, z, a, e) => [2, [x, y, z], a, e];
+    // ----- The mortar. All places come from its contract; what is written here is time, and how he carries himself -----
+    const L = rfHandTables, R = rfRightTables, T_ = rfObjects.rfMortar.stands, mouth = rfMarks("rfMortar").mouth, up = mouth.bar.map((v) => -v), hand = rfMarks("rfMortar").handover.at, over = (s) => rfAdd(mouth.at, up, s), Y1 = [0, 1, 0];
+    const serve = [], give = [], lay = [], carried = [], given = [], shots = Array.from({ length: rfDrill.rounds }, (_, i) => rfShotAt(i)), by = (L_) => L_.sort((a, b) => a[0] - b[0]); for (const n of ["serve", "give", "lay"]) L[n] = [rfFrom(0)], R[n] = [rfFrom(1)], rfStays.add(n);
+    for (let i = 0; i < rfDrill.rounds; i++) { const c = rfRound(i), g = rfPick(i), b = rfShotAt(i), slot = rfBesideAt("rfMortar", "crate", "slot" + i);
+      // The bomb leads: out of the crate, to the place where both men reach it, over the mouth, in along the tube
+      given.push({ thing: "rfBomb", from: g, to: c + 0.32, keys: [[g, slot, Y1, 1], [g + 0.50, rfAdd(slot, [0, 32, 0]), Y1, 1], [g + 1.15, rfMix(rfAdd(slot, [0, 60, 0]), hand, 0.6), Y1], [c - 0.12, hand, Y1, 1], [c + 0.4, hand, Y1, 1]] });
+      carried.push({ thing: "rfBomb", from: c + 0.32, to: c + 2.10, drop: c + 1.80, keys: [[c - 1, hand, Y1, 1], [c + 0.36, hand, Y1, 1], [c + 0.90, [-10, 128, 26], [0, 1, 0.12]], [c + 1.38, over(24), up, 1], [c + 1.50, over(24), up, 1], [c + 1.80, over(8), up, 1]] });
+      // The loader: left hand round the body, right hand at the nose; both let go at once, he ducks, ears shut
+      L.serve.push([Math.max(0.6, c - 0.8), ...G(30, 104, 26, [0.1, 1, 0], [0.5, 0, 0.85])], [c, 10, "body", i, [0.5, 0, 0.85]], [c + 0.5, 10, "body", i, [0.2, 0, 1]], [c + 1.80, 10, "body", i, [-0.5, 0, 0.85]], [c + 2.02, ...G(4, 121, 34, [0.1, 1, 0], [-0.4, 0, 0.9])], [c + 2.36, ...E(1)], [c + 3.10, ...E(1)]);
+      R.serve.push([c + 0.35, ...G(-10, 112, 30, Y1, [0.75, 0, 0.65])], [c + 0.95, 10, "nose", i, [0.6, 0, 0.8]], [c + 1.80, 10, "nose", i, [0.3, 0, 0.95]], [c + 2.02, ...G(-26, 124, 34, Y1, [0.2, 0, 1])], [c + 2.38, ...E(-1)], [c + 2.80, ...E(-1)], [c + 3.75, ...G(-22, 112, 30, [0.2, 1, 0.2], [0.5, 0.3, 0.7])]);
+      serve.push([b, "boom", { at: rfFromStand(T_.loader, mouth.at), way: rfAdd(rfFromStand(T_.loader, up), rfFromStand(T_.loader, [0, 0, 0]), -1) }], [c + 1.95, "post", "serveDuck"], [c + 3.2, "post", "serveUp"]);
+      // The feeder: right hand takes it by the nose, the left comes under the tail
+      R.give.push([g - 0.34, 10, "nose", { i, above: 15 }, [-0.4, 0, 0.9]], [g - 0.08, 10, "nose", i, [-0.4, 0, 0.9]], [c + 0.36, 10, "nose", i, [0.2, 0, 1]], [c + 0.75, ...G(-16, 88, 34, Y1, [0.2, 0, 1])]);
+      L.give.push([g - 0.1, ...G(17, 84, 34, [-0.6, 0.6, 0.3], [-0.3, -0.4, 0.9])], [g + 0.35, ...G(12, 84, 36, [-0.4, 0.9, 0], [-0.5, 0, 0.9])], [g + 1.25, 10, "tail", i, [-0.4, 0, 0.9]], [c + 0.36, 10, "tail", i, [-0.2, 0, 1]], [c + 0.75, ...G(15, 86, 34, [-0.4, 0.9, 0], [-0.5, 0, 0.9])]);
+      give.push([Math.max(0.2, g - 1.0), "post", "giveDown"], [g + 0.2, "post", "giveUp"]);
+      // The layer: left hand on the handle of the wheel, right hand round the column of the sight; ears shut when it fires
+      const back = i ? c - 0.75 : 0.7; L.lay.push([back - 0.25, 8, "wheel", 9], [back, 8, "wheel"], [c + 1.45, 8, "wheel"], [c + 1.62, 8, "wheel", 9], [c + 1.80, ...G(24, 112, 30, [-0.3, 1, 0], [-0.2, 0.6, 0.5])], [c + 2.12, ...E(1)], [c + 2.95, ...E(1)]), R.lay.push([back - 0.25, 8, "sight", 9], [back, 8, "sight"], [c + 1.45, 8, "sight"], [c + 1.62, 8, "sight", 9], [c + 1.96, ...E(-1)], [c + 2.95, ...E(-1)]); lay.push([c + 1.55, "post", "layDuck"], [c + 2.95, "post", "layUp"]);
     }
-    ["serve", "give", "lay"].forEach((n) => rfStays.add(n)); const end = [0.6 + rounds * turn, "end"], by = (L_) => L_.sort((a, b) => a[0] - b[0]);
-    rfMoves.serve0 = [[0.7, { hx: 0, hy: 85, hz: -2, hp: 0.12, hw: 0, hr: 0, sp: 0.20, sw: 0.10, sr: 0, lx: 17, ly: 1, lz: 16, lp: 0, lw: 0.30, lkx: 0.4, lky: 0, lkz: 1, rx: -17, ry: 1, rz: 8, rp: 0, rw: -0.35, rkx: -0.4, rky: 0, rkz: 1 }]];
+    L.serve.push([0.5, ...G(30, 104, 26, [0.1, 1, 0], [0.5, 0, 0.85])]), R.serve.push([0.5, ...G(-24, 118, 26, [0, 1, 0.2], [0.6, 0.2, 0.5])]); // (he waits with his hands ready, clear of the tube)
+    for (const n of ["serve", "give", "lay"]) by(L[n]), by(R[n]); const end = [rfRound(rfDrill.rounds), "end"]; L.lay.push([end[0] - 0.75, 8, "wheel"], [end[0], 8, "wheel"]), R.lay.push([end[0] - 0.75, 8, "sight"], [end[0], 8, "sight"]);
+    rfMoves.serve0 = [[0.02, { /* (he stands so from the start: nobody slides into his stance) */ hx: 0, hy: 85, hz: -2, hp: 0.12, hw: 0, hr: 0, sp: 0.20, sw: 0.10, sr: 0, lx: 17, ly: 1, lz: 16, lp: 0, lw: 0.30, lkx: 0.4, lky: 0, lkz: 1, rx: -17, ry: 1, rz: 8, rp: 0, rw: -0.35, rkx: -0.4, rky: 0, rkz: 1 }], [0.03, {}]];
     rfMoves.serveDuck = () => [[0.24, { hy: 76, hz: -12, hp: 0.34, sp: 0.52, sw: 0.34, sr: 0.12, hw: 0.20, np: 0.30, nw: 0.35 }], [0.42, { hy: 70, hz: -14, hp: 0.46, sp: 0.62 }], [0.62, { hy: 71 }]]; rfMoves.serveUp = () => [[0.55, { hx: 0, hy: 85, hz: -2, hp: 0.12, hw: 0.05, hr: 0, sp: 0.20, sw: 0.24, sr: 0, np: 0, nw: 0.25 }], [1.3, { sw: 0.10, hw: 0, nw: 0 }]];
     rfMoves.giveDown = () => [[0.7, { hx: -3, hy: 45, hz: -18, hp: 0.42, sp: 0.50, sw: -0.22, sr: -0.10, np: 0.2, nw: -0.4 }]]; rfMoves.giveUp = () => [[0.75, { hx: -1, hy: 49.5, hz: -18, hp: 0.12, sp: 0.22, sw: 0.02, sr: 0, np: -0.10, nw: 0.1 }], [1.6, { hy: 52, hp: 0.06, sp: 0.10, np: -0.25 }]];
     rfMoves.layDuck = () => [[0.3, { hy: 42, hz: -26, hp: 0.44, sp: 0.62, sw: 0.18, np: 0.34 }], [1.2, { hy: 42 }]]; rfMoves.layUp = () => [[0.6, { hy: 49.5, hz: -16, hp: 0.16, sp: 0.30, sw: -0.04, np: 0.10 }]];
-    rfPlans.mortarServe = by([[0, "post", "serve0"], [0.02, "hand", "serve"], [0.02, "right", "serve"], ...serve, end]), rfPlans.mortarGive = by([[0, "post", "kneel"], [0.02, "hand", "give"], [0.02, "right", "give"], ...give, end]), rfPlans.mortarLay = by([[0, "post", "kneel"], [0.02, "hand", "lay"], [0.02, "right", "lay"], ...lay, end]);
-    var rfMortarWays = { way1: { at: over(-46), y: up, z: [0, 0, 1] } };
+    rfPlans.mortarServe = by([[0, "duty", "rfMortar.loader", carried, shots], [0, "post", "serve0"], [0.02, "hand", "serve"], [0.02, "right", "serve"], ...serve, end]), rfPlans.mortarGive = by([[0, "duty", "rfMortar.feeder", given, shots], [0, "post", "kneel"], [0.02, "hand", "give"], [0.02, "right", "give"], ...give, end]), rfPlans.mortarLay = by([[0, "duty", "rfMortar.layer", [], shots], [0, "post", "kneel"], [0.02, "hand", "lay"], [0.02, "right", "lay"], ...lay, end]);
 
     // ----- The howitzer: one brings the shell in his arms and rams it, one lays, one pulls the cord, one gives the word -----
     // The rammer stands behind the breech, 78 cm from it

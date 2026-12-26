@@ -14,6 +14,7 @@ import path from 'node:path'
 import { root } from '../../tools/core.mjs'
 const [what, out, ...rest] = process.argv.slice(2), o = Object.fromEntries(rest.filter((a) => /^\w+=/.test(a)).map((a) => [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)])), men = rest.filter((a) => a.includes('|')), main = process.argv[1]?.endsWith('hands.mjs') && isMainThread, g = main ? openGame(process.env.SRC || bundle()) : null
 export function man(g, role, army, plan, seed = 7, before = null) {
+  { const duty = g.X('rfPlans')[plan]?.find((q) => q[1] === 'duty')?.[2]; g.X(`rsPostOf=()=>${JSON.stringify(duty || null)}`) } // (his stand gives his hands their shape)
   g.X(`rsLook="mix";rsHem=0;rsArmyOf=()=>${JSON.stringify(army || 'west')};rsRoleOf=()=>${JSON.stringify(role)}`)
   // The very man of the film: film.mjs gives knRig the man's number itself, the tools of the kit give it a number made from that one. Other number, other gait, kneel and gear:
   // for half a day these tools looked at other men than the films showed, and the medic stood 116 cm from where he was measured
@@ -69,7 +70,8 @@ if (main && what === 'measure') {
 // Every man of every scene, from his first instant: has he all his limbs?
 if (main && what === 'whole') {
   const { scenes } = await import('./scenes.mjs'); let n = 0, gone = 0
-  for (const [name, c] of Object.entries(scenes)) for (const m of c.men || []) {
+  const { placed } = await import('./stage.mjs'), posts = JSON.parse(g.X('rfPosts()'))
+  for (const [name, c] of Object.entries(scenes)) for (const m of placed(c, posts).men) {
     const q = m[4] || {}, { F, P } = man(g, q.role || 'rifle', q.army || c.armies?.[q.team || 0] || 'west', q.plan ? (g.X('rfPlans')[q.plan] ? q.plan : q.plan.startsWith('[') ? q.plan : `[0,"sink"],${q.plan}`) : 'rifle'); let bad = -1; n++
     while (P.t < Math.min(P.end, 24) && bad < 0) P.tick(1 / 60), bad = shrunk(F.d.B); if (bad >= 0) gone++, console.log('GONE', name, q.role || 'rifle', `bone ${bad} at ${P.t.toFixed(2)} s`)
   }

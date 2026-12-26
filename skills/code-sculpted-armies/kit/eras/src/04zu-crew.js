@@ -33,7 +33,7 @@
     if (r.thing) { let q = rfHeldAt(r, r.held, C); if (q && r.heldWas && r.heldT < r.heldSecs) { const u = knSmooth(0, 1, r.heldT / r.heldSecs); q = [rfTurnTo(r.heldWas[0], q[0], u), rfMix(r.heldWas[1], q[1], u)]; } r.heldNow = q ? [Float32Array.from(q[0]), Array.from(q[1])] : null; q ? knPut(B, 18, q[0], q[1], rfHigh) : (B.set(rfHidden, 18 * 12), B[18 * 12 + 7] = -500); }
   }; }
   { const tick = rfTickMore; rfTickMore = function (d, dt) { tick(d, dt); const r = d.rf; if (!r.crew) return; r.heldT = (r.heldT || 0) + dt; r.hand || rfFree(r, 0, "rest"), r.handR || rfFree(r, 1, "rest");
-    for (const e of r.events.slice()) if (typeof e === "string" && e.startsWith("held ")) { const [, how, secs] = e.split(" "); rfHold(r, how === "tube" ? rfMortarWays.way1 : how === "breech0" ? rfHowWays.way0 : how === "breech" ? rfHowWays.way2 : how, +(secs || 0.25)); r.events.splice(r.events.indexOf(e), 1); } }; }
+    for (const e of r.events.slice()) if (typeof e === "string" && e.startsWith("held ")) { const [, how, secs] = e.split(" "); rfHold(r, how === "breech0" ? rfHowWays.way0 : how === "breech" ? rfHowWays.way2 : how, +(secs || 0.25)); r.events.splice(r.events.indexOf(e), 1); } }; }
   // The hand goes on from where it is: the place is kept in the chest, for the chest moves
   function rfFree(r, side, name) {
     const C = r.C, F = r.from9 ??= [[[26.5, 88.5, 4], [-0.35, 0.12, 1], [0.05, -1, 0.1]], [[-26.5, 88.5, 4], [0.35, 0.12, 1], [-0.05, -1, 0.1]]];
@@ -55,7 +55,8 @@
   // ----- Things -----
   // A bomb of 81 mm: nose with its fuse, a body like a drop, rings of charge round the tail, six fins. Origin its middle, nose up along y
   function rfBomb(p, hex = 0x4a5136) {
-    const near = !p.far, n = near ? 12 : 6; p.use("bone", hex), rfTurned(p, 0, 0, [[-7, 1.5], [-5, 2.2], [0, 3.5], [5, 4.0], [7, 4.05], [7, 4.05], [8, 4.05], [12, 3.5], [15, 2.6]], n), p.use("steel", 0x8d7a50), rfTurned(p, 0, 0, [[15, 2.6], [16, 2.5], [19.6, 1.7], [21, 0.9], [21.2, 0.02]], n), p.use("steel", 0x9aa095), rfTurned(p, 0, 0, [[-19, 1.2], [-7, 1.4]], n > 6 ? 9 : 5);
+    const near = !p.far, n = near ? 12 : 6; for (const [name, y, r] of [["nose", 14, 2.9], ["body", 4.5, 4.0], ["tail", -4.5, 2.4]]) rfMark(p, name, [0, y, 0], { bar: [0, 1, 0], r }); // (three fists have room one above the other)
+    p.use("bone", hex), rfTurned(p, 0, 0, [[-7, 1.5], [-5, 2.2], [0, 3.5], [5, 4.0], [7, 4.05], [7, 4.05], [8, 4.05], [12, 3.5], [15, 2.6]], n), p.use("steel", 0x8d7a50), rfTurned(p, 0, 0, [[15, 2.6], [16, 2.5], [19.6, 1.7], [21, 0.9], [21.2, 0.02]], n), p.use("steel", 0x9aa095), rfTurned(p, 0, 0, [[-19, 1.2], [-7, 1.4]], n > 6 ? 9 : 5);
     p.use("linen", 0xd8cfae); for (const y of near ? [-9.4, -11.4, -13.4] : [-11.4]) rfTurned(p, 0, 0, [[y - 0.9, 1.4], [y - 0.7, 2.5], [y + 0.7, 2.5], [y + 0.9, 1.4]], near ? 10 : 6); p.use("steel", 0x9aa095); if (near) { for (let i = 0; i < 6; i++) p.at(0, -17, 0, 0, i * knTau / 6, 0, () => p.box(0, 0, 2.6, 0.3, 4.6, 2.8)); p.use("bone", 0xe0b23a), rfTurned(p, 0, 0, [[8.6, 4.06], [9.6, 3.98]], 12); } else p.box(0, -17, 0, 6, 4.4, 1), p.box(0, -17, 0, 1, 4.4, 6);
   }
   // A shell of 155 mm: band of copper near its foot, yellow writing, the fuse

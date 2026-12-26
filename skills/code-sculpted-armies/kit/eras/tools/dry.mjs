@@ -3,7 +3,8 @@
 import { openGame } from '../../tools/look/gauge.mjs'
 import { bundle } from './bundle.mjs'
 import { scenes } from './scenes.mjs'
-const c = scenes[process.argv[2] || 'fight'], g = openGame(bundle()); g.X('rsLook="mix";rsRoles.rocket??={look:1};rsRoles.marksman??={look:1}'), g.X(`rsRoleOf=(s)=>${JSON.stringify(c.men.map((m) => m[4]?.role || 'rifle'))}[(s-7)/4]||'rifle'`)
+import { placed } from './stage.mjs'
+const g = openGame(bundle()), c = placed(scenes[process.argv[2] || 'fight'], JSON.parse(g.X('rfPosts()'))); g.X('rsLook="mix";rsRoles.rocket??={look:1};rsRoles.marksman??={look:1}'), g.X(`rsRoleOf=(s)=>${JSON.stringify(c.men.map((m) => m[4]?.role || 'rifle'))}[(s-7)/4]||'rifle'`)
 c.men.forEach(([lag, side, on, turn, m = {}], i) => {
   const d = g.G.rig(g.G.make('vale', 'militia', 7 + i * 4)), P = g.X('rfPlayer')(d, g.X(`rfPlans[${JSON.stringify(m.plan || 'rifle')}]||[${/[\[(]/.test(m.plan || '') ? m.plan : ''}]`)); if (m.far) P.throwTo = m.far
   const T = turn * Math.PI / 180, at = (x, z) => [(side + (x * Math.cos(T) + z * Math.sin(T)) * P.k).toFixed(1), (on + (z * Math.cos(T) - x * Math.sin(T)) * P.k).toFixed(1)].join(','), out = []; let n = 0

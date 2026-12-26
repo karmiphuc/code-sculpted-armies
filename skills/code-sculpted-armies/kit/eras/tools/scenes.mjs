@@ -16,7 +16,7 @@ const CM = 0.00655, by = (gun, x, z) => { const a = gun[2] * Math.PI / 180, s = 
 const at = (gun, x, z, turn, plan, more = {}) => M(more.lag || 0, ...by(gun, x, z), gun[2] + turn, plan, more)
 // Hands on the rim of a hatch, y cm over his soles
 const rim = (y) => [1, -1].map((k) => [[k * 28, y + 3.4, 9], [-k, 0, 0.3], [k * 0.1, 0, 1]])
-const mortar = [0, 0, -60], big = [0.35, -0.35, 112]
+const big = [0.35, -0.35, 112]
 export const scenes = {
   near: { secs: 27.8, pitch: 0.24, span: 1.74, up: 0.60, follow: 1, men: [[0, 0, 0, 58]], word: 'close' },
   game: { secs: 25, pitch: 0.765, span: 6.4, up: 0.3, follow: 0, men: [[0, -2.2, -4.2, 62], [1.1, -0.7, -3.4, 62], [0.5, 0.8, -4.4, 62], [1.7, 2.3, -3.6, 62]], word: 'game camera' },
@@ -60,8 +60,7 @@ export const scenes = {
     M(0, 1.12, 1.22, 60, `[0,"war",1],[0,"hold","low"],[0.2,"post","kneel"],[1.0,"hold","aim"],${shots(1.7, 2.2, 3.4, 3.9, 5.6, 6.0, 8.2, 8.6, 9.0)},[9.8,"hold","work"],[9.9,"mag"],[13.4,"hold","aim"],${shots(14.4, 14.9, 16.2)},[30,"end"]`, { role: 'rifle' }),
     M(0, 0.9, -1.15, 66, `[0,"hold","low"],[0.1,"post","kneel"],[0.9,"hold","crawl"],[1.0,"post","down"],[2.6,"hold","aim"],...rfBurst(3.2,5),...rfBurst(4.8,7),...rfBurst(7.0,5),...rfBurst(9.4,8),...rfBurst(12.0,6),...rfBurst(15.0,5),[30,"end"]`, { role: 'gunner' })] },
   // The mortar: one lays, one drops the bombs, one hands them up; the leader watches where they fall
-  mortar: { from: 0.4, secs: 16, pitch: 0.36, span: 2.1, up: 0.62, still: [0.1, 0.0], js: 'rsLook="mix"', word: 'the mortar', props: [['rfMortar', mortar[0], mortar[1], mortar[2], 0], ['rfBombCrate', ...by(mortar, -96, -36), 90]], men: [
-    at(mortar, -48, 28, 90, 'mortarServe', { role: 'mortar' }), at(mortar, -34, -64, 0, 'mortarGive', { role: 'mortar' }), at(mortar, 52, 32, -90, 'mortarLay', { role: 'mortar' }), at(mortar, -160, 30, 40, 'command', { role: 'officer' })] },
+  mortar: { from: 0.4, secs: 16, pitch: 0.36, span: 2.1, up: 0.62, still: [0.1, 0.0], js: 'rsLook="mix"', word: 'the mortar', crew: ['rfMortar', 0, 0, -60], props: [] }, // (men and crate: the contract of rfMortar)
   // The howitzer: the shell is rammed, the word given, the cord pulled
   howitzer: { from: 0.2, secs: 12.5, pitch: 0.34, span: 4.0, up: 1.15, still: [0.55, -0.2], js: 'rsLook="mix"', word: 'the howitzer', props: [['rfHowitzer', ...big, 4], ['rfPallet', ...by(big, -118, -440), 150], ['rfTrodden', ...by(big, 0, -220), 0]], men: [
     at(big, 0, -172, 0, 'howRam', { role: 'loader', be: 3.6 }), at(big, 71, -80, 0, 'howLay', { role: 'mortar' }), at(big, -150, -70, 80, 'howCord', { role: 'loader' }), at(big, 78, -400, -18, 'howNext', { role: 'loader' }), at(big, 190, -190, -30, 'howWord', { role: 'officer', gun: 0 })] },

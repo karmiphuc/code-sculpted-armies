@@ -11,6 +11,8 @@
 - **High port and sprint:** both carrying poses were searched for one that a wrist can hold through the whole movement; the rifle runs low across the body.
 - **The checks look at the men of the film.** `hands.mjs`, `clip.mjs` and `touch.mjs` had been given other men, by another seed: 3.6.0 called scenes clean in which a few short contacts were left. They now walk to the same centimetre as in the film, men who have finished stay in place, and the fallen count too.
 - **What is held is held:** shell on both forearms, bomb between the palms until it is let go, grenade in the hand. `touch.mjs` checks it. The shell is laid to the breech and rammed; it used to hang in the air.
+- **A small preview moves like the film:** below 1440 dots of width `film.mjs` worked out one pose in four. At any width its men now match those of the checks to 0.001 cm (mortar crew).
+- **Every thing gets a contract, the mortar is the first:** its builder marks where hands hold it, its contract says who stands where, what opens and what moves, and plans name those places instead of numbers. A thing without one is refused; 30 older things still wait on a list that may only get shorter. The mortar's crew now turns a wheel that turns, holds the sight, hands each bomb over with hands on it, and the bomb goes in by the mouth. `npm run contract` checks the contracts and plants 28 faults that must all be caught; `npm run contract:twice` plays the crew twice and compares every bone; `npm run contract:vary` plays it with other men, from every army, turned and moved.
 - **No more bent shells and slings:** things on bones 17 and 18 were pushed off the legs like the skirt of a coat (`rfHi`, `rfHigh`).
 
 ## 3.6.0, 26 December 2026
