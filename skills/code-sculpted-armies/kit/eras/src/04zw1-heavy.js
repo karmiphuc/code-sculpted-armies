@@ -37,9 +37,9 @@
     grips: { wheel: { hand: "L" }, sight: { hand: "R" } }, openings: { mouth: { takes: "rfBomb", deep: 60 } }, places: { handover: "the feeder gives the bomb to the loader" },
     moves: { tube: { bone: 1, how: "2.6 cm back into its plate at the shot" }, wheel: { bone: 2, how: "once round for every bomb" } },
     stands: {
-      loader: { at: [-46, 38], faces: 90, role: "mortar", plan: "mortarServe" },
+      loader: { at: [-46, 38], faces: 90, role: "mortar", plan: "mortarServe", gives: "fire", far: false },
       feeder: { at: [-32, -57], faces: 0, role: "mortar", plan: "mortarGive" },
-      layer: { at: [46, 37], faces: -90, role: "mortar", plan: "mortarLay", left: "wheel", right: "sight", hands: ["grip", "grip"] },
+      layer: { at: [46, 37], faces: -90, role: "mortar", plan: "mortarLay", left: "wheel", right: "sight", works: [0.8, 4.5], hands: ["grip", "grip"] },
       leader: { at: [-160, 30], faces: 40, role: "officer", plan: "command" },
     },
     beside: { crate: { thing: "rfBombCrate", at: [-95, -28], faces: 90 } },
@@ -124,7 +124,7 @@
   rfObject("rfHowitzer", {
     build: rfHowitzer, touch: "solid", grips: { left: { hand: "L" }, right: { hand: "R" } }, openings: { breech: { takes: "rfShell", deep: 70 } },
     moves: { tube: { bone: 2, how: "92 cm back along itself at the shot, home in a second and a half" }, wedge: { bone: 3, how: "up into the ring before the shot, down when the tube is home" }, laying: { bone: 4, how: "the left wheel, to and fro in his hand" }, lifting: { bone: 5, how: "the right wheel" }, cradle: { bone: 1, how: "starts at the shot" } },
-    stands: { layer: { at: [71, -80], faces: 0, role: "mortar", plan: "howLay", left: "left", right: "right" }, loader: { at: [0, -189], faces: 0, be: 3.85, role: "loader", plan: "howRam" }, cord: { at: [-150, -70], faces: 80, role: "loader", plan: "howCord" },
+    stands: { layer: { at: [71, -80], faces: 0, role: "mortar", plan: "howLay", left: "left", right: "right", works: [1.1, 6.7] }, loader: { at: [0, -189], faces: 0, be: 3.85, role: "loader", plan: "howRam" }, cord: { at: [-150, -70], faces: 80, role: "loader", plan: "howCord" },
       next: { at: [78, -400], faces: -18, role: "loader", plan: "howNext" }, leader: { at: [190, -190], faces: -30, role: "officer", plan: "howWord", gives: "fire" } },
     beside: { shells: { thing: "rfPallet", at: [-128, -448], faces: 150 } },
   });

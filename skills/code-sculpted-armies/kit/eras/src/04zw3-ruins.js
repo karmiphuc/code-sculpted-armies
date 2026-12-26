@@ -44,9 +44,9 @@
   }
   // The kit draws every man and thing 0.024 above the land, 3.7 cm: nobody sees it from the high camera of the game. Near, all soles hang in the air and every shadow
   // begins beside its foot. For near scenes the land comes up to the soles.
-var rfHoles = { value: Array.from({ length: 16 }, () => new ie(0, 0, 0)) }; // holes in the land: x, z, radius in tiles
+  var rfHoles = { value: Array.from({ length: 16 }, () => new ie(0, 0, 0)) }; // holes in the land: x, z, radius in tiles
   function rfGrounded(view) {
-    const g = view.land.ground, m = g.material; g.position.y = 0.0222, g.updateMatrixWorld(true); for (const h of rfHoles.value) h.set(0, 0, 0);
+    const g = view.land.ground, m = g.material; rfNearNow.value = 1, g.position.y = 0.0222, g.updateMatrixWorld(true); for (const h of rfHoles.value) h.set(0, 0, 0);
     if (m.rfHoles) return; m.rfHoles = true; const first = m.onBeforeCompile, key = m.customProgramCacheKey;
     m.onBeforeCompile = function (s, r) { first.call(this, s, r), s.uniforms.rfHoles = rfHoles, s.fragmentShader = "uniform vec3 rfHoles[16];\n" + s.fragmentShader.replace("void main() {", "void main() {\nfor(int i=0;i<16;i++)if(distance(mapXZ,rfHoles[i].xy)<rfHoles[i].z)discard;"); };
     m.customProgramCacheKey = function () { return key.call(this) + "-holes"; }, m.needsUpdate = true;

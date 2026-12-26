@@ -8,7 +8,7 @@
   // rfObject("rfMortar", { build, touch, grips, stands, openings, moves, beside })
   //   touch     "solid" | { soft: cm it gives way } | "underfoot" (ruts, brass: one walks on it)
   //   grips     { name: { hand: "L" | "R" | "both" } }: each must be marked in the builder, and each mark must stand here
-  //   stands    { name: { at: [x, z], faces: degrees, role, plan, left: grip, right: grip, hands: shapes (rsShape), be: second at which he has come there, gives: "fire" (the shot comes at his word) } }
+  //   stands    { name: { at: [x, z], faces: degrees, role, plan, left: grip, right: grip, hands: shapes (rsShape), be: second at which he has come there, gives: "fire" (the thing kicks at his seconds; far: false when the smoke rises where he says and not at its mouth), works: [from, to] seconds during which both hands must stay on their grips } }
   //   openings  { name: { takes: "rfBomb" | "man", deep: cm that must be free } }: marked in the builder as well
   //   moves     { name: { bone, how: in words, still: why it does not move yet } }: what rfPropMoves turns or shifts
   //   beside    { name: { thing, at: [x, z], faces } }: what always stands with it
