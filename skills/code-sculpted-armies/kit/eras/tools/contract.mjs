@@ -83,6 +83,7 @@ if (what === 'spoil') {
     ['two men in one place', `${M}.stands.leader.at=[-60,45]`, 'touch', 'in officer3'],
     ["a hand in another man's hand", "rfHandTables.give=[rfFrom(0),[0.5,2,[14,101,62],[0,1,0],[0,0,1]],[1,2,[14,101,62],[0,1,0],[0,0,1]]]", 'touch', 'hand L in mortar1 hand L'],
     ['the layer ducks into the loader', 'rfMoves.layDuck=()=>[[0.3,{hy:60,hz:14,hp:0.5,sp:0.7}],[1.2,{hy:60}]]', 'touch', 'in mortar2 helmet'],
+    ['a knee hangs in the air', 'rfMoves.kneels=rfMoves.kneel', 'touch', 'kneels on nothing'],
     ['the bomb is drawn with spikes', 'rfHigh[1]=0;rfThingBuild.bomb=(p)=>{p.on(18),rfBomb(p)};knPieces.clear()', 'touch', 'out of shape'],
 ['a wrist bent too far', "const o=rfSolve;rfSolve=(d,F)=>{o(d,F);const B=d.B,k=84,J=knJoint[7],p=[0,4,8].map((r)=>B[k+r]*J[0]+B[k+r+1]*J[1]+B[k+r+2]*J[2]+B[k+r+3]),c=Math.cos(1.2),q=Math.sin(1.2);for(let j=0;j<4;j++){const x=B[k+j]-(j>2?p[0]:0),z=B[k+8+j]-(j>2?p[2]:0);B[k+j]=x*c+z*q+(j>2?p[0]:0),B[k+8+j]=z*c-x*q+(j>2?p[2]:0)}}", 'touch', 'wrist L bent'],
     ['the bomb is gone before it is in the tube', "for(const w of rfPlans.mortarServe[0][3])w.to-=0.5", 'touch', 'is gone'],
