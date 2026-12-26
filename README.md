@@ -38,6 +38,16 @@ Version 3.6.0 rebuilds the rifle squad after a study of real loadouts and the ga
 
 The medic carries a folded stretcher, the grenadier a short launcher and the drone pilot a quadrotor on the pack.
 
+![Four armies: west, east, irregulars and hired men](skills/code-sculpted-armies/references/modern/armies.jpg)
+
+Four armies share the bones and the movements. Each has its own cloth, helmets, vests and guns; the irregulars have ten sets of everyday clothes.
+
+![Officer, tank crew, aircrew, shell handler, mortar crew and sapper, in the west and in the east](skills/code-sculpted-armies/references/modern/crews.jpg)
+
+![Mortar, howitzer, stretcher, mine lane, command post and tank with their crews](skills/code-sculpted-armies/references/modern/at-work.jpg)
+
+Behind the front, men serve a mortar and a howitzer, carry the wounded, clear a lane, plan and drive. The tank is still plainer than its crew.
+
 ![The first build on the left, the second on the right](skills/code-sculpted-armies/references/modern/before-after.jpg)
 
 The squad of 3.3.0 is on the left, 3.6.0 on the right. Compare the cloth, the marks of the side and the ground.

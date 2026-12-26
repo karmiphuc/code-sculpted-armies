@@ -11,7 +11,7 @@
   var rfCh = ["hx", "hy", "hz", "hp", "hw", "hr", "sp", "sw", "sr", "lx", "ly", "lz", "lp", "lw", "lkx", "lky", "lkz", "rx", "ry", "rz", "rp", "rw", "rkx", "rky", "rkz", "lo", "ro", "le", "lex", "ley", "lez", "re", "rex", "rey", "rez", "np", "nw", "nr"], rfIx = Object.fromEntries(rfCh.map((c, i) => [c, i]));
   // Ways to hold it: b butt from the pocket (chest space), way of the barrel yaw pitch roll against the world, aim: how far the eye is bound to the sight, look: the head
   var rfHolds = {
-    low: { b: [0, -1.5, 1.4], a: [0.24, -0.66, -0.05], aim: 0, look: [0, 0.06, 0], out: 0.8, slide: 0 },
+    low: { b: [0, -1.5, 1.4], a: [0.24, -0.66, -0.05], aim: 0, look: [0, -0.05, 0], out: 0.8, slide: 0 },
     aim: { b: [0, 0, 0.9], a: [0, 0, 0], aim: 1, look: [0, 0, 0], out: 0.65, slide: 0 },
     port: { b: [-1, -21, 9], a: [0.92, 0.62, -0.25], aim: 0, look: [0, 0.02, 0], out: 1.5, slide: 0 },
     work: { b: [2, -5, 3], a: [0.10, 0.30, 0.25], aim: 0, look: [0.12, 0.34, -0.06], out: 0.95, slide: 0 },

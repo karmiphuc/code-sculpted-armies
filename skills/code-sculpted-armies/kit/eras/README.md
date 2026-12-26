@@ -90,7 +90,13 @@ Cost near: 28,200 to 36,100 triangles for the section, 22,000 to 33,500 for the 
 
 Four judges, AI agents that had not worked on it and were not told which was which, saw seven scenes of the first and the second build side by side, sides shuffled, next to photographs of real soldiers and frames of Defilade. All four chose the second build in all seven scenes for realism and for which to ship. For realism it got 5, 5, 5.5 and 5.5 of 10, the first build 3 each time. The first build was easier to tell apart by side until the shoulder squares and calmer print came in; the fourth judge then gave both fights to the second build for its side, though single men were still easier to spot in the first. The fights are no clean comparison: craters and tank traps flatter the new one. After the fourth judge the marks were made smaller and duller up close; nobody has judged that.
 
+One more judge, an AI agent that knew nothing of the plan, saw the three new armies, the crews and five scenes beside photographs. It named every force rightly (the hired men as contractors) and ten of twelve crewmen; the mortar man, then with empty hands, it could not place. For realism it gave 4 to 5.5 of 10 to the rows of men, 5.5 to stretcher, lane and command post, 5 to the fights, 3 to the tank. Its first complaint was the stiff blue squares on the shoulders. After that they were sewn into the folds and dulled, heads came up, the mortar man got his bomb, the stretcher sags, the tank got cables, hatches and spare links. Nobody has judged that state.
+
 ## Still weak
+
+- The tank is a block model beside the men: large blank plates, no chips or mud, tracks without sag. It is there for its crew.
+- Overalls of tank crew and aircrew look stuffed: no folds under the harness, no strain at the seams.
+- In a row, six men share six ways to stand; two rows side by side show it.
 
 - Legs are tubes: knee, calf and hip hardly show.
 - Crews: the hand at the mortar misses its place by up to 7.6 cm for half a second, the hand to the ear by 7 cm. The man at the breech slides a foot 7.6 cm as he stops.
