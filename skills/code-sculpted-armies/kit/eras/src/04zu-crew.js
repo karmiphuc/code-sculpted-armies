@@ -61,7 +61,7 @@
   }
   // A shell of 155 mm: band of copper near its foot, yellow writing, the fuse
   function rfShell(p) {
-    const near = !p.far, n = near ? 16 : 8; p.use("bone", 0x4c5436), rfTurned(p, 0, 0, [[-30, 0.02], [-30, 6.6], [-30, 6.6], [-22, 7.6], [2, 7.7], [12, 7.0], [22, 5.0], [29, 3.2]], n), p.use("brass", 0xa9673c), rfTurned(p, 0, 0, [[-21, 7.7], [-20.6, 8.0], [-17, 8.0], [-16.6, 7.7]], n), p.use("steel", 0x9b9d94), rfTurned(p, 0, 0, [[29, 3.2], [30, 3.1], [36, 1.9], [39, 1.0], [39.2, 0.02]], n); if (near) p.use("bone", 0xe0b23a), rfTurned(p, 0, 0, [[-12, 7.74], [-10.8, 7.75]], n), rfTurned(p, 0, 0, [[8, 7.36], [9.2, 7.28]], n);
+    const near = !p.far, n = near ? 16 : 8; p.use("bone", 0x4c5436), rfTurned(p, 0, 0, [[-30, 0.02], [-30, 6.6], [-30, 6.6], [-22, 7.6], [2, 7.7], [12, 7.0], [22, 5.0], [29, 3.2]], n), p.use("brass", 0xa9673c), rfTurned(p, 0, 0, [[-21, 7.7], [-20.6, 8.0], [-17, 8.0], [-16.6, 7.7]], n), p.use("steel", 0x9b9d94), rfTurned(p, 0, 0, [[29, 3.2], [30, 3.1], [36, 1.9], [39, 1.0], [39.2, 0.02]], n); if (near) p.use("bone", 0xe0b23a), rfTurned(p, 0, 0, [[-12, 7.74], [-10.8, 7.75]], n), rfTurned(p, 0, 0, [[8, 7.36], [9.2, 7.28]], n); rfMark(p, "base", [0, -34.6, 0], { bar: [1, 0, 0] }), rfMark(p, "belly", [0, 0, 0], { bar: [0, 1, 0] });
   }
   // Field glasses: y the way they look, z up
   function rfGlass(p) { for (const k of xe) p.use("bone", 0x262a2b), rfTurned(p, k * 3.3, 0, [[-7.4, 1.6], [-7.4, 2.0], [-5, 1.9], [-1, 2.4], [6, 2.6], [8.4, 3.0], [8.4, 2.4]], p.far ? 6 : 11), p.use("steel", 0x31485a), p.tube([[k * 3.3, 8.0, 0], [k * 3.3, 8.2, 0]], 2.4, { seg: 8, cap: "t" }); p.use("bone", 0x33383a), p.box(0, 0, 0.4, 4, 5, 2.2); }

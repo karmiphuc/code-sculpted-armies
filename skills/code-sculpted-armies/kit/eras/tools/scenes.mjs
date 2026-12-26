@@ -62,8 +62,7 @@ export const scenes = {
   // The mortar: one lays, one drops the bombs, one hands them up; the leader watches where they fall
   mortar: { from: 0.4, secs: 16, pitch: 0.36, span: 2.1, up: 0.62, still: [0.1, 0.0], js: 'rsLook="mix"', word: 'the mortar', crew: ['rfMortar', 0, 0, -60], props: [] }, // (men and crate: the contract of rfMortar)
   // The howitzer: the shell is rammed, the word given, the cord pulled
-  howitzer: { from: 0.2, secs: 12.5, pitch: 0.34, span: 4.0, up: 1.15, still: [0.55, -0.2], js: 'rsLook="mix"', word: 'the howitzer', props: [['rfHowitzer', ...big, 4], ['rfPallet', ...by(big, -118, -440), 150], ['rfTrodden', ...by(big, 0, -220), 0]], men: [
-    at(big, 0, -172, 0, 'howRam', { role: 'loader', be: 3.6 }), at(big, 71, -80, 0, 'howLay', { role: 'mortar' }), at(big, -150, -70, 80, 'howCord', { role: 'loader' }), at(big, 78, -400, -18, 'howNext', { role: 'loader' }), at(big, 190, -190, -30, 'howWord', { role: 'officer', gun: 0 })] },
+  howitzer: { from: 0.2, secs: 12.5, pitch: 0.34, span: 4.0, up: 1.15, still: [0.55, -0.2], js: 'rsLook="mix"', word: 'the howitzer', crew: ['rfHowitzer', ...big, 4], props: [['rfTrodden', ...by(big, 0, -220), 0]] }, // (men and shells: the contract of rfHowitzer)
   // Four carry one: two at the poles, one on them, the medic beside
   litter: { from: 1.2, secs: 9, pitch: 0.36, span: 2.2, up: 0.5, js: 'rsLook="mix"', word: 'the stretcher', quick: 6, men: [
     M(0, -4.6, -1.0, 74, 'bear', { role: 'bearer' }), M(0, -4.6 - 2.36 * CM * 100 * Math.sin(74 * Math.PI / 180), -1.0 - 2.36 * CM * 100 * Math.cos(74 * Math.PI / 180), 74, 'bear', { role: 'bearer' }), M(0, 0, 0, 74, 'lie', { role: 'casualty', ride: { on: 0, ahead: -118, y: 85.5 } }), M(0, -5.1, -0.2, 74, '[0,"go",1.2],[0,"hold","low"],[1.5,"look",0.7],[3.4,"look",0.1],[4.4,"look",0.8],[20,"end"]', { role: 'medic' })] },

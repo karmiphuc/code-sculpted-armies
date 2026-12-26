@@ -10,7 +10,7 @@ import { placed } from './stage.mjs'
 import { spawn } from 'node:child_process'
 import path from 'node:path'
 import { root } from '../../tools/core.mjs'
-const OWED = 30 // things from before the contracts. This number only goes down
+const OWED = 27 // things from before the contracts. This number only goes down
 const src = bundle(), touch = path.resolve(root, 'eras/tools/touch.mjs'), what = process.argv[2] || 'check', crews = Object.entries(scenes).filter(([, c]) => c.crew).map(([n]) => n)
 const run = (args) => new Promise((ok) => { let t = ''; const p = spawn(process.execPath, [touch, ...args], { env: { ...process.env, SRC: src } }); p.stdout.on('data', (c) => (t += c)), p.stderr.on('data', (c) => (t += c)), p.on('close', (code) => ok({ code, t })) })
 const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], add = (a, b, k) => a.map((v, i) => v + b[i] * k)

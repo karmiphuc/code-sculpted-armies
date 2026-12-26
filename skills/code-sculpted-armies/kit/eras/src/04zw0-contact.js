@@ -4,11 +4,11 @@
   // Everything is in the thing's own cm. Plans name places; nobody writes a number that belongs to a thing a second time.
   var rfObjects = {}, rfMarked = new Map();
   // Things from before the contract. This list only gets shorter: a name leaves it when its contract is written, and no new one may enter (eras/tools/contract.mjs counts)
-  var rfOwed = ["rfPrints", "rfHouse", "rfYard", "rfRubble", "rfRuts", "rfDebris", "rfWreck", "rfPole", "rfDrone", "rfTank", "rfHowitzer", "rfPallet", "rfMapTable", "rfLane", "rfTrodden", "rfPath", "rfCrater", "rfCraterBig", "rfCraterSmall", "rfHedgehog", "rfCrates", "rfBrass", "rfBags", "rfWall", "rfLog", "rfLitter", "rfShell", "rfGlass", "rfMapPad", "rfSticks"];
+  var rfOwed = ["rfPrints", "rfHouse", "rfYard", "rfRubble", "rfRuts", "rfDebris", "rfWreck", "rfPole", "rfDrone", "rfTank", "rfMapTable", "rfLane", "rfTrodden", "rfPath", "rfCrater", "rfCraterBig", "rfCraterSmall", "rfHedgehog", "rfCrates", "rfBrass", "rfBags", "rfWall", "rfLog", "rfLitter", "rfGlass", "rfMapPad", "rfSticks"];
   // rfObject("rfMortar", { build, touch, grips, stands, openings, moves, beside })
   //   touch     "solid" | { soft: cm it gives way } | "underfoot" (ruts, brass: one walks on it)
   //   grips     { name: { hand: "L" | "R" | "both" } }: each must be marked in the builder, and each mark must stand here
-  //   stands    { name: { at: [x, z], faces: degrees, role, plan, left: grip, right: grip, hands: shapes (rsShape) } }
+  //   stands    { name: { at: [x, z], faces: degrees, role, plan, left: grip, right: grip, hands: shapes (rsShape), be: second at which he has come there, gives: "fire" (the shot comes at his word) } }
   //   openings  { name: { takes: "rfBomb" | "man", deep: cm that must be free } }: marked in the builder as well
   //   moves     { name: { bone, how: in words } }: what rfPropMoves turns or shifts
   //   beside    { name: { thing, at: [x, z], faces } }: what always stands with it
@@ -52,7 +52,8 @@
   var rfStandOf = (duty) => { const [n, s] = duty.split("."), S = rfObjects[n]?.stands?.[s]; if (!S) throw Error("there is no stand " + duty); return S; };
   // From the thing's cm to his own, where he is now
   function rfFromStand(S, q) { const a = S.faces * Math.PI / 180, s = Math.sin(a), c = Math.cos(a), x = q[0] - S.at[0], z = q[2] - S.at[1]; return [x * c - z * s, q[1], x * s + z * c]; }
-  function rfIntoMan(r, q) { return r.P.man(rfFromStand(r.duty.S, q)); }
+  // (who comes walking stands at his place from second `be` on: every man walks a little otherwise, so where he has got to is asked then)
+  function rfIntoMan(r, q) { const D = r.duty, v = rfFromStand(D.S, q); if (D.S.be) { if (!D.off && r.P.t > D.S.be + 0.01) D.off = [r.P.x, 0, r.P.z]; if (D.off) return r.P.man(rfAdd(v, D.off)); } return r.P.man(v); }
   function rfWayIntoMan(r, v) { return rfAdd(rfIntoMan(r, v), rfIntoMan(r, [0, 0, 0]), -1); }
   // The way of a thing that is carried: { thing, from, to, keys: [second, place, way of its long side, rests there?] }. It leads and the hands follow. Smooth through its keys; where it rests it
   // stands still, and between two rests it goes in a straight line. drop: second at which it is let go, it slides on along its own long side
@@ -61,14 +62,14 @@
     const slope = (j, c, e) => j === 0 || j === n - 1 || K[j][3] ? 0 : (K[j + 1][c][e] - K[j - 1][c][e]) / (K[j + 1][0] - K[j - 1][0]) * h, go = (c) => [0, 1, 2].map((e) => a[c][e] * (2 * x ** 3 - 3 * x * x + 1) + slope(i, c, e) * (x ** 3 - 2 * x * x + x) + b[c][e] * (3 * x * x - 2 * x ** 3) + slope(i + 1, c, e) * (x ** 3 - x * x));
     const y = rfNorm(go(2)); let at = go(1); if (w.drop != null && t > w.drop) at = rfAdd(at, y, -490.5 * Math.max(0.2, y[1]) * (t - w.drop) ** 2); return { at, y };
   }
-  // Two more spaces for the tables of the hands: 8 a grip of the thing he serves (or so many cm before it, on the side he comes from), 10 a grip of what he carries on its way i. [second, 8, grip, cm], [second, 10, grip, i or { i, above: cm }, where the knuckles look]
+  // Two more spaces for the tables of the hands: 8 a grip of the thing he serves (or so many cm before it, on the side he comes from), 10 a grip of what he carries on its way i. [second, 8, grip, cm], [second, 10, grip, i or { i, above: cm, off: beside it in his own cm, thumb: its way when it does not close round the thing }, where the knuckles look]
   { const spot = rfSpot; rfSpot = function (k, c) {
     if (k[1] === 8) { const r = c.r, g = rfMarkAt(r.duty.thing, k[2], r.P.t, r.duty.shots); return [rfIntoMan(r, rfAdd(g.at, g.from, k[3] || 0)), rfNorm(rfWayIntoMan(r, g.bar)), rfNorm(rfWayIntoMan(r, g.from).map((v) => -v))]; }
-    if (k[1] === 10) { const r = c.r, w = r.duty.ways[k[3].i ?? k[3]], q = rfWayAt(w, r.P.t), m = rfMarks(w.thing)[k[2]]; return [rfIntoMan(r, rfAdd(q.at, q.y, m.at[1] + (k[3].above || 0))), rfNorm(rfWayIntoMan(r, q.y)), rfNorm(k[4])]; }
+    if (k[1] === 10) { const r = c.r, w = r.duty.ways[k[3].i ?? k[3]], q = rfWayAt(w, r.P.t), m = rfMarks(w.thing)[k[2]]; const at = rfIntoMan(r, rfAdd(q.at, q.y, m.at[1] + (k[3].above || 0))); return [k[3].off ? rfAdd(at, k[3].off) : at, rfNorm(k[3].thumb || rfWayIntoMan(r, q.y)), rfNorm(k[4])]; }
     return spot(k, c);
   }; }
   // What his hands say they hold just now: [left, right], each null or { on: "duty" | "carried", grip, i }. The checks ask this and then look whether it is true
-  function rfClaims(r) { return [[r.hand, rfHandTables, r.handAt], [r.handR, rfRightTables, r.handRAt]].map(([n, T, at]) => { if (!r.duty || !n) return null; const [P, Q] = rfRowAt(T[n], at); return (P[1] === 8 || P[1] === 10) && P[1] === Q[1] && P[2] === Q[2] && P[3] === Q[3] && !(P[1] === 8 ? P[3] || Q[3] : P[3].above) ? { on: P[1] === 8 ? "duty" : "carried", grip: P[2], i: P[3] } : null; }); }
+  function rfClaims(r) { return [[r.hand, rfHandTables, r.handAt], [r.handR, rfRightTables, r.handRAt]].map(([n, T, at]) => { if (!r.duty || !n) return null; const [P, Q] = rfRowAt(T[n], at); return (P[1] === 8 || P[1] === 10) && P[1] === Q[1] && P[2] === Q[2] && (P[3]?.i ?? P[3]) === (Q[3]?.i ?? Q[3]) && !(P[1] === 8 ? P[3] || Q[3] : P[3]?.above || Q[3]?.above || P[3]?.off || Q[3]?.off) ? { on: P[1] === 8 ? "duty" : "carried", grip: P[2], i: P[3]?.i ?? P[3] } : null; }); }
   // The grips a hand comes from or goes to, in his own cm: there it may be close to a thing, for it is opening or closing
   function rfGoals(r) { return [[r.hand, rfHandTables, r.handAt], [r.handR, rfRightTables, r.handRAt]].map(([n, T, at]) => !r.duty || !n ? [] : rfRowAt(T[n], at).slice(0, 2).filter((k) => k[1] === 8 || k[1] === 10).map((k) => rfSpot(k[1] === 8 ? [0, 8, k[2]] : [0, 10, k[2], k[3], k[4]], r.C)[0])); }
   { const play = rfPlayer; rfPlayer = function (d, plan) {
@@ -77,8 +78,9 @@
   }; }
   // What he carries is where its way says, not where a fist happens to be
   { const place = rfPlaceItems; rfPlaceItems = function (d, C) {
-    place(d, C); const r = d.rf; if (!r.duty?.ways.length) return; const t = r.P.t, w = r.duty.ways.find((v) => t >= v.from - 1e-4 && t < v.to - 1e-4), B = d.B; r.carries = w || null;
-    if (!w) return void (B.set(rfHidden, 18 * 12), B[18 * 12 + 7] = -500); const q = rfWayAt(w, t), y = rfNorm(rfWayIntoMan(r, q.y)); knPut(B, 18, rfBasis(y, Math.abs(y[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1]), rfIntoMan(r, q.at), rfHigh);
+    place(d, C); const r = d.rf; if (!r.duty?.ways.length) return; const t = r.P.t, w = r.duty.ways.find((v) => t >= v.from - 1e-4 && t < v.to - 1e-4), B = d.B; r.carries = w || null; const D = r.duty; if (!w && t < D.ways[0].from && r.held) return void (D.arms = r.heldNow && r.heldNow[1]); // (till then it lies in his arms)
+    if (!w) return void (B.set(rfHidden, 18 * 12), B[18 * 12 + 7] = -500); const q = rfWayAt(w, t), y = rfNorm(rfWayIntoMan(r, q.y)); let at = rfIntoMan(r, q.at); if (D.arms) D.slip ??= rfAdd(D.arms, at, -1), at = rfAdd(at, D.slip, 1 - knSmooth(0, 0.3, t - D.ways[0].from)); // (from where his arms had it)
+    knPut(B, 18, rfBasis(y, Math.abs(y[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1]), at, rfHigh);
   }; }
   // For the tools: stands and neighbours of every thing, as plain data; and which things may be used at all
   var rfPosts = () => { for (const n in rfObjects) rfMarks(n); return JSON.stringify({ owed: rfOwed, things: Object.fromEntries(Object.entries(rfObjects).map(([n, c]) => [n, { touch: c.touch, stands: c.stands === "none" ? {} : c.stands, beside: c.beside || {} }])) }); };

@@ -110,7 +110,7 @@
       // Cloth is pale on a ridge and dark in the valley beside it; pressed flat from afar
       must("if(!kPlate)kC=max(vec3(0.),mix(vec3(dot(kC", "if(rsCloth)kC*=mix(mix(mix(.68,.86,vCalm),1.,kM==27?.6:smoothstep(.45,1.6,knPix)*.6),1.12,smoothstep(.05,1.25,kFold));\n        if(!kPlate)kC=max(vec3(0.),mix(vec3(dot(kC");
       // No single pixel of a man flashes white: cloth gives back what falls on it and no more, and a glint on gear far away is a gleam, not a star
-      must("float top=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));", "if(rsCloth||kM==25||kM==26)outgoingLight=min(outgoingLight,kC*2.8+.10);float top=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)),rsFar=rsCloth?1.9:mix(1.9,6.5,smoothstep(.22,.60,knPix));");
+      must("float top=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));", "if(rsCloth||kM==25||kM==26||kM==30||kM==31)outgoingLight=min(outgoingLight,kC*2.8+.10);float top=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)),rsFar=rsCloth?1.9:mix(1.9,6.5,smoothstep(.22,.60,knPix));");
       must("(.50+(top-.50)/(1.+(top-.50)*1.9))", "(.50+(top-.50)/(1.+(top-.50)*rsFar))");
       must(`if(kHang>0&&kHang!=4){
           vec3 pu`, `if(kHang>0&&kHang!=4||rsCloth){
