@@ -407,4 +407,4 @@
     dieKnock: [...rfStand, [2.2, "post", "kneel"], [2.9, "hold", "aim"], [4.0, "die", "knock"], [8, "end"]],
     dieBlast: [...rfStand, [2.6, "hold", "low"], [4.0, "die", "blast"], [8, "end"]],
   });
-  Object.assign(rfHolds, { hang2: { b: [10.8, -37.1, 16.5], a: [0.89, -0.80, 0.24], aim: 0, look: [0, 0, 0], out: 1.0, slide: 0 } }); // kneeling: over the left hip, beside the raised knee
+  Object.assign(rfHolds, { hang2: { b: [7.1, -21.1, 18.5], a: [-0.63, -0.86, 0.53], aim: 0, look: [0, 0, 0], out: 1.0, slide: 0 } }); // kneeling: over the left hip, beside the raised knee
