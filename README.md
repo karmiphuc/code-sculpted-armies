@@ -30,11 +30,19 @@ The [full journey](JOURNEY.md) follows four cultures.
 
 ![Six soldiers of a modern rifle squad, from the front](skills/code-sculpted-armies/references/modern/squad-front.jpg)
 
-Version 3.3.0 adds a rifle squad on the same bones and cloth. Look for the machine gunner's barrel bag, the marksman's cape and the radio man's aerial: each role has one big shape to read from game distance.
+Version 3.4.0 rebuilds the rifle squad after a study of real loadouts and the game Defilade. The camouflage is computed for every pixel, and coloured tape and panels mark the side. Look for the machine gunner's barrel bag, the marksman's cape and the radio man's aerial: each role has one big shape to read from game distance.
 
 ![A squad fighting from cover at game distance](skills/code-sculpted-armies/references/modern/fight.jpg)
 
-Watch the [film with sound](film/modern-squad.mp4), or read [how they are built](skills/code-sculpted-armies/kit/eras/README.md).
+![Medic, grenadier, drone pilot, rocket man and two riflemen from behind](skills/code-sculpted-armies/references/modern/roles-back.jpg)
+
+The medic carries a folded stretcher, the grenadier a short launcher and the drone pilot a quadrotor on the pack.
+
+![The first build on the left, the second on the right](skills/code-sculpted-armies/references/modern/before-after.jpg)
+
+The squad of 3.3.0 is on the left, 3.4.0 on the right. Compare the cloth, the marks of the side and the ground.
+
+Watch the [new fight with sound](film/modern-fight.mp4) or the [longer film of the first build](film/modern-squad.mp4), or read [how they are built](skills/code-sculpted-armies/kit/eras/README.md).
 
 ## The skill
 

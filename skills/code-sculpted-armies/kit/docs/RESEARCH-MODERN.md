@@ -10,7 +10,7 @@ Seen: the ten store screenshots at 1920 × 1080, the two-minute trailer at 1080p
 
 | What it does | What we took from it |
 |---|---|
-| Men wear field uniforms. The side shows only in small bands on arms and legs, and in the helmet | The army's colour is tape on arm, thigh and helmet, a square on each shoulder and panels on chest and back, no longer whole shirts |
+| Men wear field uniforms. The side shows only in small bands on arms and legs, and in the helmet | The army's colour is tape on arm and helmet, a square on each shoulder and panels on chest and back, no longer whole shirts |
 | Factions differ in cloth: snow trousers under dark jackets, dark green, sand, civilian clothes | A print for each army (`rsField`), six to choose from |
 | From the camera a man is a small dark shape, in most pictures 40 to 110 of 1080 pixels high, with a long shadow. Outline and pose carry him | One big shape for each role; the print loses its small pale flecks with distance |
 | The ground tells the fight: craters with dark middles, tank traps, footprints, debris | Craters in three sizes, tank traps, ammunition boxes, spent brass |

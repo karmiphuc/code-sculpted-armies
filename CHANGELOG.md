@@ -1,5 +1,18 @@
 # Changes
 
+## 3.4.0, 26 December 2026
+
+The modern squad, built again for realism after a study of Defilade, Escape from Tarkov and photographs of real soldiers (`kit/docs/RESEARCH-MODERN.md`). The medieval men and all buildings stay as they were: 455 kinds move bone for bone as before.
+
+- **Field cloth.** Camouflage computed for every pixel, sharp at any distance: MultiCam from its published colours, digital flora, arid, snow, plain green, old woodland. Creases, dirt and wear belong to the material.
+- **The side shows as in the field:** tape round arm and helmet, a square on each shoulder, panels on chest and back, no more blue shirts. `rsLivery = "cloth"` brings the shirts back.
+- **The man:** slimmer sleeves with real folds, boots of rough hide with soles and laces, gloves with knuckle guards, glasses, neck cloths, face paint and stubble. Only four roles have a pistol.
+- **Three new roles:** medic with stretcher, grenadier, drone pilot. A section is nine men.
+- **The ground:** craters in three sizes, trodden earth, tank traps, ammunition boxes, spent brass.
+- **Tools:** `tris.mjs` counts triangles; `film.mjs` places things on the field (`props`).
+
+Four blind judges, all AI agents, chose this build over 3.3.0 in all seven scenes for realism, with 5 to 5.5 of 10 against 3. What is still weak: `kit/eras/README.md`.
+
 ## 3.3.0, 25 December 2026
 
 Modern soldiers. The approved men, costumes, colours and buildings stay as they were: all 455 medieval kinds move bone for bone as before.

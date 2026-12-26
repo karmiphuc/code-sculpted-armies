@@ -18,7 +18,6 @@
   function rsTapes(p, armed, odd = 1) {
     const near = !p.far, band = (k, leg, t0, t1, off, e, out = 0) => { p.use(...rsTape), knLimb(p, k, leg, t0, t1, (t, th) => off + out * Math.max(0, Math.sin(th) * k) ** 2 + (near ? 0.16 * Math.sin(th * 5 + k) + 0.30 * Math.max(0, Math.sin(th + t * 40 + k * 2)) + 0.12 * Math.sin(th * 11 + t * 60) : e), { seg: leg ? 16 : 12, step: near ? (t1 - t0) / 4 : t1 - t0, thick: 0.35, shade: (t, th) => near ? 0.90 + 0.16 * Math.sin((t - t0) / (t1 - t0) * 9 + th * 0.5) : 1 }); };
     for (const k of [odd]) band(k, false, (near ? 0.62 : 0.56) + 0.03 * k * odd, (near ? 0.78 : 0.82) + 0.03 * k * odd, 1.85, 0.9), near && (p.use(...rsTape), knLimb(p, k, false, 0.66, 0.74, 2.3, { seg: 2, step: 0.04, thick: 0.2, arc: [k * 2.3, k * 2.3 + 0.35] }));
-    if (odd > 0) band(-1, true, near ? 0.61 : 0.55, near ? 0.72 : 0.78, 2.4, 1.0, armed ? 0 : 1.9); // half the men have one on the thigh too
   }
   // The signal panel: a square of bright cloth on the back, so that his own side knows him from above
   function rsSignal(p, x, y, z, w, h, lean = 0, bone = 2) {
@@ -47,11 +46,11 @@
         // seams of toe and heel, the tongue, the laces over it
         const over = (z, a0, a1, r = 0.16) => { let i = 0; while (i < rsLast.length - 2 && rsLast[i + 1][0] < z) i++; const a = rsLast[i], b = rsLast[i + 1], u = knClamp((z - a[0]) / (b[0] - a[0])), w = knMix(a[1], b[1], u), h = knMix(a[2], b[2], u), ball = k * 0.7 * Math.exp(-(((z - 11) / 5) ** 2)); return Array.from({ length: 9 }, (_, j) => { const t = a0 + (a1 - a0) * j / 8, c = Math.cos(t), sn = Math.sin(t); return [-F(sn, 0.85) * w * (1 - 0.16 * Math.max(0, c) ** 2) * 1.02 + ball, 1.5 + (c + 1) / 2 * (h - 1.5) + 0.1, z - 1.5 * Math.abs(sn) * (z > 8 ? 1 : -1)]; }); };
         p.use("suede", 0x5c462f), p.tube(over(13.6, -1.7, 1.7), 0.24, { seg: 4, cap: "" }), p.tube(over(-3.6, 0.9, 1.8), 0.2, { seg: 4, cap: "" }), p.tube(over(-3.6, -1.8, -0.9), 0.2, { seg: 4, cap: "" });
-        p.use("linen", 0x54432e); for (let i = 0; i < 4; i++) p.at(k * 0.45, 9.1 + i * 1.35, 8.6 - i * 1.75, -0.62, 0, (i % 2 ? 1 : -1) * 0.20, () => p.box(0, 0.25, 0, 4.6, 0.55, 0.55));
-        p.use("steel", 0x4a443a); for (let i = 0; i < 4; i++) for (const e of xe) p.ball(k * 0.45 + e * 2.7, 8.6 + i * 1.35, 8.2 - i * 1.75, 0.42, 0.42, 0.42, 5, 3);
+        p.use("linen", 0x54432e); for (let i = 0; i < 4; i++) p.at(k * 0.45, 8.0 + i * 1.12, 8.6 - i * 1.75, -0.58, 0, (i % 2 ? 1 : -1) * 0.20, () => p.box(0, 0.25, 0, 4.6, 0.55, 0.55));
+        p.use("steel", 0x4a443a); for (let i = 0; i < 4; i++) for (const e of xe) p.ball(k * 0.45 + e * 2.6, 7.2 + i * 1.10, 8.2 - i * 1.75, 0.42, 0.42, 0.42, 5, 3);
       });
       if (!near) continue;
-      p.on(shin).use("linen", 0x54432e); for (let i = 0; i < 4; i++) p.at(k * 10.2, 16.6 + i * 2.7, 6.1 + i * 0.12, 0, k * 0.1, (i % 2 ? 1 : -1) * 0.24, () => p.box(0, 0, 0, 4.4, 0.6, 0.6));
+      p.on(shin).use("linen", 0x54432e); for (let i = 0; i < 4; i++) { const q = knLimbPoint(k, true, 1.63 + i * 0.075, 0, 2.15 - 0.12 * i); p.at(q[0], q[1], q[2], 0, 0, (i % 2 ? 1 : -1) * 0.24, () => p.box(0, 0, -0.1, 4.2, 0.55, 0.5)); }
     }
   }
   // Gloves: a light back, a hard guard over the knuckles, dark palms, a cuff with its tab
@@ -197,7 +196,7 @@
   }
   // ----- Medic: a tall bag that opens like a book, its cross white on green, and a stretcher folded beside it: two poles stand up over his shoulder -----
   function rsMedic(p) {
-    const near = !p.far; rsPack(p, 100, 146, 14.6, 7.6, -22.6, 0); p.on(2).use("knit", 0x3f5a3a), p.box(0, 131, -31.6, 13, 12, 0.7), p.use("linen", 0xe2ded0), p.box(0, 131, -32.2, 9.0, 2.9, 0.5), p.box(0, 131, -32.2, 2.9, 9.0, 0.5);
+    const near = !p.far; rsPack(p, 100, 146, 14.6, 7.6, -22.6, 0); p.on(2).use("knit", 0x3f5a3a), p.box(0, 113.4, -35.4, 13, 12, 0.7), p.use("linen", 0xe2ded0), p.box(0, 113.4, -36.0, 9.0, 2.9, 0.5), p.box(0, 113.4, -36.0, 2.9, 9.0, 0.5); // on the big pocket, clear of the signal panel
     for (const e of [0, 1]) p.use("bone", 0x2c302c), p.tube([[15.4 + e * 4.6, 90, -24 - e * 4], [13.0 + e * 4.4, 194, -25 - e * 4]], near ? 1.6 : 2.1, { seg: near ? 9 : 6, cap: "bt" }), near && (p.use("bone", 0x15171a), p.tube([[15.4 + e * 4.6, 88, -24 - e * 4], [15.15 + e * 4.6, 99, -24.1 - e * 4]], 2.0, { seg: 9, cap: "bt" }), p.tube([[13.2 + e * 4.4, 184, -24.9 - e * 4], [12.95 + e * 4.4, 195.4, -25 - e * 4]], 2.0, { seg: 9, cap: "bt" }));
     p.use("linen", 0x6a6b4a), p.tube([[17.4, 102, -27.4], [17.3, 104, -27.6], [16.4, 140, -28], [15.7, 176, -28.2], [15.6, 178, -28]], [[3.2, 3.0], [4.4, 4.0], [4.7, 4.3], [4.3, 4.0], [3.0, 2.8]], { seg: near ? 12 : 7, cap: "bt" });
     p.use("linen", rsPot.dark); for (const y of [112, 138, 166]) { const x = 17.5 - (y - 102) * 0.025; p.tube([[x, y, -27.8], [x, y + 2.4, -27.9]], near ? [[4.95, 4.55]] : [[5.0, 4.6]], { seg: near ? 12 : 7 }); }
@@ -278,7 +277,7 @@
   function rsBody1(p, look, gear, role, [roll, , , pads, carries, scarf], kit = -1) {
     const c = rsPot.cloth, smock = look === 2, field = rsLivery === "tape" && look !== 2 && (role === "grenadier" || role === "rocket" || role === "gunner" || role === "rifle" && gear !== 1), hem = smock ? 87 : field ? 88.5 : 97; // field: the jacket hangs over the belt line; else the combat shirt of thin knit, its tail in the trousers
     const lit = (v) => Math.max(0.42, 1 + (v < 0 ? 0.72 : 0.22) * v), armed = rsSide(role), rolled = roll ? 1 : 0; let from = p.P.length / 3; const mark = () => { from = p.P.length / 3; };
-    p.use("linen", c), rsFlat(p, () => xe.forEach((k) => { const f = rsFold(k, 1); knLimb(p, k, true, 0, 1.66, (t, th) => 0.5 - (k < 0 && armed ? rsPress(t, th) : 0) - 0.5 * knSmooth(0.12, 0.0, t) + 1.2 * knSmooth(0.1, 0.6, t) + 0.9 * knSmooth(1.30, 1.44, t) + 0.45 * Math.exp(-(((t - 1.53) / 0.07) ** 2)) - 1.1 * rsNip(t, 0.665) + (p.far ? 0 : 1.75 * f(t, th)), { arc: rsInseam(k, 1), seg: p.far ? 12 : 22, step: p.far ? 0.2 : 0.05, folds: 0.4, bag: 0.9, seed: k, shade: (t, th) => lit(f(t, th)) }); })), p.use("linen", c), knRumpRf(p, 0.9);
+    p.use("linen", c), rsFlat(p, () => xe.forEach((k) => { const f = rsFold(k, 1); knLimb(p, k, true, 0, 1.66, (t, th) => 0.5 - (k < 0 && armed ? rsPress(t, th) : 0) - 0.5 * knSmooth(0.12, 0.0, t) + 1.2 * knSmooth(0.1, 0.6, t) + 0.9 * knSmooth(1.30, 1.44, t) + 0.45 * Math.exp(-(((t - 1.53) / 0.07) ** 2)) + (p.far ? 0 : 1.75 * f(t, th)), { arc: rsInseam(k, 1), seg: p.far ? 12 : 22, step: p.far ? 0.2 : 0.05, folds: 0.4, bag: 0.9, seed: k, shade: (t, th) => lit(f(t, th)) }); })), p.use("linen", c), knRumpRf(p, 0.9);
     // Two shades of cloth, earth on the knees (the right one he kneels on) and shins, dust on the seat
     rsPaint(p, from, (x, y, z) => { const knee = Math.exp(-(((y - 48) / 7.5) ** 2)) * knSmooth(-2, 6, z), low = knSmooth(44, 24, y), b = rsBlot(x, y, z); const n = Math.sin(x * 0.9 + y * 0.7) * Math.sin(y * 0.5 - z * 0.8) * 0.5 + 0.5; return [Math.min(0.78, knee * (x < 0 ? 0.80 : 0.50) * (0.6 + 0.6 * n) + low * 0.42 * (0.35 + 0.65 * b) * (0.5 + 0.7 * n)), rsMud, y > 88 ? 0.92 : 1]; });
     if (!p.far) p.on(0).use("linen", rsPot.pocket), p.tube([[0, 98, 12.6], [0, 92, 12.7], [0.2, 86, 10.6]], [[0.9, 0.35]], { seg: 4 });
@@ -302,7 +301,7 @@
     rsPaint(p, from, (x, y, z) => { const a = Math.abs(x), pit = Math.exp(-(((a - 16.5) / 3) ** 2) - (((y - 131) / 7) ** 2)), elbow = Math.exp(-(((y - 114) / 6) ** 2)) * knSmooth(-1, -5, z); return [0.62 * elbow + (y < 96 ? 0.18 : 0), rsMud, (y > 140 ? 1.06 : 1) * (1 - 0.36 * pit)]; });
     // A pocket with its flap on the upper arm, and the seam of the shoulder
     if (!p.far && look !== 3) xe.forEach((k) => { const side = k * Math.PI / 2, on = (t0, t1, off, w, how) => (p.use(...how), knLimb(p, k, false, t0, t1, off, { seg: 5, step: 0.06, thick: 0.5, arc: [side - w, side + w] })); if (!tape) return on(0.44, 0.76, 3.3, 0.62, ["linen", 0.86, 0.95]), on(0.42, 0.53, 3.9, 0.68, ["linen", 0.70, 0.95]); /* the pocket with its field of pile, and what is stuck on it */ on(0.17, 0.60, 2.5, 0.92, ["linen", rsPot.cloth]), on(0.22, 0.55, 2.9, 0.74, ["knit", rsPot.pile]), on(0.43, 0.53, 3.25, 0.44, ["knit", k > 0 ? 0x4b4a36 : 0x8d8057]); });
-    if (tape) rsTapes(p, armed, (kit < 0 ? role.length : kit) % 2 ? 1 : -1), role === "marksman" || xe.forEach((k) => { const side = k * Math.PI / 2; p.use(...rsTape), knLimb(p, k, false, p.far ? 0.04 : 0.08, p.far ? 0.50 : 0.42, p.far ? 3.8 : 3.3, { seg: 6, step: 0.07, thick: p.far ? 0 : 0.4, arc: [side - (p.far ? 1.10 : 0.70), side + (p.far ? 1.10 : 0.70)] }); }); /* and a square of the same cloth on each shoulder: it is what the camera above sees first */
+    if (tape) rsTapes(p, armed, (kit < 0 ? role.length : kit) % 2 ? 1 : -1), role === "marksman" || xe.forEach((k) => { const side = k * Math.PI / 2; p.use(...rsTape), knLimb(p, k, false, p.far ? 0.04 : 0.13, p.far ? 0.50 : 0.41, p.far ? 3.8 : 3.3, { seg: 6, step: 0.07, thick: p.far ? 0 : 0.4, arc: [side - (p.far ? 1.10 : 0.56), side + (p.far ? 1.10 : 0.56)] }); }); /* and a square of the same cloth on each shoulder: it is what the camera above sees first */
     if (look === 3 && !tape) p.use("wool", 1, 0.95), xe.forEach((k) => knLimb(p, k, false, -0.14, 0.62, 3.5, { seg: 12, step: 0.12, thick: 0.6, folds: 0.3 })); // broad brassards on both shoulders
     p.far || rolled || (p.use("linen", look === 3 || tape ? rsPot.pocket : 0.72, look === 3 || tape ? 0 : 0.95), xe.forEach((k) => knLimb(p, k, false, 0.84, 1.18, (t) => (tape ? 2.35 : 2.9) - 0.8 * Math.abs((t - 1.01) / 0.17) ** 3, { seg: 6, step: 0.06, thick: 0.5, arc: [Math.PI - 1.0, Math.PI + 1.0] })));
     mark(), p.use(...(tape && look === 1 && !field ? ["knit", rsPot.knit] : ["linen", ...(smock || rolled && look === 1 ? own : [c, 0])])), knCoat(p, { hem, off: smock ? 2.6 : field ? 2.1 : 1.7, flare: smock ? 1.7 : field ? 1.2 : 0.4, belt: 104, thick: smock ? rsHem : 0, folds: smock ? 0.5 : field ? 0.4 : 0.28, blouse: 0.5, seed: 2 });
@@ -320,7 +319,7 @@
     // The big shape
     if (role === "radio") return rsSet(p); if (role === "leader") return rsLeaderGear(p), rsPack(p, 108, 132, 11.5, 4.6, -19.4, 0); if (role === "gunner") rsBelt(p), xe.forEach((k) => rsPouch(p, k * 1.12, 101, 3.4, 12, 15, 7.4)), rsBarrelBag(p);
     if (carries === "bandolier") rsBandolier(p); if (carries === "shovel") rsShovel(p, look); if (carries === "bed") rsBed(p, look === 3 ? 0x9a8a62 : 0x7f7a52);
-    if (role === "medic") return rsMedic(p); if (role === "grenadier") return rsPack(p, 108, 134, 12, 5, -20, 0), rsForty(p); if (role === "drone") return rsPilot(p); if (role === "marksman") return rsCape(p); if (role === "rocket") return rsSignal(p, 0, 141, -19.4, 17, 7, 0.10);
+    if (role === "medic") return rsMedic(p); if (role === "grenadier") return rsPack(p, 108, 134, 12, 5, -20, 0), rsForty(p); if (role === "drone") return rsPilot(p); if (role === "marksman") return rsCape(p), rsSignal(p, 0, 138, -20.0, 17, 8, 0.06); if (role === "rocket") return rsSignal(p, 0, 141, -19.4, 17, 7, 0.10);
     if (look === 1) rsPack(p, 108, 139, 13, 6.4, -21.2, 0);
     if (look === 2) rsPack(p, 106, 136, 14, 7, -21.8, 0), p.on(2).use("wool", rsPot.roll), p.tube(p.far ? [[-20.5, 140.6, -22.6], [20.5, 140.6, -22.6]] : rsRoll(20.5, 140.6, -22.6), p.far ? [5.2, 5.2] : rsRollR(5.4), { seg: p.far ? 7 : 11 }), p.use("leather", rsPot.dark), xe.forEach((k) => p.tube([[k * 10 - 1, 140.6, -22.6], [k * 10 + 1, 140.6, -22.6]], 5.7, { seg: 9 }));
     if (look === 3) { rsPack(p, 99, 146, 15.6, 8, -22.8, 1); for (const k of xe) p.on(2).use("wool", rsPot.pack), p.loft([[104, 3.8, 5, 5, -22.4, k * 18.4], [120, 3.8, 5, 5, -22.4, k * 18.4], [123, 2.6, 3.4, 3.4, -22.4, k * 18]], { seg: 9, square: 3, cap: "bt" }); }

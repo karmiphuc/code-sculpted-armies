@@ -2,7 +2,7 @@
 
 A rifle squad on the same bones and body as the medieval men: nine roles, three looks, field cloth in six prints, their weapons, reactions, falls and sounds, and the ground they fight on. It lies beside the kit and changes nothing in it: `eras/tools/bundle.mjs` joins `src/` and `eras/src/` in `out/eras-src` and sends men with a rifle (`d.rf`) to a pose solver of their own.
 
-The owner liked the first squad and its sound in film, and asked for far more realism. This is that second build; he has not judged it yet. What it was built from: `docs/RESEARCH-MODERN.md`. Pictures: `references/modern/` in the skill.
+The owner liked the first squad and its sound in film, and asked for far more realism. This is that second build, not yet judged by the owner. What it was built from: `docs/RESEARCH-MODERN.md`. Pictures: `references/modern/` in the skill.
 
 | File | What it is |
 |---|---|
@@ -40,7 +40,7 @@ Run them from the copy of the kit (`node eras/tools/...`).
 
 - `rsField.value[army]`: 0 MultiCam, 1 digital flora, 2 arid, 3 snow, 4 plain green, 5 old woodland. The pattern is made for every pixel, in centimetres of cloth. It costs no triangle and stays sharp close up. Pictures of all: scenes `print1` to `print5`.
 - In place of a colour, `rsCam(90)` means the print at 90 of 100 strength, `rsWeb(0x50543c)` plain webbing. Both work wherever `p.use` takes a colour.
-- `rsLivery = "tape"`: the army's colour is tape round one arm and the helmet, with half the men also round a thigh, a square on each shoulder and panels on chest and back. `"cloth"` brings back the shirts in the army's colour.
+- `rsLivery = "tape"`: the army's colour is tape round one arm and the helmet, a square on each shoulder and panels on chest and back. `"cloth"` brings back the shirts in the army's colour.
 - The dye value of the print is the earth on it: `rsPaint` with `rsMud` dirties the cloth and does not tint it.
 
 ## Add something
@@ -69,7 +69,11 @@ Run them from the copy of the kit (`node eras/tools/...`).
 - Under fire a man starts at a near hit, goes back bent and turns fast. Upright he seems to take a walk.
 - A shot is loud for a moment, then only echo. See `sounds/SOUNDS.md`.
 
-Cost near: 28,500 to 36,100 triangles (`tris.mjs`), about as many as in the first build for the leader, a quarter more for the machine gunner; the middle level 13,000 to 15,100. Tape, patches and prints are material, not mesh, where that was possible.
+Cost near: 28,100 to 36,000 triangles (`tris.mjs`), about as many as in the first build for the leader, a quarter more for the machine gunner; the middle level 12,900 to 15,000. Tape, patches and prints are material, not mesh, where that was possible.
+
+## How it was judged
+
+Four judges, AI agents that had not worked on it and were not told which was which, saw seven scenes of the first and the second build side by side, sides shuffled, next to photographs of real soldiers and frames of Defilade. All four chose the second build in all seven scenes for realism and for which to ship. For realism it got 5, 5, 5.5 and 5.5 of 10, the first build 3 each time. The first build was easier to tell apart by side until the shoulder squares and calmer print came in; the fourth judge then gave both fights to the second build for its side, though single men were still easier to spot in the first. The fights are no clean comparison: craters and tank traps flatter the new one. After the fourth judge the marks were made smaller and duller up close; nobody has judged that.
 
 ## Still weak
 
@@ -81,5 +85,5 @@ Cost near: 28,500 to 36,100 triangles (`tris.mjs`), about as many as in the firs
 - The marksman's foot slides 6 to 8 cm for 4 frames as he sets off. The right wrist bends 57 degrees (limit 55) when the launcher comes up. Lying, the shoulder comes 5.5 to 5.8 cm up to the stock (limit 5).
 - Lying and aiming, the rifle sits 2.1 cm in the body for moments (limit 2).
 - Medic, grenadier and drone pilot carry their gear but do not use it yet: no bandaging, no stretcher between two men, no launch.
-- Craters are bowls laid on the land. Nobody can lie in one, and grass of the land may stand in them.
+- Craters are bowls laid on the land. Nobody can lie in one. Men do not know what lies on the field (`props`): nothing keeps them from walking through it, and in the film the gunner brushes the boxes.
 - Not made: uneven ground, turning while aiming, wounded men, speed in a crowd. The squad lives in staged films; the rules of the game do not know it.

@@ -16,7 +16,7 @@ description: Sculpt realistic people, medieval and modern soldiers, riders, sieg
 | Task | Way |
 |---|---|
 | New soldier, culture, armour, weapon | `kit/docs/WARDROBE.md`: an entry in a realm's book, `kit/src/04xr-REALM.js` |
-| Modern or future soldier, gun, gear, rifle pose, fall | `kit/eras/README.md`: a finished rifle squad with six roles, its weapons, reactions and sounds |
+| Modern or future soldier, gun, gear, rifle pose, fall | `kit/eras/README.md`: a finished rifle squad with nine roles, camouflage in six prints, its weapons, reactions, sounds and battlefield |
 | New building, age or culture | `kit/docs/ARCHITECTURE.md`, then `ARCHITECTURE-SHARED.md`: a book in `kit/src/04tr-REALM.js` |
 | Improve something that looks weak | `references/treatments.md`: weak point, treatment, check |
 | Use the kit in another project | `references/reuse.md` |
@@ -73,10 +73,11 @@ Needs Node 20, Python 3, Chrome and `playwright-core` 1.66.0 (`npm install` in t
 
 ## Modern soldiers
 
-`kit/eras/` is a rifle squad on the same bones and cloth: rifleman in three looks, machine gunner, marksman, radio man, leader, rocket man. They aim, kneel, lie, reload, take cover, throw, fall back and fall. Pictures: `references/modern/`. It lies beside the approved men and changes none of them; `node eras/tools/same.mjs` proves it after every change.
+`kit/eras/` is a rifle squad on the same bones and cloth: rifleman in three looks, machine gunner, marksman, radio man, leader, rocket man, medic, grenadier, drone pilot. They aim, kneel, lie, reload, take cover, throw, fall back and fall. Pictures: `references/modern/`. It lies beside the approved men and changes none of them; `node eras/tools/same.mjs` proves it after every change.
 
 - Start from it for anything with a rifle, also for future soldiers. Do not begin with a bare figure.
-- Its state is liked by the owner, not frozen. `kit/eras/README.md` ends with what is still weak; improving that is welcome.
+- Cloth is a material, not paint on the mesh: `rsField` picks the print, `rsCam` and `rsWeb` stand in for colours. The side shows in tape, squares and panels (`rsLivery`). `kit/docs/RESEARCH-MODERN.md` says what real kit and Defilade taught us.
+- Its state is not frozen. `kit/eras/README.md` ends with what is still weak; improving that is welcome.
 - `bench/` knows only the medieval men and towns. For rifles use `rifle.mjs gauge`, `clip.mjs`, strips of pictures and film with sound.
 - The rules of the game do not know the squad. It lives in staged films so far.
 

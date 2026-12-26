@@ -80,7 +80,7 @@
           float net=max(smoothstep(.10,.02,abs(fract(vKn.x*1.7)-.5)*.6),smoothstep(.10,.02,abs(fract(vKn.y*1.7)-.5)*.6));kC*=1.+.07*net*(1.-smoothstep(.05,.13,knPix));
           kC=mix(kC,vec3(.150,.108,.062)*(.75+.6*kW.b),soil);
         }
-        else if(kM==27)kC=knDye[int(vKi.y+.5)]*kTint*(1.20+.16*fract(kSeed*31.7))*mix(1.,1.45,smoothstep(.35,1.25,knPix)),kC=mix(kC,vec3(.150,.120,.080),.12*(1.-vCalm)); // tape comes off one roll: it does not fade like wool, but it takes the dirt
+        else if(kM==27)kC=knDye[int(vKi.y+.5)]*kTint*(1.20+.16*fract(kSeed*31.7))*mix(.88,1.45,smoothstep(.35,1.25,knPix)),kC=mix(kC,mix(vec3(dot(kC,vec3(.3,.59,.11))),vec3(.165,.130,.085),.5),(.16+.16*smoothstep(.42,.70,kW.a))*(1.-smoothstep(.35,1.25,knPix))); // tape comes off one roll: it does not fade like wool, but it takes the dirt
         else if(kM==25)kC=kTint*mix(vec3(1.),kDye,kDyed)*(.90+.20*kW.b);
         if(kM==10){vec3 lace`);
       // Cloth is pale on a ridge and dark in the valley beside it; pressed flat from afar
