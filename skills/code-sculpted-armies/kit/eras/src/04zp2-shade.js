@@ -6,8 +6,8 @@
     const render = yf.prototype.render; yf.prototype.render = function (o) {
       const m = this.screen.material; if (!m.rfNear) {
         m.rfNear = true; const a = "float r=clamp(.17/worldPixel,1.8,10.);", b = "return base*(1.-vec3(.86,.84,.79)*min(.61,cavity*.147)+bounce*.061);", s = m.fragmentShader; if (s.split(a).length !== 2 || s.split(b).length !== 2) throw Error("rfNear: the screen shader has changed");
-        m.fragmentShader = s.replace(b, `
-    float near_=smoothstep(.0095,.0055,worldPixel);
+        m.uniforms.rfNearNow = rfNearNow; m.fragmentShader = "uniform float rfNearNow;\n" + s.replace(b, `
+    float near_=rfNearNow*smoothstep(.0095,.0055,worldPixel);
     if(near_>0.){
       // (the lie of the surface over some pixels: earth is strewn on in single dots, their edges are no steps)
       vec2 st=vec2(max(3.,round(.012/worldPixel)),0.);vec4 e4=vec4(elevation(st,d),-elevation(-st,d),elevation(st.yx,d),-elevation(-st.yx,d)),e8=abs(vec4(elevation(2.*st,d),-elevation(-2.*st,d),elevation(2.*st.yx,d),-elevation(-2.*st.yx,d))-2.*e4);

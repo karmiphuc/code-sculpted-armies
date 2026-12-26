@@ -7,6 +7,7 @@
   // Which pattern an army wears: 0 MultiCam, 1 the digital flora of the east, 2 arid, 3 snow, 4 plain green, 5 old woodland
   var rfLand = ""; // the land the scene lies on ("oasis", "caldera", "fjord"): bare earth takes its colour, in "fjord" snow lies on everything
   var rsSoilPaint, rsSoiled = false; // is there bare earth in the scene at all
+  var rfNearNow = { value: 0 }; // 1 in the near scenes of this layer (rfGrounded): the men and towns of the kit keep their light
   var rsField = { value: [0, 0, 1, 0, 1, 0, 1, 0, 1] };
   // A colour from 0x1000000 up means camouflage: the last two digits are its strength in hundredths. So the paint pots below can hold cloth as well as colours
   var rsCam = (tint = 100) => 0x1000000 + tint, rsWeb = (hex) => 0x2000000 + hex, rsIsCam = (hex) => typeof hex === "number" && hex >= 0x1000000 && hex < 0x2000000;
@@ -20,11 +21,11 @@
     };
     const lin = (h) => `vec3(${knCol(h).map((v) => v.toFixed(4)).join(",")})`, before = Y4.onBeforeCompile;
     Y4.onBeforeCompile = (s) => {
-      before(s); s.uniforms.rsField = rsField;
+      before(s); s.uniforms.rsField = rsField, s.uniforms.rfNearNow = rfNearNow;
       const table = (at) => Array.from({ length: 8 }, (_, i) => { const r = knTable[24 + i], q = at ? [r[4], r[5], r[6], 0] : [r[0], 1 / r[1], r[2], r[3]]; return `vec4(${q.map((v) => v.toFixed(5)).join(",")})`; }).join(","), must = (a, b) => { if (s.fragmentShader.split(a).length !== 2) throw Error("the paint of the men has changed: " + a.slice(0, 40)); s.fragmentShader = s.fragmentShader.replace(a, () => b); };
       for (const [n, at] of [["knA", 0], ["knB", 1]]) s.fragmentShader = s.fragmentShader.replace(new RegExp(`const vec4 ${n}\\[24\\]=vec4\\[24\\]\\(([^;]*)\\);`), (_, q) => `const vec4 ${n}[32]=vec4[32](${q},${table(at)});`);
       must("float knHang(vec3 o,float s,int k){", `
-      uniform float rsField[9];float rsThick=1.;
+      uniform float rsField[9],rfNearNow;float rsThick=1.;
       #ifndef RS_EDGE
         #define RS_EDGE false
       #endif
@@ -109,6 +110,9 @@
         if(kM==10){vec3 lace`);
       // Cloth is pale on a ridge and dark in the valley beside it; pressed flat from afar
       must("if(!kPlate)kC=max(vec3(0.),mix(vec3(dot(kC", "if(rsCloth)kC*=mix(mix(mix(.68,.86,vCalm),1.,kM==27?.6:smoothstep(.45,1.6,knPix)*.6),1.12,smoothstep(.05,1.25,kFold));\n        if(!kPlate)kC=max(vec3(0.),mix(vec3(dot(kC");
+      // No single pixel of a man flashes white: cloth gives back what falls on it and no more, and a glint on gear far away is a gleam, not a star
+      must("float top=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));", "if(rsCloth||kM==25||kM==26||kM==30||kM==31)outgoingLight=min(outgoingLight,kC*2.8+.10);float top=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)),rsFar=rsCloth?1.9:mix(1.9,6.5,rfNearNow*smoothstep(.22,.60,knPix));");
+      must("(.50+(top-.50)/(1.+(top-.50)*1.9))", "(.50+(top-.50)/(1.+(top-.50)*rsFar))");
       must(`if(kHang>0&&kHang!=4){
           vec3 pu`, `if(kHang>0&&kHang!=4||rsCloth){
           vec3 pu`);
@@ -120,5 +124,5 @@
     edge.customProgramCacheKey = () => Y4.customProgramCacheKey() + "-edge";
     // Bare earth throws no shadow on the grass that shows between its clods
     const shade = knShadowPaint; knShadowPaint = () => { const m = shade(); if (!m.rsSoil) { m.rsSoil = true; const first = m.onBeforeCompile, name = m.customProgramCacheKey; m.onBeforeCompile = (s, r) => { first(s, r); s.vertexShader = s.vertexShader.replace("#include <project_vertex>", "if(abs(mod(skin.w,32.)-29.)<.5)transformed=vec3(0.,-4000.,0.);\n#include <project_vertex>"); }; m.customProgramCacheKey = () => name() + "-soil"; } return m; };
-    const key = Y4.customProgramCacheKey; Y4.customProgramCacheKey = () => key() + "-field-4";
+    const key = Y4.customProgramCacheKey; Y4.customProgramCacheKey = () => key() + "-field-5";
   }

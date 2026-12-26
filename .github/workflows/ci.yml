@@ -37,6 +37,8 @@ jobs:
         run: npm run gaps
       - name: No modern soldier loses a limb in any scene
         run: npm run limbs
+      - name: Nobody stands, kneels or sits on nothing
+        run: npm run weight
       - name: Every contract is kept, and every planted fault is caught
         run: npm run contract
       - name: The same scene plays the same twice

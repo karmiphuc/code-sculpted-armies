@@ -10,7 +10,7 @@ import { placed } from './stage.mjs'
 import { spawn } from 'node:child_process'
 import path from 'node:path'
 import { root } from '../../tools/core.mjs'
-const OWED = 30 // things from before the contracts. This number only goes down
+const OWED = 24 // things from before the contracts. This number only goes down
 const src = bundle(), touch = path.resolve(root, 'eras/tools/touch.mjs'), what = process.argv[2] || 'check', crews = Object.entries(scenes).filter(([, c]) => c.crew).map(([n]) => n)
 const run = (args) => new Promise((ok) => { let t = ''; const p = spawn(process.execPath, [touch, ...args], { env: { ...process.env, SRC: src } }); p.stdout.on('data', (c) => (t += c)), p.stderr.on('data', (c) => (t += c)), p.on('close', (code) => ok({ code, t })) })
 const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], add = (a, b, k) => a.map((v, i) => v + b[i] * k)
@@ -33,7 +33,7 @@ export function faults(g) {
     for (const [n, w] of Object.entries(c.openings === 'none' ? {} : c.openings)) { const m = M[n], in_ = w.takes === 'man' ? 20 : (() => { const q = X('new KnPen(1)'); things[w.takes].build(q); let r = 0; for (let i = 0; i < q.P.length; i += 3) r = Math.max(r, Math.hypot(q.P[i], q.P[i + 2])); return r })(); if (in_ >= m.r) say(name, `opening ${n} is ${m.r} cm wide, what goes in ${in_.toFixed(1)}`)
       let shut = 0; for (let d = 0.5; d < w.deep; d += 0.5) { const q = add(m.at, m.bar, d); if (tris.some((t) => toTri(q, t.T) < in_ * 0.985)) { shut = d; break } } if (shut) say(name, `opening ${n} is blocked ${shut} cm down`) }
     // Moving parts have corners of their own, and really move
-    for (const [n, m] of Object.entries(c.moves === 'none' ? {} : c.moves)) { if (!bones.has(m.bone)) say(name, `moving part ${n}: nothing hangs on bone ${m.bone}`); const at = (t) => [...X('rfBonesOf')(name, t, [5]).slice(m.bone * 12, m.bone * 12 + 12)].join(), was = at(0); let went = false; for (let t = 0; t < 20 && !went; t += 0.05) went = at(t) !== was; if (!went) say(name, `moving part ${n} never moves`) }
+    for (const [n, m] of Object.entries(c.moves === 'none' ? {} : c.moves)) { if (!bones.has(m.bone)) say(name, `moving part ${n}: nothing hangs on bone ${m.bone}`); const at = (t) => [...X('rfBonesOf')(name, t, [5]).slice(m.bone * 12, m.bone * 12 + 12)].join(), was = at(0); let went = false; for (let t = 0; t < 20 && !went; t += 0.05) went = at(t) !== was; if (!went && !m.still) say(name, `moving part ${n} never moves`) }
     if (bones.size > 1 && c.moves === 'none') say(name, `it has ${bones.size} parts, but the contract says nothing moves`)
     // Nobody stands in it
     for (const [n, s] of Object.entries(c.stands === 'none' ? {} : c.stands)) { let d = 1e9; for (const y of [30, 60, 90, 120]) d = Math.min(d, ...tris.map((t) => toTri([s.at[0], y, s.at[1]], t.T))); if (d < 12) say(name, `stand ${n} is in the thing: ${d.toFixed(0)} cm from the middle of the man`) ; if (!X('rfPlans')[s.plan]) say(name, `stand ${n}: there is no plan ${s.plan}`) }
@@ -83,13 +83,15 @@ if (what === 'spoil') {
     ['two men in one place', `${M}.stands.leader.at=[-60,45]`, 'touch', 'in officer3'],
     ["a hand in another man's hand", "rfHandTables.give=[rfFrom(0),[0.5,2,[14,101,62],[0,1,0],[0,0,1]],[1,2,[14,101,62],[0,1,0],[0,0,1]]]", 'touch', 'hand L in mortar1 hand L'],
     ['the layer ducks into the loader', 'rfMoves.layDuck=()=>[[0.3,{hy:60,hz:14,hp:0.5,sp:0.7}],[1.2,{hy:60}]]', 'touch', 'in mortar2 helmet'],
-    ['a knee hangs in the air', 'rfMoves.kneels=rfMoves.kneel', 'touch', 'kneels on nothing'],
     ['the bomb is drawn with spikes', 'rfHigh[1]=0;rfThingBuild.bomb=(p)=>{p.on(18),rfBomb(p)};knPieces.clear()', 'touch', 'out of shape'],
 ['a wrist bent too far', "const o=rfSolve;rfSolve=(d,F)=>{o(d,F);const B=d.B,k=84,J=knJoint[7],p=[0,4,8].map((r)=>B[k+r]*J[0]+B[k+r+1]*J[1]+B[k+r+2]*J[2]+B[k+r+3]),c=Math.cos(1.2),q=Math.sin(1.2);for(let j=0;j<4;j++){const x=B[k+j]-(j>2?p[0]:0),z=B[k+8+j]-(j>2?p[2]:0);B[k+j]=x*c+z*q+(j>2?p[0]:0),B[k+8+j]=z*c-x*q+(j>2?p[2]:0)}}", 'touch', 'wrist L bent'],
+    ['the layer lets go of the wheels too soon', "for(const T of [rfHandTables,rfRightTables]){const n=T.layHow.length;T.layHow=[...T.layHow.slice(0,n-1),[1.6,7,0],[2,7,0]]}", 'touch', 'takes his', 'howitzer'],
+    ['the shot comes from the wrong man', "rfPlans.howWord=rfPlans.howWord.filter((k)=>k[1]!=='boom');rfPlans.howLay=rfPlans.howLay.concat([[8.2,'boom',{at:[0,0,0],way:[0,0,1],big:1}]]).sort((a,b)=>a[0]-b[0])", 'touch', 'do not reach', 'howitzer'],
+    ['the grenade hangs beside the fist', "const o=rfTickMore,p=rfPlaceItems;rfPlaceItems=(d,C)=>{p(d,C);if(d.rf.nade==='fist')d.B[18*12+7]+=60}", 'touch', 'does not hold his grenade', 'fight'],
     ['the bomb is gone before it is in the tube', "for(const w of rfPlans.mortarServe[0][3])w.to-=0.5", 'touch', 'is gone'],
   ]
-  const answer = async ([, js, who]) => {
-    if (who === 'touch' || who === 'good') { const r = await run(['scenes=mortar', 'secs=5.6', `js=${js}`]); if (who === 'touch') return r.t; const g = openGame(src), m = faults(g); return m.length || r.code ? m.join('; ') + r.t : '' }
+  const answer = async ([, js, who, , where]) => {
+    if (who === 'touch' || who === 'good') { const r = await run([`scenes=${where || 'mortar'}`, ...(where ? ['step=0.1'] : ['secs=5.6']), `js=${js}`]); if (who === 'touch') return r.t; const g = openGame(src), m = faults(g); return m.length || r.code ? m.join('; ') + r.t : '' }
     const g = openGame(src); try { g.X(`(()=>{${js};rfMarked.clear();return 1})()`) } catch (e) { return e.message } return who === 'load' ? '' : faults(g).join('; ')
   }
   let missed = 0; const line = [...all]; await Promise.all(Array.from({ length: 4 }, async () => { while (line.length) { const q = line.shift(), t = await answer(q), ok = q[2] === 'good' ? t === '' : t.includes(q[3]) && !/^\s+at |SyntaxError/m.test(t); missed += !ok; console.log(ok ? 'right ' : 'MISSED', q[0].padEnd(44), ok ? (q[2] === 'good' ? 'clean' : t.split(/\n|; /).find((l) => l.includes(q[3])).trim().slice(0, 110)) : '-> ' + t.slice(0, 700)) } }))
