@@ -13,9 +13,9 @@ import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { root } from '../../tools/core.mjs'
 const [what, out, ...rest] = process.argv.slice(2), o = Object.fromEntries(rest.filter((a) => /^\w+=/.test(a)).map((a) => [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)])), men = rest.filter((a) => a.includes('|')), main = process.argv[1]?.endsWith('hands.mjs') && isMainThread, g = main ? openGame(process.env.SRC || bundle()) : null
-export function man(g, role, army, plan, seed = 7) {
+export function man(g, role, army, plan, seed = 7, before = null) {
   g.X(`rsLook="mix";rsHem=0;rsArmyOf=()=>${JSON.stringify(army || 'west')};rsRoleOf=()=>${JSON.stringify(role)}`)
-  const F = fit(g, 'vale', 'militia', { seed: +seed }); F.d.rf.S.fill(0), F.d.rf.home = F.d.rf.pure = null /* as in a film: his first plan finds a man who has never stood */; const plans = g.X('rfPlans'), P = g.X('rfPlayer')(F.d, plans[plan] || g.X(plan.startsWith('[') ? `[${plan}]` : /^(hand|right):/.test(plan) ? `[[0,"hold","low"],[0.5,"${plan.split(":")[0]}","${plan.split(":")[1]}"],[60,"end"]]` : `[[0,"hold",${JSON.stringify(plan)}],[60,"end"]]`)); return { F, P }
+  const F = fit(g, 'vale', 'militia', { seed: +seed }); F.d.rf.S.fill(0), F.d.rf.home = F.d.rf.pure = null /* as in a film: his first plan finds a man who has never stood */; before && before(F.d); const plans = g.X('rfPlans'), P = g.X('rfPlayer')(F.d, plans[plan] || g.X(plan.startsWith('[') ? `[${plan}]` : /^(hand|right):/.test(plan) ? `[[0,"hold","low"],[0.5,"${plan.split(":")[0]}","${plan.split(":")[1]}"],[60,"end"]]` : `[[0,"hold",${JSON.stringify(plan)}],[60,"end"]]`)); return { F, P }
 }
 if (main && what === 'look') {
   const S = 3, [w, h] = (o.cell || '300x300').split('x').map(Number), turns = (o.turns || '20/80/-50').split('/').map(Number), cm = +(o.cm || 92), W = w * men.length, H = h * turns.length, img = Buffer.alloc(W * H * 3)

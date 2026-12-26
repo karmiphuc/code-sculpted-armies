@@ -78,6 +78,7 @@ Needs Node 20, Python 3, Chrome and `playwright-core` 1.66.0 (`npm install` in t
 
 - Start from it for anything with a rifle, also for future soldiers. Do not begin with a bare figure.
 - Cloth is a material, not paint on the mesh: `rsField` picks the print, `rsCam` and `rsWeb` stand in for colours. The side shows in tape, squares and panels (`rsLivery`). `kit/docs/RESEARCH-MODERN.md` says what real kit and Defilade taught us.
+- **Every new object is solid, and somebody uses it. Before you draw it, answer three questions: where does he stand, what do his hands hold, how does he get there and away?** Build wheels, grips, sights and hatches to where a man's hands and eyes are (rfHowLayer), never the man to them afterwards. A hatch is a hole. Then `node eras/tools/touch.mjs`: it plays every scene and fails when a limb or gun goes through a thing or another man, or a hand is not on its work. `place=1` finds a free place. `npm test` runs it.
 - **After every pose, gun or tool: `node eras/tools/hands.mjs look` first, then `measure`.** Hands, wrists and elbows are what an owner sees first and what other tools miss. Repair them before you add anything.
 - Its state is not frozen. `kit/eras/README.md` ends with what is still weak; improving that is welcome.
 - `bench/` knows only the medieval men and towns. For rifles use `rifle.mjs gauge`, `clip.mjs`, strips of pictures and film with sound.

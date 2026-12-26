@@ -17,6 +17,7 @@ The modern squad, built again for realism after a study of Defilade, Escape from
 - **Paint:** vehicles and guns have worn two-tone paint with streaks, chips and dirt, made for each pixel.
 - **Arms and hands, built anew after the owner's remark:** wrists, forearms and elbows stay within what a man can do, hands have the shape of their work, cuffs close on the wrist, the launcher comes from the back to the shoulder the way a man does it. `eras/tools/hands.mjs` shows and measures it for every role.
 - **Nobody loses a leg:** a man whose plan began with kneeling was drawn without his front thigh and shin (mortar crew, drone flyer, radio man). The fault was there since 3.3.0 and showed when crews began on one knee. `npm run limbs` checks every man of every scene, in `npm test` and on every pull request. A slung rifle hangs before a kneeling man and no longer cuts into his shin.
+- **Things are solid:** crews stand beside, between and in what they serve, not through it. Howitzer with wheels and sight where the layer's hands and eye are, a firing cord, hatches that are holes, poles that stay in the bearers' hands. `npm run touch` plays 14 scenes and fails when anybody goes through a thing or another man.
 - **Ruins:** broken houses and walls, a burnt car, ruts and footprints, on sand, steppe and snow.
 - **Heavy things:** a mortar and a howitzer that are served and fired, a tank with open hatches, a post of command with its map.
 - **The ground:** craters in three sizes, trodden earth, tank traps, ammunition boxes, spent brass.

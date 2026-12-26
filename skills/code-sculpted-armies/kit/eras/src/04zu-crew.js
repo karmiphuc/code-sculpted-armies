@@ -5,6 +5,7 @@
   var rfNoGun = { ...rfGun, low: [] }, rfDetector = { ...rfGun, butt: [0, -34, 0], muzzle: [0, 100, 0], bore: 0, sight: 12, fore: [0, 14, 1], back: [0, 14, 1], low: [[0, 110, -8], [0, 95, -4]], pod: null };
   // Hand k (0 left, 1 right) of a man who holds nothing: it hangs and swings against the legs; on one knee it lies on the thigh
   function rfHangs(k, c) {
+    if (c.r.restAt) { const [q, a, e] = c.r.restAt[k]; return [q, rfNorm(a), rfNorm(e)]; } // (he stands in a hatch or at a table: his hands lie there, in his own cm)
     const S = c.r.S, I = rfIx, m = k ? -1 : 1, knee = knSmooth(74, 58, S[I.hy]), go = c.r.post ? 0 : knClamp((S[I.rz] - S[I.lz]) * (k ? -1 : 1) / 62, -1, 1), fast = knClamp(Math.abs(c.r.speed || 0) / 2.4 - 0.4);
     const hang = [m * (25.0 - 2 * fast), 84.9 + 24 * fast + 6 * Math.max(0, go) + 2 * Math.max(0, -go), 3 + 17 * go + 12 * fast], thigh = k ? [-20, 101, 26] : [17, 104, 33], p = rfMix(hang, thigh, knee);
     return [c.inChest(p), rfNorm(rfV(c.R2, ...rfMix([-m * 0.35, 0.12 + 0.9 * fast, 1], [-m * 0.9, 0.2, 0.6], knee))), rfNorm(rfV(c.R2, ...rfMix([m * 0.05, -1, 0.10 + 0.9 * fast], [0, -0.75, 0.7], knee)))];
@@ -15,7 +16,11 @@
   // ----- What is held: a bomb, a shell, field glasses. r.held says where it is: "R" in the right fist, "L" in the left, "both" between them, "chest" against the body,
   // { at, y, z } a place in his own cm, "gone". It goes from one to the next in the time told -----
   var rfThing = { bomb: { R: [0, 6, 0], L: [0, -6, 0], both: [0, 0, 0], chest: [[0, 122, 25], [0.1, 1, 0.12], [0, 0, 1]] }, shell: { chest: [[0, 122.4, 28.6], [1, 0.08, 0.05], [0, 0, 1]], both: [0, 0, 0], R: [0, 0, 0], L: [0, 0, 0] }, glass: { chest: [[0, 131, 22.5], [0, -1, 0.10], [0, 0, 1]], both: [0, 0, 0] }, pad: { L: [0, 0, 0] } };
+  // The firing cord: from the breech to his fist (rfCordAt, in his own cm); it sags until he pulls
+  var rfCordAt = [20.8, 116, 118];
+  function rfCord(p) { p.on(17).use("linen", 0x6b5a3a), p.grid(1, p.far ? 4 : 12, (s, t, o) => { o.x = (s - 0.5) * 1.5, o.y = t, o.z = 4 * t * (1 - t); }, { thick: 0.03 }); } // (flat: the sag is a scale of z, a round rope would grow with it)
   function rfHeldAt(r, how, C) {
+    if (how.cord) return null;
     const T = rfThing[r.thing]; if (how === "gone") return null; if (typeof how === "object") return [rfBasis(how.y, how.z), how.at];
     if (how === "chest") { const [p, y, z] = T.chest; return [rfBasis(rfV(C.R2, ...y), rfV(C.R2, ...z)), C.inChest(p)]; }
     if (how === "both") { const m = rfMix(C.left, C.right, 0.5), x = rfNorm(rfAdd(C.left, C.right, -1)), z = r.thing === "glass" ? [C.R4[6], C.R4[7], C.R4[8]] : null; if (z) return [rfBasis(z, [C.R4[3], C.R4[4], C.R4[5]]), rfAdd(m, z, 2)]; if (r.thing === "sticks") return [rfBasis(rfV(C.R2, 0, 0.92, -0.38), [C.R2[6], C.R2[7], C.R2[8]]), rfAdd(m, rfV(C.R2, 0, 1.5, 1))]; return r.thing === "shell" ? [rfBasis(x, [C.R2[6], C.R2[7], C.R2[8]]), m] : [rfBasis(rfAdd(C.aL, C.aR), rfX(x, rfAdd(C.aL, C.aR))), m]; }
@@ -23,7 +28,7 @@
   }
   function rfHold(r, how, secs = 0.25) { r.heldWas = r.heldNow || null, r.held = how, r.heldT = 0, r.heldSecs = secs; }
   { const place = rfPlaceItems; rfPlaceItems = function (d, C) {
-    place(d, C); const r = d.rf, B = d.B; if (!r.crew) return; r.C = C;
+    place(d, C); const r = d.rf, B = d.B; if (!r.crew) return; r.C = C; if (r.held?.cord) { const a = rfCordAt, b = C.right, l = rfLen(rfAdd(b, a, -1)) || 1, y = rfNorm(rfAdd(b, a, -1)), slack = 26 * knSmooth(112, 92, l) + 0.5, z = rfNorm(rfAdd([0, -1, 0], y, y[1])), x = rfX(y, z); knPut(B, 17, Float32Array.from([...x, y[0] * l, y[1] * l, y[2] * l, ...z.map((v) => v * slack)]), a, [0, 0, 0]); } else if (r.cord) B.set(rfHidden, 17 * 12), B[17 * 12 + 7] = -500;
     if (d.role === "casualty") r.litter = 1;
     if (r.thing) { let q = rfHeldAt(r, r.held, C); if (q && r.heldWas && r.heldT < r.heldSecs) { const u = knSmooth(0, 1, r.heldT / r.heldSecs); q = [rfTurnTo(r.heldWas[0], q[0], u), rfMix(r.heldWas[1], q[1], u)]; } r.heldNow = q ? [Float32Array.from(q[0]), Array.from(q[1])] : null; q ? knPut(B, 18, q[0], q[1], [0, 0, 0]) : (B.set(rfHidden, 18 * 12), B[18 * 12 + 7] = -500); }
   }; }
@@ -42,7 +47,7 @@
   }; }
   function rfCrewed(d, add) {
     const r = d.rf, R = rsRoles[d.role], C = R.crew; r.crew = 1, r.stow = C.stow ? 1 : 0, r.side = d.seed & 1 ? 1 : -1, r.hold = C.hold || "free", r.hand = "rest", r.handR = C.gun ? null : "rest", r.from9 = null; if (C.gun) r.handR = null, r.crewGun = 1; rfFree(r, 0, "rest"); if (!C.gun) rfFree(r, 1, "rest");
-    if (C.thing) r.thing = C.thing, r.held = C.held || "chest", add("gear/" + C.thing, rfThingBuild[C.thing]); if (d.role === "casualty") add("gear/litter", rfLitter); if (rsSide(d.role)) add("arm2/pistol", rfPistol); if (R.set) r.set = "strap";
+    if (C.thing) r.thing = C.thing, r.held = C.held || "chest", add("gear/" + C.thing, rfThingBuild[C.thing]); if (d.role === "casualty") add("gear/litter", rfLitter); if (d.role === "loader") r.cord = 1, add("gear/cord", rfCord); if (rsSide(d.role)) add("arm2/pistol", rfPistol); if (R.set) r.set = "strap";
   }
   // The hands of a man with a tool stay on it
   { const free = rfFree; rfFree = function (r, side, name) { if (side && r.crewGun) return void (r.handR = null); return free(r, side, name); }; }
