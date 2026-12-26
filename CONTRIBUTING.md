@@ -7,7 +7,7 @@ npm run format       formats bench/ and scripts/
 npm test             repository check, then the measured bar (about a minute, no browser)
 ```
 
-GitHub runs the same checks on every push.
+GitHub runs the same checks when something is pushed to `main`.
 
 ## What is frozen
 
@@ -21,6 +21,16 @@ They change only when the owner has seen the new state beside the old one and sa
 4. `npm run validate -- --freeze`
 5. Raise `VERSION` in `bench/model.mjs`: model results before and after are not comparable.
 6. Raise the version in `package.json` and write a line in `CHANGELOG.md`.
+
+## Taking work over from the game
+
+The kit is a frozen part of a larger game that goes on changing. When a state is approved there:
+
+1. Compare `src`, `docs` **and** `tools` of both. The code of the new movements came with version 2, the guide to them was missing until 3.4.
+2. Take only what belongs to soldiers and buildings. The rules of the war stay out.
+3. Replace names and private words by "the owner", and take out paths, branches and names of files that are not here.
+4. Look up every function a guide names in `kit/src`, and start every new tool once inside the kit.
+5. Write what was learned into `references/process.md` or `references/treatments.md`.
 
 ## Versions
 

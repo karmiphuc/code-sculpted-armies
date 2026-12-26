@@ -20,7 +20,7 @@ Each one comes from a real before and after that the owner approved: `approved/s
 | Folded arms with a long shaft | **Make room with the feet.** One foot goes back in the wind-up, the arms keep their length | `duels.mjs` at 110 to 185 cm |
 | Shots come out of the belly | **Draw the shot from the end of the weapon,** leave the rules as they are (`05n-shots.js`) | The same tool, MUZZLES: at most 6 cm |
 | A big object clips wherever it hangs | Change the object or its place, not the angle: a smaller shield on the upper arm beat every way to hang a big one on a rider's back | `pierce.mjs` alive and in falls, both |
-| A pole at rest covers the face or vanishes behind the head | Move it aside until the shaft passes beside the head at face height; judge front and back apart | Blind pairs of `idle` and `behind`, then `arms.mjs`: no arm across the chest |
+| A pole at rest covers the face or vanishes behind the head | **Two holds, blended by the side he shows** (`M.pole` and `M.pole.back`, `knWay`). With a fixed camera no single hold won from every side | Blind pairs from five sides, also halfway between the holds, then `arms.mjs`: no arm across the chest |
 | The owner sees a fault that no tool finds | **Make it a number with a limit** before you repair it, then keep the check | It fails on the old state and passes on the new one |
 | A bow or crossbow is held as if he were always shooting | **A rest pose of its own.** Bow low and flat beside the leg, crossbow nose down | `--only men`: bow flat, crossbow nose down |
 | A company is a crowd of dots | **One tall standard per company,** cloth with a torn or cut edge that moves, one simple emblem in two tones | Seen at once at play distance; never on every man |

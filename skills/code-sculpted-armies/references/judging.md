@@ -26,6 +26,8 @@ Give a fresh agent only the pictures, the list of classes and these questions: W
 
 Score 1 to 5, where 3 is "a good hobby project" and 5 is "could stand in a finished commercial strategy game": outline, proportions, pose, materials, colour, variety, belonging on the ground.
 
+Movement and holds need more than one view. Make separate pairs from the front, front left, behind right, behind left and the side: a hold that won every pair from the front lost every pair from behind. Use a new critic for each round, and do not add up the marks of different critics.
+
 ## Be kind to the machine
 
 One browser at a time. `kit/tools/gate.mjs` makes every tool wait for the screen, run at low priority and close Chrome. Do not go around it: several browsers drawing at once can bring down a graphics driver. Never measure speed while something else renders.

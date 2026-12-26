@@ -18,6 +18,8 @@ description: Sculpt realistic people, medieval and modern soldiers, riders, sieg
 | New soldier, culture, armour, weapon | `kit/docs/WARDROBE.md`: an entry in a realm's book, `kit/src/04xr-REALM.js` |
 | Modern or future soldier, gun, gear, rifle pose, fall | `kit/eras/README.md`: a finished rifle squad with six roles, its weapons, reactions and sounds |
 | New building, age or culture | `kit/docs/ARCHITECTURE.md`, then `ARCHITECTURE-SHARED.md`: a book in `kit/src/04tr-REALM.js` |
+| Change how men stand, walk, strike or fall | `kit/docs/MOTION.md`, then "Hands, edges, muzzles" in `kit/docs/ART.md` |
+| Plan a larger job, or repair what the owner criticised | `references/process.md`: the way from a remark to a release, and what went wrong before |
 | Improve something that looks weak | `references/treatments.md`: weak point, treatment, check |
 | Use the kit in another project | `references/reuse.md` |
 | Judge, compare, hillclimb | `references/judging.md` |
@@ -82,7 +84,7 @@ Needs Node 20, Python 3, Chrome and `playwright-core` 1.66.0 (`npm install` in t
 
 ## What the bar does not cover
 
-Since version 3 weapons and slung shields also give way to bodies, clothes and horses (`kit/src/04zy-berth.js`; measure with `node tools/look/pierce.mjs japan samurai`). Since version 2 the bar covers how men hold their weapons, walk, strike, shoot and fall. A blind critic preferred the new version in 15 of 18 pairs, the old one in 2, with one tie. Its weakest point is a pikeman with a foe at arm's length. `kit/docs/ART.md`, "Hands, edges, muzzles", says how it is done and lists what is still weak. The kit has the poses for a charge, but its rules do not start one: `node tools/look/clash.mjs` stages it. Skirts still stretch and plumes sink into the ground in falls.
+Since version 3 weapons and slung shields give way to bodies, clothes and horses (`kit/src/04zy-berth.js`; measure with `node tools/look/pierce.mjs japan samurai`). Since version 3.2 polearms have two holds at rest, one for the front and one for the back. The bar covers how men hold their weapons, walk, strike, shoot and fall. Its weakest point is a pikeman with a foe at arm's length. Two known faults matter when you use the kit in a game: `kit/docs/MOTION.md`, section 5. `kit/docs/ART.md`, "Hands, edges, muzzles", says how it is done and lists what is still weak. The kit has the poses for a charge, but its rules do not start one: `node tools/look/clash.mjs` stages it. Skirts still stretch and plumes sink into the ground in falls.
 
 ## The weakest points of the bar itself
 

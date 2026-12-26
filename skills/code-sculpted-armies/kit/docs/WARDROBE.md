@@ -150,6 +150,8 @@ What the owner wants of the holds (docs/OWNER.md), and how it is built. `arms.mj
 - **A champion has no flag** (`arms.mjs` looks at sixty of each realm), and 05q-standard.js never makes him standard bearer.
 - **A javelin is held underhand**: arm down, hand at the middle, shaft level at the hip. Before the throw the elbow is as high as the shoulder, the forearm at a right angle to the upper arm, the hand level with the ear, the shaft level. Then the foot, the hips, the breast, the elbow and last the hand.
 
+How men walk, strike, fall and bend their joints, and how to test it: `docs/MOTION.md`.
+
 ## 5. Budgets
 
 Each piece is cut at four levels. You write it once; the pen leaves out what is too small to see, and `knPare` makes the middle level out of the close one by itself.

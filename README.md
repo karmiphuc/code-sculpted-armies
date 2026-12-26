@@ -44,6 +44,8 @@ To build on the kit and judge new work at game distance, use the [skill for Clau
 
 An agent working from the skill alone made the redesign on the right. Look for the broader halberd blade and striped plume in the distant views.
 
+To learn the way of working rather than the kit, read [from a remark to a release](skills/code-sculpted-armies/references/process.md). [How soldiers move and fight](skills/code-sculpted-armies/kit/docs/MOTION.md) explains the animation.
+
 ## Try it
 
 You’ll need Node.js 20 or newer, Python 3 and Google Chrome.

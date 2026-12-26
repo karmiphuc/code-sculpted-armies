@@ -1,5 +1,17 @@
 # Changes
 
+## 3.4.0, 26 December 2026
+
+Guides and tools. Soldiers, buildings, baseline and benchmark tasks are the same files as before.
+
+- **`kit/docs/MOTION.md`:** how men walk, strike, take hits, fall and bend their joints, and how to test it. The code had been here since version 2, this guide had not.
+- **`references/process.md`:** the way from an owner's remark to a release, what was learned about weapons, speed and working with many hands, and what went wrong.
+- **Tools:** `speed.mjs` for the price of a pose, `gaps.mjs` for men who come back into the picture in the middle of a blow.
+- Treatments, judging and the list of weak points brought up to version 3.2. `CONTRIBUTING.md` says how work comes over from the game.
+
+Not yet good:
+- `gaps.mjs` finds two old faults in the frozen kit. A pose can throw when a man's foe is gone in the middle of a blow (66 of 270 staged men), and a pikeman's hands can leap 101 cm along the shaft. `MOTION.md`, section 5, says how to get round them.
+
 ## 3.3.0, 25 December 2026
 
 Modern soldiers. The approved men, costumes, colours and buildings stay as they were: all 455 medieval kinds move bone for bone as before.
