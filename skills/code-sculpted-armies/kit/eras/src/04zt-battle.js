@@ -398,8 +398,8 @@
     pinned: [...rfStand, [2.4, "post", "kneel"], [3.1, "hold", "aim"], ...rfShots(4.2, 4.6), [5.0, "snap"], [5.05, "jolt", 0.8], [5.5, "snap"], [5.55, "jolt", -1.1], [5.7, "hold", "crawl"], [5.7, "post", "drop"], [6.5, "hold", "flat"], [6.6, "hand", "helm"], [7.0, "snap"], [7.05, "jolt", 0.7], [7.6, "snap"], [7.65, "jolt", 1], [8.4, "snap"], [8.45, "jolt", 0.6], [9.4, "hand", "helmOff"], [9.7, "hold", "crawl"], [10.1, "hold", "aim"], ...rfShots(11.1, 11.5), [12.5, "end"]],
     // Slides behind a wall, ducks, comes up and shoots over it, ducks again
     cover2: [...rfRun, [3.0, "leap", "slide"], [5.1, "snap"], [5.15, "jolt", 0.7], [5.9, "hold", "low"], [6.0, "post", "over"], [6.25, "hold", "aim"], ...rfShots(7.2, 7.5, 7.9), [8.2, "snap"], [8.25, "jolt", 1], [8.35, "hold", "hug"], [8.4, "post", "hide"], [10, "end"]],
-    toss: [...rfStand, [2.6, "hold", "one"], [2.65, "right", "nade"], [2.65, "post", "toss"], [4.95, "hold", "low"], [7.5, "end"]],
-    lob: [...rfRun, [3.0, "leap", "slide"], [4.9, "hold", "one2"], [4.95, "right", "nade"], [4.95, "post", "lob"], [7.1, "hold", "hug"], [7.7, "jolt", 1], [9, "end"]],
+    toss: [...rfStand, [2.6, "hold", "one"], [2.65, "right", "nade"], [2.65, "post", "toss"], [4.3, "hold", "low"], [7.5, "end"]],
+    lob: [...rfRun, [3.0, "leap", "slide"], [4.9, "hold", "one2"], [4.95, "right", "nade"], [4.95, "post", "lob"], [6.45, "hold", "hug"], [7.7, "jolt", 1], [9, "end"]],
     pistol: [...rfStand, [2.4, "hold", "aim"], ...rfShots(3.4, 3.8), [4.4, "hold", "hang"], [4.4, "right", "draw"], [4.4, "hand", "pair"], ...rfShots(6.0, 6.3, 6.6, 7.1), [7.9, "right", "sheath"], [7.9, "hand", "unpair"], [8.2, "hold", "low"], [10, "end"]],
     // The medic: runs to the casualty, kneels, slings the rifle, works with both hands, looks up once, takes the rifle again
     aid: [...rfRun, [2.0, "go", 1.75], [2.4, "stop"], [3.25, "post", "aid"], [8.6, "look", 0.5], [9.5, "look", 0], [14.0, "right", "aidOff"], [14.0, "hand", "aidOff"], [14.0, "post", "aidUp"], [15.0, "hold", "low"], [16.2, "post", "rise"], [18, "end"]],
