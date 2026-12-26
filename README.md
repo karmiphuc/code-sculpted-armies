@@ -48,6 +48,10 @@ Four armies share the bones and the movements. Each has its own cloth, helmets, 
 
 Behind the front, men serve a mortar and a howitzer, carry the wounded, clear a lane, plan and drive. The tank is still plainer than its crew.
 
+![The same fight in a ruined village, in the snow and on grass](skills/code-sculpted-armies/references/modern/ruins.jpg)
+
+Nobody and nothing goes through anything else: a check plays every scene against the real shape of each thing.
+
 ![Irregulars near: before and after the heads were sculpted anew](skills/code-sculpted-armies/references/modern/faces.jpg)
 
 Above the old head, below the new one, sculpted in one piece.
@@ -56,7 +60,7 @@ Above the old head, below the new one, sculpted in one piece.
 
 The squad of 3.3.0 is on the left, 3.6.0 on the right. Compare the cloth, the marks of the side and the ground.
 
-Watch the [crews at work](film/modern-crews.mp4), the [east against irregulars](film/modern-armies.mp4), a [medic at work](film/modern-aid.mp4), the [new fight with sound](film/modern-fight.mp4) or the [longer film of the first build](film/modern-squad.mp4), or read [how they are built](skills/code-sculpted-armies/kit/eras/README.md).
+Watch the [crews at work](film/modern-crews.mp4), [arms and hands near](film/modern-arms.mp4), the [east against irregulars](film/modern-armies.mp4), a [medic at work](film/modern-aid.mp4), the [new fight with sound](film/modern-fight.mp4) or the [longer film of the first build](film/modern-squad.mp4), or read [how they are built](skills/code-sculpted-armies/kit/eras/README.md).
 
 ## The skill
 
