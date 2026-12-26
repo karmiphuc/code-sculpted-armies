@@ -32,7 +32,7 @@ Run them from the copy of the kit (`node eras/tools/...`).
 |---|---|---|
 | `part.mjs OUT COLS WxH "BUILD\|YAW\|PITCH\|CM ACROSS\|CX,CY,CZ\|GUN"` | 1 s | one piece up close. Shape only: judge colour and cloth in `film.mjs` |
 | `hands.mjs look OUT "rocket\|west\|rocket\|4.2" ...` | 1 s a man | **first for every pose:** arms and hands close up, upper arm blue, forearm green, hands orange, from several sides |
-| `touch.mjs [scenes=...] [place=1]` | 20 s | **after every new object, scene or path:** each man against the real mesh of each thing and against each other man; hands on what they work at (`HANDS`, or `touch` in a scene); the nearest free place for a thing in the way |
+| `touch.mjs [scenes=...] [place=1]` | 20 s | **after every new object, scene or path:** each man against the real mesh of each thing and against each other man, each thing against each other thing and the craters; hands on what they work at (`HANDS`, or `touch` in a scene); the nearest free place for a thing in the way |
 | `hands.mjs whole` | 40 s | every man of every scene from his first instant: no limb shrinks to nothing |
 | `hands.mjs measure [roles=...]` | 40 s | wrist, roll of the forearm and elbow of every role in every plan, against what a man can do |
 | `clip.mjs acts=all roles=officer step=0.4 min=3` | minutes | the same as below for every role in its own dress |

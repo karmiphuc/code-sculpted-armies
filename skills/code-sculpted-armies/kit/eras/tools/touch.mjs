@@ -14,6 +14,8 @@ export const HANDS = {
   mortarLay: [['L', 'rfMortar', 0.8, 1.9, 5], ['R', 'rfMortar', 0.8, 1.9, 5]],
   howLay: [['L', 'rfHowitzer', 1.0, 6.8, 5], ['R', 'rfHowitzer', 1.0, 6.8, 5]],
 }
+// Holes in the ground, their half width: nothing stands over them. What lies about counts where it is higher than 12 cm
+const PIT = { rfCraterBig: 90, rfCrater: 62, rfCraterSmall: 32 }, LIES = new Set(['rfDebris', 'rfRubble'])
 const CM = 0.00655, o = Object.fromEntries(process.argv.slice(2).map((a) => a.split('='))), step = +(o.step || 0.1), min = +(o.min || 2.5), g = openGame(bundle()), X = g.X, J = g.T.J
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], cl = (v) => Math.max(0, Math.min(1, v))
 const turned = (p, a, at) => { const s = Math.sin(a), c = Math.cos(a); return [at[0] + p[0] * c + p[2] * s, p[1] + (at[1] || 0), at[2] + p[2] * c - p[0] * s] }
@@ -44,7 +46,14 @@ function rods(d) {
   const r = d.rf, W = r.out?.W, G = r.out?.G; if (W && G && r.gun.low?.length && !(r.crew && !r.stow)) { const p = (q) => [0, 1, 2].map((c) => G[c] + W[c] * q[0] + W[3 + c] * q[1] + W[6 + c] * q[2]); L.push(['rifle', p([0, r.gun.butt[1], 5]), p(r.gun.muzzle), 2]) }
   return [L, { L: at(7, [0.242 * 5.6 + J[7][0], J[7][1] - 5.43, J[7][2]]), R: at(10, [J[10][0] - 0.242 * 5.6, J[10][1] - 5.43, J[10][2]]) }]
 }
-const SKIP = new Set() // pairs that touch by their work: [scene, a, b]
+// How deep thing p at `at` stands in thing q (cm of its edges behind the faces of the other, 0: free)
+function meets(p, at, q) {
+  const reach = (t) => (t.reach ??= PIT[t.n] || Math.max(0, ...[...t.mesh].flatMap(([, m]) => m.tris.flat().map((v) => Math.hypot(v[0], v[2]))))), far = Math.hypot(p.at === at ? p.at[0] - q.at[0] : at[0] - q.at[0], at[2] - q.at[2]); if (far > reach(p) + reach(q)) return 0
+  const to = (v, a, w) => turned(sub(v, w), -a, [0, 0, 0]), low = (t) => (LIES.has(t.n) ? 12 : 3)
+  if (PIT[q.n]) { let n = 0; for (const [, m] of p.mesh) for (const t of m.tris) for (const v of t) if (v[1] < 12) { const w = to(turned(v, p.a, at), q.a, q.at); if (Math.hypot(w[0], w[2]) < PIT[q.n]) n++ } return n > 6 ? 9 : 0 }
+  if (PIT[p.n]) return meets(q, q.at, { ...p, at })
+  let n = 0; for (const [, m] of p.mesh) for (const t of m.tris) { if (Math.max(t[0][1], t[1][1], t[2][1]) < low(p)) continue; const T = t.map((v) => to(turned(v, p.a, at), q.a, q.at)); for (const [, u] of q.mesh) { const c = new Set(); for (const v of T) for (const k of u.cells.get(v.map((x) => Math.floor(x / CELL)).join()) || []) c.add(k); for (const k of c) { const f = u.tris[k]; if (Math.max(f[0][1], f[1][1], f[2][1]) < low(q)) continue; if (hits(T[0], T[1], ...f) || hits(T[1], T[2], ...f) || hits(T[2], T[0], ...f)) { if (++n > 3) return 9; break } } } } return 0
+}
 let bad = 0, scenesSeen = 0
 for (const [name, c] of Object.entries(scenes)) {
   if (o.scenes ? !o.scenes.split(',').includes(name) : !(c.props || (c.men || []).some((m) => m[4]?.ride))) continue; scenesSeen++; X(c.js || '1')
@@ -69,10 +78,12 @@ for (const [name, c] of Object.entries(scenes)) {
     }
     for (let i = 0; i < now.length; i++) for (let j = i + 1; j < now.length; j++) { const a = now[i], b = now[j]; if (a.dead || b.dead || Math.hypot(...sub(a.L[0][1], b.L[0][1])) > 220) continue; for (const p of a.L) for (const q of b.L) { if (p[0] === 'rifle' && q[0] === 'rifle') continue; const d = segSeg(p[1], p[2], q[1], q[2])[0], deep = p[3] + q[3] - d; if (deep > min) note(`${who(a.m)} ${p[0]} in ${who(b.m)} ${q[0]}`, T, deep) } }
   }
+  const lying = props.filter((p) => p.soft && (PIT[p.n] || LIES.has(p.n))).map((p) => ({ ...p, mesh: mesh(p.n) })), field = [...things, ...lying]
+  for (let i = 0; i < field.length; i++) for (let j = i + 1; j < field.length; j++) { const a = field[i], b = field[j]; if (a.soft && b.soft && (PIT[a.n] || PIT[b.n])) continue; if (meets(a, a.at, b)) for (let t = 0; t < 0.3; t += step) note(`${a.n} stands in ${b.n} (${(b.at[0] * CM).toFixed(2)}, ${(b.at[2] * CM).toFixed(2)})`, (c.from || 0) + t, 9) }
   if (o.place) {
     const all = men.flatMap((m) => m.L.map((q, i) => [m, i, q])).filter(([m, , q]) => q[0] + m.lag <= (c.from || 0) + c.secs).flatMap(([m, k, q]) => q[1].filter(([n]) => !/forearm|upper|head/.test(n)).map(([n, a, b, r]) => [place(m, k, a), place(m, k, b), r]))
-    const size = (p) => { let r = 0; for (const [, q] of p.mesh) for (const t of q.tris) for (const v of t) r = Math.max(r, Math.hypot(v[0], v[2])); return r }, free = (p, at) => { const R = size(p); for (const q of things) if (q !== p && Math.hypot(q.at[0] - at[0], q.at[2] - at[2]) < 0.62 * (R + size(q))) return false; for (const [a, b, r] of all) { const m = add(a, sub(b, a), 0.5); if (Math.hypot(m[0] - at[0], m[2] - at[2]) > R + 60) continue; const A = inv(a, p.a, at), Z = inv(b, p.a, at); for (const [, q] of p.mesh) if (away(q, A, Z, r + 6) < r + 6) return false } return true }
-    for (const p of things) { if (p.own != null || ![...found.keys()].some((k) => k.endsWith(' in ' + p.n)) || free(p, p.at)) continue; let hit = null; for (let r = 12; r < 420 && !hit; r += 12) for (let i = 0; i < 16 && !hit; i++) { const at = [p.at[0] + Math.sin(i * Math.PI / 8) * r, 0, p.at[2] + Math.cos(i * Math.PI / 8) * r]; if (free(p, at)) hit = at } console.log(`   ${p.n} at ${(p.at[0] * CM).toFixed(2)}, ${(p.at[2] * CM).toFixed(2)} -> ${hit ? (hit[0] * CM).toFixed(2) + ', ' + (hit[2] * CM).toFixed(2) : 'no room within 4 m'}`); hit && (p.at = hit) }
+    const size = (p) => { let r = 0; for (const [, q] of p.mesh) for (const t of q.tris) for (const v of t) r = Math.max(r, Math.hypot(v[0], v[2])); return r }, free = (p, at) => { const R = size(p); for (const q of field) if (q !== p && meets(p, at, q)) return false; for (const [a, b, r] of all) { const m = add(a, sub(b, a), 0.5); if (Math.hypot(m[0] - at[0], m[2] - at[2]) > R + 60) continue; const A = inv(a, p.a, at), Z = inv(b, p.a, at); for (const [, q] of p.mesh) if (away(q, A, Z, r + 6) < r + 6) return false } return true }
+    for (const p of things) { if (p.own != null || ![...found.keys()].some((k) => k.endsWith(' in ' + p.n) || k.startsWith(p.n + ' ')) || free(p, p.at)) continue; let hit = null; for (let r = 12; r < 420 && !hit; r += 12) for (let i = 0; i < 16 && !hit; i++) { const at = [p.at[0] + Math.sin(i * Math.PI / 8) * r, 0, p.at[2] + Math.cos(i * Math.PI / 8) * r]; if (free(p, at)) hit = at } console.log(`   ${p.n} at ${(p.at[0] * CM).toFixed(2)}, ${(p.at[2] * CM).toFixed(2)} -> ${hit ? (hit[0] * CM).toFixed(2) + ', ' + (hit[2] * CM).toFixed(2) : 'no room within 4 m'}`); hit && (p.at = hit) }
   }
   const rows = [...found].map(([k, L]) => [k, L, Math.max(...L.map((q) => q[1]))]).filter(([, L]) => L.length * step >= 0.15).sort((a, b) => b[2] * b[1].length - a[2] * a[1].length); bad += rows.length
   console.log(`== ${name}: ${rows.length ? rows.length + ' faults' : 'clean'}`); for (const [k, L, w] of rows.slice(0, +(o.show || 40))) { const s = []; for (const [t] of L) s.at(-1) && t - s.at(-1)[1] < step * 1.6 ? (s.at(-1)[1] = t) : s.push([t, t]); console.log('  ', k.padEnd(52), w.toFixed(1).padStart(5), 'cm ', s.slice(0, o.all ? 99 : 5).map(([a, b]) => `${a.toFixed(1)}-${b.toFixed(1)}`).join(' ')) }
