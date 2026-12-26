@@ -1,0 +1,87 @@
+// Is every contract kept, and would we notice if it were not?
+// node eras/tools/contract.mjs          the contract of each thing against its real mesh; seconds. The build refuses the rest by itself: rfObject throws when something is missing
+// node eras/tools/contract.mjs spoil    faults planted on purpose, one at a time: every one must be caught, and the good state must stay clean; a minute
+// node eras/tools/contract.mjs twice    the crew scenes played twice in two processes: every bone of every pose must be the same to the last bit
+import { bundle } from './bundle.mjs'
+import { openGame } from '../../tools/look/gauge.mjs'
+import { scenes } from './scenes.mjs'
+import { placed } from './stage.mjs'
+import { spawn } from 'node:child_process'
+import path from 'node:path'
+import { root } from '../../tools/core.mjs'
+const OWED = 30 // things from before the contracts. This number only goes down
+const src = bundle(), touch = path.resolve(root, 'eras/tools/touch.mjs'), what = process.argv[2] || 'check', crews = Object.entries(scenes).filter(([, c]) => c.crew).map(([n]) => n)
+const run = (args) => new Promise((ok) => { let t = ''; const p = spawn(process.execPath, [touch, ...args], { env: { ...process.env, SRC: src } }); p.stdout.on('data', (c) => (t += c)), p.stderr.on('data', (c) => (t += c)), p.on('close', (code) => ok({ code, t })) })
+const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], add = (a, b, k) => a.map((v, i) => v + b[i] * k)
+function toTri(p, [a, b, c]) { // the way from a point to a triangle
+  const seg = (u, v) => { const e = sub(v, u), t = Math.max(0, Math.min(1, dot(sub(p, u), e) / (dot(e, e) || 1e-9))); return Math.hypot(...sub(p, add(u, e, t))) }, e = sub(b, a), f = sub(c, a), w = sub(p, a), ee = dot(e, e), ef = dot(e, f), ff = dot(f, f), D = ee * ff - ef * ef, u = (dot(w, e) * ff - dot(w, f) * ef) / D, v = (dot(w, f) * ee - dot(w, e) * ef) / D
+  return D > 1e-9 && u >= 0 && v >= 0 && u + v <= 1 ? Math.hypot(...sub(p, add(add(a, e, u), f, v))) : Math.min(seg(a, b), seg(b, c), seg(c, a))
+}
+// What is wrong with the contracts as the program now has them
+export function faults(g) {
+  const bad = [], X = g.X, things = X('rfObjects'), say = (n, t) => bad.push(`${n}: ${t}`); let posts; try { posts = JSON.parse(X('rfPosts()')) } catch (e) { return [e.message] }
+  if (posts.owed.length > OWED) say('rfOwed', `${posts.owed.length} things without a contract, there were ${OWED}: a new thing needs one`)
+  for (const [name, c] of Object.entries(things)) {
+    const p = X('new KnPen(1)'); c.build(p); const M = X('rfMarks')(name), far = X('new KnPen(0.55)'); c.build(far); const tris = [], bones = new Set(); for (let i = 0; i < p.I.length; i += 3) { const v = [0, 1, 2].map((k) => p.I[i + k]); bones.add(p.K[v[0] * 4]), tris.push({ b: p.K[v[0] * 4], T: v.map((k) => [p.P[k * 3], p.P[k * 3 + 1], p.P[k * 3 + 2]]) }) }
+    if (p.P.some((v) => !Number.isFinite(v))) say(name, 'a corner is no number')
+    // A grip is on the thing: the surface of its own part lies as far from the middle of the fist as the bar is thick; and a fist has room along the bar
+    for (const n of Object.keys(c.grips === 'none' ? {} : c.grips)) { const m = M[n], part = tris.filter((q) => q.b === m.bone), u = Math.abs(m.bar[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], x = add(u, m.bar, -dot(u, m.bar)), l = Math.hypot(...x), y = [m.bar[1] * x[2] - m.bar[2] * x[1], m.bar[2] * x[0] - m.bar[0] * x[2], m.bar[0] * x[1] - m.bar[1] * x[0]]
+      const d = Math.max(...[0, 1, 2, 3, 4, 5, 6, 7].map((k) => { const a = k * Math.PI / 4, q = add(add(m.at, x, Math.cos(a) * m.r / l), y, Math.sin(a) * m.r / l); return Math.min(...part.map((t) => toTri(q, t.T))) })); if (d > 0.6) say(name, `grip ${n}: there is no bar of ${m.r} cm round that place, its surface is ${d.toFixed(1)} cm off`); if (!m.from && c.stands !== 'none') say(name, `grip ${n}: from which side does the hand come?`)
+      for (const e of [-3, 3]) { const q = add(m.at, m.bar, e), l = Math.min(...part.map((t) => toTri(q, t.T))); if (l > m.r + 1.2) say(name, `grip ${n}: the bar ends ${Math.abs(e)} cm from the middle of the fist`) } }
+    // A hole is open: nothing crosses it as deep as the contract says, and what goes in is thinner
+    for (const [n, w] of Object.entries(c.openings === 'none' ? {} : c.openings)) { const m = M[n], in_ = w.takes === 'man' ? 20 : (() => { const q = X('new KnPen(1)'); things[w.takes].build(q); let r = 0; for (let i = 0; i < q.P.length; i += 3) r = Math.max(r, Math.hypot(q.P[i], q.P[i + 2])); return r })(); if (in_ >= m.r) say(name, `opening ${n} is ${m.r} cm wide, what goes in ${in_.toFixed(1)}`)
+      let shut = 0; for (let d = 0.5; d < w.deep; d += 0.5) { const q = add(m.at, m.bar, d); if (tris.some((t) => toTri(q, t.T) < in_ * 0.985)) { shut = d; break } } if (shut) say(name, `opening ${n} is blocked ${shut} cm down`) }
+    // Moving parts have corners of their own, and really move
+    for (const [n, m] of Object.entries(c.moves === 'none' ? {} : c.moves)) { if (!bones.has(m.bone)) say(name, `moving part ${n}: nothing hangs on bone ${m.bone}`); const at = (t) => [...X('rfBonesOf')(name, t, [5]).slice(m.bone * 12, m.bone * 12 + 12)].join(), was = at(0); let went = false; for (let t = 0; t < 20 && !went; t += 0.05) went = at(t) !== was; if (!went) say(name, `moving part ${n} never moves`) }
+    if (bones.size > 1 && c.moves === 'none') say(name, `it has ${bones.size} parts, but the contract says nothing moves`)
+    // Nobody stands in it
+    for (const [n, s] of Object.entries(c.stands === 'none' ? {} : c.stands)) { let d = 1e9; for (const y of [30, 60, 90, 120]) d = Math.min(d, ...tris.map((t) => toTri([s.at[0], y, s.at[1]], t.T))); if (d < 12) say(name, `stand ${n} is in the thing: ${d.toFixed(0)} cm from the middle of the man`) ; if (!X('rfPlans')[s.plan]) say(name, `stand ${n}: there is no plan ${s.plan}`) }
+  }
+  for (const n of Object.keys(scenes)) try { placed(scenes[n], posts) } catch (e) { say('scene ' + n, e.message) }
+  return bad
+}
+if (what === 'check') {
+  const g = openGame(src), bad = faults(g), n = Object.keys(g.X('rfObjects')); bad.forEach((b) => console.log('REFUSED', b)); console.log(bad.length ? `${bad.length} times a contract is broken` : `${n.length} contracts kept (${n.join(', ')}), ${g.X('rfOwed').length} things still without one`); process.exitCode = bad.length ? 1 : 0
+}
+if (what === 'twice') {
+  let bad = 0; for (const n of crews) { const [a, b] = await Promise.all([0, 1].map(() => run([`scenes=${n}`, 'hash=1']))), h = (q) => /played: (\w+)/.exec(q.t)?.[1]; const same = h(a) && h(a) === h(b); bad += !same; console.log(same ? 'same' : 'DIFFERENT', n, h(a), h(b)) } process.exitCode = bad ? 1 : 0
+}
+if (what === 'spoil') {
+  const M = 'rfObjects.rfMortar', wrap = (body) => `const b=${M}.build;${M}.build=(p)=>{b(p);${body}}`, table = (T, fn) => `${T}=${T}.map(${fn})`
+  // [what is wrong, how it is done, who must see it: the program itself (load), the mesh check (mesh), or the played scene (touch), a word of the answer]
+  const all = [
+    ['nothing', '1', 'good', ''],
+    ['no word about grips', "rfObject('rfX',{build:rfMortar,touch:'solid',stands:'none',openings:'none',moves:'none'})", 'load', 'grips is missing'],
+    ['solid or soft not said', "rfObject('rfX',{build:rfMortar,grips:'none',stands:'none',openings:'none',moves:'none'})", 'load', 'touch must be'],
+    ['a stand without a direction', "rfObject('rfX',{build:rfMortar,touch:'solid',grips:'none',stands:{a:{at:[0,0],role:'mortar',plan:'mortarLay'}},openings:'none',moves:'none'})", 'load', 'which way does he face'],
+    ['a stand works at a grip that is not there', "rfObject('rfX',{build:rfMortar,touch:'solid',grips:{wheel:{hand:'L'}},stands:{a:{at:[0,0],faces:0,role:'mortar',plan:'mortarLay',right:'sight'}},openings:'none',moves:'none'})", 'load', 'there is no grip'],
+    ['a new thing without a contract', "rfOwed.push('rfCart')", 'mesh', 'a new thing needs one'],
+    ['a grip the builder does not mark', `${M}.grips.crank={hand:'L'}`, 'mesh', 'is not marked in its builder'],
+    ['a mark nobody declared', wrap("rfMark(p,'odd',[0,50,20],{bar:[0,1,0],r:1})"), 'mesh', 'does not stand in it'],
+    ['a grip beside the thing', wrap('p.marks.sight.at[0]+=4'), 'mesh', 'grip sight'],
+    ['the mouth is shut', wrap("p.on(1).tube([[0,90,37],[0,91,37]],4.4,{seg:12,cap:'bt'})"), 'mesh', 'is blocked'],
+    ['the hole is too narrow', wrap('p.marks.mouth.r=3.5'), 'mesh', 'what goes in'],
+    ['the wheel does not turn', 'rfWheelTurn=()=>0', 'mesh', 'never moves'],
+    ['a man stands in the tube', `${M}.stands.layer.at=[4,40]`, 'mesh', 'is in the thing'],
+    ['the layer stands 8 cm too far', `${M}.stands.layer.at=[57,37]`, 'touch', 'is not on rfMortar.wheel'],
+    ['the wheel turns without the hand', 'const s=rfSpot;rfSpot=(k,c)=>{const q=s(k,c);if(k[1]===8&&k[2]==="wheel"){const g=rfMarkAt("rfMortar","wheel",0,[]);return [rfIntoMan(c.r,g.at),q[1],q[2]]}return q}', 'touch', 'is not on rfMortar.wheel'],
+    ['the layer never takes the sight', 'rfRightTables.lay=[rfFrom(1),[0.5,7,1],[1,7,1]]', 'touch', 'never has his right hand'],
+    ['a hand from the wrong side', wrap('p.marks.sight.from=[-1,0,0]') + ';const s=rfSpot;rfSpot=(k,c)=>{const q=s(k,c);return k[1]===8&&k[2]==="sight"?[q[0],q[1],q[2].map((v)=>-v)]:q}', 'touch', 'from the wrong side'],
+    ['nobody holds the bomb', table('rfHandTables.serve', '(k)=>k[1]===10?[k[0],7,0]:k') + ';' + table('rfRightTables.serve', '(k)=>k[1]===10?[k[0],7,1]:k'), 'touch', 'hangs in the air'],
+    ['the bomb goes in beside the mouth', "for(const w of rfPlans.mortarServe[0][3])for(const k of w.keys.slice(3))k[1]=rfAdd(k[1],[3,0,0])", 'touch', 'goes through rfMortar'],
+    ['the bomb goes in aslant', "for(const w of rfPlans.mortarServe[0][3])for(const k of w.keys.slice(3))k[2]=rfNorm(rfAdd(k[2],[0.2,0,0]))", 'touch', 'rfMortar'],
+    ['the feeder kneels in the crate', `${M}.beside.crate.at=[-62,-50]`, 'touch', 'in rfBombCrate'],
+    ['the crate was moved, the plan was not', `${M}.beside.crate.at=[-130,-28]`, 'touch', 'out of nowhere'],
+    ['two men in one place', `${M}.stands.leader.at=[-60,45]`, 'touch', 'in officer3'],
+    ["a hand in another man's hand", "rfHandTables.give=[rfFrom(0),[0.5,2,[14,101,62],[0,1,0],[0,0,1]],[1,2,[14,101,62],[0,1,0],[0,0,1]]]", 'touch', 'hand L in mortar1 hand L'],
+    ['the bomb is drawn with spikes', "const o=rfSolve;rfSolve=(d,F)=>o(d,F);rfThingBuild.bomb=(p)=>{p.on(18),p.marks=null,rfBomb(p)};knPieces.clear();const s=rfPlaceItems;rfSolve=(d,F)=>{o(d,F);const B=d.B;if(d.rf.crew&&d.rf.thing)B.copyWithin(18*12,24*12,25*12)}", 'touch', 'out of shape'],
+['a wrist bent too far', "const o=rfSolve;rfSolve=(d,F)=>{o(d,F);const B=d.B,k=84,J=knJoint[7],p=[0,4,8].map((r)=>B[k+r]*J[0]+B[k+r+1]*J[1]+B[k+r+2]*J[2]+B[k+r+3]),c=Math.cos(1.2),q=Math.sin(1.2);for(let j=0;j<4;j++){const x=B[k+j]-(j>2?p[0]:0),z=B[k+8+j]-(j>2?p[2]:0);B[k+j]=x*c+z*q+(j>2?p[0]:0),B[k+8+j]=z*c-x*q+(j>2?p[2]:0)}}", 'touch', 'wrist L bent'],
+    ['the bomb is gone before it is in the tube', "for(const w of rfPlans.mortarServe[0][3])w.to-=0.5", 'touch', 'is gone'],
+  ]
+  const answer = async ([, js, who]) => {
+    if (who === 'touch' || who === 'good') { const r = await run(['scenes=mortar', 'secs=5.6', `js=${js}`]); if (who === 'touch') return r.t; const g = openGame(src), m = faults(g); return m.length || r.code ? m.join('; ') + r.t : '' }
+    const g = openGame(src); try { g.X(`(()=>{${js};rfMarked.clear();return 1})()`) } catch (e) { return e.message } return who === 'load' ? '' : faults(g).join('; ')
+  }
+  let missed = 0; const line = [...all]; await Promise.all(Array.from({ length: 4 }, async () => { while (line.length) { const q = line.shift(), t = await answer(q), ok = q[2] === 'good' ? t === '' : t.includes(q[3]) && !/^\s+at |SyntaxError/m.test(t); missed += !ok; console.log(ok ? 'right ' : 'MISSED', q[0].padEnd(44), ok ? (q[2] === 'good' ? 'clean' : t.split(/\n|; /).find((l) => l.includes(q[3])).trim().slice(0, 110)) : '-> ' + t.slice(0, 700)) } }))
+  console.log(missed ? `${missed} of ${all.length} not as they should be` : `all ${all.length - 1} planted faults caught, the good state clean`), process.exitCode = missed ? 1 : 0
+}

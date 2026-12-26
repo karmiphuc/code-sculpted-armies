@@ -8,6 +8,7 @@ import { studio } from '../../tools/units/studio.mjs'
 import { root } from '../../tools/core.mjs'
 import { bundle } from './bundle.mjs'
 import { scenes } from './scenes.mjs'
+import { placed } from './stage.mjs'
 const [tag = 'gate0', ...more] = process.argv.slice(2), o = Object.fromEntries(more.map((a) => [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)])), W = +(o.w0 || 2560), H = W * 9 / 16, FPS = +(o.fps || 60)
 // What an event sounds like when it is more than one sound, or goes by another name
 const HEARD = { snap: [[0, 'snap'], [0.05, 'dirt']], 'post slide': [[0, 'slide'], [0.62, 'post kneel']], 'post dive': [[0, 'post x'], [0.42, 'fall'], [0.45, 'slide']], 'post drop': [[0, 'post x'], [0.42, 'fall']], sheath: [[0, 'draw']], tubeoff: [[0, 'draw']], forty: [[0, 'launch']], mortar: [[0, 'launch'], [0.02, 'burst']], howitzer: [[0, 'burst'], [0.01, 'launch'], [0.05, 'burst']], take: [[0, 'grab']] }
@@ -15,7 +16,7 @@ const heard = ([t, e]) => (HEARD[e] || [[0, e]]).map(([d, n]) => [t + d, n])
 const use = (o.scenes || 'near,game').split(','), stills = o.stills?.split(',').map(Number), dir = path.resolve(root, 'shots/eras'), tmp = path.resolve(root, 'out/look'); fs.mkdirSync(dir, { recursive: true }), fs.mkdirSync(tmp, { recursive: true })
 const src = bundle(), parts = [], marks = [], sheet = []; let at = 0
 for (const name of use) {
-  const c = { ...scenes[name], ...(o.from ? { from: +o.from } : {}), ...(o.secs ? { secs: +o.secs } : {}) }, s = await studio({ out: `out/look/eras${process.pid}.html`, src, width: W, height: H })
+  let c = { ...scenes[name], ...(o.from ? { from: +o.from } : {}), ...(o.secs ? { secs: +o.secs } : {}) }, s = await studio({ out: `out/look/eras${process.pid}.html`, src, width: W, height: H })
   try {
     await s.X(`rfWarLight(),rfLand=${JSON.stringify(['oasis', 'caldera', 'fjord'].includes(o.map || c.map) ? o.map || c.map : '')},1`)
     await s.scene({ map: o.map || c.map || 'river', realms: ['vale', 'fjord'], time: 20 })
@@ -24,8 +25,10 @@ for (const name of use) {
     // No medieval banner over them
     await s.X('(()=>{const q=qtFlagEnd;qtFlagEnd=(...a)=>{q(...a);qtFlag.mesh&&(qtFlag.mesh.visible=false)};tmStandards=()=>{};return 1})()')
     c.js && await s.X(`(()=>{${c.js};return 1})()`)
+    c = placed(c, JSON.parse(await s.X('rfPosts()')))
     const more = c.men.map((m) => m[4] || {}), covers = c.men.flatMap((m, i) => m[4]?.cover ? [[i, m[4].cover, m[4].at, m[4].ahead ?? 44]] : []), props = c.props || [], count = c.men.length + covers.length + props.length
     if (more.some((m) => m.role)) await s.X(`(()=>{const R=${JSON.stringify(more.map((m) => m.role || 'rifle'))};rsRoleOf=(s)=>R[(s-7)/4]||'rifle';return 1})()`)
+    if (more.some((m) => m.post)) await s.X(`(()=>{const D=${JSON.stringify(more.map((m) => m.post || null))};rsPostOf=(s)=>D[(s-7)/4]||null;return 1})()`)
     // Whose men they are: `army` of one man, or `armies` of the two sides; `prints` says what each side's field cloth looks like (rsField)
     const army = more.map((m) => m.army || c.armies?.[m.team || 0] || 'west'); if (army.some((a) => a !== 'west')) await s.X(`(()=>{const A=${JSON.stringify(army)};rsArmyOf=(s)=>A[(s-7)/4]||'west';return 1})()`)
     if (c.prints) await s.X(`(()=>{rsField.value=[0,...${JSON.stringify(c.prints)},0,0,0,0,0,0].slice(0,9);return 1})()`)
@@ -47,7 +50,8 @@ for (const name of use) {
       for(const r of reel){const a=r.m.be;if(a){const w=r.way[Math.min(Math.round(a*60),r.way.length-1)],s=Math.sin(r.a),c=Math.cos(r.a);r.x-=(w[0]*c+w[1]*s)*r.k;r.z-=(w[1]*c-w[0]*s)*r.k}}
       for(const r of reel){const q=r.m.ride;if(!q)continue;if(q.prop!=null){const g=K[covers.length+q.prop];r.x=g.u.x,r.z=g.u.z,r.a=g.a;for(const B of r.B)for(let b=0;b<26;b++)B[b*12+7]+=q.at[1];r.way=r.way.map(w=>[w[0]+q.at[0],w[1]+q.at[2],w[2]]);continue}const h=reel[q.on];r.x=h.x,r.z=h.z,r.a=h.a,r.lag=h.lag;r.B=h.B.map((H,i)=>{const B=Float32Array.from(r.B[Math.min(i,r.B.length-1)]),y=(q.y||0);for(let b=0;b<26;b++)B[b*12+7]+=y;return B});r.way=h.way.map(w=>[w[0]+Math.sin(w[2])*q.ahead,w[1]+Math.cos(w[2])*q.ahead,w[2]])}
       window.reelStand=(t)=>{for(const q of K){q.u.angle=q.T.rotation.y=q.a;if(q.move)q.move(q.d.B,t,reel[q.by||0].P.fx.filter(f=>f.kind==='boom').map(f=>f.t+reel[q.by||0].lag))}};
-      window.reelAt=(r,t)=>{const i=Math.max(0,Math.min(Math.round((t-r.lag)*60),r.B.length-1)),u=r.u,w=r.way[i],p=reelAtLand(r,[w[0],0,w[1]]);r.d.B.set(r.B[i]);u.angle=r.a+w[2];r.T.rotation.y=u.angle;u.x=u.px=p[0];u.z=u.pz=p[2];return i};
+      // (the first pose is that of a sixtieth of a second: so man and thing are shown at the same moment, as the checks see them)
+      window.reelAt=(r,t)=>{const i=Math.max(0,Math.min(Math.round((t-r.lag)*60)-1,r.B.length-1)),u=r.u,w=r.way[i],p=reelAtLand(r,[w[0],0,w[1]]);r.d.B.set(r.B[i]);u.angle=r.a+w[2];r.T.rotation.y=u.angle;u.x=u.px=p[0];u.z=u.pz=p[2];return i};
       // What is seen of shots, strikes and bursts between two pictures
       window.reelFlash=(r,t0,t1)=>{const v=lab.view,air=v.ln.air,at=(i,b,q)=>{const B=r.B[i],o=b*12,w=r.way[i],p=[0,4,8].map(k=>B[o+k]*q[0]+B[o+k+1]*q[1]+B[o+k+2]*q[2]+B[o+k+3]),s=Math.sin(w[2]),c=Math.cos(w[2]);return reelAtLand(r,[w[0]+p[0]*c+p[2]*s,p[1],w[1]+p[2]*c-p[0]*s])},dice=(n)=>(Math.sin(n*127.1+r.x*31.7)*43758.5453%1+1)%1;
         for(const [t,e] of r.log){if(t+r.lag<=t0||t+r.lag>t1)continue;const i=Math.min(Math.round(t*60),r.B.length-1),a=r.a+r.way[i][2],n=Math.round(t*100);
