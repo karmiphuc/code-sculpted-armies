@@ -7,6 +7,10 @@ const A = 62 * Math.PI / 180, uv = (u, v) => [v * Math.cos(A) + u * Math.sin(A),
 const blue = (lag, u, v, plan, more) => M(lag, ...uv(u, v), 62, plan, { team: 0, ...more }), red = (lag, u, v, plan, more) => M(lag, ...uv(u, v), 242, plan, { team: 1, role: 'rifle', ...more })
 const shots = (...t) => t.map((x) => `[${x},"fire"]`).join(), dmr = shots
 const RUN = '[0,"go",2.5],[0,"low",0.6],[0,"hold","port"]', DOWN = (t, s) => `[${t},"hold","hug"],[${t},"post","hide"]${s ? `,[${t - 0.15},"snap"],[${t - 0.1},"jolt",${s}]` : ''}`, UP = (t) => `[${t},"hold","low"],[${t + 0.1},"post","over"],[${t + 0.35},"hold","aim"]`
+// What the fight has left on the field: [thing, to the side, ahead, turn], tiles from the middle
+const field = [['rfCraterBig', 2.75, -2.75, 0], ['rfCrater', -1.7, 1.9, 100], ['rfCrater', 5.0, -3.2, 40], ['rfCraterSmall', -0.4, -1.8, 70], ['rfCraterSmall', -4.6, 1.2, 150], ['rfCraterSmall', 0.35, 0.1, 20], ['rfCraterSmall', 4.4, 2.9, 20], ['rfHedgehog', 1.7, 0.35, 20], ['rfHedgehog', 0.9, 2.5, 75], ['rfHedgehog', 3.0, -0.6, 130], ['rfCrates', -0.9, -3.4, 30], ['rfBrass', 5.0, -1.5, 0], ['rfTrodden', -2.6, 0.2, 62], ['rfTrodden', 4.9, 1.2, 20], ['rfPath', -3.0, -1.6, 62], ['rfPath', 3.6, 1.6, 62]]
+// Men who wait do not all stand alike: how each of the row holds his rifle, and where he looks
+const idle = [['low',0.35],['port',-0.3],['low',-0.45],['low',0.15],['low',0.5],['low',-0.1]], waits = (i, role) => `[0,"hold","${role === 'gunner' ? 'low' : idle[i][0]}"],[0,"look",${idle[i][1]}],[30,"end"]`
 export const scenes = {
   near: { secs: 27.8, pitch: 0.24, span: 1.74, up: 0.60, follow: 1, men: [[0, 0, 0, 58]], word: 'close' },
   game: { secs: 25, pitch: 0.765, span: 6.4, up: 0.3, follow: 0, men: [[0, -2.2, -4.2, 62], [1.1, -0.7, -3.4, 62], [0.5, 0.8, -4.4, 62], [1.7, 2.3, -3.6, 62]], word: 'game camera' },
@@ -20,8 +24,16 @@ export const scenes = {
   squad: { secs: 27.4, pitch: 0.765, span: 7.8, up: 0.3, follow: 0, quick: 3, js: 'rsLook="mix";rsRoleOf=(s)=>rsSection[(s-7)/4]', men: [[0, -3.23, -8.83, 62], [0.5, 0.16, -7.92, 55], [0.2, 2.67, -7.88, 70], [0.4, -2.87, -5.62, 66], [0.1, 1.25, -4.63, 50], [0.6, 3.4, -5.67, 60], [0.2, -4.65, -2.46, 74], [0.6, -0.8, -4.14, 64], [0.3, 3.37, -3.47, 57]], word: 'game camera' },
 
   // the kit, near, seven men in a row: front, then back
-  kitback: { secs: 3, pitch: 0.34, span: 1.55, up: 0.66, still: [0, 0], js: 'rsLook="mix"', word: 'the kit from behind', men: ['leader', 'rifle', 'gunner', 'marksman', 'radio', 'rifle'].map((role, i) => M(0, (i - 2.5) * 0.44, 0, 180 + (i - 3) * 3 + 28, '[0,"hold","low"],[30,"end"]', { role })) },
-  kit: { secs: 4, pitch: 0.34, span: 1.55, up: 0.66, still: [0, 0], js: 'rsLook="mix"', word: 'the kit', men: ['leader', 'rifle', 'gunner', 'marksman', 'radio', 'rifle'].map((role, i) => M(0, (i - 2.5) * 0.44, 0, (i - 3) * 3 + 28, '[0,"hold","low"],[30,"end"]', { role })) },
+  kitback: { secs: 3, pitch: 0.34, span: 1.55, up: 0.66, still: [0, 0], js: 'rsLook="mix"', word: 'the kit from behind', men: ['leader', 'rifle', 'gunner', 'marksman', 'radio', 'rifle'].map((role, i) => M(0, (i - 2.5) * 0.44, 0, 180 + (i - 3) * 3 + 28 + [6, -9, 0, 11, -5, 8][i], waits(i, role), { role })) },
+  // one pair of men in every print: MultiCam, digital flora, arid, snow, plain green, old woodland (rsField)
+  print1: { secs: 4, pitch: 0.34, span: 1.55, up: 0.66, still: [0, 0], js: 'rsLook="mix";rsField.value=[0,1,1,0,0,0,0,0,0]', word: 'print 1', men: ['rifle', 'gunner'].map((role, i) => M(0, (i - 0.5) * 0.44, 0, (i - 1) * 3 + 28, '[0,"hold","low"],[30,"end"]', { role })) },
+  print2: { secs: 4, pitch: 0.34, span: 1.55, up: 0.66, still: [0, 0], js: 'rsLook="mix";rsField.value=[0,2,2,0,0,0,0,0,0]', word: 'print 2', men: ['rifle', 'gunner'].map((role, i) => M(0, (i - 0.5) * 0.44, 0, (i - 1) * 3 + 28, '[0,"hold","low"],[30,"end"]', { role })) },
+  print3: { secs: 4, pitch: 0.34, span: 1.55, up: 0.66, still: [0, 0], js: 'rsLook="mix";rsField.value=[0,3,3,0,0,0,0,0,0]', word: 'print 3', men: ['rifle', 'gunner'].map((role, i) => M(0, (i - 0.5) * 0.44, 0, (i - 1) * 3 + 28, '[0,"hold","low"],[30,"end"]', { role })) },
+  print4: { secs: 4, pitch: 0.34, span: 1.55, up: 0.66, still: [0, 0], js: 'rsLook="mix";rsField.value=[0,4,4,0,0,0,0,0,0]', word: 'print 4', men: ['rifle', 'gunner'].map((role, i) => M(0, (i - 0.5) * 0.44, 0, (i - 1) * 3 + 28, '[0,"hold","low"],[30,"end"]', { role })) },
+  print5: { secs: 4, pitch: 0.34, span: 1.55, up: 0.66, still: [0, 0], js: 'rsLook="mix";rsField.value=[0,5,5,0,0,0,0,0,0]', word: 'print 5', men: ['rifle', 'gunner'].map((role, i) => M(0, (i - 0.5) * 0.44, 0, (i - 1) * 3 + 28, '[0,"hold","low"],[30,"end"]', { role })) },
+  kit2: { secs: 4, pitch: 0.34, span: 1.55, up: 0.66, still: [0, 0], js: 'rsLook="mix"', word: 'the kit: medic, grenadier, drone pilot, rocket man', men: ['medic', 'grenadier', 'drone', 'rocket', 'rifle', 'rifle'].map((role, i) => M(0, (i - 2.5) * 0.44, 0, (i - 3) * 3 + 28 + [6, -9, 0, 11, -5, 8][i], waits(i, role), { role })) },
+  kit2back: { secs: 4, pitch: 0.34, span: 1.55, up: 0.66, still: [0, 0], js: 'rsLook="mix"', word: 'the same from behind', men: ['medic', 'grenadier', 'drone', 'rocket', 'rifle', 'rifle'].map((role, i) => M(0, (i - 2.5) * 0.44, 0, 180 + (i - 3) * 3 + 28 + [6, -9, 0, 11, -5, 8][i], waits(i, role), { role })) },
+  kit: { secs: 4, pitch: 0.34, span: 1.55, up: 0.66, still: [0, 0], js: 'rsLook="mix"', word: 'the kit', men: ['leader', 'rifle', 'gunner', 'marksman', 'radio', 'rifle'].map((role, i) => M(0, (i - 2.5) * 0.44, 0, (i - 3) * 3 + 28 + [6, -9, 0, 11, -5, 8][i], waits(i, role), { role })) },
 
   // ----- What men do under fire, nearer -----
   react: { from: 1.9, secs: 9.4, pitch: 0.46, span: 3.0, up: 0.35, still: [-0.55, 0], js: 'rsLook="mix";rsRoles.rocket??={look:1};rsRoles.marksman??={look:1}', word: 'under fire', men: [
@@ -37,7 +49,7 @@ export const scenes = {
     M(0, -4.5, -1.5, 62, 'dieBack'), M(0.7, -3.2, 0.1, 50, 'dieSink'), M(1.4, -2.4, -2.2, 66, 'dieSpin'), M(0.4, -5.6, -6.2, 62, 'dieRun'), M(2.1, 1.0, -0.6, 58, 'dieKneel'), M(2.8, -1.1, 0.4, 40, 'dieProne')] },
 
   // ----- A whole small fight -----
-  fight: { from: 0.7, secs: 22, pitch: 0.765, span: 7.7, up: 0.2, still: [0.5, -0.3], js: 'rsLook="mix";rsRoles.rocket??={look:1};rsRoles.marksman??={look:1}', word: 'game camera', men: [
+  fight: { from: 0.7, secs: 22, pitch: 0.765, span: 7.7, up: 0.2, still: [0.5, -0.3], js: 'rsLook="mix";rsRoles.rocket??={look:1};rsRoles.marksman??={look:1}', word: 'game camera', props: field, men: [
     // leader: slides behind the bags, sends the others on, shoots
     blue(0, -9.6, -0.6, `${RUN},[2.55,"leap","slide"],[4.7,"look",-0.5],[5.3,"look",0],[5.3,"hand","ahead"],${UP(6.3)},${shots(7.15, 7.45)},${DOWN(8.6, 0.8)},${UP(9.8)},${shots(11.0, 11.3, 11.8)},${DOWN(12.3, 1)},${UP(13.9)},${shots(14.9, 15.3)},[15.9,"hold","low"],[16.1,"post","rise"],[17.0,"hand","ahead"],[17.1,"turn",[-1.45,0.6]],[17.75,"go",1.75],[18.05,"turn",[1.45,0.9]],[30,"end"]`, { role: 'leader', cover: 'rfBags', at: 4.7, ahead: 58 }),
     // machine gunner: throws himself down on the right wing, long bursts

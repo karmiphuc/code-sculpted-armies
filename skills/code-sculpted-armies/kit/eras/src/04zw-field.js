@@ -31,7 +31,7 @@
     if (torn) { const a0 = -Math.PI / 2 - 0.1, lip = (off, w, l) => (s, t, o) => { const g = Math.sin(Math.PI * s); at(a0 + (t - 0.5) * w * g + 0.10 * Math.sin(s * 9 + q), torn * 0.25 + (s - 0.5) * l, o, off); o.shade = 1; };
       p.use("linen", 0xb9ab82), p.grid(6, 2, lip(0.5, 0.95, 0.66), {}), p.use(...rfEarthy), p.grid(6, 2, lip(1.0, 0.62, 0.54), {}); }
   }
-  function rfBags(p) {
+  function rfBags(p) { rfBareEarth(p, 0, -34, 165, 105, 1);
     const R = knRand(41), H = 17.2, tones = [0xa99b72, 0x9c8e66, 0x94896a, 0xb0a27a, 0x8d8160, 0xa39570];
     // Four stretchers to a course; in every second one two of them make room for headers at the ends, so that no joint lies over a joint
     for (let c = 0; c < 5; c++) {
@@ -61,7 +61,7 @@
       const r = m ** (-1 / 14) * (1 + (p.far ? 0 : 0.03 * Math.sin(x * 7 + q + y * 5) * Math.sin(z * 6 + q))); o.x = x * r * w / 2, o.y = y * r * h / 2, o.z = z * r * d / 2, o.shade = 0.94 + 0.10 * y * r + (p.far ? 0 : 0.10 * Math.sin(x * 6 + q + z * 4) + 0.05 * Math.sin(y * 9 + x * 11 + q * 2));
     }); }
   }
-  function rfWall(p) {
+  function rfWall(p) { rfBareEarth(p, 0, -34, 165, 105, 2);
     const R = knRand(97), tones = [0xada698, 0x938d81, 0xbdb4a2, 0x7f7b72, 0xa8987a, 0xb3aa99, 0x8f9076, 0x9d8f78], top = (x) => x < 34 ? 90 - 0.13 * (x + 100) - 5 * Math.sin(x * 0.07 + 1) - 3 * Math.sin(x * 0.19) : 71 - 0.98 * (x - 34) + 5 * Math.sin(x * 0.31), pick = () => tones[R() * tones.length | 0];
     let y = 0, c = 0; const caps = [];
     // The core: earth and small stuff, seen as the dark between the stones
@@ -89,7 +89,7 @@
   }
 
   // ----- A fallen trunk -----
-  function rfLog(p) {
+  function rfLog(p) { rfBareEarth(p, 0, -34, 165, 105, 3);
     const R = knRand(23), X = 110, mid = (x) => [27 + 1.6 * Math.sin(x * 0.021 + 0.6), 23.5 + 1.8 * Math.sin(x * 0.017)], rad = (x) => 23.4 - 0.020 * (x + X) + 3.6 * Math.exp(-(((x + X) / 24) ** 2)) + 1.0 * Math.sin(x * 0.045 + 1);
     // Bark: long plates with furrows between them that part and meet again
     const furrow = (a, x) => { const u = a * 13 + 1.5 * Math.sin(x * 0.055 + a * 2) + 0.9 * Math.sin(x * 0.13 + a * 3), v = Math.sin(x * 0.16 + Math.floor(u / Math.PI) * 2.4); return Math.min(1, Math.abs(Math.sin(u)) * 1.6) * (0.72 + 0.28 * Math.min(1, Math.abs(v) * 2.2)); };
@@ -160,3 +160,35 @@
     air.puff(1, X, y + 0.16, Z, -dx * 0.35, 0.45, -dz * 0.35, 0.55 + 0.15 * R(), 0.16, 0.46, 0xc4bdae, 0.9);
     air.puff(5, X, y, Z, -dx * 1.0 - dz * 0.4, 0.35, -dz * 1.0 + dx * 0.4, 0.18, 0.08, 0.17, 0x40201c, 0.75), air.puff(5, X, y - 0.01, Z, -dx * 0.6 + dz * 0.5, 0.1, -dz * 0.6 - dx * 0.5, 0.20, 0.05, 0.11, 0x40201c, 0.6);
   }
+  // ----- What a fight leaves on the ground -----
+  // A shell hole seen from above: burnt black in the middle, a torn rim, earth thrown out in tongues. big: its radius in cm
+  function rfCraterOf(p, big, seed) {
+    const near = !p.far, na = near ? 72 : 30, nr = near ? 15 : 8, R = knRand(seed), ph = Array.from({ length: 6 }, () => R() * 9), dirt = p.dirt, from = p.P.length / 3, keep = [];
+    p.dirt = 0.1, p.on(0).use("soil", 0x7a6240), p.grid(na, nr, (s, t, o) => { const a = s * knTau, rim = big * (1 + 0.035 * Math.sin(a * 2 + ph[4]) + 0.030 * Math.sin(a * 5 + ph[1]) + 0.022 * Math.sin(a * 13 + ph[3]) + 0.018 * Math.sin(a * 21 + ph[0])), far = 2.15 + 0.35 * Math.sin(a * 3 + ph[2]) + 0.45 * Math.max(0, Math.sin(a * 7 + ph[0])) ** 3, k = t < 0.6 ? Math.pow(t / 0.6, 0.85) : 1 + (far - 1) * (t - 0.6) / 0.4, r = rim * k, lump = near ? Math.sin(a * 9 + r * 0.21 + ph[5]) * Math.sin(r * 0.33 + a * 4) : 0;
+      o.x = Math.sin(a) * r, o.z = Math.cos(a) * r, o.y = -2 + big * 0.26 * (k < 1 ? k ** 3.2 : Math.exp(-(k - 1) * 3.6)) + lump * (k < 1 ? 1.6 * k : 2.2 * Math.exp(-(k - 1) * 2)) + (near ? 1.3 * Math.sin(a * 23 + r * 0.5) * Math.exp(-(((k - 1) / 0.25) ** 2)) : 0);
+      o.shade = (k < 1 ? knMix(0.07, 0.62, k ** 2.4) : knMix(1.12, 0.70, knSmooth(1, 1.7, k))) * (1 + 0.15 * lump); keep.push(k < 1.05 ? 1 : Math.max(0, 1 - Math.pow((k - 1.05) / (far - 1.05), 0.8) * 1.05)); }, { flip: true });
+    for (let v = 0; v < keep.length; v++) p.C[(from + v) * 4 + 3] = keep[v]; p.dirt = dirt;
+    if (near) for (let i = 0; i < 30; i++) { const a = R() * knTau, r = big * (1.05 + 1.5 * R() ** 1.4); rfClod(p, Math.sin(a) * r, 0, Math.cos(a) * r, 1.1 + R() * 3.6, [0x5c4a34, 0x6f5a3e, 0x4a3b29][R() * 3 | 0], R); }
+  }
+  // Grass trodden down to the earth, x and z the middle of it, a and b half its length and breadth
+  function rfBareEarth(p, x, z, a, b, seed, hex = 0x8a7650, most = 0.74) {
+    const na = p.far ? 16 : 28, nr = p.far ? 4 : 7, from = p.P.length / 3, keep = [], dirt = p.dirt; p.dirt = 0.1; p.on(0).use("soil", hex), p.grid(na, nr, (s, t, o) => { const e = s * knTau, w = 1 + 0.16 * Math.sin(e * 3 + seed) + 0.10 * Math.sin(e * 5 + seed * 2); o.x = x + Math.sin(e) * a * t * w, o.z = z + Math.cos(e) * b * t * w, o.y = -1.6 - 1.4 * t * t, o.shade = 0.85 + 0.12 * Math.sin(e * 2 + t * 5); keep.push(most * (1 - t ** 2.2)); }, { flip: true });
+    for (let v = 0; v < keep.length; v++) p.C[(from + v) * 4 + 3] = keep[v]; p.dirt = dirt;
+  }
+  function rfTrodden(p) { rfBareEarth(p, 0, 0, 190, 120, 3); }
+  function rfPath(p) { rfBareEarth(p, 0, 0, 62, 330, 7, 0x8a7650, 0.66); }
+  function rfCrater(p) { rfCraterOf(p, 70, 5); }
+  function rfCraterBig(p) { rfCraterOf(p, 96, 17); }
+  function rfCraterSmall(p) { rfCraterOf(p, 38, 29); }
+  // Three beams of angle iron, bolted crosswise: no vehicle goes over it
+  function rfHedgehog(p) {
+    const near = !p.far, L = 74, c = [0, 46, 0]; for (const [i, d] of [[0.80, 0.55, 0.24], [-0.62, 0.56, 0.55], [-0.12, 0.60, -0.79]].entries()) { const q = (t) => c.map((v, j) => v + d[j] * t); p.on(0).use("steel", 0x5a4a3d); p.tube([q(-L), q(L)], near ? [[5.6, 1.1]] : [[6.4, 2.6]], { seg: 4, cap: "bt", up: [0.3, 0, 1] }), near && (p.use("steel", 0x6e5442), p.tube([q(-L), q(L)], [[1.1, 5.6]], { seg: 4, cap: "bt", up: [0.3, 0, 1] })); }
+    p.use("steel", 0x4a3f38), p.box(0, 46, 0, 17, 17, 3.2); if (near) { p.use("steel", 0x8b7a68); for (const x of [-5, 5]) for (const y of [41, 51]) p.ball(x, y, 2.4, 1.3, 1.3, 0.9, 6, 4); } rfBank(p, -26, 26, 12, 12, 5, 4, [-8, 8]);
+  }
+  // Boxes of ammunition: wood with rope handles, one open, a steel can beside them
+  function rfCrates(p) {
+    const near = !p.far, box = (w, h, d, hex, lid = 1) => { p.use("wood", hex), p.box(0, h / 2, 0, w, h, d); if (!near) return; p.use("wood", 0x6f6a45); for (const k of xe) p.box(k * w * 0.36, h / 2, 0, 5, h + 0.8, d + 1.6); p.use("steel", 0x8d9499); for (const k of xe) p.box(k * w * 0.18, h * 0.72, d / 2 + 0.5, 2.6, 4.4, 0.7); p.use("linen", 0xb39a62); for (const k of xe) p.tube([[k * (w / 2), h * 0.62, -6], [k * (w / 2 + 3), h * 0.42, -4], [k * (w / 2 + 3), h * 0.42, 4], [k * (w / 2), h * 0.62, 6]], 0.9, { seg: 5, cap: "" }); p.use("bone", 0xd8cfa8), p.box(-w * 0.02, h * 0.42, d / 2 + 0.15, w * 0.24, 2.0, 0.2), p.box(-w * 0.05, h * 0.26, d / 2 + 0.15, w * 0.16, 1.4, 0.2); };
+    p.on(0).at(0, -1, 0, 0, 0.06, 0, () => box(82, 25, 36, 0x77774f)), p.at(-4, 24, 1, 0, -0.10, 0, () => box(78, 23, 34, 0x6c6e48)), p.at(70, -1, 9, 0, 0.7, 0, () => { p.use("steel", 0x565c3c), p.box(0, 9, 0, 28, 18, 14), p.box(0, 18.6, 0, 29, 1.8, 15); if (near) p.use("steel", 0x9b9d94), p.tube([[-6, 19.4, 0], [-6, 22, 0], [6, 22, 0], [6, 19.4, 0]], 0.7, { seg: 5, cap: "" }), p.use("bone", 0xe0c23a), p.box(0, 10, 7.2, 15, 2.2, 0.3); });
+  }
+  // Spent brass and an empty magazine where a man has lain and fired
+  function rfBrass(p) { if (p.mass) return p.use("wool", 0x6b5539).on(0).box(0, -4, 0, 1, 1, 1); const R = knRand(61), n = p.far ? 14 : 46; for (let i = 0; i < n; i++) { const a = R() * knTau, r = 4 + 44 * R() ** 0.7, turn = R() * 7; p.on(0).at(Math.sin(a) * r, 0.9, Math.cos(a) * r, 0, turn, 0, () => { p.use("brass", R() < 0.5 ? 0xc79a3c : 0xa87f35), p.tube([[-2.2, 0, 0], [1.3, 0, 0], [2.0, 0, 0]], [0.62, 0.62, 0.42], { seg: p.far ? 4 : 6, cap: "bt" }); }); } p.use("bone", 0x33373a), p.at(18, 1.4, -12, 0, 0.8, 0, () => p.box(0, 0, 0, 15, 2.6, 6)); }

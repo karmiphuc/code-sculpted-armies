@@ -1,0 +1,95 @@
+  // ===== Eras: field cloth. Camouflage, webbing and suede as materials of their own =====
+  // The pattern is computed for every pixel, in centimetres of cloth, so its edges stay sharp however near one looks and it costs no triangle.
+  // It lies in the texture coordinates of each sheet: sleeve, pouch and flap are cut from different places of the bolt, as in real kit.
+  // MultiCam: the seven colours and the order of the layers as published (see docs/RESEARCH-MODERN.md).
+  Object.assign(knMat, { camo: 24, gear: 25, suede: 26, tape: 27, knit: 28, soil: 29 });
+  knTable[24] = [0, 13, 0.90, 0, 0.55, 0.06, 0.32], knTable[25] = [0, 8, 0.78, 0, 0.85, 0.03, 0.26], knTable[26] = [1, 9, 0.97, 0, 0.45, 0.20, 0.32], knTable[27] = [0, 21, 0.46, 0, 0.14, 0.02, 0.24], knTable[28] = [0, 9, 0.95, 0, 0.12, 0.14, 0.36], knTable[29] = [1, 26, 0.98, 0, 1.1, 0.02, 0.22];
+  // Which pattern an army wears: 0 MultiCam, 1 the digital flora of the east, 2 arid, 3 snow, 4 plain green, 5 old woodland
+  var rsField = { value: [0, 0, 1, 0, 1, 0, 1, 0, 1] };
+  // A colour from 0x1000000 up means camouflage: the last two digits are its strength in hundredths. So the paint pots below can hold cloth as well as colours
+  var rsCam = (tint = 100) => 0x1000000 + tint, rsWeb = (hex) => 0x2000000 + hex, rsIsCam = (hex) => typeof hex === "number" && hex >= 0x1000000 && hex < 0x2000000;
+  {
+    const use = KnPen.prototype.use;
+    KnPen.prototype.use = function (mat, hex, dye = 0) {
+      if (typeof hex === "number" && hex >= 0x1000000) return hex < 0x2000000 ? use.call(this, mat === "bone" ? "gear" === mat ? 25 : 24 : 24, [1, 1, 1].map(() => (hex & 255) / 100), 0) : use.call(this, "gear", hex - 0x2000000, dye);
+      return use.call(this, mat, hex, dye);
+    };
+    const lin = (h) => `vec3(${knCol(h).map((v) => v.toFixed(4)).join(",")})`, before = Y4.onBeforeCompile;
+    Y4.onBeforeCompile = (s) => {
+      before(s); s.uniforms.rsField = rsField;
+      const table = (at) => Array.from({ length: 6 }, (_, i) => { const r = knTable[24 + i], q = at ? [r[4], r[5], r[6], 0] : [r[0], 1 / r[1], r[2], r[3]]; return `vec4(${q.map((v) => v.toFixed(5)).join(",")})`; }).join(","), must = (a, b) => { if (s.fragmentShader.split(a).length !== 2) throw Error("the paint of the men has changed: " + a.slice(0, 40)); s.fragmentShader = s.fragmentShader.replace(a, () => b); };
+      for (const [n, at] of [["knA", 0], ["knB", 1]]) s.fragmentShader = s.fragmentShader.replace(new RegExp(`const vec4 ${n}\\[24\\]=vec4\\[24\\]\\(([^;]*)\\);`), (_, q) => `const vec4 ${n}[30]=vec4[30](${q},${table(at)});`);
+      must("float knHang(vec3 o,float s,int k){", `
+      uniform float rsField[9];
+      // Slow noise, the same everywhere: x coarse, y fine
+      vec2 rsNoise(vec2 p){return texture(knSquares,vec3(p,15.)).ba;}
+      float rsCut(float v,float at,float soft){float w=max(fwidth(v)*.7,soft);return smoothstep(at-w,at+w,v);}
+      vec3 rsCamoAt(vec2 q,float kind){
+        q*=1.28;
+        if(kind>.5&&kind<1.5){ // small squares that gather into large blots
+          vec2 g=floor(q/.95)*.95;float near=1.-smoothstep(.30,1.1,knPix);g=mix(q,g,near);
+          float a=rsNoise(g*vec2(.0072,.0098)).x+.16*(rsNoise(g*.031+.4).y-.5),b=rsNoise(g*vec2(.0088,.0120)+vec2(.37,.61)).x+.20*(rsNoise(g*.037+.1).y-.5),c=rsNoise(g*vec2(.012,.016)+vec2(.71,.23)).x+.24*(rsNoise(g*.045+.7).y-.5);
+          vec3 k=${lin(0x868c5a)};
+          k=mix(k,${lin(0x4b5a3a)},rsCut(a,.50,.004));k=mix(k,${lin(0x5d4a36)},rsCut(b,.60,.004));k=mix(k,${lin(0x23261f)},rsCut(c,.655,.004));
+          return mix(k,mix(k,${lin(0x55673c)},.78),smoothstep(.35,1.25,knPix));
+        }
+        if(kind>2.5&&kind<3.5){ // an oversuit against snow, with a few cold twigs
+          float a=rsNoise(q*vec2(.009,.012)).x,b=rsNoise(q*vec2(.016,.011)+.3).x;vec3 k=mix(${lin(0xd8dadb)},${lin(0xb9bfc2)},smoothstep(.35,.7,a));
+          k=mix(k,${lin(0x6d7468)},rsCut(b,.665,.006));return mix(k,${lin(0x8f968f)},rsCut(a,.68,.006));
+        }
+        if(kind>3.5&&kind<4.5)return ${lin(0x6a6b4e)}*(.93+.14*rsNoise(q*.006).x);
+        if(kind>4.5){ // four colours in large blots
+          float a=rsNoise(q*vec2(.0075,.0095)).x+.10*(rsNoise(q*.024).y-.5),b=rsNoise(q*vec2(.0082,.0104)+vec2(.41,.17)).x+.10*(rsNoise(q*.026+.2).y-.5),c=rsNoise(q*vec2(.013,.017)+vec2(.13,.77)).x+.12*(rsNoise(q*.03+.6).y-.5);
+          vec3 k=mix(${lin(0x9a8a63)},${lin(0x566140)},rsCut(a,.45,.005));k=mix(k,${lin(0x5a4331)},rsCut(b,.56,.005));return mix(k,${lin(0x262621)},rsCut(c,.65,.005));
+        }
+        bool dry=kind>1.5;
+        // The ground runs from brown to tan. Over it a print that runs from dark through olive to pale green. On top small hard shapes, dark brown and cream
+        float slow=rsNoise(q*vec2(.0031,.0043)+.13).x,run=rsNoise(q*vec2(.0036,.0050)+.57).x;
+        float a=rsNoise(q*vec2(.0060,.0118)).x+.24*(rsNoise(q*vec2(.015,.034)+.31).y-.5),b=rsNoise(q*vec2(.0070,.0132)+vec2(.29,.53)).x+.26*(rsNoise(q*vec2(.016,.036)+.77).y-.5);
+        float d=rsNoise(q*vec2(.0102,.0215)+vec2(.61,.09)).x+.30*(rsNoise(q*vec2(.024,.052)+.17).y-.5),e=rsNoise(q*vec2(.0100,.0270)+vec2(.07,.83)).x+.30*(rsNoise(q*vec2(.024,.058)+.51).y-.5);
+        vec3 tan=${lin(0x967860)},brown=${lin(0x6f573f)},deep=${lin(0x5a613f)},olive=${lin(0x8c7d50)},pale=${lin(0x85755c)},cream=${lin(0xb8a78b)},dark=${lin(0x48352f)};
+        if(dry)tan=${lin(0xb79b77)},brown=${lin(0x9a7d5c)},deep=${lin(0x8c7d50)},olive=${lin(0xa3916a)},pale=${lin(0xc0ab86)},cream=${lin(0xd6c6a6)},dark=${lin(0x6f573f)};
+        vec3 k=mix(brown,tan,smoothstep(.34,.60,slow));
+        vec3 g=run<.5?mix(deep,olive,smoothstep(.40,.50,run)):mix(olive,pale,smoothstep(.50,.64,run));
+        k=mix(k,g,mix(rsCut(a,.485,.006),smoothstep(.36,.60,a),.22));
+        k=mix(k,mix(deep,brown,step(.5,slow)),rsCut(b,.605,.006)*.85);
+        k=mix(k,dark,rsCut(d,.655,.005));k=mix(k,cream,rsCut(e,.672,.005)*.90);
+        // From afar the eye mixes the print: small pale shapes must not glitter
+        return mix(k,mix(k,mix(olive,tan,.62)*1.10,.78),smoothstep(.35,1.25,knPix));
+      }
+      // Creases of worn cloth, in centimetres: they run round the limb, long ones and short ones, and no two men have the same
+      float rsCrease(vec2 q,float s){
+        vec2 o=fract(s*vec2(5.1,9.7));float slow=rsNoise(q*vec2(.0052,.0066)+o.yx).x,flat_=smoothstep(.36,.62,rsNoise(q*vec2(.0061,.0078)+o+.4).x);q.y+=52.*(slow-.5);q.x+=26.*(rsNoise(q*.0049+o).x-.5);
+        float a=rsNoise(q*vec2(.0078,.0190)+o).x,b=rsNoise(q*vec2(.0190,.0290)+o.yx).x;
+        a=1.-abs(a*2.-1.)*2.6,b=1.-abs(b*2.-1.)*3.0;return (max(a,0.)*max(a,0.)*1.75+max(b,0.)*.55)*mix(.22,1.,flat_)*mix(1.,.45,smoothstep(.45,1.4,knPix));
+      }
+      float knHang(vec3 o,float s,int k){`);
+      must("vec4 kA=knA[kM],kB=knB[kM];", "vec4 kA=knA[kM],kB=knB[kM];bool rsCloth=kM==24||kM==28||kM==27;if(rsCloth)kFold=rsCrease(vKn.xy,vKi.z)*(kM==27?.40:1.);");
+      must("if(kM<2||kM==12||kM==18){", "if(kM<2||kM==12||kM==18||kM>23&&kM!=27){");
+      // The dye value of camouflage is the earth on it: mud covers a print, it does not tint it
+      must("if(kM==10){vec3 lace", `
+        if(kM==29){ // bare earth: it frays out into the grass, clod by clod
+          float keep=vColor.a,n=rsNoise(vObj.xz*.0105+.21).x*.62+rsNoise(vObj.xz*.047+.6).y*.38,e=clamp((n-.5)*2.6+.5,.02,.98);
+          if(e>keep)discard;kDyed=0.;kC=kTint*(.72+.62*rsNoise(vObj.xz*.021).x)*mix(1.,.78,smoothstep(.0,.25,keep-e));
+        }
+        if(kM==24){
+          float soil=vColor.a;kDyed=0.;kC=rsCamoAt(vKn.xy+kSeed*vec2(311.,173.),rsField[int(vKi.y+.5)]);
+          // No two issues are washed alike
+          kC=mix(kC,vec3(dot(kC,vec3(.3,.59,.11)))*vec3(1.10,1.0,.86),.02+.12*fract(kSeed*29.7))*vec3(1.05,1.02,.90)*(1.14+.20*fract(kSeed*31.7))*kTint;
+          // ripstop: a fine square net in the weave, for who stands before him
+          float net=max(smoothstep(.10,.02,abs(fract(vKn.x*1.7)-.5)*.6),smoothstep(.10,.02,abs(fract(vKn.y*1.7)-.5)*.6));kC*=1.+.07*net*(1.-smoothstep(.05,.13,knPix));
+          kC=mix(kC,vec3(.150,.108,.062)*(.75+.6*kW.b),soil);
+        }
+        else if(kM==27)kC=knDye[int(vKi.y+.5)]*kTint*(1.20+.16*fract(kSeed*31.7))*mix(1.,1.45,smoothstep(.35,1.25,knPix)),kC=mix(kC,vec3(.150,.120,.080),.12*(1.-vCalm)); // tape comes off one roll: it does not fade like wool, but it takes the dirt
+        else if(kM==25)kC=kTint*mix(vec3(1.),kDye,kDyed)*(.90+.20*kW.b);
+        if(kM==10){vec3 lace`);
+      // Cloth is pale on a ridge and dark in the valley beside it; pressed flat from afar
+      must("if(!kPlate)kC=max(vec3(0.),mix(vec3(dot(kC", "if(rsCloth)kC*=mix(mix(mix(.68,.86,vCalm),1.,kM==27?.6:smoothstep(.45,1.6,knPix)*.6),1.12,smoothstep(.05,1.25,kFold));\n        if(!kPlate)kC=max(vec3(0.),mix(vec3(dot(kC");
+      must(`if(kHang>0&&kHang!=4){
+          vec3 pu`, `if(kHang>0&&kHang!=4||rsCloth){
+          vec3 pu`);
+    };
+    // Bare earth throws no shadow on the grass that shows between its clods
+    const shade = knShadowPaint; knShadowPaint = () => { const m = shade(); if (!m.rsSoil) { m.rsSoil = true; const first = m.onBeforeCompile, name = m.customProgramCacheKey; m.onBeforeCompile = (s, r) => { first(s, r); s.vertexShader = s.vertexShader.replace("#include <project_vertex>", "if(abs(mod(skin.w,32.)-29.)<.5)transformed=vec3(0.,-4000.,0.);\n#include <project_vertex>"); }; m.customProgramCacheKey = () => name() + "-soil"; } return m; };
+    const key = Y4.customProgramCacheKey; Y4.customProgramCacheKey = () => key() + "-field-1";
+  }

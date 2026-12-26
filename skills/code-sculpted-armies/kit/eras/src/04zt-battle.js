@@ -351,7 +351,7 @@
   {
     const rig = knRig; knRig = function (actor, c, seed) {
       const d = rig(actor, c, seed); if (!d.rf) return d; const r = d.rf, add = (key, build, body = 0) => { let piece = knPieces.get(key); piece || knPieces.set(key, piece = { key, build: key === "gear/sling" ? build : rfClean(build), body }); piece.worn = (piece.worn || 0) + 1; d.pieces.splice(d.pieces.length - 1, 0, { piece, shot: false, hand: false }); };
-      r.side = d.seed & 1 ? 1 : -1; add("gear/sling", rfStrap); d.role !== "marksman" && add("gear/nade", rfMoved(rfGrenade, 22, 18)); if (d.role === "rocket") r.tube = { u: 0, to: null }, add("arm2/tube", rfTube); else d.role !== "gunner" && add("arm2/pistol", rfPistol); // the gunner has no holster
+      r.side = d.seed & 1 ? 1 : -1; add("gear/sling", rfStrap); d.role !== "marksman" && add("gear/nade", rfMoved(rfGrenade, 22, 18)); if (d.role === "rocket") r.tube = { u: 0, to: null }, add("arm2/tube", rfTube); else (!d.role || rsSide(d.role)) && add("arm2/pistol", rfPistol); // only some have a holster
       return d;
     };
   }

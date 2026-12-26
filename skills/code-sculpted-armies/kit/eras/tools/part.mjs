@@ -20,7 +20,7 @@ cells.forEach((cell, n) => {
     for (let y = Math.max(0, Math.ceil(Math.min(y0, y1, y2))); y <= Math.min(h * S - 1, Math.max(y0, y1, y2)); y++) for (let x = Math.max(0, Math.ceil(Math.min(x0, x1, x2))); x <= Math.min(w * S - 1, Math.max(x0, x1, x2)); x++) {
       const f1 = ((x - x0) * (y2 - y0) - (x2 - x0) * (y - y0)) / A, f2 = ((x1 - x0) * (y - y0) - (x - x0) * (y1 - y0)) / A, f0 = 1 - f1 - f2; if (f0 < 0 || f1 < 0 || f2 < 0) continue
       const z = V[i * 3 + 2] * f0 + V[j * 3 + 2] * f1 + V[l * 3 + 2] * f2, o = y * w * S + x; if (z <= D[o]) continue; D[o] = z
-      for (let c = 0; c < 3; c++) { let q = p.C[i * 4 + c] * f0 + p.C[j * 4 + c] * f1 + p.C[l * 4 + c] * f2; const dye = p.C[i * 4 + 3]; q *= 1 - dye + dye * [0.075, 0.13, 0.48][c]; B[o * 3 + c] = q * lit }
+      for (let c = 0; c < 3; c++) { let q = p.C[i * 4 + c] * f0 + p.C[j * 4 + c] * f1 + p.C[l * 4 + c] * f2; if (p.K[i * 4 + 3] % 32 === 24) q *= [0.21, 0.19, 0.11][c]; /* (the print itself is made by the graphics card: here it is one olive tone) */ const dye = p.K[i * 4 + 3] % 32 === 24 ? 0 : p.C[i * 4 + 3]; q *= 1 - dye + dye * [0.075, 0.13, 0.48][c]; B[o * 3 + c] = q * lit }
     } }
   const X0 = n % C * w, Y0 = Math.floor(n / C) * h
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) { let s = 0; for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) s += B[((y * S + j) * w * S + x * S + i) * 3 + c]; img[((Y0 + y) * W + X0 + x) * 3 + c] = Math.min(255, 255 * Math.pow(Math.max(0, s / S / S), 1 / 2.2)) }

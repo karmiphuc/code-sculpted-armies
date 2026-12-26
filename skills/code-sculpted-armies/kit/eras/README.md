@@ -1,18 +1,19 @@
 # Modern soldiers
 
-A rifle squad on the same bones, body and cloth as the medieval men: six roles, three looks, their weapons, reactions, falls and sounds. It lies beside the kit and changes nothing in it: `eras/tools/bundle.mjs` joins `src/` and `eras/src/` in `out/eras-src` and sends men with a rifle (`d.rf`) to a pose solver of their own.
+A rifle squad on the same bones and body as the medieval men: nine roles, three looks, field cloth in six prints, their weapons, reactions, falls and sounds, and the ground they fight on. It lies beside the kit and changes nothing in it: `eras/tools/bundle.mjs` joins `src/` and `eras/src/` in `out/eras-src` and sends men with a rifle (`d.rf`) to a pose solver of their own.
 
-The owner liked the squad and its sound in film. It is a good start, not yet the bar: critics who did not know which was which put an earlier version slightly below the medieval men. Pictures: `references/modern/` in the skill.
+The owner liked the first squad and its sound in film, and asked for far more realism. This is that second build; he has not judged it yet. What it was built from: `docs/RESEARCH-MODERN.md`. Pictures: `references/modern/` in the skill.
 
 | File | What it is |
 |---|---|
 | `src/04zr-rifle.js` | The gun leads: butt in the shoulder, eye on the sight, hands on their grips. Postures, magazine change, plans |
-| `src/04zs-service.js` | The dressed man: three outlines (`rsLook` 1, 2, 3 or `"mix"`), six roles (`rsRoles`) |
+| `src/04zp-cloth.js` | Materials: the print, webbing, rough hide, tape, bare earth. `rsField` says which print an army wears |
+| `src/04zs-service.js` | The dressed man: three outlines (`rsLook` 1, 2, 3 or `"mix"`), nine roles (`rsRoles`), boots, gloves, faces, tape |
 | `src/04zs1-gear.js` | Helmets, headsets, vests with sewn webbing, pouches, packs, belts, knee pads |
 | `src/04zq3-guns.js` | The rifle in three builds and the machine gun |
 | `src/04zq2-arms.js` | Pistol, launcher, marksman's rifle, grenade, and where hands hold them |
 | `src/04zt-battle.js` | Pinned, falling back, dive, slide into cover, throws, pistol, launcher, eight falls |
-| `src/04zw-field.js` | Sandbags, wall, log; burst, dirt, trail |
+| `src/04zw-field.js` | Sandbags, wall, log; craters, trodden earth, tank traps, boxes, brass; burst, dirt, trail |
 | `sounds/` | Combat sounds and how they were made: `sounds/SOUNDS.md` |
 
 ## Tools, cheapest first
@@ -31,8 +32,16 @@ Run them from the copy of the kit (`node eras/tools/...`).
 | `film.mjs TAG scenes=kit stills=2` | 20 s | the real picture |
 | `film.mjs TAG scenes=kit,kitback,fight,react,arms,dmr,back,falls` | 10 min | the film with sound (needs ffmpeg) |
 | `mix.mjs TAG` | seconds | new sound under a finished film |
+| `tris.mjs` | 5 s | triangles of every role, near and far |
 
 `judges/` makes the sheets for blind tests: roles (`shoot.mjs`, `sheets.py`, `grade.py`) and pairs (`pairs.mjs`, `pairs.py`).
+
+## Cloth and colour of the side
+
+- `rsField.value[army]`: 0 MultiCam, 1 digital flora, 2 arid, 3 snow, 4 plain green, 5 old woodland. The pattern is made for every pixel, in centimetres of cloth. It costs no triangle and stays sharp close up. Pictures of all: scenes `print1` to `print5`.
+- In place of a colour, `rsCam(90)` means the print at 90 of 100 strength, `rsWeb(0x50543c)` plain webbing. Both work wherever `p.use` takes a colour.
+- `rsLivery = "tape"`: the army's colour is tape round one arm and the helmet, with half the men also round a thigh, a square on each shoulder and panels on chest and back. `"cloth"` brings back the shirts in the army's colour.
+- The dye value of the print is the earth on it: `rsPaint` with `rsMud` dirties the cloth and does not tint it.
 
 ## Add something
 
@@ -50,19 +59,27 @@ Run them from the copy of the kit (`node eras/tools/...`).
 - Bind straps to the chest alone; skin everything over one joint by one rule.
 - Shape folds in the mesh, about four rings each. Folds painted for cloaks look like satin on sleeves.
 - The land paints mud up from height 0, and weapons are built there: `rfClean` keeps their colour.
-- Army colour goes on plain cloth, never on a pattern: over camouflage it turns lavender.
+- Army colour goes on plain cloth, never on a pattern: over camouflage it turns lavender. So it is a thing of its own that lies on the print: tape, patch, panel.
+- Marks on the limbs alone are lost from the game camera. What the camera sees are shoulders, helmet and back.
+- Vest and uniform need different values, or the gear drowns in the print. From afar the print calms down to one tone.
+- A pattern painted on corners of the mesh blurs. One made for each pixel does not.
+- All files are one program: a function named like an existing variable is silently replaced by it. Search for the name first.
 - A white shell looks like a film trooper, and knight's armour with a gun looks medieval. Keep both in mind for future soldiers.
 - Falls: about twenty weighted points on the bones, the strength leaving limb by limb. Then measure head, ankles and chest at rest.
 - Under fire a man starts at a near hit, goes back bent and turns fast. Upright he seems to take a walk.
 - A shot is loud for a moment, then only echo. See `sounds/SOUNDS.md`.
 
-Cost: 24,700 to 29,800 triangles near, 6,900 to 8,100 far (a French knight: 28,100 and 8,400).
+Cost near: 28,500 to 36,100 triangles (`tris.mjs`), about as many as in the first build for the leader, a quarter more for the machine gunner; the middle level 13,000 to 15,100. Tape, patches and prints are material, not mesh, where that was possible.
 
 ## Still weak
 
-- Upper arms look inflated with few folds. Gloves and boots are far plainer than the guns.
+- Legs are tubes and the feet stand wide: knee, calf and hip hardly show.
+- Men who wait stand alike from the hips down; only rifle and head differ.
+- A slung rifle hangs stiffly before the leg while the pistol or the launcher is used.
+- Bare faces are plain: soft brows, wide eyes. Glasses, paint and neck cloth hide it.
+- Boots, packs and cloth share one dull finish; guns lack a hard glint at the edge.
 - The marksman's foot slides 6 to 8 cm for 4 frames as he sets off. The right wrist bends 57 degrees (limit 55) when the launcher comes up. Lying, the shoulder comes 5.5 to 5.8 cm up to the stock (limit 5).
-- The slung rifle hangs stiffly while the pistol is drawn. Dropping behind cover lacks weight.
 - Lying and aiming, the rifle sits 2.1 cm in the body for moments (limit 2).
-- Riflemen of one look are hard to tell apart from the game camera.
+- Medic, grenadier and drone pilot carry their gear but do not use it yet: no bandaging, no stretcher between two men, no launch.
+- Craters are bowls laid on the land. Nobody can lie in one, and grass of the land may stand in them.
 - Not made: uneven ground, turning while aiming, wounded men, speed in a crowd. The squad lives in staged films; the rules of the game do not know it.

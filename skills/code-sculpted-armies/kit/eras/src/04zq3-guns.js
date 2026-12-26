@@ -57,7 +57,7 @@
   // ----- The rifle: short, its magazine behind the grip -----
   // skin: body, second tone, magazine, foot of it. glass "tube" | "window", can: the long silencer
   var rfSkins = [
-    { body: 0xa08a5c, two: 0x2d3031, mag: 0x3a3d3e, foot: 0x25282a, grip: 0x2d3031, box: 0x35393a, glass: "tube", can: 0, lamp: 1 },
+    { body: 0x86694a, two: 0x7a5f42, mag: 0x806446, foot: 0x5f4a34, grip: 0x7a5f42, box: 0x35393a, glass: "tube", can: 0x86694a, lamp: 1, metal: 0x7b6046 },
     { body: 0x34383a, two: 0x6a6d49, mag: 0x9a8456, foot: 0x6f5f3e, grip: 0x34383a, box: 0xa08a5c, glass: "window", can: 0x7d6c49, lamp: 0 },
     { body: 0x646a4a, two: 0x2f3334, mag: 0x4a4e3a, foot: 0x2b2e2c, grip: 0x2f3334, box: 0xa08a5c, glass: "window", can: 0, lamp: 1 }];
   var rfSkinOf = (seed) => rsLook === 0 ? 0 : rsDice(seed, 21) % 3;
@@ -73,7 +73,7 @@
     }
     p.use("bone", K.two), rfBar(p, [[-27, 1.7 * f, 9.6, 10.9], [-26, 1.9 * f, 9.6, 11.3], [-14, 1.9 * f, 9.6, 11.3], [-13, 1.7 * f, 9.6, 11.0]], 0.8);
     // The receiver of metal on top, port and bolt on the right, handle in its slot on the left
-    const M = [[-13, 1.75 * f, 8.6, 11.1], [-12, 1.9 * f, 8.2, 11.3], [14.4, 1.9 * f, 8.0, 11.3], [15, 1.8 * f, 8.0, 11.2]]; p.use("steel", 0x4c5258), rfBarW(p, M, 0.6, rfWorn);
+    const M = [[-13, 1.75 * f, 8.6, 11.1], [-12, 1.9 * f, 8.2, 11.3], [14.4, 1.9 * f, 8.0, 11.3], [15, 1.8 * f, 8.0, 11.2]]; p.use(K.metal ? "bone" : "steel", K.metal || 0x4c5258), rfBarW(p, M, 0.6, K.metal ? 0xa58a68 : rfWorn);
     if (near) {
       p.use(...rfHole), p.box(2.02, -8.2, 8.2, 0.35, 7.6, 2.5), p.use("steel", 0xb4babd), p.box(2.12, -7.2, 8.3, 0.3, 4.8, 1.6), p.use("steel", 0x3a3f44), p.tube([[2.0, -12.4, 6.9], [2.8, -12.8, 8.2], [2.0, -12.6, 9.6]], [[0.5, 0.7]], { seg: 4 });
       p.use(...rfHole), p.box(-1.96, 7, 9.8, 0.2, 12, 0.9), p.use("steel", rfWorn); for (const k of xe) p.tube([[k * 2.0, 1.2, 6.3], [k * 2.45, 1.2, 6.3]], 0.75, { seg: 7, cap: "t" }), p.box(k * 2.4, 2.4, 6.5, 0.3, 2.2, 0.6);
