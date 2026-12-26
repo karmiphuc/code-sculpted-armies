@@ -49,7 +49,7 @@ Run them inside the kit folder: `node tools/look/man.mjs ...`. The first lines o
 | `look/play.mjs` | puts a soldier through a movement; used by the gauge |
 | `look/pace.mjs` | speed of two source folders against each other; `poses=1` prices the poses, `prof=1` names the functions |
 | `look/speed.mjs` | **no browser:** script time of a pose, two source folders against each other |
-| `look/gaps.mjs` | **no browser:** poses that crash or jump in a battle; `against=OLDSRC`, because this kit has two such faults |
+| `look/gaps.mjs` | **no browser:** poses that crash or jump in a battle; `against=OLDSRC` counts only what is worse than there |
 | `look/where.mjs` | where the frame time goes |
 | `look/load.mjs` | the first seconds after a battle appears |
 | `look/levels.mjs` | how many men are drawn at each level |

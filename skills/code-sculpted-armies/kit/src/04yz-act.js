@@ -112,13 +112,15 @@
     const H = T.hand ?? knHandOf(S, T);
     if (b < zi || M[6] === 0) { // (till the hit he looks where the other one is, then the place is settled: a man who is thrown back does not take the iron with him)
       const want = how === 2 ? H[0] - H[3] * 50 : 0.4 * (H[0] + H[3] * 90), kind = knStruck(d, f, knSpot, want, how === 2, how === 2 ? H[1] - H[4] * 45 : 0);
-      if (!kind) { d.meets = 0; return; }
-      const e = how === 2 ? 2 : 5, q = M[6] > 0 ? 1 - Math.exp(-d.dt * 30) : 1, x = knSpot[0] + knSpot[3] * e, y = knSpot[1] + knSpot[4] * e + (how === 2 ? 0 : 4), z = knSpot[2] + knSpot[5] * e; M[0] += (x - M[0]) * q, M[1] += (y - M[1]) * q, M[2] += (z - M[2]) * q, M[6] = 1, M[7] = kind;
+      if (M[6] === 0) M[3] = 1;
+      if (!kind) { if (M[6] === 0 || (M[3] -= d.dt * 7) <= 0) { d.meets = M[6] = 0; return; } } // (he stepped out of the way: the iron leaves his place bit by bit, it does not hop)
+      else { M[3] = Math.min(1, M[3] + d.dt * 7);
+      const e = how === 2 ? 2 : 5, q = M[6] > 0 ? 1 - Math.exp(-d.dt * 30) : 1, x = knSpot[0] + knSpot[3] * e, y = knSpot[1] + knSpot[4] * e + (how === 2 ? 0 : 4), z = knSpot[2] + knSpot[5] * e; M[0] += (x - M[0]) * q, M[1] += (y - M[1]) * q, M[2] += (z - M[2]) * q, M[6] = 1, M[7] = kind; }
     }
     // (after the hit hands and iron are still those of the hit, only his chest goes on: knRests)
     const live = b >= zi, slid = H[9] + d.haft, dx = H[3], dy = H[4], dz = H[5]; let hx = H[0], hy = H[1], hz = H[2] - d.given, cz = H[8] - d.given;
     if (live) { knWhere(F, null, knSeen); const C = knSeen.C; hx += C[0] - H[6], hy += C[1] - H[7], hz = H[2] + C[2] - H[8], cz = C[2]; }
-    const e = live ? 1 - knHome(b) : how === 2 ? knStep(0.24, 0.43, b) : knStep(0.24, 0.43, b);
+    const e = M[3] * (live ? 1 - knHome(b) : knStep(0.24, 0.43, b));
     if (how === 2) { // the butt goes on in its own line, only as far as he stands. The hand at the shoulder stays there, the lower one lifts or sinks till the butt meets the wood: so the shaft tips, no arm goes up before his face
       const l = d.bar[0] - slid, out = hz + dz * l - M[2], step = knClamp(out - 6, 0, 28), arms = knClamp(out - step, -14, 26), k = e / (1 - l / F[37]), x = knClamp(M[0] - hx - dx * l, -14, 14) * k, y = knClamp(M[1] - hy - dy * l, -10, 30) * k;
       F[22] += x, F[23] += y, F[24] -= arms * e, F[2] -= step * e, F[F[14] > F[19] ? 14 : 19] -= step * e, F[25] -= x / F[37], F[26] -= y / F[37];
@@ -489,11 +491,13 @@
       let u = b; W[gaHaste] = 1;
       if (b >= 0) d.wait = null;
       else if (fight && s > 0 && w < 0.3 && !(C !== null && C[cxPend])) { const left = (1 - s) * d.every; d.wait = d.wait == null ? left : Math.max(left - 0.1, Math.min(left, d.wait - dt)), u = -Math.max(0, d.wait) / d.span; } else d.wait = null, u = -9;
+      if (u <= -knBefore && d.meets > 0) d.meets = Math.max(0, d.meets - dt * 5); // (the blow is over: what held his iron lets go bit by bit)
       if (u > -knBefore) {
         const n = (d.blow || 0) + (b < 0 ? 1 : 0), first = C !== null && C[cxHit] > 0, k = first ? C[cxBlow] : knBlowNow(d, n, b), S = d.fight, kind = S.blows[k], B = first ? kind.home : kind.butt ? S.close : S.after ?? knGuardOf(d, n);
-        d.cuts = S.keen && !kind.point ? 1 : 0, d.lays = kind.lay || 0, blow = knStep(-knBefore, -knBefore + 0.15, u), D = knBlowTable(S, k, first ? 0 : kind.butt ? S.close : d.onGuard, B), lands = D.far, knShowBlow(D, u, Q, blow, 1 - march), quick = 1, W[gaHaste] = 1 - 0.26 * blow; // (in a blow the feet are quicker)
+        d.cuts = S.keen && !kind.point ? 1 : 0, d.lays = kind.lay || 0, blow = knStep(-knBefore, -knBefore + 0.15 + (kind.butt && !first ? 0.35 * (1 - d.close) : 0), u) /* (when a foe is suddenly close the shaft needs longer to come up for the butt) */, D = knBlowTable(S, k, first ? 0 : kind.butt ? S.close : d.onGuard, B), lands = D.far, knShowBlow(D, u, Q, blow, 1 - march), quick = 1, W[gaHaste] = 1 - 0.26 * blow; // (in a blow the feet are quicker)
         // What he strikes stops him (knMeets): there the iron stays for a moment, then he takes it home
-        if (fresh || first || b < 0.02) d.meets = 0, d.meet !== null && (d.meet[6] = 0); else if (d.meets > 0) b > zi && !kind.pulls && (d.his.fall && (d.meets = Math.max(0, d.meets - dt * 7)), knRests(D, u, Q, d.meets));
+        if (fresh || first || b >= 0 && b < 0.02 || !live || d.his === null) d.meets = 0, d.meet !== null && (d.meet[6] = 0); /* (he may come back into the picture in the middle of another blow, at a house: then there is nobody whom he met) */
+        else if (d.meets > 0) { if (b < 0 || b > 0.8 || d.his.fall) d.meets = Math.max(0, d.meets - dt * (d.his.fall ? 7 : 5)); b > zi && !kind.pulls && knRests(D, u, Q, d.meets); }
         if (S.gives && d.cuts && !first) knGives(d, D, Q, u, n, march); else d.given = 0;
         lander = b >= 0 && !first && (kind.butt ? 2 : d.cuts && d.hews && !kind.left ? 1 : 0); // (a sword goes on through its cut)
         b >= 0 && (d.next = kind.butt ? d.onGuard : B);
@@ -541,13 +545,15 @@
     // The iron goes to the enemy and not far out of his back. In a thrust the arms stay bent, then the shaft (as much of it from the wind-up on as will be too long at the hit, or the point would not move at all) slides back through the fists, but never till they hold it in the
     // middle; what is still too long goes past his side. In a cut it is the blade that has to meet him, not the spike: first the hands slide, then the arms give
     if (lander && d.his !== null && !on && march < 0.5) knMeets(d, F, D, b, lander);
-    if (d.stop > 0.01 && d.foe && d.bar && !on && F[27] > 0.5 && d.meets < 1) {
+    let slid = 0; if (d.stop > 0.01 && d.foe && d.bar && !on && F[27] > 0.5 && d.meets < 1) {
       // The wood that is beaten down on his shoulder stays on it, beside the head
       const lays = d.lays * blow * d.stop * knStep(0.95, 0.62, b); if (lays > 0) { const l = Math.max(30, d.foe - F[2] - 30 * (F[3] + F[6]) - F[24]), y = (170 - F[23] - F[1]) / l * F[27]; F[25] += ((20 + d.foeX - F[22] - F[0]) / l * F[27] - F[25]) * lays, F[26] < y && (F[26] += (y - F[26]) * lays); }
-      const cut = blow > 0.5 && d.cuts, two = F[36] > 0.5, leaps = C !== null && C[cxHit] > 0, own = leaps ? cut || !two ? 0 : knStep(0.31, 0.44, b) : 1 /* (in the leap of the charge the arms give as they always did) */, level = leaps ? F[27] > 0.6 ? 1 : 0 : knStep(0.5, 0.8, F[27]) /* (a shaft that comes down begins to stop bit by bit) */, now = F[2] + 30 * (F[3] + F[6]) + F[24] + F[27] * ((cut ? d.fight.keen + 8 : d.bar[1]) - F[43] - d.haft), out = Math.max(0, (blow > 0 && !cut && D && (leaps || d.nearBlow < 0) ? knMix(now, (own < 1 && D.was || lands) * (1 - own) + lands * own + d.bar[1], blow) : now) - d.foe) * d.stop * war * level * (1 - lays) * (1 - d.meets), slide = !two ? 34 : cut ? 24 + 8 * own : d.bar[1] > 200 ? 78 : 42 + 6 * own;
+      const cut = blow > 0.5 && d.cuts, two = F[36] > 0.5, leaps = C !== null, own = leaps ? cut || !two ? 0 : knStep(0.31, 0.44, b) : 1 /* (in a charge, from the run to the shock, and in him who receives one, the arms give as they always did) */, level = leaps ? F[27] > 0.6 ? 1 : 0 : knStep(0.5, 0.8, F[27]) /* (a shaft that comes down begins to stop bit by bit) */, now = F[2] + 30 * (F[3] + F[6]) + F[24] + F[27] * ((cut ? d.fight.keen + 8 : d.bar[1]) - F[43] - d.haft), out = Math.max(0, (blow > 0 && !cut && D && (leaps || d.nearBlow < 0) ? knMix(now, (own < 1 && D.was || lands) * (1 - own) + lands * own + d.bar[1], blow) : now) - d.foe) * d.stop * war * level * (1 - lays) * (1 - d.meets), slide = !two ? 34 : cut ? 24 + 8 * own : d.bar[1] > 200 ? 78 : 42 + 6 * own;
       const arms = Math.min(cut || two ? Math.max(0, out - (cut ? slide : slide * own)) : out, cut ? (two ? 24 : 16) : Math.max(0, F[24] + (two ? 34 : 24)), two && !cut ? 24 - 20 * own : 24), back = Math.min(out - arms, slide), step = !two || leaps ? 0 : cut ? knClamp(out - arms - back, 0, 20) * blow : knClamp(out - arms - back - 13, 0, 13) * blow, left = out - arms - back - step;
-      F[24] -= arms, F[43] += back / F[27], F[2] -= step, F[F[14] > F[19] ? 14 : 19] -= step, cut || (F[1] += step * 0.3) /* (and he steps less far, the rear leg stays long; in a cut he stays down in his knee, that is its weight) */; if (left > 3 && !cut) { const x = F[22] + F[25] / F[27] * (d.foe - F[24]) - d.foeX, to = x < 0 ? -32 : 32; (to - x) * to > 0 && (F[25] += (to - x) / (d.foe - F[24]) * Math.min(1, left / 16)); }
+      F[24] -= arms, slid = back / F[27], F[2] -= step, F[F[14] > F[19] ? 14 : 19] -= step, cut || (F[1] += step * 0.3) /* (and he steps less far, the rear leg stays long; in a cut he stays down in his knee, that is its weight) */; if (!(left > 3) || cut) d.past = 0; else { const x = F[22] + F[25] / F[27] * (d.foe - F[24]) - d.foeX; if (leaps || !d.past || x * d.past < -26) d.past = x < 0 ? -1 : 1; /* (on which side of him it goes past: he does not change his mind) */ const to = 32 * d.past; (to - x) * to > 0 && (F[25] += (to - x) / (d.foe - F[24]) * Math.min(1, left / 16)); }
     }
+    // The hands run along the shaft, they do not leap: after the blow, when it goes up before a man who stands close, they need a fifth of a second for the way back, and the butt stays out of the ground
+    if (slid !== 0 || d.slid !== 0) { if (live && C === null) { const m = dt * (500 + 6000 * blow); slid = knClamp(slid, d.slid - m, d.slid + m), slid > 0 && F[26] > 0.2 && d.bar && (slid = Math.min(slid, Math.max(0, (F[23] + F[1] - 4) / F[26] + d.bar[0] - F[43]))); } d.slid = slid, F[43] += slid; }
     if (!on && war > 0.05 && w < 0.5) knRestless(d, F, t, war * (1 - w) * (b < 0 ? 1 : 0.3), d.fight ? d.leisure ?? 1 : ranged ? 0 : 1);
     // Someone strikes at him: the shield goes to meet the blow, a man without one leans away from it
     if (d.met > 0.01 || d.threat >= 0) {

@@ -83,7 +83,7 @@ Needs Node 20, Python 3, Chrome and `playwright-core` 1.66.0 (`npm install` in t
 
 ## What the bar does not cover
 
-Since version 3 weapons and slung shields give way to bodies, clothes and horses (`kit/src/04zy-berth.js`; measure with `node tools/look/pierce.mjs japan samurai`). Since version 3.2 halberds, bills and glaives have two holds at rest, one for the front and one for the back. The bar covers how men hold their weapons, walk, strike, shoot and fall. Its weakest point is a pikeman with a foe at arm's length. Two known faults matter when you use the kit in a game: `kit/docs/MOTION.md`, section 5. `kit/docs/ART.md`, "Hands, edges, muzzles", says how it is done and lists what is still weak. The kit has the poses for a charge, but its rules do not start one: `node tools/look/clash.mjs` stages it. Skirts still stretch and plumes sink into the ground in falls.
+Since version 3 weapons and slung shields give way to bodies, clothes and horses (`kit/src/04zy-berth.js`; measure with `node tools/look/pierce.mjs japan samurai`). Since version 3.2 halberds, bills and glaives have two holds at rest, one for the front and one for the back. The bar covers how men hold their weapons, walk, strike, shoot and fall. Its weakest point is a pikeman with a foe at arm's length. `kit/docs/ART.md`, "Hands, edges, muzzles", says how it is done and lists what is still weak. The kit has the poses for a charge, but its rules do not start one: `node tools/look/clash.mjs` stages it. Skirts still stretch and plumes sink into the ground in falls.
 
 ## The weakest points of the bar itself
 

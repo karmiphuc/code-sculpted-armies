@@ -83,7 +83,7 @@ Work from the cheap to the dear. Only `crowd`, `reel`, `film` and `pace` need a 
 | A crowd | `film.mjs TAG vale fjord span=13 mp4=1` | no two neighbours in step, nobody on the dead |
 | Price | `pace.mjs A=src B=OLDSRC poses=1`; then `prof=1` names the functions, too roughly to compare their price | pose code not more than 5 % dearer |
 | Price without a browser | `speed.mjs OLDSRC src`, a quarter of a minute for each folder and round | a first hint only: nobody in it has a foe |
-| Men come back into the picture, a foe comes close | `gaps.mjs src against=OLDSRC` | not worse than the start |
+| Men come back into the picture, a foe comes close | `gaps.mjs src` | ends without an error |
 | The simulation is untouched | `node tools/check.mjs src 60` | the hash stays |
 
 - **Always try more than one man.** Most tools take man 7 of each kind. `MAN=2` before `arms.mjs` and `clip.mjs`, `seed=2` after `anatomy.mjs` and `sketch.mjs` take another one, with other gear and another rhythm. `edge.mjs` takes three by itself. `arms.mjs` is clean for man 7 and finds a few old faults with 2 and 4.
@@ -92,9 +92,9 @@ Work from the cheap to the dear. Only `crowd`, `reel`, `film` and `pace` need a 
 - **Measure speed at play height and close up,** `span=21.4` and `span=13`.
 - **What the numbers do not see:** whether a pose is what a man would do. A limit that holds is not a good movement.
 
-## 5. Two known faults in this kit
+## 5. Two faults that came back into a battle, and their repair
 
-`node tools/look/gaps.mjs src` shows both and ends with an error. `kit/src` is frozen, so they are named here and not repaired.
+Repaired in 3.5.0 (`04yz-act.js`). `npm test` runs `gaps.mjs`, so a return shows at once. A copy of the kit from before needs both.
 
-- **A pose can crash the frame.** A man is in the middle of a blow, nobody draws him for a while, and when he is seen again he strikes a house. `d.meets` still says that he touches a man, `d.his` is null: "Cannot read properties of null (reading 'fall')", 66 of 270 staged men. In your copy of `04yz-act.js` turn `if (fresh || first || b < 0.02) d.meets = 0` into `if (fresh || first || b < 0.02 || d.his === null) d.meets = 0`. Tried: 0 of 270.
-- **The pike jumps in the hands** when a foe walks up to its bearer between two blows: up to 101 cm from one pose to the next. No repair has been tried in this kit. A limit on how fast `F[43]`, the slide along the shaft, may change is the place to begin.
+- **A pose crashed the frame.** Whatever a man remembers of his foe outlives the foe: a man in the middle of a blow is not drawn for a while, and when he is seen again he strikes a house. `d.meets` still said that he touched a man, `d.his` was null. Clear such memory where the blow starts **and** where its owner is gone.
+- **The pike leapt in the hands** when a foe walked up between two blows. `d.slid` now limits how fast the hands run along the shaft. Any value that depends on the distance to a foe needs such a limit, because the foe may step close between two poses.

@@ -1,5 +1,15 @@
 # Changes
 
+## 3.5.0, 26 December 2026
+
+The owner allowed two repairs in the frozen kit. Costumes, bodies, holds, blows and buildings are the same.
+
+- **No more crash in the middle of a blow** when a man comes back into the picture and his foe is gone: 0 of 270 staged men, 66 before.
+- **A pike no longer leaps in the hands** when a foe walks up: 64 cm from one pose to the next at most, 101 before. The hands run along the shaft, and iron that rested on a foe lets go bit by bit.
+- `gaps.mjs` belongs to `npm test` now.
+- **The audit:** `docs/audit.md` and `npm run audit` try new guidance on two outside critics before a release. Claude Code is reminded after a commit, once for each state, and nothing is stopped.
+- Benchmark version stays 3: tasks and numbers are the same, and no model has been measured on it yet.
+
 ## 3.4.1, 26 December 2026
 
 Two AI critics, GPT-6.3 Astra and Claude Fable 5.2, compared 3.4.0 with 3.3.0: six jobs worked out from each version, claims tested against the code, a mark for every new piece. Models, baseline and tasks are unchanged.

@@ -33,6 +33,10 @@ The kit is a frozen part of a larger game that goes on changing. When a state is
 5. Try every command and option a guide names. Unknown options are ignored without a word.
 6. Write what was learned into `references/treatments.md` when it changes what an agent does, otherwise into `docs/how-we-worked.md`.
 
+## New guidance
+
+A new guide, a new tool or a long addition is tried by two outside critics before a release: `docs/audit.md`. `npm run audit` says whether that is due.
+
 ## Versions
 
 Main number: the bar or the tasks changed. Middle: new tools or guidance. Last: corrections.

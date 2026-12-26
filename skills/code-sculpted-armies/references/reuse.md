@@ -15,7 +15,7 @@ The files in `kit/src` share one scope and load in the order of their names. The
 | `04tb`, `04tc`, `04tr-*.js`, `04tv-livery.js` | the books of each culture, the owner's colour by rank |
 | `02-sim.js` and the rest | the game around it. The studio needs it as a stage; do not copy it into other projects |
 
-**First, repair a crash.** In a battle a pose of this kit can throw and stop the frame. The repair is one line: `kit/docs/MOTION.md`, section 5.
+**A kit from before 3.5.0 can crash the frame** in the middle of a blow. Take the new `04yz-act.js` and `04z-troops.js`, or see `kit/docs/MOTION.md`, section 5. After your own changes to blows run `node tools/look/gaps.mjs src`.
 
 **Same engine:** keep the files together and add books. This is the cheap and safe way.
 

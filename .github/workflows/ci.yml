@@ -31,3 +31,5 @@ jobs:
         run: python3 skills/code-sculpted-armies/kit/tools/build.py out/game.html --debug
       - name: The kit still meets the measured bar
         run: npm run bench:check
+      - name: No pose crashes or jumps in a battle
+        run: npm run gaps

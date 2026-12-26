@@ -1,7 +1,7 @@
 // Two faults that only show in a battle, without a screen: node tools/look/gaps.mjs [SRC] [against=OLDSRC]
 // 1. A man's iron rests on a foe; then nobody draws him for three seconds, and when he is seen again he strikes a house, has no mark, or the foe stands farther off. No pose may throw or hold a number that is none.
 // 2. A foe walks up to a pikeman: between two blows the pike may not jump more than 75 cm from one pose to the next.
-// Ends with an error when a limit is broken. This kit breaks both (docs/MOTION.md, section 5): with against=OLDSRC only what is worse than there counts (the numbers, not which men).
+// Ends with an error when a limit is broken. Why these two: docs/MOTION.md, section 5. With against=OLDSRC only what is worse than there counts (the numbers, not which men).
 import { openGame } from './gauge.mjs'
 const words = process.argv.slice(2), old = words.find((a) => a.startsWith('against='))?.slice(8), src = words.find((a) => !a.includes('=')) || 'src'
 const look = (src) => { const X = openGame(src).X

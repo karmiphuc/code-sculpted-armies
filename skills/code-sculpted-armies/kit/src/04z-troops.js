@@ -228,7 +228,7 @@
       rest: Math.max(0.3, (kind?.interval || 1.2) - ja(c.kind) / zi), lift: 0, shot: 1, crest: 0, aim: 0, guard: null, fall: null, loose: null, carry: false, pieces: [], windX: 0, windZ: -1, cosA: 1, sinA: 0,
       // What only a battle gives him. All men must have the same fields in the same order, or the engine looks each of them up anew: a pose was a quarter dearer in a battle
       stop: 0, behind: 0, ahead: 0, beside: 0, mark: 0, markX: 0, foe: 0, foeX: 0, foeAt: 0, met: 0, threat: -1, wait: null, hurtAt: -1, hurtX: 0, hurtZ: 0, hurtF: 0, recoilAt: 0, jolts: 0, jolted: 0, way: undefined, cuts: 0, layUp: 0, layOff: 0, beat: undefined, ownFlag: undefined, bearAt: null, bearUp: 0, bear: undefined, bearing: undefined, mood: undefined,
-      atX: 0, atY: 0, atZ: 0, his: null, wood: undefined, meet: null, meets: 0, close: 0,
+      atX: 0, atY: 0, atZ: 0, his: null, wood: undefined, meet: null, meets: 0, close: 0, past: 0, slid: 0,
     };
     for (const q of look.list) {
       let piece = knPieces.get(q.key);
