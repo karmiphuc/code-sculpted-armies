@@ -60,7 +60,7 @@ Above the old head, below the new one, sculpted in one piece.
 
 The squad of 3.3.0 is on the left, 3.6.0 on the right. Compare the cloth, the marks of the side and the ground.
 
-Watch the [crews at work](film/modern-crews.mp4), [arms and hands near](film/modern-arms.mp4), the [east against irregulars](film/modern-armies.mp4), a [medic at work](film/modern-aid.mp4), the [new fight with sound](film/modern-fight.mp4) or the [longer film of the first build](film/modern-squad.mp4), or read [how they are built](skills/code-sculpted-armies/kit/eras/README.md).
+Watch [two rounds nobody wrote](film/modern-match.mp4), in which every soldier decides alone, the [crews at work](film/modern-crews.mp4), [arms and hands near](film/modern-arms.mp4), the [east against irregulars](film/modern-armies.mp4), a [medic at work](film/modern-aid.mp4), the [new fight with sound](film/modern-fight.mp4) or the [longer film of the first build](film/modern-squad.mp4), or read [how they are built](skills/code-sculpted-armies/kit/eras/README.md).
 
 ## The skill
 
