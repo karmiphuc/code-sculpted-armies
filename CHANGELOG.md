@@ -4,7 +4,7 @@
 
 - **One stage for film and checks** (`04zx-stage.js`): places, poses and shots of a scene are worked out once. The film kept its own copy in a text string, and touch, weight, limbs and timetable each had another. The drawing is a file now as well (`05zz-reel.js`).
 - **The film refuses a scene with a fault,** and one in which it would show something else than the checks have seen. `anyway=1` draws it with a red bar and FAULTY in the name.
-- **Every scene is checked.** Those without objects were skipped: men ran inside each other in `game` and `squad`, stood in each other in `faces`, and a hand was in a sleeve in the row of crews. They stand apart now. The scene `looks` can be filmed again.
+- **Every scene is checked.** Those without objects were skipped: men ran inside each other in `game` and `squad`, stood in each other in `faces`, and a hand was in a sleeve in the row of crews. They stand apart now. The scene `looks` can be filmed again. The checks also look at the seconds outside a scene's usual length when a film asks for them (`from`, `secs`, `stills`); there the rocket man ran over a fallen man, and the tank crew's arms went through the hatch.
 - **`docs/ADD-AN-OBJECT.md`:** how to add an object, with the mortar as the example. Its quotes are compared with the source.
 - **Arms go round what is there:** the arm knows the breadth of the vest, the man's own gun and his thighs. A slung rifle lies over the pack.
 - **The medic works like one:** he stops a step short, pushes the rifle behind his hip on its sling, goes down on both knees, comes close and has both hands on the man. Before, he knelt in the casualty's legs.

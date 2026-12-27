@@ -19,7 +19,7 @@
   function rfStage(c, dressed, { until = Infinity, seen = null } = {}) {
     const men = c.men.map((m, i) => {
       const q = m[4] || {}, d = dressed[i], r = d.rf; r.S.fill(0), r.home = r.pure = null; // (his first plan finds a man who has never stood)
-      if (q.ride?.hands) r.restAt = q.ride.hands; const P = rfPlayer(d, rfPlanFor(d, q)); if (q.far) P.throwTo = q.far;
+      if (q.ride?.hands) r.restAt = q.ride.hands; const P = rfPlayer(d, rfPlanFor(d, q)); if (q.ride?.hands) r.hand = r.handR = "rest", r.handAt = r.handRAt = 1; /* (who sits in a hatch has had his hands on its rim all along) */ if (q.far) P.throwTo = q.far;
       const M = { i, q, d, P, lag: m[0], at: [m[1] / rfCM, 0, m[2] / rfCM], a: m[3] * Math.PI / 180, B: [], way: [], raw: [] }; P.walls = () => rfCoverOf(P, q, M.way);
       const end = Math.min(P.end, until - M.lag);
       while (P.t < end) {
@@ -50,7 +50,11 @@
   // When a thing fires (each is fired by one man), and its bones at second T
   function rfShotsOf(S, g) { const M = g.by == null ? null : S.men[g.by]; return M ? M.P.fx.filter((f) => f.kind === "boom").map((f) => f.t + M.lag) : []; }
   function rfThingBones(S, g, T) { return rfBonesOf(g.n, T, g.shots ??= rfShotsOf(S, g)); }
-  // What a staged scene comes to: place and joints of every man and the bones of every thing at so many moments, in cm. The film compares its own with that of the checks before it draws
-  function rfPrint(S, from, secs, n = 24) {
-    const out = [], J = knJoint; for (let i = 0; i <= n; i++) { const T = from + secs * i / n; for (const M of S.men) { const q = rfManAt(M, rfPoseAt(M, T)); out.push(q.x, q.z, q.a * 100); for (let b = 0; b < 17; b++) for (const r of [0, 4, 8]) out.push(q.B[b * 12 + r] * J[b][0] + q.B[b * 12 + r + 1] * J[b][1] + q.B[b * 12 + r + 2] * J[b][2] + q.B[b * 12 + r + 3]); } for (const g of S.things) { const B = rfThingBones(S, g, T); out.push(g.at[0], g.at[2], g.a * 100); for (let b = 0; b < 5; b++) for (const r of [3, 7, 11]) out.push(B[b * 12 + r]); } } return out.map((v) => Math.round(v * 1000) / 1000);
+  // One moment in numbers, in cm of the scene: place, turn and joints of every man, place, turn and parts of every thing
+  function rfMoment(men, things) {
+    const out = [], J = knJoint; for (const q of men) { out.push(q.x, q.z, q.a * 100); for (let b = 0; b < 17; b++) for (const r of [0, 4, 8]) out.push(q.B[b * 12 + r] * J[b][0] + q.B[b * 12 + r + 1] * J[b][1] + q.B[b * 12 + r + 2] * J[b][2] + q.B[b * 12 + r + 3]); }
+    for (const q of things) { out.push(q.x, q.z, q.a * 100); for (let b = 0; b < 5; b++) for (const r of [3, 7, 11]) out.push(q.B[b * 12 + r]); } return out.map((v) => Math.round(v * 1000) / 1000);
   }
+  // What the checks see of a scene at so many moments. The film reads the same from its actors (print in 05zz-reel.js) and compares before it draws
+  var rfMoments = (from, secs, n = 24) => Array.from({ length: n + 1 }, (_, i) => from + secs * i / n);
+  var rfPrint = (S, from, secs) => rfMoments(from, secs).map((T) => rfMoment(S.men.map((M) => rfManAt(M, rfPoseAt(M, T))), S.things.map((g) => ({ x: g.at[0], z: g.at[2], a: g.a, B: rfThingBones(S, g, T) }))));

@@ -12,7 +12,7 @@ import fs from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { root } from '../../tools/core.mjs'
-import { dress, placed, played } from './stage.mjs'
+import { dress, over, placed, played } from './stage.mjs'
 const [what, out, ...rest] = process.argv.slice(2), o = Object.fromEntries(rest.filter((a) => /^\w+=/.test(a)).map((a) => [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)])), men = rest.filter((a) => a.includes('|')), main = process.argv[1]?.endsWith('hands.mjs') && isMainThread, g = main ? openGame(process.env.SRC || bundle()) : null
 // One man by himself. For men in a scene use played() of stage.mjs
 export function man(g, role, army, plan, seed = 7, before = null) {
@@ -71,8 +71,9 @@ if (main && what === 'whole') {
   const { scenes } = await import('./scenes.mjs'); let n = 0, gone = 0
   const posts = JSON.parse(g.X('rfPosts()'))
   const only = /scenes=(\S+)/.exec([out, ...rest].join(' '))?.[1].split(',')
+  const span = /span=(\S+)/.exec([out, ...rest].join(' '))?.[1]
   for (const [name, said] of Object.entries(scenes)) {
-    if (only && !only.includes(name)) continue; const c = placed(said, posts), lost = new Set(); played(g, c, { until: 24, seen: (M) => { if (lost.has(M.i)) return; const bad = shrunk(M.d.B); if (bad >= 0) lost.add(M.i), gone++, console.log('GONE', name, M.q.role || 'rifle', `bone ${bad} at ${M.P.t.toFixed(2)} s`) } }); n += c.men.length
+    if (only && !only.includes(name)) continue; const c = placed(over(said, span), posts), lost = new Set(); played(g, c, { until: Math.max(24, (c.from || 0) + c.secs), seen: (M) => { if (lost.has(M.i)) return; const bad = shrunk(M.d.B); if (bad >= 0) lost.add(M.i), gone++, console.log('GONE', name, M.q.role || 'rifle', `bone ${bad} at ${M.P.t.toFixed(2)} s`) } }); n += c.men.length
   }
   console.log(`${n} men in ${only ? only.join(', ') : 'all scenes'}, ${gone} lose a limb`), process.exitCode = gone ? 1 : 0
 }

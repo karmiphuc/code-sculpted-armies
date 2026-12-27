@@ -10,7 +10,7 @@ import { bundle } from './bundle.mjs'
 import { openGame, skin } from '../../tools/look/gauge.mjs'
 import { joints, LIMIT } from './hands.mjs'
 import { scenes } from './scenes.mjs'
-import { placed, played } from './stage.mjs'
+import { over, placed, played } from './stage.mjs'
 import crypto from 'node:crypto'
 export const SOFT = new Set(['rfTrodden', 'rfPath', 'rfCrater', 'rfCraterBig', 'rfCraterSmall', 'rfBrass', 'rfRuts', 'rfPrints', 'rfDebris', 'rfLane', 'rfDrone', 'rfRubble'])
 // plan => [hand, what: a thing of the scene | 'litter' | 'held', from, to in his plan, how far the middle of the fist may be from its surface]
@@ -108,7 +108,7 @@ const undo = (M, v) => { const w = [v[0] - M[3], v[1] - M[7], v[2] - M[11]]; ret
 const loose = new Map(), item = (n) => { if (!loose.has(n)) { const p = X('new KnPen(1)'), T = []; X(`rfObjects.${n}.build`)(p); for (let i = 0; i < p.I.length; i += 3) T.push([0, 1, 2].map((c) => [0, 1, 2].map((k) => p.P[p.I[i + c] * 3 + k]))); const ys = T.flat().map((v) => v[1]); loose.set(n, { T, r: Math.max(...T.flat().map((v) => Math.hypot(v[0], v[2]))), ends: [Math.min(...ys), Math.max(...ys)] }) } return loose.get(n) }
 let bad = 0, scenesSeen = 0
 for (const [name, said] of Object.entries(scenes)) {
-  const c = placed({ ...said, ...(o.secs ? { secs: Math.min(said.secs, +o.secs) } : {}), ...(o.army ? { armies: [o.army, o.army] } : {}), ...(o.turn && said.crew ? { crew: [said.crew[0], said.crew[1] + o.turn / 90, said.crew[2] - o.turn / 70, said.crew[3] + +o.turn], props: [] } : {}) }, posts), step = c.crew ? 1 / 60 : rough; if (o.scenes ? !o.scenes.split(',').includes(name) : !(c.props || (c.men || []).some((m) => m[4]?.ride))) continue; scenesSeen++; X(c.js || '1')
+  const c = placed({ ...over(said, o.span), ...(o.secs ? { secs: Math.min(said.secs, +o.secs) } : {}), ...(o.army ? { armies: [o.army, o.army] } : {}), ...(o.turn && said.crew ? { crew: [said.crew[0], said.crew[1] + o.turn / 90, said.crew[2] - o.turn / 70, said.crew[3] + +o.turn], props: [] } : {}) }, posts), step = c.crew ? 1 / 60 : rough; if (o.scenes ? !o.scenes.split(',').includes(name) : !(c.props || (c.men || []).some((m) => m[4]?.ride))) continue; scenesSeen++; X(c.js || '1')
   // The scene as the film plays it (eras/src/04zx-stage.js). What the checks ask of a man is noted at every pose they look at
   const end = (c.from || 0) + c.secs + 0.2, every = Math.round(step * 60), S = played(g, c, { until: end, more: +(o.men || 0), seen: (m, f, F) => {
     if ((f + 1) % every) return; const r = m.d.rf, w = r.duty && r.carries; (m.L ??= new Map()).set(f, [m.P.t, ...rods(m.d), r.dead ? 1 : 0, r.duty ? { claims: X('rfClaims')(r), goals: X('rfGoals')(r), joints: joints(g, m.d), arms: r.held === 'chest' && r.heldNow ? [...r.heldNow[1]] : null, item: w && { n: w.thing, i: r.duty.ways.indexOf(w), M: heldAt(m.d.B), bent: m.L.size % 15 ? 0 : outOfShape({ F, d: m.d }) } } : null, holding(m.d)]); o.hash && sum.update(Buffer.from(Float32Array.from(m.d.B).buffer)) } })

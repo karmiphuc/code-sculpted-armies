@@ -63,7 +63,7 @@ crew: ['rfMortar', 0, 0, -60]
 | `node eras/tools/contract.mjs vary` | Does it hold for other men, other armies, turned about? |
 | `node eras/tools/film.mjs OUT scenes=mortar stills=1.3,3.4,5` | The real picture |
 
-The film refuses a scene with a fault. To look at a fault add `anyway=1`: the picture gets a red bar and FAULTY in its name.
+The film refuses a scene with a fault, in every second it is asked to show, and it refuses when its actors stand otherwise than in the checks. To look at a fault add `anyway=1`: the picture gets a red bar and FAULTY in its name.
 
 Then look at close-ups from several sides. The checks do not see whether a pose is natural, nor whether a thing looks right.
 

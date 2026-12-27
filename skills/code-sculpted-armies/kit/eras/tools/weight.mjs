@@ -4,14 +4,14 @@
 import { bundle } from './bundle.mjs'
 import { openGame, skin } from '../../tools/look/gauge.mjs'
 import { scenes } from './scenes.mjs'
-import { placed, played } from './stage.mjs'
+import { over, placed, played } from './stage.mjs'
 const o = Object.fromEntries(process.argv.slice(2).map((a) => a.split('='))), g = openGame(process.env.SRC || bundle()), posts = JSON.parse(g.X('rfPosts()')), step = +(o.step || 0.1), LOW = 2.2, OUT = 7, LONG = 0.8
 // where the weight of a man lies: bone, a point in it, its share
 const MASS = [[1, [0, 100, 0], 0.16], [2, [0, 125, 0], 0.30], [4, [0, 166, 0], 0.09], [5, [18, 128, 0], 0.03], [8, [-18, 128, 0], 0.03], [6, [24, 105, 0], 0.03], [9, [-24, 105, 0], 0.03], [11, [10, 72, 0], 0.11], [14, [-10, 72, 0], 0.11], [12, [11, 30, 0], 0.055], [15, [-11, 30, 0], 0.055]], sum = MASS.reduce((a, m) => a + m[2], 0)
 const hull = (P) => { P = P.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const half = (L) => { const h = []; for (const p of L) { while (h.length > 1 && (h.at(-1)[0] - h.at(-2)[0]) * (p[1] - h.at(-2)[1]) - (h.at(-1)[1] - h.at(-2)[1]) * (p[0] - h.at(-2)[0]) <= 0) h.pop(); h.push(p) } return h.slice(0, -1) }; return [...half(P), ...half([...P].reverse())] }
 const outside = (H, p) => { if (H.length < 3) return H.length ? Math.min(...H.map((q) => Math.hypot(q[0] - p[0], q[1] - p[1]))) : 99; let far = -1e9, near = 1e9; for (let i = 0; i < H.length; i++) { const a = H[i], b = H[(i + 1) % H.length], e = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(...e) || 1, w = [p[0] - a[0], p[1] - a[1]], t = Math.max(0, Math.min(1, (w[0] * e[0] + w[1] * e[1]) / l / l)); far = Math.max(far, (w[0] * e[1] - w[1] * e[0]) / l); near = Math.min(near, Math.hypot(w[0] - e[0] * t, w[1] - e[1] * t)) } return far > 0 ? near : -near }
 let bad = 0, men = 0; for (const n of o.scenes ? o.scenes.split(',') : Object.keys(scenes)) {
-  const c = placed(scenes[n], posts), notes = c.men.map(() => ({ runs: [], last: null, open: null, next: 0, still: 0 }))
+  const c = placed(over(scenes[n], o.span), posts), notes = c.men.map(() => ({ runs: [], last: null, open: null, next: 0, still: 0 }))
   played(g, c, { until: (c.from || 0) + c.secs, seen: ({ i, q: more, P }, _, F) => {
     if (more.ride) return; const N = notes[i], at = [P.x, P.z, P.yaw]; N.still = N.last && Math.hypot(at[0] - N.last[0], at[1] - N.last[1]) < 0.02 && Math.abs(at[2] - N.last[2]) < 0.002 ? N.still + 1 / 60 : 0; N.last = at; if (P.t < N.next) return; N.next = P.t + step; if (N.still < 0.5 || F.d.rf.dead || F.d.rf.from || P.t < 0.6) { N.open = null; return }
     skin(F, F.d.B, F.V); const T = [], low = {}; for (let v = 0; v < F.total; v++) { const y = F.V[v * 3 + 1], b = F.W[v] > 0.5 ? F.B[v] : F.A[v]; if (b < 17 && y < LOW) T.push([F.V[v * 3], F.V[v * 3 + 2]]); if (b < 17 && !(y >= low[b])) low[b] = y }

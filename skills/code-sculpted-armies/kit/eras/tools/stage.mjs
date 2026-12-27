@@ -9,6 +9,8 @@ export function dress(g, seed) {
   if (!g.sameMan) { g.sameMan = g.G.rig; g.X('globalThis.eraRig=(a,s)=>{const c=Object.assign(Object.create(Object.getPrototypeOf(l0.get(a).c)),l0.get(a).c,{faction:"vale"});knRig(a,c,s);return l0.get(a)}') }
   g.G.rig = (a) => (g.sameMan(a), g.X('eraRig')(a, +seed)); try { return fit(g, 'vale', 'militia', { seed: +seed }) } finally { g.G.rig = g.sameMan }
 }
+// The scene over other seconds than its own: span "8-40" (from-to) never makes it shorter. The film hands the checks the seconds it is asked for, or it would show what nobody has looked at
+export function over(c, span) { if (!span) return c; const [a, b] = span.split('-').map(Number), from = Math.min(c.from || 0, a); return { ...c, from, secs: Math.max((c.from || 0) + c.secs, b) - from } }
 // A scene played without a browser, by the very lines the film uses (eras/src/04zx-stage.js). more: other men. What comes back has the bodies too: fits[i] for skin()
 export function played(g, c, { until, seen, more = 0 } = {}) {
   g.X('rfCurtain(),1'); c.js && g.X(`(()=>{${c.js};return 1})()`); g.X('rfCast')(c, more)

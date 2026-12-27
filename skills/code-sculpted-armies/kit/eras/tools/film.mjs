@@ -18,8 +18,10 @@ const HEARD = { snap: [[0, 'snap'], [0.05, 'dirt']], 'post slide': [[0, 'slide']
 const heard = ([t, e]) => (HEARD[e] || [[0, e]]).map(([d, n]) => [t + d, n])
 const use = (o.scenes || 'near,game').split(','), stills = o.stills?.split(',').map(Number), dir = path.resolve(root, 'shots/eras'), tmp = path.resolve(root, 'out/look'); fs.mkdirSync(dir, { recursive: true }), fs.mkdirSync(tmp, { recursive: true })
 { const no = use.filter((n) => !scenes[n]); if (no.length) { console.error('There is no scene ' + no.join(', ')); process.exit(1) } }
-const bad = await faults(use.join(',')); if (bad.length) { console.log(bad.join('\n')); if (!o.anyway) { console.error(`\nREFUSED: ${use.join(', ')} ${use.length > 1 ? 'have' : 'has'} faults. Repair them; to look at them: anyway=1`); process.exit(2) } }
-const src = bundle(), g = openGame(src), posts = JSON.parse(g.X('rfPosts()')), parts = [], marks = [], sheet = [], name_ = tag + (bad.length ? '-FAULTY' : ''); let at = 0
+// The seconds this film shows, of the longest of its scenes: the checks look at them all, and at the whole of every scene besides
+const shown = use.map((n) => { const f = +(o.from ?? scenes[n].from ?? 0); return stills ? [Math.min(...stills), Math.max(...stills)] : [f, f + +(o.secs ?? scenes[n].secs)] }), span = `${Math.max(0, Math.min(...shown.map((q) => q[0])))}-${Math.max(...shown.map((q) => q[1]))}`
+const bad = await faults(use.join(','), o.from || o.secs || stills ? span : null); if (bad.length) { console.log(bad.join('\n')); if (!o.anyway) { console.error(`\nREFUSED: ${use.join(', ')} ${use.length > 1 ? 'have' : 'has'} faults. Repair them; to look at them: anyway=1`); process.exit(2) } }
+const src = bundle(), g = openGame(src), posts = JSON.parse(g.X('rfPosts()')), parts = [], marks = [], sheet = [], name_ = tag + (bad.length ? '-FAULTY' : ''); let at = 0, refused = false
 for (const name of use) {
   let c = { ...scenes[name], ...(o.from ? { from: +o.from } : {}), ...(o.secs ? { secs: +o.secs } : {}) }, s = await studio({ out: `out/look/eras${process.pid}.html`, src, width: W, height: H })
   try {
@@ -37,8 +39,10 @@ for (const name of use) {
     await s.cam({ span: 30, pitch: 0.765 }), await s.page.waitForFunction((n) => window.X('lab.game.units.filter(u=>{const T=lab.view.models.get(u.id);return T&&l0.get(T)}).length') === n, count, { timeout: 30000 }), await s.X('(()=>{lab.loop=()=>{};return 1})()')
     c.js && await s.X(`(()=>{${c.js};return 1})()`); await s.X(`rfCast(${JSON.stringify(c)}),1`)
     const { heard: log, guns } = JSON.parse(await s.X(`(()=>{const c=${JSON.stringify(c)};window.reel=rfReel(lab,c,window.C,${JSON.stringify([W, H])});return JSON.stringify({heard:reel.heard,guns:reel.guns})})()`)); if (o.log) log.forEach((L, i) => console.log(i, L.filter((e) => /throw|burst|launch|hit|fall|post|die/.test(e[1])).map((e) => e[0].toFixed(2) + ' ' + e[1]).join('; ')))
-    // Does the film show what the checks have seen? Every joint of every man and every part of every thing, at 25 moments, here and there
-    { const there = `rfPrint(reel.S,${c.from || 0},${c.secs})`, mine = JSON.parse(await s.X(`JSON.stringify(${there})`)), S = played(g, c), theirs = g.X('rfPrint')(S, c.from || 0, c.secs); let off = mine.length === theirs.length ? 0 : 1e9; mine.forEach((v, i) => { off = Math.max(off, Math.abs(v - theirs[i])) }); console.log(name, `film and checks differ by at most ${off.toFixed(3)} cm`); if (off > 0.1) { console.error('REFUSED: the film would show something else than the checks have looked at'); process.exitCode = 2; throw Error('film and checks differ') } }
+    // Do the actors show what the checks have seen? Every joint of every man and every part of every thing, at 25 moments, and once more after a picture was drawn
+    { const mine = JSON.parse(await s.X(`JSON.stringify(reel.print(${c.from || 0},${c.secs}))`)), S = played(g, c), theirs = g.X('rfPrint')(S, c.from || 0, c.secs); theirs.push(theirs[0]); const same = mine.length === theirs.length && mine.every((m, i) => m.length === theirs[i].length)
+      let off = same ? 0 : Infinity; if (same) mine.forEach((m, i) => m.forEach((v, j) => { const e = Math.abs(v - theirs[i][j]); if (!(e <= off)) off = e }))
+      console.log(name, `film and checks differ by at most ${off.toFixed(3)} cm`); if (!(off <= 0.1)) { console.error(`REFUSED: ${name}: the film would show something else than the checks have looked at`); for (const f of parts) fs.rmSync(f, { force: true }); refused = true; break } }
     if (stills) { for (const t of stills) sheet.push(await s.X(`reel.frame(${t},0)`)) }
     else {
       // Who fires what, how far away: for mix.mjs. With soundonly=1 nothing is drawn, only this list is written
@@ -50,6 +54,7 @@ for (const name of use) {
     if (stills) { const p = await s.page.context().newPage(), cols = +(o.cols || 4), w = +(o.w || 440), crop = +(o.crop || 0.62), h = Math.round(H * w / (W * crop)); await p.setViewportSize({ width: w * cols, height: h * Math.ceil(sheet.length / cols) }); await p.setContent(`<body style="margin:0;display:flex;flex-wrap:wrap;background:#111">${sheet.map((q, i) => `<div style="width:${w}px;height:${h}px;background:url(data:image/jpeg;base64,${q}) center/auto 100%;${bad.length ? 'box-sizing:border-box;border-top:14px solid #e00;' : ''}color:#fff;font:600 13px Segoe UI">&nbsp;${stills[i % stills.length]} s</div>`).join('')}`), await p.waitForTimeout(500), await p.screenshot({ path: path.join(dir, name_ + '.jpg'), type: 'jpeg', quality: 88 }) }
   } finally { await s.close(), fs.rmSync(path.resolve(root, `out/look/eras${process.pid}.html`), { force: true }) }
 }
+if (refused) process.exit(2)
 if (stills) { console.log(path.join(dir, name_ + '.jpg')); process.exit(0) }
 fs.writeFileSync(path.join(dir, name_ + '.marks.json'), JSON.stringify({ secs: at, marks }))
 if (o.soundonly) { for (const f of parts) fs.rmSync(f, { force: true }); console.log(path.join(dir, name_ + '.marks.json'), marks.length, 'sounds'); process.exit(0) }
