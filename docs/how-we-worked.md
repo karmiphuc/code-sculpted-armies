@@ -33,3 +33,4 @@ Less clipping can look worse: a shield lifted clear of the horse stood behind th
 | A hold was repaired for blows and marches, never for standing at rest | List all states, set a limit for each |
 | Two versions of one gauge were compared | Measure old and new with the same tool |
 | The code came over to this repository, the guide to it did not | Compare documents and tools as well as `src` |
+| Checks called scenes clean that they had never played | [The check said clean](devblog/2026-12-27-the-check-said-clean.md): name what was skipped, plant the fault first, take silence for a fault |
