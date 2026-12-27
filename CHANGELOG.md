@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Ruined walls are laid in bricks:** 25 by 8.2 cm with their joints, so a wall breaks along them in whole or half bricks, and what is not joined to the ground has fallen. Joints lie back, plaster stands out, cracks are straight pieces that meet. Before, the courses bent like rubber and the cracks curled.
+- The film of the crews is new: the howitzer kicks at its shot.
 - **Arms go round what is there:** the arm knows the breadth of the vest, the man's own gun and his thighs. A slung rifle lies over the pack.
 - **The medic works like one:** he stops a step short, pushes the rifle behind his hip on its sling, goes down on both knees, comes close and has both hands on the man. Before, he knelt in the casualty's legs.
 - **Nobody floats:** near the camera, what touches the ground darkens it, up to 30 cm round soles, knees, bodies and walls (`04zp2-shade.js`). The shade of the kit reaches ten pixels, a centimetre or two at that distance.
