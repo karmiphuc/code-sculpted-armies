@@ -8,6 +8,8 @@ import { openGame } from '../../tools/look/gauge.mjs'
 import { scenes } from './scenes.mjs'
 import { placed } from './stage.mjs'
 import { spawn } from 'node:child_process'
+import fs from 'node:fs'
+import { apart, verdict } from './ready.mjs'
 import path from 'node:path'
 import { root } from '../../tools/core.mjs'
 const OWED = 24 // things from before the contracts. This number only goes down
@@ -43,8 +45,13 @@ export function faults(g) {
   for (const n of Object.keys(scenes)) try { placed(scenes[n], posts) } catch (e) { say('scene ' + n, e.message) }
   return bad
 }
+// docs/ADD-AN-OBJECT.md quotes the mortar: every line of code there must still stand in the source
+function quotes() {
+  const flat = (t) => t.replace(/\s+/g, ' '), page = fs.readFileSync(path.resolve(root, 'docs/ADD-AN-OBJECT.md'), 'utf8'), dir = path.resolve(root, 'eras/src'), all = flat([...fs.readdirSync(dir).map((f) => fs.readFileSync(path.join(dir, f), 'utf8')), fs.readFileSync(path.resolve(root, 'eras/tools/scenes.mjs'), 'utf8')].join('\n'))
+  return [...page.matchAll(/```js\n([\s\S]*?)```/g)].flatMap((m) => m[1].split('\n')).map((l) => flat(l).trim()).filter((l) => l && !all.includes(l)).map((l) => `docs/ADD-AN-OBJECT.md quotes what the source no longer says: ${l.slice(0, 120)}`)
+}
 if (what === 'check') {
-  const g = openGame(src), bad = faults(g), n = Object.keys(g.X('rfObjects')); bad.forEach((b) => console.log('REFUSED', b)); console.log(bad.length ? `${bad.length} times a contract is broken` : `${n.length} contracts kept (${n.join(', ')}), ${g.X('rfOwed').length} things still without one`); process.exitCode = bad.length ? 1 : 0
+  const g = openGame(src), bad = [...faults(g), ...quotes()], n = Object.keys(g.X('rfObjects')); bad.forEach((b) => console.log('REFUSED', b)); console.log(bad.length ? `${bad.length} times a contract is broken` : `${n.length} contracts kept (${n.join(', ')}), ${g.X('rfOwed').length} things still without one`); process.exitCode = bad.length ? 1 : 0
 }
 if (what === 'twice') {
   let bad = 0; for (const n of crews) { const [a, b] = await Promise.all([0, 1].map(() => run([`scenes=${n}`, 'hash=1']))), h = (q) => /played: (\w+)/.exec(q.t)?.[1]; const same = h(a) && h(a) === h(b); bad += !same; console.log(same ? 'same' : 'DIFFERENT', n, h(a), h(b)) } process.exitCode = bad ? 1 : 0
@@ -88,12 +95,16 @@ if (what === 'spoil') {
     ['the layer lets go of the wheels too soon', "for(const T of [rfHandTables,rfRightTables]){const n=T.layHow.length;T.layHow=[...T.layHow.slice(0,n-1),[1.6,7,0],[2,7,0]]}", 'touch', 'takes his', 'howitzer'],
     ['the shot comes from the wrong man', "rfPlans.howWord=rfPlans.howWord.filter((k)=>k[1]!=='boom');rfPlans.howLay=rfPlans.howLay.concat([[8.2,'boom',{at:[0,0,0],way:[0,0,1],big:1}]]).sort((a,b)=>a[0]-b[0])", 'touch', 'do not reach', 'howitzer'],
     ['the grenade hangs beside the fist', "const o=rfTickMore,p=rfPlaceItems;rfPlaceItems=(d,C)=>{p(d,C);if(d.rf.nade==='fist')d.B[18*12+7]+=60}", 'touch', 'does not hold his grenade', 'fight'],
+    ['a shell carried through the man beside him', "rfThing.shell.chest[0][0]+=10;rfThing.shell.chest[0][2]-=12", 'touch', 'shell of loader3 in mortar4', 'crew'],
     ['the bomb is gone before it is in the tube', "for(const w of rfPlans.mortarServe[0][3])w.to-=0.5", 'touch', 'is gone'],
   ]
   const answer = async ([, js, who, , where]) => {
     if (who === 'touch' || who === 'good') { const r = await run([`scenes=${where || 'mortar'}`, ...(where ? ['step=0.1'] : ['secs=5.6']), `js=${js}`]); if (who === 'touch') return r.t; const g = openGame(src), m = faults(g); return m.length || r.code ? m.join('; ') + r.t : '' }
     const g = openGame(src); try { g.X(`(()=>{${js};rfMarked.clear();return 1})()`) } catch (e) { return e.message } return who === 'load' ? '' : faults(g).join('; ')
   }
-  let missed = 0; const line = [...all]; await Promise.all(Array.from({ length: 4 }, async () => { while (line.length) { const q = line.shift(), t = await answer(q), ok = q[2] === 'good' ? t === '' : t.includes(q[3]) && !/^\s+at |SyntaxError/m.test(t); missed += !ok; console.log(ok ? 'right ' : 'MISSED', q[0].padEnd(44), ok ? (q[2] === 'good' ? 'clean' : t.split(/\n|; /).find((l) => l.includes(q[3])).trim().slice(0, 110)) : '-> ' + t.slice(0, 700)) } }))
-  console.log(missed ? `${missed} of ${all.length} not as they should be` : `all ${all.length - 1} planted faults caught, the good state clean`), process.exitCode = missed ? 1 : 0
+  // What lets a film be drawn (ready.mjs) must say no as well
+  const film = [['a check dies without a word', !verdict('weight', { code: 1, t: '' }).length], ['a check is killed', !verdict('weight', { code: null, t: '== near: clean' }).length], ['a number in the film is none', apart([[1, null]], [[1, 0]]) <= 0.1], ['a number in the check is none', apart([[1, 2]], [[1, NaN]]) <= 0.1], ['a man is missing in the film', apart([[1]], [[1, 2]]) <= 0.1], ['the film is 1 cm off', apart([[1, 2]], [[1, 3]]) <= 0.1]], through = film.filter(([, drawn]) => drawn); for (const [n, drawn] of film) console.log(drawn ? 'MISSED' : 'right ', 'the film:', n)
+  if (apart([[1, 2]], [[1, 2]]) !== 0 || verdict('weight', { code: 0, t: 'all well' }).length) through.push('the good state'), console.log('MISSED the film refuses what is good')
+  let missed = through.length; const line = [...all]; await Promise.all(Array.from({ length: 4 }, async () => { while (line.length) { const q = line.shift(), t = await answer(q), ok = q[2] === 'good' ? t === '' : t.includes(q[3]) && !/^\s+at |SyntaxError/m.test(t); missed += !ok; console.log(ok ? 'right ' : 'MISSED', q[0].padEnd(44), ok ? (q[2] === 'good' ? 'clean' : t.split(/\n|; /).find((l) => l.includes(q[3])).trim().slice(0, 110)) : '-> ' + t.slice(0, 700)) } }))
+  console.log(missed ? `${missed} of ${all.length + film.length} not as they should be` : `all ${all.length - 1 + film.length} planted faults caught, the good state clean`), process.exitCode = missed ? 1 : 0
 }

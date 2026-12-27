@@ -3,12 +3,11 @@
 import { openGame } from '../../tools/look/gauge.mjs'
 import { bundle } from './bundle.mjs'
 import { scenes } from './scenes.mjs'
-import { placed } from './stage.mjs'
-import { man } from './hands.mjs'
-const g = openGame(bundle()), c = placed(scenes[process.argv[2] || 'fight'], JSON.parse(g.X('rfPosts()'))); g.X('rsLook="mix";rsRoles.rocket??={look:1};rsRoles.marksman??={look:1}'), g.X(`rsRoleOf=(s)=>${JSON.stringify(c.men.map((m) => m[4]?.role || 'rifle'))}[(s-7)/4]||'rifle'`)
-c.men.forEach(([lag, side, on, turn, m = {}], i) => {
-  const { F, P } = man(g, m.role || 'rifle', m.army || c.armies?.[m.team || 0] || 'west', !m.plan ? 'rifle' : g.X('rfPlans')[m.plan] || m.plan.startsWith('[') ? m.plan : `[0,"sink"],${m.plan}`, 7 + i * 4), d = F.d; if (m.far) P.throwTo = m.far
-  const T = turn * Math.PI / 180, at = (x, z) => [(side + (x * Math.cos(T) + z * Math.sin(T)) * P.k).toFixed(1), (on + (z * Math.cos(T) - x * Math.sin(T)) * P.k).toFixed(1)].join(','), out = []; let n = 0
-  while (P.t < Math.min(P.end, (c.from || 0) + c.secs)) { P.tick(1 / 60); for (; n < P.log.length; n++) { const [t, e] = P.log[n]; /^(post|throw|burst|launch|hit|fall|take|draw|sheath|tubeoff|right|hand)/.test(e) && out.push((t + lag).toFixed(1) + ' ' + e + ' @' + at(P.x, P.z)) } }
-  console.log(`${i} ${m.team ? 'red' : 'blue'} ${d.role}: ` + out.join('; ') + P.fx.map((f) => ` | ${f.kind} ${(f.t + lag).toFixed(2)} @${at(f.at[0], f.at[2])}`).join('') + ` | end @${at(P.x, P.z)}`)
-})
+import { placed, played, CM } from './stage.mjs'
+const g = openGame(process.env.SRC || bundle()), c = placed(scenes[process.argv[2] || 'fight'], JSON.parse(g.X('rfPosts()'))), S = played(g, c, { until: (c.from || 0) + c.secs }), put = g.X('rfPlaced'), tiles = (p) => [p[0], p[2]].map((v) => (v * CM).toFixed(1)).join(',')
+for (const M of S.men) {
+  const at = (t) => { const w = M.raw[Math.max(0, Math.min(Math.round(t * 60) - 1, M.raw.length - 1))]; return tiles(put([w[0], 0, w[1]], M.a, M.at)) }
+  const out = M.P.log.filter(([, e]) => /^(post|throw|burst|launch|hit|fall|take|draw|sheath|tubeoff|right|hand)/.test(e)).map(([t, e]) => (t + M.lag).toFixed(1) + ' ' + e + ' @' + at(t))
+  console.log(`${M.i} ${M.q.team ? 'red' : 'blue'} ${M.d.role}: ` + out.join('; ') + M.P.fx.map((f) => ` | ${f.kind} ${(f.t + M.lag).toFixed(2)} @${tiles(put(f.at, M.a, M.at))}`).join('') + ` | end @${at(99)}`)
+}
+for (const q of S.things) console.log(`${q.n} @${tiles(q.at)} turned ${(q.a * 180 / Math.PI).toFixed(0)}${q.own == null ? '' : `, cover of man ${q.own}`}`)
