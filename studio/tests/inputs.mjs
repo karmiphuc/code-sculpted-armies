@@ -10,9 +10,10 @@ import { root } from '../paths.mjs'
 for (const bad of ['../sitter', 'sitter.jpg', 'file/name', '', 'sitter2/../sitter']) {
   assert.throws(() => platePath(bad), /Invalid sitter/)
 }
+assert.equal(proofDir, path.join(root, 'out', 'clay'))
 if (!referenceDir) {
   assert.throws(() => referencePath('archer'), /STUDIO_REFERENCES/)
-  assert.equal(platePath('archer'), path.join(proofDir, 'archer.jpg'))
+  assert.equal(platePath('archer'), path.join(root, 'out', 'clay', 'archer.jpg'))
   assert.equal(loadSkin(root, readings, true).fields, null)
 } else {
   assert.equal(platePath('archer'), path.join(referenceDir, 'archer.jpg'))
