@@ -20,7 +20,7 @@
     // Floor of earth, boards on it, the step to fire from; ends closed with boards
     for (let i = 0; i < P.length - 1; i++) seg(P, i, (l) => {
       p.use("wool", 0x54432e), p.box(0, -deep - 3, 0, l + 70, 6, 2 * w); const n = Math.floor(l / (near ? 15 : 45)); for (let j = 0; j < n; j++) p.use("wood", plank[R() * 4 | 0]), p.box(-l / 2 + (j + 0.5) * l / n, -deep + 2.4, -39, near ? 10 : 34, 2.2, 42 + 3 * R()); p.use("wood", 0x5f4c34); for (const z of [-54, -25]) p.box(0, -deep + 0.6, z, l, 2.4, 5);
-      if (bays.includes(i)) { const m = l - 46, top = -step; p.use("wood", 0x776143); for (let j = 0; j < 8; j++) p.box(0, top - 1.4, -13.4 + j * 9.6, m, 2.8, 8.9); p.use("wood", 0x5f4c34); for (let j = 0; j < 4; j++) p.box(-m / 2 + 8 + j * (m - 16) / 3, (top - 2.8 - deep) / 2, 20, 7, deep - step - 2.8, 72); }
+      if (bays.includes(i)) { const m = l - 46, top = -step; p.use("wood", 0x776143); for (let j = 0; j < 9; j++) p.box(0, top - 1.4, -23 + j * 9.6, m, 2.8, 8.9); p.use("wood", 0x5f4c34); for (let j = 0; j < 4; j++) p.box(-m / 2 + 8 + j * (m - 16) / 3, (top - 2.8 - deep) / 2, 15, 7, deep - step - 2.8, 82); }
     });
     for (const [i, k] of [[0, -1], [P.length - 1, 1]]) for (let j = 0; j < 8; j++) p.use("wood", plank[R() * 4 | 0]), p.box(P[i][0] + k * 3, -deep + (j + 0.5) * deep / 8, P[i][1], 3, deep / 8 - 1, 2 * w + 8);
     // Sandbags: a row along the front of each bay, two courses at its ends
