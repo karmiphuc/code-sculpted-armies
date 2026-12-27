@@ -4,3 +4,9 @@
 !skills/code-sculpted-armies/bench/*.mjs
 !scripts/
 !scripts/*.mjs
+!studio/
+!studio/**/
+!studio/**/*.mjs
+!studio/**/*.js
+!studio/**/*.css
+!studio/**/*.html
