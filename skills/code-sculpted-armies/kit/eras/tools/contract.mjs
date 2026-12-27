@@ -94,6 +94,7 @@ if (what === 'spoil') {
     ['the layer lets go of the wheels too soon', "for(const T of [rfHandTables,rfRightTables]){const n=T.layHow.length;T.layHow=[...T.layHow.slice(0,n-1),[1.6,7,0],[2,7,0]]}", 'touch', 'takes his', 'howitzer'],
     ['the shot comes from the wrong man', "rfPlans.howWord=rfPlans.howWord.filter((k)=>k[1]!=='boom');rfPlans.howLay=rfPlans.howLay.concat([[8.2,'boom',{at:[0,0,0],way:[0,0,1],big:1}]]).sort((a,b)=>a[0]-b[0])", 'touch', 'do not reach', 'howitzer'],
     ['the grenade hangs beside the fist', "const o=rfTickMore,p=rfPlaceItems;rfPlaceItems=(d,C)=>{p(d,C);if(d.rf.nade==='fist')d.B[18*12+7]+=60}", 'touch', 'does not hold his grenade', 'fight'],
+    ['a shell carried through the man beside him', "rfThing.shell.chest[0][0]+=10;rfThing.shell.chest[0][2]-=12", 'touch', 'shell of loader3 in mortar4', 'crew'],
     ['the bomb is gone before it is in the tube', "for(const w of rfPlans.mortarServe[0][3])w.to-=0.5", 'touch', 'is gone'],
   ]
   const answer = async ([, js, who, , where]) => {
