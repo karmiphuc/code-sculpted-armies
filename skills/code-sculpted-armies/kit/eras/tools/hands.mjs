@@ -3,7 +3,7 @@
 //   upper arms blue, forearms green, hands orange (left light, right dark), what is held dark, the rest as it is
 //   PLAN: a name in rfPlans, a hold ("low", "aim" ...): he stands and holds it so, or "hand:halt", "right:nade": what one hand does. legs=1: his left leg red, orange, yellow from thigh to foot, the right one blue, light blue, green
 // node eras/tools/hands.mjs measure [roles=rifle,gunner] [show=30]   every role in every plan it plays: how far wrist, forearm and elbow are bent against what a man can do, and whether the glove still meets the cuff
-// node eras/tools/hands.mjs whole      every man of every scene from his first instant: does a limb shrink to nothing? 40 s
+// node eras/tools/hands.mjs whole [scenes=mortar]      every man of every scene from his first instant: does a limb shrink to nothing? 40 s
 //   wrist: back (towards the back of the hand) 60, in 55, thumb side 22, little finger side 38, roll of the hand against the elbow's hinge 95 either way; elbow: at least 28 degrees open. It ends with an error when one is broken for longer than a blink
 import { bundle } from './bundle.mjs'
 import { openGame, fit, skin } from '../../tools/look/gauge.mjs'
@@ -12,14 +12,13 @@ import fs from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { root } from '../../tools/core.mjs'
+import { dress, placed, played } from './stage.mjs'
 const [what, out, ...rest] = process.argv.slice(2), o = Object.fromEntries(rest.filter((a) => /^\w+=/.test(a)).map((a) => [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)])), men = rest.filter((a) => a.includes('|')), main = process.argv[1]?.endsWith('hands.mjs') && isMainThread, g = main ? openGame(process.env.SRC || bundle()) : null
+// One man by himself. For men in a scene use played() of stage.mjs
 export function man(g, role, army, plan, seed = 7, before = null) {
   { const duty = g.X('rfPlans')[plan]?.find((q) => q[1] === 'duty')?.[2]; g.X(`rsPostOf=()=>${JSON.stringify(duty || null)}`) } // (his stand gives his hands their shape)
   g.X(`rsLook="mix";rsHem=0;rsArmyOf=()=>${JSON.stringify(army || 'west')};rsRoleOf=()=>${JSON.stringify(role)}`)
-  // The very man of the film: film.mjs gives knRig the man's number itself, the tools of the kit give it a number made from that one. Other number, other gait, kneel and gear:
-  // for half a day these tools looked at other men than the films showed, and the medic stood 116 cm from where he was measured
-  if (!g.sameMan) { g.sameMan = g.G.rig; g.X('globalThis.eraRig=(a,s)=>{const c=Object.assign(Object.create(Object.getPrototypeOf(l0.get(a).c)),l0.get(a).c,{faction:"vale"});knRig(a,c,s);return l0.get(a)}') }
-  g.G.rig = (a) => (g.sameMan(a), g.X('eraRig')(a, +seed)); let F; try { F = fit(g, 'vale', 'militia', { seed: +seed }) } finally { g.G.rig = g.sameMan } F.d.rf.S.fill(0), F.d.rf.home = F.d.rf.pure = null /* as in a film: his first plan finds a man who has never stood */; before && before(F.d); const plans = g.X('rfPlans'), P = g.X('rfPlayer')(F.d, plans[plan] || g.X(plan.startsWith('[') ? `[${plan}]` : /^(hand|right):/.test(plan) ? `[[0,"hold","low"],[0.5,"${plan.split(":")[0]}","${plan.split(":")[1]}"],[60,"end"]]` : `[[0,"hold",${JSON.stringify(plan)}],[60,"end"]]`)); return { F, P }
+  const F = dress(g, seed); F.d.rf.S.fill(0), F.d.rf.home = F.d.rf.pure = null /* as in a film: his first plan finds a man who has never stood */; before && before(F.d); const plans = g.X('rfPlans'), P = g.X('rfPlayer')(F.d, plans[plan] || g.X(plan.startsWith('[') ? `[${plan}]` : /^(hand|right):/.test(plan) ? `[[0,"hold","low"],[0.5,"${plan.split(":")[0]}","${plan.split(":")[1]}"],[60,"end"]]` : `[[0,"hold",${JSON.stringify(plan)}],[60,"end"]]`)); return { F, P }
 }
 if (main && what === 'look') {
   const S = 3, [w, h] = (o.cell || '300x300').split('x').map(Number), turns = (o.turns || '20/80/-50').split('/').map(Number), cm = +(o.cm || 92), W = w * men.length, H = h * turns.length, img = Buffer.alloc(W * H * 3)
@@ -70,10 +69,10 @@ if (main && what === 'measure') {
 // Every man of every scene, from his first instant: has he all his limbs?
 if (main && what === 'whole') {
   const { scenes } = await import('./scenes.mjs'); let n = 0, gone = 0
-  const { placed } = await import('./stage.mjs'), posts = JSON.parse(g.X('rfPosts()'))
-  for (const [name, c] of Object.entries(scenes)) for (const m of placed(c, posts).men) {
-    const q = m[4] || {}, { F, P } = man(g, q.role || 'rifle', q.army || c.armies?.[q.team || 0] || 'west', q.plan ? (g.X('rfPlans')[q.plan] ? q.plan : q.plan.startsWith('[') ? q.plan : `[0,"sink"],${q.plan}`) : 'rifle'); let bad = -1; n++
-    while (P.t < Math.min(P.end, 24) && bad < 0) P.tick(1 / 60), bad = shrunk(F.d.B); if (bad >= 0) gone++, console.log('GONE', name, q.role || 'rifle', `bone ${bad} at ${P.t.toFixed(2)} s`)
+  const posts = JSON.parse(g.X('rfPosts()'))
+  const only = /scenes=(\S+)/.exec([out, ...rest].join(' '))?.[1].split(',')
+  for (const [name, said] of Object.entries(scenes)) {
+    if (only && !only.includes(name)) continue; const c = placed(said, posts), lost = new Set(); played(g, c, { until: 24, seen: (M) => { if (lost.has(M.i)) return; const bad = shrunk(M.d.B); if (bad >= 0) lost.add(M.i), gone++, console.log('GONE', name, M.q.role || 'rifle', `bone ${bad} at ${M.P.t.toFixed(2)} s`) } }); n += c.men.length
   }
-  console.log(`${n} men in all scenes, ${gone} lose a limb`), process.exitCode = gone ? 1 : 0
+  console.log(`${n} men in ${only ? only.join(', ') : 'all scenes'}, ${gone} lose a limb`), process.exitCode = gone ? 1 : 0
 }

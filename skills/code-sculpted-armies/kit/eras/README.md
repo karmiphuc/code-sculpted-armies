@@ -18,6 +18,8 @@ The owner liked the first squad and its sound in film, and asked for far more re
 | `src/04zs3-face.js` | The head near the camera: one skin with brow, nose, lips and lids; five heads (`rsHeads`), beards, hair |
 | `src/04zs2-armies.js` | The book of armies (`rsArmies`): east, irregulars, hired men; their guns, helmets, vests and clothes |
 | `src/04zu-crew.js` | Men with free hands: what they wear, what they hold (`r.held`), a rifle across the back (`r.stow`) |
+| `src/04zx-stage.js` | The stage: who stands where in a scene, when, in which pose. Film and checks both call it |
+| `src/05zz-reel.js` | Draws a staged scene: actors, smoke, dust, camera |
 | `src/04zw0-contact.js` | The contract of a thing (`rfObject`) and the marks in its builder (`rfMark`): grips, stands, openings, moving parts. Plans name places, hands and what they carry follow them |
 | `src/04zw1-heavy.js` | Mortar, howitzer, shells, map table, stretcher, and the plans by which crews work |
 | `src/04zw2-tank.js` | The tank and its two hatches |
@@ -48,7 +50,8 @@ Run them from the copy of the kit (`node eras/tools/...`).
 | `dry.mjs SCENE`, `walls.mjs` | 2 s | who does what where; nobody walks through cover or a comrade |
 | `clip.mjs js=rsLook=2` | 1 min | what is drawn against what is drawn |
 | `same.mjs` | 20 s | every bone of every medieval kind, with and without this layer: 0 may differ |
-| `film.mjs TAG scenes=kit stills=2` | 20 s | the real picture |
+| `ready.mjs mortar,howitzer` | 25 s a scene | may it be filmed? Contracts, contact, weight and limbs of these scenes. `film.mjs` asks this first |
+| `film.mjs TAG scenes=kit stills=2` | a minute | the real picture. It refuses a scene with a fault, and one that would show something else than the checks have seen. `anyway=1` draws a fault, with a red bar and FAULTY in the name |
 | `film.mjs TAG scenes=kit,kitback,fight,react,arms,dmr,back,falls` | 10 min | the film with sound (needs ffmpeg) |
 | `mix.mjs TAG` | seconds | new sound under a finished film |
 | `tris.mjs` | 5 s | triangles of every role, near and far |
@@ -81,6 +84,7 @@ Run them from the copy of the kit (`node eras/tools/...`).
 
 ## Add something
 
+- **An object with a crew, or anything a hand touches:** `docs/ADD-AN-OBJECT.md`, step by step, with the mortar.
 - **A gun:** a builder in `04zq3-guns.js` or `04zq2-arms.js`. Keep grip, front grip, butt, sight line, muzzle and magazine where an existing gun has them, and no pose has to change. Else give it a hand table of its own, like `magFront`.
 - **A role:** a line in `rsRoles`, its gear in `04zs1-gear.js`, a plan in `rfPlans`. Give it one big shape: only that is read from the game camera.
 - **A look or an era:** write the outline first (head cover, shoulders, back, hem), then material, then small gear.
@@ -94,9 +98,10 @@ Run them from the copy of the kit (`node eras/tools/...`).
 - **Wrist, glove and cuff are one tube** with the same shares of the bones. A wide cuff on a turning wrist is an open pipe. A rolled sleeve ends above the elbow (`rsRolledEnd`), never on it.
 - **No hand goes behind the back to lift a weight.** The launcher hangs mouth down behind the shoulder, comes under the arm to the front, both hands take it there, then it rises (`rfTubeWay`). For a new movement ask first how a man would do it with twelve kilos.
 - **Men and things were never tested together.** The owner saw a loader stand in the trail of the howitzer, hands beside the poles of the stretcher, a crew in the roof of its tank. `touch.mjs` found 43 such faults in five crew scenes and 71 in all: a layer 40 cm from his wheels, a man pulling a cord that did not exist, a soldier kneeling in a crate, runs through a wreck. Walkable things stand in `SOFT`, holes in `rfHatches`; everything else is solid without being told. What is held is tested against the hands that hold it. It does not see how a thing looks: a cord drawn as a sheet passed it.
-- **A check must play the very men of the film.** Compare one number with the film first, for instance where a man stops (`reel[i].way` in `film.mjs`). The seed went through another function here, so the tools walked other men: one stopped a stride, 116 cm, further on.
+- **A check must play the very men of the film.** Since then who stands where, when and in which pose is worked out once, in `src/04zx-stage.js`: film, checks and `dry.mjs` call the same lines, `src/05zz-reel.js` only draws. Before it draws, the film compares every joint with what the checks saw. The seed went through another function here, so the tools walked other men: one stopped a stride, 116 cm, further on.
 - **When no place is free, the posture is wrong.** A search over every place and turn found none for a medic with one foot before him. On both knees there was one.
 - **"He floats" can mean that nothing darkens the ground.** A judge saw every kneeling man's rear foot in the air. Measured from the zero of the men its toes were 3 mm in the earth, so only the shade seemed to be missing. That zero itself lay 3.7 cm above the land that is drawn. Measure to the surface one sees, not to the zero of the model.
+- **Look where no check looks.** Scenes without objects were never played, and nobody knew it: in the default scene of the film tool two pairs of men ran inside each other. Every scene is played now.
 - **A check with its own copy of the facts proves the copy.** The howitzer stood dead at its shot in the film, while `touch.mjs`, with its own list of shots, saw it kick and called the scene clean. A reviewer found it, and I had looked at the film. Film and checks take such lists from one place, and every new check gets a fault planted for it (`contract.mjs spoil`).
 - **A correction that looks at the last frame trembles.** The hips that came down to the knee did, 40 times as much as before, and no still picture shows it. Work it out in the same frame, then measure from frame to frame.
 - **Look at a thing from all sides while you build it** (`node eras/tools/thing.mjs OUT rfWreck`): the film shows one side, after minutes. The old car was all the time a closed block with a loose sheet on it.

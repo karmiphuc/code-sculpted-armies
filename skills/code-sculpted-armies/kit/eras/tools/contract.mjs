@@ -8,6 +8,7 @@ import { openGame } from '../../tools/look/gauge.mjs'
 import { scenes } from './scenes.mjs'
 import { placed } from './stage.mjs'
 import { spawn } from 'node:child_process'
+import fs from 'node:fs'
 import path from 'node:path'
 import { root } from '../../tools/core.mjs'
 const OWED = 24 // things from before the contracts. This number only goes down
@@ -43,8 +44,13 @@ export function faults(g) {
   for (const n of Object.keys(scenes)) try { placed(scenes[n], posts) } catch (e) { say('scene ' + n, e.message) }
   return bad
 }
+// docs/ADD-AN-OBJECT.md quotes the mortar: every line of code there must still stand in the source
+function quotes() {
+  const flat = (t) => t.replace(/\s+/g, ' '), page = fs.readFileSync(path.resolve(root, 'docs/ADD-AN-OBJECT.md'), 'utf8'), dir = path.resolve(root, 'eras/src'), all = flat([...fs.readdirSync(dir).map((f) => fs.readFileSync(path.join(dir, f), 'utf8')), fs.readFileSync(path.resolve(root, 'eras/tools/scenes.mjs'), 'utf8')].join('\n'))
+  return [...page.matchAll(/```js\n([\s\S]*?)```/g)].flatMap((m) => m[1].split('\n')).map((l) => flat(l).trim()).filter((l) => l && !all.includes(l)).map((l) => `docs/ADD-AN-OBJECT.md quotes what the source no longer says: ${l.slice(0, 120)}`)
+}
 if (what === 'check') {
-  const g = openGame(src), bad = faults(g), n = Object.keys(g.X('rfObjects')); bad.forEach((b) => console.log('REFUSED', b)); console.log(bad.length ? `${bad.length} times a contract is broken` : `${n.length} contracts kept (${n.join(', ')}), ${g.X('rfOwed').length} things still without one`); process.exitCode = bad.length ? 1 : 0
+  const g = openGame(src), bad = [...faults(g), ...quotes()], n = Object.keys(g.X('rfObjects')); bad.forEach((b) => console.log('REFUSED', b)); console.log(bad.length ? `${bad.length} times a contract is broken` : `${n.length} contracts kept (${n.join(', ')}), ${g.X('rfOwed').length} things still without one`); process.exitCode = bad.length ? 1 : 0
 }
 if (what === 'twice') {
   let bad = 0; for (const n of crews) { const [a, b] = await Promise.all([0, 1].map(() => run([`scenes=${n}`, 'hash=1']))), h = (q) => /played: (\w+)/.exec(q.t)?.[1]; const same = h(a) && h(a) === h(b); bad += !same; console.log(same ? 'same' : 'DIFFERENT', n, h(a), h(b)) } process.exitCode = bad ? 1 : 0

@@ -1,7 +1,19 @@
 // Who stands where. A scene names a crew, `crew: ['rfMortar', side, ahead, turn]`, and the contract of the thing (eras/src/04zw0-contact.js) says the rest:
 // its men with their roles and plans, and what stands beside it. Film and checks take the places from here, so they cannot drift apart.
 // posts: what rfPosts() of the running program answers. A thing without a contract is refused, unless it still stands in rfOwed
+import { fit } from '../../tools/look/gauge.mjs'
 export const CM = 0.00655 // a man's centimetre in tiles
+// The very man of the film: film.mjs gives knRig the man's number itself, the tools of the kit give it a number made from that one. Other number, other gait, kneel and gear:
+// for half a day these tools looked at other men than the films showed, and the medic stood 116 cm from where he was measured. Who he is has been said before (rfCast, or man below)
+export function dress(g, seed) {
+  if (!g.sameMan) { g.sameMan = g.G.rig; g.X('globalThis.eraRig=(a,s)=>{const c=Object.assign(Object.create(Object.getPrototypeOf(l0.get(a).c)),l0.get(a).c,{faction:"vale"});knRig(a,c,s);return l0.get(a)}') }
+  g.G.rig = (a) => (g.sameMan(a), g.X('eraRig')(a, +seed)); try { return fit(g, 'vale', 'militia', { seed: +seed }) } finally { g.G.rig = g.sameMan }
+}
+// A scene played without a browser, by the very lines the film uses (eras/src/04zx-stage.js). more: other men. What comes back has the bodies too: fits[i] for skin()
+export function played(g, c, { until, seen, more = 0 } = {}) {
+  g.X('rfCurtain(),1'); c.js && g.X(`(()=>{${c.js};return 1})()`); g.X('rfCast')(c, more)
+  const fits = c.men.map((_, i) => dress(g, g.X('rfNumber')(i + more))), S = g.X('rfStage')(c, fits.map((F) => F.d), { until, seen: seen && ((M, f) => seen(M, f, fits[M.i])) }); return { ...S, fits }
+}
 export function placed(c, posts) {
   const known = (n) => { if (!posts.things[n] && !posts.owed.includes(n)) throw Error(`${n} has no contract: write one with rfObject beside its builder (eras/src/04zw0-contact.js)`); return n }
   const men = [...(c.men || [])], props = [...(c.props || [])]
@@ -13,5 +25,5 @@ export function placed(c, posts) {
     props.unshift([thing, side, on, turn, Math.max(0, word)], ...Object.values(T.beside).map((b) => [known(b.thing), ...at(b.at), turn + b.faces, 0]))
   }
   for (const p of props) known(p[0]); for (const m of men) m[4]?.cover && known(m[4].cover)
-  return { ...c, men, props: props.length ? props : c.props }
+  return { ...c, men, props }
 }
