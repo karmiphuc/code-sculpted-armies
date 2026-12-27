@@ -57,7 +57,9 @@ async function stage(shot) {
   await X(`(()=>{ride.k=1;ride.phase='on';delete lab.moveCamera;window.real=Object.getPrototypeOf(lab).loop;lab.loop=()=>{};lab.view.pipeline.render=()=>cine.render(lab.view);window.filmAt=null;
     lab.paused=false;lab.acc=0;lab.last=1e6;window.clock=0;
     // Without the rules every man goes straight on, a pure function of the time of the film
-    window.march=(T)=>{const n=Math.floor(T*10);for(const q of troops){const u=q.u,v=q.g.speed;if(!v)continue;const s=Math.sin(q.g.turn),k=Math.cos(q.g.turn);u.px=q.x+s*v*(n-1)*.1;u.pz=q.z+k*v*(n-1)*.1;u.x=q.x+s*v*n*.1;u.z=q.z+k*v*n*.1;u.action='walk'}lab.game.time=20+T;return T*10-n};
+    window.march=(T)=>{const n=Math.floor(T*10);for(const q of troops){const u=q.u,v=q.g.speed;if(!v)continue;const s=Math.sin(q.g.turn),k=Math.cos(q.g.turn);u.px=q.x+s*v*(n-1)*.1;u.pz=q.z+k*v*(n-1)*.1;u.x=q.x+s*v*n*.1;u.z=q.z+k*v*n*.1;u.action='walk';u.vx=u.x-u.px;u.vz=u.z-u.pz;u.walk=(q.walk0??=u.walk)+v*n*.1/* the legs go by the way he has walked */}lab.game.ticks=200+n;lab.game.time=20+T;return T*10-n};
+    // Do the legs keep up with the ground? For every man: the way he was carried in this picture, less the way his legs made, in cm
+    window.filmLegs=()=>{const out=[[],[]];for(const q of troops){const m=lab.view.models.get(q.u.id),d=m&&l0.get(m);if(!d||d.phase==null||!q.g.speed)continue;const p=m.position,o=q.leg;q.leg=[p.x,p.z,d.phase];if(o)out[d.spec?0:1].push((Math.hypot(p.x-o[0],p.z-o[1])-(d.phase-o[2])*d.step)/d.cm)}return JSON.stringify(out)};
     // Hooves throw up the ground. The same dust as in the game, only more of it and lower
     let grit=7;const any=()=>(grit=grit*16807%2147483647)/2147483647-.5;window.hooves=(much)=>{const air=lab.view.ln?.air;if(!air)return;for(const q of troops){if(!te[q.u.kind].mounted||!q.g.speed||any()+.5>much)continue;const s=Math.sin(q.g.turn),k=Math.cos(q.g.turn),v=q.g.speed;air.puff(1,q.u.x-s*.55+any()*.5,.06,q.u.z-k*.55+any()*.5,s*v*.35+any()*.5,.35+any()*.3,k*v*.35+any()*.5,1.1+any()*.6,.18,1.15,0xb59a6c,.42)}};return 1})()`)
 }
@@ -86,7 +88,12 @@ for (const name of names) {
     } else {
       const all = Math.round(shot.secs * FPS), from = +(o.from || 0), to = Math.min(all, +(o.to || all)), dir = path.join(out, name); fs.mkdirSync(dir, { recursive: true })
       if (shot.rules && from) throw new Error('a shot by the rules is played from its beginning')
-      for (let f = shot.rules ? 0 : from - 4; f < to; f++) { const u = await frame(shot, f / FPS, 'image/jpeg'); if (f >= from) save(`${name}/${String(f).padStart(4, '0')}.jpg`, u) }
+      const slip = [[], []]
+      for (let f = shot.rules ? 0 : from - 24; f < to; f++) { // a second before the first picture brings legs and cloth into their stride
+        const u = await frame(shot, f / FPS, 'image/jpeg'); if (f >= from) save(`${name}/${String(f).padStart(4, '0')}.jpg`, u)
+        if (!shot.rules) { const l = JSON.parse(await X('filmLegs()')); if (f > from) l.forEach((v, i) => slip[i].push(...v.map(Math.abs))) }
+      }
+      for (const [i, who] of ['horses', 'men on foot'].entries()) if (slip[i].length) { const v = slip[i].sort((a, b) => a - b), q = (k) => v[Math.floor((v.length - 1) * k)]; say(name, `${who}: legs and ground differ by ${q(0.5).toFixed(2)} cm a picture, ${q(0.99).toFixed(2)} at the 99th of 100, ${q(1).toFixed(2)} at most`); if (q(0.99) > 3) throw new Error('they slide') }
       if (fs.readdirSync(dir).filter((f) => /^\d+\.jpg$/.test(f)).length === all) { const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(dir, '%04d.jpg'), '-c:v', 'libx264', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(out, name + '.mp4')], { encoding: 'utf8' }); if (r.status) throw new Error(r.stderr || 'ffmpeg failed') }
       say(name, `${to - from} frames of ${all}`)
     }
