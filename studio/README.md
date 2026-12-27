@@ -59,18 +59,45 @@ For separation, sample the front skin every 2.5 mm. At common points subtract th
 
 | From the root | Scope |
 | --- | --- |
-| `npm run studio:check` | No browser. Verify the hooks, lower detail buffers, measurements, deterministic skin, eyelids, mouth, ears, neck, hair and cache isolation. |
+| `npm run studio:check` | No browser. Verify the hooks, lower detail buffers, measurements, deterministic skin, eyelids, mouth, ears, neck, hair, cache isolation and the 39 equipment fits at both close detail levels. |
 | `npm run studio:test` | Run those checks, build both pages, compare all wearers, exercise desktop and touch controls, inspect both copies of each rack item and run the short pose suite. |
 | `npm run studio:review` | Render the comparison sheets, four faces per role and equipment detail in `Review/`. |
 | `npm run studio:verify` | Longer checks for simulation parity, motion, planted faults, 49 role plans, head contacts and shoulder seams. |
 | `npm run studio:roster` | Check the three lighter assemblies for 245 roster entries at four seeds. |
-| `npm run studio:compare` | Compare contact totals with the same serial clip tool on both copies. |
+| `npm run studio:equipment` | Check the 39 pairs across four outfit seeds at 12 and 48 phases, then check the stock, guard, quiver and shield in other poses. Repeat at both close detail levels and both timings of the kit’s alternating weapon check. |
+| `npm run studio:compare` | Run the same serial clip tool on both copies. Fail if any motion gets worse in any of the five categories. |
 | `npm run studio:calibrate` | With `STUDIO_REFERENCES` set, check the external profiles, rank front crops and render the paired studies. |
 
-### What still needs fitting
+### How the equipment fits changed
 
-The [serial comparison](tests/compare.mjs) on kit 3.6 sampled 5,485 motions at 12 phases each, for 65,820 poses across 245 roster entries. Measured clipping fell from 0.2304 to 0.1863 cm per pose on average. Grip totals matched for each motion. Clipping improved in 171 motions and **increased in 39**. The kit rounds each motion’s total over its 12 phases to 0.1 cm before comparison.
+Kit 3.6 covers 245 roles and loadouts. The [serial comparison](tests/compare.mjs) measures 5,485 motions at 12 phases each, or 65,820 poses. Each row below compares a studio build with the same kit. The kit reports a motion’s total to the nearest 0.1 cm.
 
-For the next fitting pass, run `npm run studio:compare` and look up `changes.clipping.increases` in `out/logs/comparison.json`. Start with `fjord/archer/shoot`. At phase 2, look at the arrow and string against the head. The archer’s extra 5.7 cm is the sum across the sampled poses. Then check the back gear against the right upper arm of the Spanish and Vale pathfinders in `take1`.
+| Standard detail, seed 7 | Clipping per pose | Motions improved | Motions worse |
+| --- | ---: | ---: | ---: |
+| Kit 3.6 | 0.2304 cm | — | — |
+| Portrait checkpoint `e09a01a` | 0.1863 cm | 171 | 39 |
+| Equipment refit | 0.1465 cm | 268 | 0 |
 
-The equipment test checks which mesh is mounted and whether the indices still match. It cannot certify a good fit for every helmet, collar or strap on every jaw. Keep the full outfit and a turned view in the next fitting review.
+The [equipment test](tests/equipment.mjs) follows the original pair in each of the 39 motions at standard and portrait detail. It also checks the militia’s other three weapons and a second swordsman outfit. The [fittings](sculpt/clearance.js) change stock shapes, guards, straps and the path of the hands. The moves use the head and chest as reference frames. The fitter leaves the facial meshes and the head and neck transforms intact.
+
+The 39 reported pairs all clear. Across those motions, the sum of the sampled overlaps fell from 1,266.0 to 303.7 cm. The gauge now finds no clipping in 24 motions. In the other 15 it still finds 26 separate contacts that were present at the portrait checkpoint.
+
+Read the individual pair and the whole motion together. At phase 2 of `fjord/archer/shoot`, the arrow used to go 2.4 cm into the head envelope. The refit clears the pair and brings the whole motion from 20.1 cm to zero. In `spain/pathfinder/take1` the [pack straps](sculpt/trail.js) now clear the upper arm. The motion drops from 75.5 to 18.6 cm because the scabbard still presses into the right thigh.
+
+After `npm run studio:compare`, see `out/logs/comparison.json` for totals and `out/logs/portrait-serial.json` for individual contacts. Grip scores match for every motion. The gauge samples particular poses and uses padded body regions. Inspect the dressed wearer from the side and through the turn as well.
+
+Two crossings fell between the sampled poses. The Spanish bowstring caught a raised panel of the sleeve as it returned. The Roman arbalester’s stock grazed the stitching on his sash one tick before the last pictured pose. The equipment test now traces the moving edges through all 13 ticks of each return stroke.
+
+The four usual Japanese militia outfits wear headbands or wraps. Seed 3 puts a wide reed hat over the same sword stroke. Moving the hand far enough to clear the old brim stretched a sleeve during a rush. The revised weave turns up on the sword side, and the hand travels in a slightly wider arc. The extended test traces the weapon and the hand under both reed hats with the short sword, club, axe and mace. It also checks the French guard’s cloak against five other helmet and face combinations.
+
+On the Dune mounted archer, moving the quiver out of the hand’s path put the resting string through the feathers. The quiver stays at the hip. A second arm solve carries the draw around the headwrap and blends back into the original reach after release. The test checks the string through all 228 ticks of the second idle pose and compares the reach with the checkpoint at 48 phases. The hand reaches the feathers a phase later on some portrait outfits, so each cut has its own reference readings.
+
+The first four mounted archers all wear long sleeves. Seed 23 has a short quilt over a full shirt. When the draw changed, the quilt pulled across the elbow. The new hem ends just above the bend and the padding is 4 mm thinner. At phase 2 of `shoot`, the greatest stretch at the right elbow in the standard mesh fell from 5.03 to 3.91 cm. The test exercises both shooting motions and the high tool stroke on the French work shirt.
+
+The Jade worker only needs a wider stroke in the conical hat. Routing the same motion through a cloth wrap strained the sleeve on seed 28. The two wraps now retain the original pose at every measured phase.
+
+The halberd’s butt crosses the breastplate for only part of the turn. A permanent change of grip made the left elbow snap on another outfit. During the close turn the support hand now slides up the shaft. The usual solve still records the wrist’s motion. At phase 36 of 48 both arms and the weapon follow the original motion again.
+
+On the Dune pathfinder, moving the strap off the upper arm exposed a second problem during recoil. The waist strap now runs higher and narrows beside the elbow. The hand carries the axe slightly forward at the bottom of the arc. The extended test checks both pack styles against the arms and chin.
+
+The Dune coat compresses where the leather crosses the shoulder, leaving the stitched strap and both buckles visible. The veil needs room under the cheekbones as well as in front of the beard. Its upper fold follows the head while the sides settle against the shoulders. The extended test traces the edges of the face and cloth against each other, then checks for stretched seams through four head turns.

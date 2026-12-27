@@ -353,7 +353,7 @@ function studioPurse(p, y, off, metal) {
     studioRivet(p, [0, 1.79, 3.817], 0.314, metal)
   })
 }
-function studioBaldric(p, k, on, wide, hex) {
+function studioBaldric(p, k, on, wide, hex, tuck = 0) {
   for (const front of [1, 0]) {
     const face = front ? 1 : -1
     const at = (v, t, d = 0) => {
@@ -373,7 +373,7 @@ function studioBaldric(p, k, on, wide, hex) {
       { thick: 0.51, flip: front === 1 },
     )
     const start = at(0, 0)
-    p.tube([[k * 12.6, 150.8, -0.98], [k * 12.75, 150.31, 0.67 * start[2]], start], [[wide, 0.51]], {
+    p.tube([[k * (12.6 - tuck), 150.8, -0.98], [k * (12.75 - tuck), 150.31, 0.67 * start[2]], start], [[wide, 0.51]], {
       seg: 8,
       up: [0, 1, 0],
     })
@@ -593,9 +593,9 @@ function studioLorica(p, n, hex, trim) {
   }
 }
 
-function studioFibula(p) {
+function studioFibula(p, lowClasp) {
   const gold = 0xbb8a43
-  p.at(0, 146.28, 12.62, -0.28, 0, 0.12, () => {
+  p.at(0, lowClasp ? 141 : 146.28, lowClasp ? 16.1 : 12.62, -0.28, 0, 0.12, () => {
     p.use('brass', gold).tube(
       [
         [0, 0, -1.24],

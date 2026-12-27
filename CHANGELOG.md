@@ -10,6 +10,7 @@
 - **A carried thing can be set down** (`down`), and what the way names is what is drawn in his hands. A third tester built a charging bench and could do neither from the guide. It planted 30 faults: 21 of the 24 that anybody would see were refused; the other three are now. Looking at the picture found one more that no check asked about: he carried a battery by his plan and a mortar bomb in the film.
 - **Close-ups from four sides in one command:** `film.mjs OUT scenes=mortar stills=3.4 close=rfMortar`. `thing.mjs` draws the grips over a thing and fits tall ones.
 - **A missed grip says why:** out of reach, or within reach and wrongly timed. `docs/ADD-AN-OBJECT.md` tells the whole way, with one small object as an example to copy.
+- **[Equipment refit](studio/README.md#how-the-equipment-fits-changed)** clears the 39 reported contact pairs at both close detail levels. The studio now checks each pair and compares each movement with the approved kit.
 - **[Troop portrait studio](studio/README.md)** adds two optional offline viewers, 80 wearers and an equipment rack for 20 roles. Its close-up meshes and material tests run on a copy of the kit.
 
 - **One stage for film and checks** (`04zx-stage.js`): places, poses and shots of a scene are worked out once. The film kept its own copy in a text string, and touch, weight, limbs and timetable each had another. The drawing is a file now as well (`05zz-reel.js`).

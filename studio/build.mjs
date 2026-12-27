@@ -13,6 +13,7 @@ import { marks, markShader } from './marks.mjs'
 import { motion } from './motion.mjs'
 import { finish } from './finish.mjs'
 import { drape } from './drape.mjs'
+import { refit } from './refit.mjs'
 import { weapons } from './weapons.mjs'
 import { platework } from './platework.mjs'
 import { serviceFinish } from './service.mjs'
@@ -96,6 +97,7 @@ export function prepare() {
   weapons(patch, replaceOnce)
   platework(patch, replaceOnce)
   serviceFinish(patch, replaceOnce)
+  refit(patch, replaceOnce)
   const extras = [
     'sitter',
     'torso',
@@ -119,6 +121,7 @@ export function prepare() {
     'armour',
     'hands',
     'trail',
+    'clearance',
     'linen',
     'forge',
     'poles',

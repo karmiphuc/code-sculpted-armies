@@ -48,8 +48,12 @@ export function finish(patch, once, local) {
     const anchor = '  function knTrail(p) {'
     const start = '    p.use("wool", 1, 1), p.tube([[-25, 144.6, -23]'
     const stop = '    p.use("steel", knPot.iron), p.at(0, 122, -34.6,'
-    s = once(s, anchor, anchor + ' if (studioUse(p) && studioCut.portrait) return studioPack(p);')
-    s = once(s, start, '    if (studioUse(p)) studioRoll(p); else {\n' + start)
+    s = once(
+      s,
+      anchor,
+      '  function knTrail(p,realm) { if (studioUse(p) && studioCut.portrait) return studioPack(p,realm);',
+    )
+    s = once(s, start, '    if (studioUse(p)) studioRoll(p,realm); else {\n' + start)
     return once(s, stop, '    }\n' + stop)
   })
   patch('src/04v-kit.js', (s) => {
@@ -120,7 +124,7 @@ export function finish(patch, once, local) {
     s = once(
       s,
       doublet,
-      '(studioUse(p)? p.on(knNeckBone).loft([[146.4,12.5,8.7,9.8,-1.5],[149.1,9.4,8.6,9.2,-1],[151.4,8.3,8,8.9,-.53]], {seg:20,thick:.46,tilt:-.14}) : (' +
+      '(studioUse(p)? p.on(knTorsoBone).loft([[146.4,12.5,8.7,9.8,-1.5],[149.1,9.4,8.6,9.2,-1],[151.4,8.3,8,8.9,-.53]], {seg:20,thick:.46,tilt:-.14}) : (' +
         doublet +
         '))',
     )
@@ -149,7 +153,22 @@ export function finish(patch, once, local) {
       b,
       '      if (studioUse(p) && studioCut.portrait) { studioRomanCheek(p,plate,k,trim,metal,hex); continue; }\n' + b,
     )
-    s = once(s, '[156.4, 9.0, 9.4, 10.6, 0]', 'studioUse(p) ? [152.0,7.9,8.1,10.3,-.14] : [156.4, 9.0, 9.4, 10.6, 0]')
+    // Wrap the two scale and mail crossbow kits over their cloak pins.
+    // Keep the roll below the helmet and slope it back over the shoulder.
+    const scarf = 'function knFocale(p, { hex = 1, dye = 1, off = 0'
+    s = once(s, scarf, scarf + ', padded = false')
+    for (const [off, next] of [
+      [1.8, 'knSash'],
+      [1.4, 'knWaistband'],
+    ]) {
+      const wear = `knFocale(p, { hex: sun, off: ${off} }), ${next}`
+      s = once(s, wear, wear.replace('hex: sun', 'hex: sun, padded: studioUse(p)'))
+    }
+    const collar = '[147.6, 12.4 + off, 13.4 + off, 13.2, -0.6], [152.6, 11.0, 11.4, 12.6, -0.4], '
+    const rim = '[156.4, 9.0, 9.4, 10.6, 0]'
+    const rolled = '[147.6,13.6+off,14.55+off,14.1,-.6],[151.65,13.45,12.9,13.6,-.3],[152.2,8.6,8.4,10.6,-.14]'
+    const plain = collar + 'studioUse(p) ? [152.0,7.9,8.1,10.3,-.14] : ' + rim
+    s = once(s, collar + rim, `...(padded ? [${rolled}] : [${plain}])`)
     return once(s, '[164.8, 10.9, 11.9, 12.9, 0]', '[studioUse(p)?165.53:164.8, 10.9, 11.9, 12.9, 0]')
   })
   const east = 'src/04xr-jade.js'

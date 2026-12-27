@@ -86,6 +86,7 @@ for (const key of groups) {
     summary.changes[key].increased,
     'motions with an increase',
   )
+  assert.deepEqual(summary.changes[key].increases, [], 'see out/logs/comparison.json for increased ' + key + ' motions')
   assert.ok(b.totals[key] <= a.totals[key] + 0.001, 'increased total for ' + key)
 }
 assert.equal(summary.changes.grips.unchanged, acts.length)
