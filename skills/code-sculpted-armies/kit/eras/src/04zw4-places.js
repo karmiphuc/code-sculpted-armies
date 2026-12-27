@@ -1,7 +1,5 @@
   // ===== Eras: a trench line and a street =====
   // Both are things with contracts: who stands where, how high, and what he looks at is said here, and scenes only name them.
-  // Any thing by its name, for film and tools
-  var rfThingOf = (n) => rfObjects[n]?.build || eval(n);
   // ----- The trench. Cut through the land (rfDig opens it), 142 deep, in bays that are set off against each other, so that nobody can shoot along it. A step in every bay lifts who fires; +z is the enemy -----
   var rfTrenchWay = { P: [[-620, -34], [-228, -34], [-150, 44], [212, 44], [290, -26], [640, -26]], w: 62, deep: 142, step: 102, bays: [0, 2, 4], from: 50 /* how far before the front wall a man stands: his left foot and his knee need it */, men: [[0, 0.30], [0, 0.72], [2, 0.24], [2, 0.70], [4, 0.40], [4, 0.78]] };
   // The line of it, s cm to the enemy's side of the middle, bends mitred
@@ -79,4 +77,4 @@
       windowA: sort([...begin, ...shots(1.7, 4.0, 6.4, 9.5, 11.9), [60, "end"]]), windowB: sort([...begin, ...shots(1.0, 1.5, 2.9), [3.7, "snap"], [3.8, "hold", "low"], [5.6, "hold", "aim"], ...shots(6.8, 7.3, 9.0, 9.4, 11.4), [60, "end"]]),
     }); }
   // Where no grass can grow, circles in the thing's own cm: [x, z, radius]
-  var rfBareOf = (n) => n === "rfTrench" ? rfTrenchWay.P.slice(1).flatMap((b, i) => { const a = rfTrenchWay.P[i], m = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 70); return Array.from({ length: m + 1 }, (_, j) => [knMix(a[0], b[0], j / m), knMix(a[1], b[1], j / m), 135]); }) : n === "rfStreet" ? Array.from({ length: 18 * 4 }, (_, i) => [-215 + (i % 4) * 143, -1700 + Math.floor(i / 4) * 200, 160]) : n === "rfBlock" ? Array.from({ length: 6 }, (_, i) => [-230 + (i % 3) * 230, -80 - Math.floor(i / 3) * 170, 150]) : ((r) => r ? [[0, 0, r * 1.35]] : [])({ rfCraterBig: 96, rfCrater: 70, rfCraterSmall: 38, rfMortar: 34, rfBombCrate: 36, rfHowitzer: 70, rfPallet: 60, rfMapTable: 50, rfTank: 250, rfHouse: 290, rfYard: 120, rfRubble: 90, rfRuts: 150, rfWreck: 150 }[n]);
+  var rfBareOf = (n) => n === "rfTrench" ? rfTrenchWay.P.slice(1).flatMap((b, i) => { const a = rfTrenchWay.P[i], m = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 70); return Array.from({ length: m + 1 }, (_, j) => [knMix(a[0], b[0], j / m), knMix(a[1], b[1], j / m), 135]); }) : n === "rfStreet" ? Array.from({ length: 18 * 4 }, (_, i) => [-215 + (i % 4) * 143, -1700 + Math.floor(i / 4) * 200, 160]) : n === "rfBlock" ? Array.from({ length: 6 }, (_, i) => [-230 + (i % 3) * 230, -80 - Math.floor(i / 3) * 170, 150]) : rfBare(n) ? [[0, 0, rfBare(n) * 1.35]] : []; // (rfBare: 05zz-reel.js)
