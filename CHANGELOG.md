@@ -3,7 +3,7 @@
 ## Unreleased
 
 - **One stage for film and checks** (`04zx-stage.js`): places, poses and shots of a scene are worked out once. The film kept its own copy in a text string, and touch, weight, limbs and timetable each had another. The drawing is a file now as well (`05zz-reel.js`).
-- **The film refuses a scene with a fault,** and one in which it would show something else than the checks have seen. `anyway=1` draws it with a red bar and FAULTY in the name.
+- **The film refuses a scene with a fault,** and one in which it would show something else than the checks have seen. `anyway=1` draws it with a red bar and FAULTY in the name. A check that breaks down without a word, or a number that is none, counts as a fault.
 - **Every scene is checked.** Those without objects were skipped: men ran inside each other in `game` and `squad`, stood in each other in `faces`, and a hand was in a sleeve in the row of crews. They stand apart now. The scene `looks` can be filmed again. The checks also look at the seconds outside a scene's usual length when a film asks for them (`from`, `secs`, `stills`); there the rocket man ran over a fallen man, and the tank crew's arms went through the hatch. What a man carries (shell, bomb, map, field glasses) is checked against the men beside him in every scene, not only in crews.
 - **`docs/ADD-AN-OBJECT.md`:** how to add an object, with the mortar as the example. Its quotes are compared with the source.
 - **Arms go round what is there:** the arm knows the breadth of the vest, the man's own gun and his thighs. A slung rifle lies over the pack.

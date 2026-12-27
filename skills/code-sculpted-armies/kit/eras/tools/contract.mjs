@@ -9,6 +9,7 @@ import { scenes } from './scenes.mjs'
 import { placed } from './stage.mjs'
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
+import { apart, verdict } from './ready.mjs'
 import path from 'node:path'
 import { root } from '../../tools/core.mjs'
 const OWED = 24 // things from before the contracts. This number only goes down
@@ -101,6 +102,9 @@ if (what === 'spoil') {
     if (who === 'touch' || who === 'good') { const r = await run([`scenes=${where || 'mortar'}`, ...(where ? ['step=0.1'] : ['secs=5.6']), `js=${js}`]); if (who === 'touch') return r.t; const g = openGame(src), m = faults(g); return m.length || r.code ? m.join('; ') + r.t : '' }
     const g = openGame(src); try { g.X(`(()=>{${js};rfMarked.clear();return 1})()`) } catch (e) { return e.message } return who === 'load' ? '' : faults(g).join('; ')
   }
-  let missed = 0; const line = [...all]; await Promise.all(Array.from({ length: 4 }, async () => { while (line.length) { const q = line.shift(), t = await answer(q), ok = q[2] === 'good' ? t === '' : t.includes(q[3]) && !/^\s+at |SyntaxError/m.test(t); missed += !ok; console.log(ok ? 'right ' : 'MISSED', q[0].padEnd(44), ok ? (q[2] === 'good' ? 'clean' : t.split(/\n|; /).find((l) => l.includes(q[3])).trim().slice(0, 110)) : '-> ' + t.slice(0, 700)) } }))
-  console.log(missed ? `${missed} of ${all.length} not as they should be` : `all ${all.length - 1} planted faults caught, the good state clean`), process.exitCode = missed ? 1 : 0
+  // What lets a film be drawn (ready.mjs) must say no as well
+  const film = [['a check dies without a word', !verdict('weight', { code: 1, t: '' }).length], ['a check is killed', !verdict('weight', { code: null, t: '== near: clean' }).length], ['a number in the film is none', apart([[1, null]], [[1, 0]]) <= 0.1], ['a number in the check is none', apart([[1, 2]], [[1, NaN]]) <= 0.1], ['a man is missing in the film', apart([[1]], [[1, 2]]) <= 0.1], ['the film is 1 cm off', apart([[1, 2]], [[1, 3]]) <= 0.1]], through = film.filter(([, drawn]) => drawn); for (const [n, drawn] of film) console.log(drawn ? 'MISSED' : 'right ', 'the film:', n)
+  if (apart([[1, 2]], [[1, 2]]) !== 0 || verdict('weight', { code: 0, t: 'all well' }).length) through.push('the good state'), console.log('MISSED the film refuses what is good')
+  let missed = through.length; const line = [...all]; await Promise.all(Array.from({ length: 4 }, async () => { while (line.length) { const q = line.shift(), t = await answer(q), ok = q[2] === 'good' ? t === '' : t.includes(q[3]) && !/^\s+at |SyntaxError/m.test(t); missed += !ok; console.log(ok ? 'right ' : 'MISSED', q[0].padEnd(44), ok ? (q[2] === 'good' ? 'clean' : t.split(/\n|; /).find((l) => l.includes(q[3])).trim().slice(0, 110)) : '-> ' + t.slice(0, 700)) } }))
+  console.log(missed ? `${missed} of ${all.length + film.length} not as they should be` : `all ${all.length - 1 + film.length} planted faults caught, the good state clean`), process.exitCode = missed ? 1 : 0
 }

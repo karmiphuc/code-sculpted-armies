@@ -10,7 +10,7 @@ import { root } from '../../tools/core.mjs'
 import { bundle } from './bundle.mjs'
 import { scenes } from './scenes.mjs'
 import { placed, played } from './stage.mjs'
-import { faults } from './ready.mjs'
+import { apart, faults } from './ready.mjs'
 import { openGame } from '../../tools/look/gauge.mjs'
 const [tag = 'gate0', ...more] = process.argv.slice(2), o = Object.fromEntries(more.map((a) => [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)])), W = +(o.w0 || 2560), H = W * 9 / 16, FPS = +(o.fps || 60)
 // What an event sounds like when it is more than one sound, or goes by another name
@@ -40,8 +40,7 @@ for (const name of use) {
     c.js && await s.X(`(()=>{${c.js};return 1})()`); await s.X(`rfCast(${JSON.stringify(c)}),1`)
     const { heard: log, guns } = JSON.parse(await s.X(`(()=>{const c=${JSON.stringify(c)};window.reel=rfReel(lab,c,window.C,${JSON.stringify([W, H])});return JSON.stringify({heard:reel.heard,guns:reel.guns})})()`)); if (o.log) log.forEach((L, i) => console.log(i, L.filter((e) => /throw|burst|launch|hit|fall|post|die/.test(e[1])).map((e) => e[0].toFixed(2) + ' ' + e[1]).join('; ')))
     // Do the actors show what the checks have seen? Every joint of every man and every part of every thing, at 25 moments, and once more after a picture was drawn
-    { const mine = JSON.parse(await s.X(`JSON.stringify(reel.print(${c.from || 0},${c.secs}))`)), S = played(g, c), theirs = g.X('rfPrint')(S, c.from || 0, c.secs); theirs.push(theirs[0]); const same = mine.length === theirs.length && mine.every((m, i) => m.length === theirs[i].length)
-      let off = same ? 0 : Infinity; if (same) mine.forEach((m, i) => m.forEach((v, j) => { const e = Math.abs(v - theirs[i][j]); if (!(e <= off)) off = e }))
+    { const mine = JSON.parse(await s.X(`JSON.stringify(reel.print(${c.from || 0},${c.secs}))`)), S = played(g, c), theirs = g.X('rfPrint')(S, c.from || 0, c.secs); theirs.push(theirs[0]); const off = apart(mine, theirs)
       console.log(name, `film and checks differ by at most ${off.toFixed(3)} cm`); if (!(off <= 0.1)) { console.error(`REFUSED: ${name}: the film would show something else than the checks have looked at`); for (const f of parts) fs.rmSync(f, { force: true }); refused = true; break } }
     if (stills) { for (const t of stills) sheet.push(await s.X(`reel.frame(${t},0)`)) }
     else {
