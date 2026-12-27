@@ -36,6 +36,7 @@ Run them from the copy of the kit (`node eras/tools/...`).
 | `part.mjs OUT COLS WxH "BUILD\|YAW\|PITCH\|CM ACROSS\|CX,CY,CZ\|GUN"` | 1 s | one piece up close. Shape only: judge colour and cloth in `film.mjs` |
 | `hands.mjs look OUT "rocket\|west\|rocket\|4.2" ...` | 1 s a man | **first for every pose:** arms and hands close up, upper arm blue, forearm green, hands orange, from several sides |
 | `contract.mjs`, `contract.mjs spoil`, `contract.mjs twice`, `contract.mjs vary` | 1 s, then about a minute each | **first for every thing with a crew:** its contract against its real mesh; faults planted on purpose, each must be caught; two runs, the same to the last bit; the same crew of other men, from other armies, turned and moved |
+| `battle.mjs NAME seed=` | 1 to 10 min | **a round fought by itself,** written as a scene. `battle.mjs match NAME rounds=3 armies=west,rebel` plays a match, the loser of a round changes his plan; `battle.mjs stats n=12` says who wins how often |
 | `make.mjs NAME place= seed= land= armies=` | 10 to 60 s | **a new scene without a hand.** Places: checkpoint, battery, casualties, assault, depot, trench, street. `make.mjs try n=2` makes 40 and says how many worked, `make.mjs acts` plays every action with every role |
 | `thing.mjs OUT rfWreck [turns=] [t=] [shots=]` | 2 s | a thing by itself from several sides, without a browser: while you build it |
 | `weight.mjs [scenes=...]` | 90 s | is every man carried by what touches the ground under him? Not asked of those who ride |

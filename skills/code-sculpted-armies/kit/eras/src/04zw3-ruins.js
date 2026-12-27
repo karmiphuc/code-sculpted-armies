@@ -74,7 +74,7 @@
   function rfGrounded(view) {
     rfGrain.value = rfGrains[rfLand] || rfGrains[""];
     const g = view.land.ground, m = g.material; rfNearNow.value = 1, g.position.y = 0.0222, g.updateMatrixWorld(true); for (const h of rfHoles.value) h.set(0, 0, 0); rfCuts.value.fill(0);
-    if (m.rfHoles) return; m.rfHoles = true; const first = m.onBeforeCompile, key = m.customProgramCacheKey;
+    if (m.rfHoles) return; m.rfHoles = true; m.polygonOffset = true, m.polygonOffsetFactor = 1.5, m.polygonOffsetUnits = 60; /* what lies flat on it wins, millimetres above: from a high camera the two took turns in blocks */ const first = m.onBeforeCompile, key = m.customProgramCacheKey;
     m.onBeforeCompile = function (s, r) {
       first.call(this, s, r), s.uniforms.rfHoles = rfHoles, s.uniforms.rfCuts = rfCuts, s.uniforms.rfGrain = rfGrain; const at = "diffuseColor.rgb=max(soil,vec3(0.));"; if (s.fragmentShader.split(at).length !== 2) throw Error("rfGrounded: the paint of the land has changed");
       s.fragmentShader = "uniform vec3 rfHoles[16];uniform vec4 rfCuts[32];uniform vec4 rfGrain;\n" + s.fragmentShader.replace("void main() {", rfGritCode + "void main() {\nfor(int i=0;i<16;i++)if(distance(mapXZ,rfHoles[i].xy)<rfHoles[i].z)discard;\nfor(int i=0;i<16;i++){vec4 a=rfCuts[i*2],b=rfCuts[i*2+1];if(b.x<=0.)break;vec2 v=mapXZ-a.xy;if(abs(v.x*a.z+v.y*a.w)<b.x&&abs(v.y*a.z-v.x*a.w)<b.y)discard;}").replace(at, `
@@ -157,6 +157,8 @@
   // Snow lies on what looks up. Runs after a thing is built: every corner between faces that look up turns white, bricks go under
   function rfSnowed(build) { return (p) => {
     build(p); if (rfLand !== "fjord") return; const n = p.P.length / 3, N = new Float32Array(n * 3), P = p.P; for (let t = 0; t < p.I.length; t += 3) { const [a, b, c] = [p.I[t], p.I[t + 1], p.I[t + 2]], u = [0, 1, 2].map((q) => P[b * 3 + q] - P[a * 3 + q]), v = [0, 1, 2].map((q) => P[c * 3 + q] - P[a * 3 + q]), m = rfX(u, v); for (const i of [a, b, c]) for (let q = 0; q < 3; q++) N[i * 3 + q] += m[q]; }
+    // (dents make every second corner of a sloping sheet look up a little more, and the snow on it became a chessboard: each corner takes the mean of its faces)
+    for (let round = 0; round < 2; round++) { const M = new Float32Array(n * 3); for (let t = 0; t < p.I.length; t += 3) for (let q = 0; q < 3; q++) { const e = N[p.I[t] * 3 + q] + N[p.I[t + 1] * 3 + q] + N[p.I[t + 2] * 3 + q]; for (let c = 0; c < 3; c++) M[p.I[t + c] * 3 + q] += e; } N.set(M); }
     const w = knCol(0xe9eef3); for (let i = 0; i < n; i++) { if (p.K[i * 4 + 3] === knMat.soil) continue; const l = Math.hypot(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]) || 1, up = N[i * 3 + 1] / l, x = P[i * 3], z = P[i * 3 + 2], k = knSmooth(0.52, 0.78, up + 0.16 * Math.sin(x * 0.11 + z * 0.07) * Math.sin(z * 0.09)); if (k <= 0) continue; for (let q = 0; q < 3; q++) p.C[i * 4 + q] = knMix(p.C[i * 4 + q], w[q], k); if (p.K[i * 4 + 3] === knMat.wall || p.K[i * 4 + 3] === knMat.paint) p.C[i * 4 + 3] *= 1 - k; }
   }; }
   // A pole of the power line, leaning, its wires torn

@@ -80,7 +80,9 @@
       must("if(kM==10){vec3 lace", `
         if(kM==29){ // bare earth: it frays out into the grass, clod by clod
           // Where it lies thick it is solid; its edge is laid over the ground half transparent, by a second drawing (rsSoilPaint): no hard dots, and no colour to guess
-          float keep=vColor.a,n=rsNoise(vObj.xz*.0105+.21).x*.44+rsNoise(vObj.xz*.047+.6).y*.28+rsNoise(vObj.xz*.16+.3).y*.28,e=clamp((n-.5)*2.0+.42,.02,.94);rsThick=max(smoothstep(.0,.46,keep-e),step(.97,keep));
+          // (each layer of it turned another way and pushed about by the one before: on one grid they showed as squares from a high camera)
+          vec2 eg=vObj.xz,eh=mat2(.79,.61,-.61,.79)*eg,ei=mat2(.41,-.91,.91,.41)*eg;float e0=rsNoise(eh*.0063+.21).x,e1=rsNoise(ei*.0140+.43+e0*.05).y;
+          float keep=vColor.a,n=e0*.40+e1*.32+rsNoise(eh*.047+.6+e1*.06).y*.28,e=clamp((n-.5)*2.0+.42,.02,.94);rsThick=max(smoothstep(.0,.46,keep-e),step(.97,keep));
           if(rsThick<=0.||(rsThick<1.)!=RS_EDGE)discard;kDyed=0.;kC=kTint*(.72+.62*rsNoise(vObj.xz*.021).x)*(.90+.20*rsNoise(vObj.xz*.19).y);kC=max(vec3(0.),mix(vec3(dot(kC,vec3(.3,.59,.11))),kC,1.55))*vec3(1.10,1.,.84); // (the ground is toned cooler and paler than men are, lnCalm)
         }
         if(kM==24){
@@ -128,6 +130,6 @@
     edge.onBeforeCompile = (s) => { Y4.onBeforeCompile(s); s.fragmentShader = "#define RS_EDGE true\nflat varying float rsDeep;\n" + s.fragmentShader.replace("if(kM==29)gl_FragColor.a=1.;", "gl_FragColor.a=1.-pow(1.-rsThick,2.4);gl_FragDepth=gl_FragCoord.z+rsDeep*(1.-rsThick)*(.0015+.95*clamp(vObj.y,0.,4.)*.00655)/max(.2,abs(viewMatrix[1][2]));"), s.vertexShader = "flat varying float rsDeep;\n" + s.vertexShader.replace("#include <project_vertex>", "rsDeep=-.5*projectionMatrix[2][2];if(abs(mod(skin.w,32.)-29.)>.5)transformed=vec3(0.,-4000.,0.);\n#include <project_vertex>"); }; // (the thin layer sinks to the ground as it fades, or the shade of the screen pass draws its edge as a step)
     edge.customProgramCacheKey = () => Y4.customProgramCacheKey() + "-edge";
     // Bare earth throws no shadow on the grass that shows between its clods
-    const shade = knShadowPaint; knShadowPaint = () => { const m = shade(); if (!m.rsSoil) { m.rsSoil = true; const first = m.onBeforeCompile, name = m.customProgramCacheKey; m.onBeforeCompile = (s, r) => { first(s, r), rfDeepText(s); s.vertexShader = s.vertexShader.replace("#include <project_vertex>", "if(abs(mod(skin.w,32.)-29.)<.5)transformed=vec3(0.,-4000.,0.);\n#include <project_vertex>"); }; m.customProgramCacheKey = () => name() + "-soil-2"; } return m; };
-    const key = Y4.customProgramCacheKey; Y4.customProgramCacheKey = () => key() + "-field-7";
+    const shade = knShadowPaint; knShadowPaint = () => { const m = shade(); if (!m.rsSoil) { m.rsSoil = true; const first = m.onBeforeCompile, name = m.customProgramCacheKey; m.onBeforeCompile = (s, r) => { first(s, r), rfDeepText(s); s.vertexShader = s.vertexShader.replace("#include <project_vertex>", "if(abs(mod(skin.w,32.)-29.)<.5)transformed=vec3(0.,-4000.,0.);\n#include <project_vertex>"); }; m.customProgramCacheKey = () => name() + "-soil-3"; } return m; };
+    const key = Y4.customProgramCacheKey; Y4.customProgramCacheKey = () => key() + "-field-8";
   }
