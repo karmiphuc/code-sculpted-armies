@@ -3,11 +3,13 @@
 ## Before every commit
 
 ```
-npm run format       formats bench/ and scripts/
+npm run format       formats bench/, scripts/ and studio/
 npm test             repository check, then the measured bar (about a minute, no browser)
 ```
 
 GitHub runs the same checks only on pull requests that touch code or the skill, and by hand (`gh workflow run ci.yml`). A push to `main` starts nothing, to save runner minutes: so `npm test` before the push is the check.
+
+For changes to the [portrait studio](studio/README.md), also run `npm run studio:test` locally. The browser checks exercise the two offline viewers and the equipment rack. Leave the rendered pages, calibration files and full sheets out of the commit.
 
 ## What is frozen
 

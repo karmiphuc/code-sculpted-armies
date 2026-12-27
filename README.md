@@ -26,6 +26,12 @@ In 2.0.0, soldiers grip poles nearer the butt, lead cuts with the blade edge and
 
 The [full journey](JOURNEY.md) follows four cultures.
 
+## Troop portraits
+
+[Build the portrait studio](studio/README.md) to inspect 26 measured heads, switch between four wearers per role and turn their armour, weapons and packs under the light. The two offline viewers build from this checkout. The study is separate from the installed skill.
+
+![Original and studio troops at the same camera and pose](docs/studio-kit.jpg)
+
 ## Modern soldiers
 
 ![Six soldiers of a modern rifle squad, from the front](skills/code-sculpted-armies/references/modern/squad-front.jpg)

@@ -11,6 +11,10 @@ Background for people who build something similar. Agents do not need it: what c
 5. **Let somebody judge who built none of it.** In one round the builder's favourite hold lost three times.
 6. **Try the guide as well as the code.** Two AI critics read version 3.4.0 of this repository beside the version before. They found a command that did not exist, and that a page like this one did not belong in the skill.
 
+## When several troops look like one person
+
+In the [portrait study](../studio/README.md#reading-the-checkpoint), different mesh hashes hid similar faces. We compared the bare skin at the same scale, looked at the closest pair in profile and put the kit back on. A better side outline and a better match to the front picture turned out to be separate results. Keep both pictures with the measurements.
+
 ## Weapons out of bodies
 
 Depth of weapons and shields in the man's own body, clothes and horse, in cm for each pose:

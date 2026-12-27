@@ -1,0 +1,271 @@
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>Fieldbook · Troop studies</title>
+    <style>
+      /* FIELD CSS */
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+      <defs>
+        <symbol id="chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" /></symbol>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" /></symbol>
+        <symbol id="grid" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></symbol>
+        <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5" /></symbol>
+        <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></symbol>
+        <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+        <symbol id="people" viewBox="0 0 24 24">
+          <circle cx="8.5" cy="7.25" r="3.7" />
+          <path
+            d="M2.1 20v-1.9c0-3.2 2.9-5.1 6.4-5.1s6.4 1.9 6.4 5.1V20M15.5 4.2c4.05.2 4.15 6.1.42 6.8m1 2.3c3.35.6 4.98 2.65 4.98 5.24V20"
+          />
+        </symbol>
+        <symbol id="face" viewBox="0 0 24 24">
+          <path
+            d="M5 10c0-5 2.3-8 7-8s7 3.1 7 8v4c0 2.8-4.6 7.5-7 7.5S5 16.8 5 14zM8 10h1.4m5.2 0H16m-4 1v2.5l-.9.3m-.8 2.45q1.7.7 3.4 0"
+          />
+        </symbol>
+        <symbol id="sun" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4.3" />
+          <path d="M12 1.7v2.8m0 15v2.8M1.7 12h2.8m15 0h2.8M4.6 4.6l2 2m10.8 10.8 2 2M4.6 19.4l2-2M17.4 6.6l2-2" />
+        </symbol>
+        <symbol id="spin" viewBox="0 0 24 24">
+          <path d="M16 17.2c3.6-.8 6-2.7 6-5.2 0-3.4-4.5-6-10-6S2 8.6 2 12s4.1 5.8 9 6M8 15l3 3-3 3" />
+          <path d="M12 10v4" />
+        </symbol>
+        <symbol id="stop" viewBox="0 0 24 24"><path d="M9 6v12m6-12v12" stroke-width="3" /></symbol>
+        <symbol id="frame" viewBox="0 0 24 24">
+          <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" />
+          <circle cx="12" cy="12" r="2.6" />
+        </symbol>
+        <symbol id="split" viewBox="0 0 24 24"><path d="M12 3v18M8 9l-3 3 3 3m8-6 3 3-3 3" /></symbol>
+        <symbol id="camera" viewBox="0 0 24 24">
+          <path d="M3 7h4l2-2.5h6L17 7h4v12H3z" />
+          <circle cx="12" cy="12.8" r="3.8" />
+        </symbol>
+        <symbol id="mesh" viewBox="0 0 24 24">
+          <path d="M12 2.5 21 8v9l-9 5-9-5V8zM3 8l9 5.2L21 8M12 13.2V22M3 17l9-14.5L21 17" />
+        </symbol>
+        <symbol id="posture" viewBox="0 0 24 24">
+          <circle cx="13" cy="4" r="2" />
+          <path d="m4 11 6-3 4 1 4 4 3-1m-11-3 2 6-6 6m6-6 5 2v5" />
+        </symbol>
+      </defs>
+    </svg>
+    <main>
+      <div id="viewport">
+        <canvas
+          id="stage"
+          aria-label="3D troop model. Drag to turn, pinch or scroll to zoom, hold Shift to pan."
+          tabindex="0"
+        ></canvas>
+        <div class="ui" id="divider" hidden>
+          <div class="sideNames"><span>Original</span><span>Studio</span></div>
+          <button
+            type="button"
+            id="handle"
+            role="slider"
+            aria-label="Comparison divider"
+            aria-valuenow="50"
+            aria-valuemin="0"
+            aria-valuemax="100"
+          >
+            <svg><use href="#split" /></svg>
+          </button>
+        </div>
+      </div>
+      <header class="ui">
+        <div class="brand">
+          <svg class="crest" aria-hidden="true" width="33" height="38" viewBox="0 0 33 38" fill="none">
+            <path
+              fill="currentColor"
+              d="M16.5 0 32 8v7.5l-3-1.6V9.8l-12.5-6.4L4 9.8v4.1l-3 1.6V8zM1 19l15.5-8 15.5 8v3.5l-14-7.2v21.2l-1.5 1.4-1.5-1.4V15.3L1 22.5z"
+            />
+            <path fill="currentColor" d="m3 25 8-4.1v11L3 26zm27 0-8-4.1v11l8-5.9z" />
+          </svg>
+          <span>Fieldbook</span>
+        </div>
+        <span class="studioName">Code-sculpted armies</span>
+        <div class="switch modes" role="group" aria-label="Comparison">
+          <button type="button" data-mode="old">Original</button>
+          <button type="button" data-mode="split">
+            <svg><use href="#split" /></svg>Split
+          </button>
+          <button type="button" data-mode="new" aria-pressed="true">Studio</button>
+        </div>
+        <button id="snapshot" class="circle" title="Save this view as a PNG" aria-label="Save this view as a PNG">
+          <svg><use href="#camera" /></svg>
+        </button>
+      </header>
+      <section class="ui label">
+        <div class="overline"><span id="serial"></span><i></i><span id="realm"></span></div>
+        <h1 id="name" aria-live="polite"></h1>
+        <p id="annotation"></p>
+        <nav aria-label="Troop selection">
+          <button class="circle" id="prev" title="Previous troop (←)" aria-label="Previous troop">
+            <svg style="transform: rotate(180deg)"><use href="#arrow" /></svg>
+          </button>
+          <button class="indexBtn" id="browse" aria-haspopup="dialog">
+            <svg><use href="#grid" /></svg>Troops
+          </button>
+          <button class="circle" id="next" title="Next troop (→)" aria-label="Next troop">
+            <svg><use href="#arrow" /></svg>
+          </button>
+        </nav>
+      </section>
+      <aside class="ui utilities" aria-label="Camera controls">
+        <button id="turn" title="Turntable (Space)" aria-label="Turntable" aria-pressed="false">
+          <svg><use href="#spin" /></svg>
+        </button>
+        <button id="uncover" aria-pressed="false" aria-label="Inspect without headgear (H)">
+          <svg><use href="#face" /></svg>
+        </button>
+        <button id="variant" title="Next face (V)" aria-label="Next face (V)">
+          <svg><use href="#people" /></svg><span aria-hidden="true"><i></i><i></i><i></i><i></i></span
+          ><b class="audible" aria-live="polite"></b>
+        </button>
+        <button id="light" title="Reverse the key light (L)" aria-label="Reverse the key light" aria-pressed="false">
+          <svg><use href="#sun" /></svg>
+        </button>
+        <div></div>
+        <button id="closer" title="Zoom in (+)" aria-label="Zoom in">
+          <svg><use href="#plus" /></svg>
+        </button>
+        <button id="farther" title="Zoom out (−)" aria-label="Zoom out">
+          <svg><use href="#minus" /></svg>
+        </button>
+        <button id="fit" title="Reset view (R)" aria-label="Reset view">
+          <svg><use href="#frame" /></svg>
+        </button>
+      </aside>
+      <footer class="ui">
+        <div class="inspector">
+          <label class="value" for="detail"
+            ><svg><use href="#mesh" /></svg><span id="meshName">Portrait</span><svg><use href="#chevron" /></svg>
+            <select id="detail" aria-label="Detail level">
+              <option value="portrait">Portrait</option>
+              <option value="model">Head study</option>
+              <option value="clay">Clay head</option>
+              <option value="near">Game close-up</option>
+            </select>
+          </label>
+          <output id="count" for="detail"></output>
+        </div>
+        <div class="chooser">
+          <div class="switch focus" role="group" aria-label="Focus">
+            <button data-focus="0" aria-pressed="true">Face</button>
+            <button data-focus="1">Armour</button>
+            <button data-focus="4" title="Inspect individual pieces (W)">Weapons</button>
+            <button data-focus="5" title="Inspect the worn loadout (K)">Loadout</button>
+            <button data-focus="2" title="Full figure">Figure</button>
+            <button data-focus="3">Boots</button>
+          </div>
+          <div class="hint">Drag to turn <b>·</b> Scroll to zoom <b>·</b> Shift + drag to pan</div>
+        </div>
+        <div class="actions">
+          <label class="value" for="piece" hidden>
+            <span id="itemName"></span><svg><use href="#chevron" /></svg>
+            <select id="piece" aria-label="Inspect another carried item"></select>
+          </label>
+          <label class="value" for="pose"
+            ><svg><use href="#posture" /></svg><span id="poseName">At rest</span><svg><use href="#chevron" /></svg>
+            <select id="pose" aria-label="Pose">
+              <option value="rest">At rest</option>
+              <option value="ready">Ready</option>
+              <option value="stride">In stride</option>
+              <option value="action">In action</option>
+            </select>
+          </label>
+          <button id="help" title="Help and shortcuts" aria-label="Help and shortcuts" aria-haspopup="dialog">?</button>
+        </div>
+      </footer>
+      <div role="status" id="statusMessage" hidden></div>
+    </main>
+    <dialog id="gallery" aria-labelledby="galleryTitle">
+      <div class="bar">
+        <h2 id="galleryTitle">Troop index</h2>
+        <button class="circle dismiss" aria-label="Close troop index">
+          <svg><use href="#close" /></svg>
+        </button>
+      </div>
+      <div id="roll"></div>
+    </dialog>
+    <dialog id="guide" aria-labelledby="guideTitle">
+      <div class="bar">
+        <h2 id="guideTitle">Inspect a sculpt</h2>
+        <button class="circle dismiss" aria-label="Close help">
+          <svg><use href="#close" /></svg>
+        </button>
+      </div>
+      <section>
+        <p>
+          Choose a troop and drag to turn it. Pinch or scroll for a closer look. Use two fingers or Shift + drag to move
+          the frame.
+        </p>
+        <p>
+          <strong>Split</strong> puts the original on the left and the studio sculpt on the right. Both use the same
+          appearance, camera, light and pose. Drag the dividing line across the face.
+        </p>
+        <p>
+          The <strong>face icon</strong> hides equipment and restores a full haircut for heads under helmets. Select it
+          again to dress the model. The <strong>two people</strong> cycle through four faces with the same uniform. Each
+          troop remembers your choice until you close this page.
+        </p>
+        <p>
+          <strong>Head study</strong> holds the head still and removes equipment. <strong>Clay head</strong> also
+          removes hair and colour. Press V to compare the four sculpts at the same angle. <strong>Portrait</strong> adds
+          inspection detail. <strong>Game close-up</strong> shows the lighter mesh from the experimental kit. The
+          triangle total includes visible gear.
+        </p>
+        <dl>
+          <dt>Troops</dt>
+          <dd>← / →</dd>
+          <dt>Inspect weapon or loadout</dt>
+          <dd>W / K</dd>
+          <dt>Previous or next piece</dt>
+          <dd>[ / ]</dd>
+          <dt>Face, armour, figure, boots</dt>
+          <dd>1 – 4</dd>
+          <dt>Comparison</dt>
+          <dd>C</dd>
+          <dt>Head study</dt>
+          <dd>U</dd>
+          <dt>Clay head</dt>
+          <dd>S</dd>
+          <dt>Detail</dt>
+          <dd>M</dd>
+          <dt>Next or previous face</dt>
+          <dd>V / Shift + V</dd>
+          <dt>Hide or restore gear</dt>
+          <dd>H</dd>
+          <dt>Key light</dt>
+          <dd>L</dd>
+          <dt>Turntable</dt>
+          <dd>Space</dd>
+          <dt>Reset camera</dt>
+          <dd>R</dd>
+          <dt>Close panel</dt>
+          <dd>Esc</dd>
+        </dl>
+      </section>
+    </dialog>
+    <script>
+      ;(() => {
+        try {
+          ;(() => {
+            /* STAGE */
+          })()
+        } catch (problem) {
+          const warning = document.getElementById('statusMessage')
+          warning.hidden = false
+          warning.textContent =
+            'Unable to display the model. Open this file in a browser with WebGL 2 enabled. ' + problem.message
+          throw problem
+        }
+      })()
+    </script>
+  </body>
+</html>

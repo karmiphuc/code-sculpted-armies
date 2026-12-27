@@ -4,3 +4,15 @@ shots/
 __pycache__/
 *.log
 .DS_Store
+
+# Studio exports, calibration inputs and proofs remain local.
+/Faces.html
+/Fieldbook.html
+/Review/
+/studio/assets/
+/studio/reference/
+/studio/results/
+*.blend
+*.blend[0-9]
+*.bundle
+*.mp4

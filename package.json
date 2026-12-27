@@ -23,8 +23,16 @@
     "bench:pair": "node skills/code-sculpted-armies/bench/pair.mjs",
     "model": "node skills/code-sculpted-armies/bench/model.mjs",
     "install-skill": "node scripts/install.mjs",
-    "format": "prettier --write \"skills/code-sculpted-armies/bench/*.mjs\" \"scripts/*.mjs\"",
-    "format:check": "prettier --check \"skills/code-sculpted-armies/bench/*.mjs\" \"scripts/*.mjs\""
+    "format": "prettier --write \"skills/code-sculpted-armies/bench/*.mjs\" \"scripts/*.mjs\" \"studio/**/*.{js,mjs,css,html}\"",
+    "format:check": "prettier --check \"skills/code-sculpted-armies/bench/*.mjs\" \"scripts/*.mjs\" \"studio/**/*.{js,mjs,css,html}\"",
+    "studio:build": "node studio/build.mjs",
+    "studio:check": "node studio/build.mjs --prepare && node studio/tests/inputs.mjs && node studio/tests/geometry.mjs && node studio/tests/variants.mjs && node studio/tests/groom.mjs && node studio/tests/whiskers.mjs && node studio/tests/beards.mjs && node studio/tests/throat.mjs && node studio/tests/optics.mjs && node studio/tests/midface.mjs && node studio/tests/mouth.mjs && node studio/tests/identity.mjs && node studio/tests/skin.mjs && node studio/tests/likeness.mjs && node studio/tests/ears.mjs",
+    "studio:test": "npm run studio:check && npm run studio:build && node studio/tests/faces.mjs && node studio/tests/viewer.mjs && node studio/tests/portraits.mjs && node studio/tests/rack.mjs && node studio/tests/squad.mjs quick",
+    "studio:review": "npm run studio:build && node studio/review/plates.mjs && node studio/review/faces.mjs && node studio/review/company.mjs && node studio/review/rack.mjs",
+    "studio:calibrate": "node studio/build.mjs --references && node studio/tests/profile.mjs && node studio/review/resemblance.mjs && node studio/review/match.mjs && node studio/review/features.mjs",
+    "studio:roster": "node studio/build.mjs --prepare && node studio/tests/roster.mjs",
+    "studio:compare": "node studio/build.mjs --prepare && node studio/tests/compare.mjs",
+    "studio:verify": "node studio/build.mjs --prepare && node studio/tests/verify.mjs"
   },
   "dependencies": { "playwright-core": "1.66.0" },
   "devDependencies": { "prettier": "^3.0.0" }
