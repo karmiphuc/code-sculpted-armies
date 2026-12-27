@@ -9,12 +9,12 @@
   //   touch     "solid" | { soft: cm it gives way } | "underfoot" (ruts, brass: one walks on it)
   //   grips     { name: { hand: "L" | "R" | "both" } }: each must be marked in the builder, and each mark must stand here
   //   stands    { name: { at: [x, z], faces: degrees, role, plan, left, right: what each hand does: a grip, "carries" (what he brings) or "free" (nothing of this thing), hands: shapes (rsShape), be: second at which he has come there, gives: "fire" (the thing kicks at his seconds; far: false when the smoke rises where he says and not at its mouth), works: [from, to] seconds during which both hands must stay on their grips,
-  //               idle: in words, why a hand of his may hang in the air beside the thing } }
+  //               idle: in words, why a hand of his may hang in the air beside the thing; high: in words, why he works with his hands as high as his shoulders } }
   //   openings  { name: { takes: "rfBomb" | "man", deep: cm that must be free } }: marked in the builder as well
   //   moves     { name: { bone, how: in words, still: why it does not move yet } }: what rfPropMoves turns or shifts
   //   beside    { name: { thing, at: [x, z], faces } }: what always stands with it
   //   rests     "hands" when it is made to be carried and never stands by itself. Everything else stands on the ground: its lowest corner between 1 cm above and 5 below;
-  //   digs      cm it goes deeper into the ground (spades, sandbags); loose: cm a part may hang from the rest (2.5 when nothing is said: a gap one sees is a fault)
+  //   digs      cm it goes deeper into the ground (spades, sandbags); loose: cm a part may hang from the rest (1 when nothing is said: a gap one sees is a fault)
   //   places    { name: in words }: a point that belongs to it, where two hands meet or something stands; marked in the builder
   // What there is none of is said: "none". Silence is refused
   function rfObject(name, c) {

@@ -31,7 +31,14 @@ rfMark(p, "barL", [9, T.bar, 0], { bar: [-1, 0, 0], from: [0, 0.5, -1], r: 1.6 }
 - `from`: the side the arm comes from
 - `r`: how thick it is
 
-A fist needs 9 cm of the bar for itself, with nothing else running through it: not the shaft, not the other fist. The grips that work today: for a kneeling man 50 to 75 cm above the ground and 31 to 43 cm before him, for a standing man 99 to 106 cm above it and 38 before him. His arm is 60 cm long.
+A fist needs 9 cm of the bar for itself, with nothing else running through it: not the shaft, not the other fist. His arm is 60 cm long, from the shoulder to the middle of the fist. Work with it bent: 45 to 55 cm. The shoulders, in his own centimetres (+x to his left, height, +z before him):
+
+| He | left shoulder | right shoulder |
+|---|---|---|
+| stands | 23, 136, 3 | -12, 137, -1 |
+| kneels | 9, 95, -3 | -20, 93, -19 |
+
+Kneeling he is turned, so the right hand reaches 16 cm less far forward. Keep a grip that is worked at least 12 cm below the shoulder.
 
 What moves gets a bone of its own (`p.on(1)`), and `rfPropMoves` turns or shifts it. A mark hangs on the bone that is on when it is made. A hole is really hollow, as deep as anybody can look.
 
@@ -39,9 +46,15 @@ What moves gets a bone of its own (`p.on(1)`), and `rfPropMoves` turns or shifts
 rfPropMoves.rfExploder = (B, t) => { B[12 + 7] = -rfExploderAt.down * knSmooth(rfExploderAt.press, rfExploderAt.press + 0.3, t); };
 ```
 
-(`B` holds twelve numbers for each bone; bone 1 begins at 12, and 3, 7 and 11 of the twelve are its shift along x, y and z.)
+(`B` holds twelve numbers for each bone; bone 1 begins at 12, and 3, 7 and 11 of the twelve are its shift along x, y and z.) What turns goes through `knPut`, with the point it turns about named twice; `rfMortar` turns its wheel so:
 
-Look at it, seconds after every change: `node eras/tools/thing.mjs OUT rfExploder`. Yellow is the bar in the fist with the thumb at the thick end, blue the side the arm comes from, red an opening or a place.
+```js
+knPut(B, 2, W, rfMortarHub, rfMortarHub);
+```
+
+A lever that turns about the wrong point leaves its pin. The contract asks for that, for jumps, and for parts that shake.
+
+Look at it, seconds after every change: `node eras/tools/thing.mjs OUT rfExploder` writes `out/look/sketch/OUT.png` (OUT is a name, not a path). Yellow is the bar in the fist with the thumb at the thick end, blue the side the arm comes from, red an opening or a place.
 
 ## 2. Write the contract
 
@@ -55,7 +68,8 @@ stands: { firer: { at: [8, -34], faces: 0, role: "mortar", plan: "exploderFire",
 - `at` and `faces`: where he stands in the object's own centimetres, and which way he looks. 0 looks along +z, as the object does; 90 looks towards +x
 - `left` and `right`: **each hand is spoken for.** A grip by its name, `"carries"` (what he brings), or `"free"` (nothing of this thing). A hand that hangs in the air beside the thing for a reason says it: `idle: "he lifts his hands off the wheels before the shot"`
 - `works`: the seconds during which both hands must stay on their grips
-- `role`: what he wears, and whether his rifle hangs on his back. Who needs both hands takes `mortar` (his rifle hangs on his back) or `loader` (no rifle); `officer` wears a pistol
+- `hands`: how each hand closes. `grip` for a bar, `trigger`, `cup` for something thick, `loose` open
+- `role`: what he wears, and whether his rifle hangs on his back. Who needs both hands takes `mortar` (his rifle hangs on his back) ; a `loader` comes with a shell in his arms, an `officer` wears a pistol and keeps his hands for his glasses
 - `beside`: what always stands with it, like the crate of the mortar:
 
 ```js
@@ -77,9 +91,9 @@ rfPlans.exploderFire = [[0, "duty", "rfExploder.firer", [], []], [0, "post", "kn
 | Row | Means |
 |---|---|
 | `"duty"` | his stand, then the ways of what he carries, then the seconds of the shots |
-| `"post"` | a posture from `rfMoves`: `kneel`, `rise`, or one you write |
+| `"post"` | a posture from `rfMoves`: `kneel`, `rise`, or one you write. Without this row he stands |
 | `"hand"`, `"right"` | from here on his left or right hand follows this table |
-| `"look"` | he turns his head, in radians |
+| `"look"` | he turns his head, in radians from straight ahead of his body, + to his left |
 
 **A table** says where a hand is, second by second, counted from the row that began it:
 
@@ -94,7 +108,17 @@ rfStays.add("blast");
 - `2` is a place in his own centimetres. Only for a hand that is on its way or shields an ear, never for one that works
 - `rfStays`: the hand stays where the last row left it. Without it, it goes back to the rifle
 
-What is carried leads and the hands follow. It has a way through named places: out of the crate, to the place where both men reach it, over the mouth, in along the tube. Let nobody start a movement before he has ended the last one: a man who bent down while he was still kneeling down hung with his knee in the air.
+### Something that is carried
+
+What is carried leads and the hands follow. It is an object of its own with `rests: "hands"` and its own grips, and a stand says `"carries"` for the hand that brings it. Its way stands in the `"duty"` row, in the centimetres of the thing that is served: from when to when it is in his hands, and keys of a second, a place, and the way its long side points. A `1` at the end of a key means that it rests there. This is the bomb from the feeder's hand to the mouth of the mortar:
+
+```js
+carried.push({ thing: "rfBomb", from: c + 0.32, to: c + 2.10, drop: c + 1.80, keys: [[c - 1, hand, Y1, 1], [c + 0.36, hand, Y1, 1], [c + 0.90, [-10, 128, 26], [0, 1, 0.12]], [c + 1.38, over(24), up, 1], [c + 1.50, over(24), up, 1], [c + 1.80, over(8), up, 1]] });
+```
+
+`drop` is the second at which he lets go and it slides on along its own long side. Two men who pass something each have a way for it: the second begins where and when the first ends. The hands hold it by rows of kind `10`: the grip, the number of the way in the list (`i`), and the side the arm comes from. A thing that goes into a hole needs an `openings` mark, and the check follows it in.
+
+Name the places: out of the crate, to where both men reach it, over the mouth, in along the tube. Let nobody start a movement before he has ended the last one: a man who bent down while he was still kneeling down hung with his knee in the air.
 
 ## 4. Put it into a scene
 
@@ -110,14 +134,14 @@ That is: to the side and ahead in tiles (153 cm), and its turn in degrees. A sce
 
 | Command | Answers |
 |---|---|
-| `node eras/tools/ready.mjs mortar` | May it be filmed? Every check below, for this scene |
+| `node eras/tools/ready.mjs mortar` | May it be filmed? The next four checks, for this scene |
 | `node eras/tools/contract.mjs` | The shape: on the ground, whole, grips a fist can close round, every hand spoken for |
 | `node eras/tools/touch.mjs scenes=mortar` | Hands on their grips; nobody goes through a thing or another man |
-| `node eras/tools/body.mjs scenes=mortar` | The man himself: arms, legs, the rifle on his back, eyes, idle hands, jumps |
+| `node eras/tools/body.mjs scenes=mortar` | The man himself: arms, legs, the rifle on his back, eyes, idle hands, jumps, sliding boots, work at the height of his face |
 | `node eras/tools/weight.mjs scenes=mortar` | Does the ground carry him? |
-| `node eras/tools/contract.mjs vary` | Does it hold for other men, other armies, turned about? |
+| `node eras/tools/contract.mjs vary scenes=mortar` | Does it hold for other men, other armies, turned about? **Not part of `ready`: run it once before you are done** |
 | `node eras/tools/film.mjs OUT scenes=mortar stills=1.3,3.4,5` | The real picture |
-| `node eras/tools/film.mjs OUT scenes=mortar stills=3.4 close=rfMortar` | The crew close up from four sides, without the grass. `close=mortar2` for one man, `span=0.6` to go nearer |
+| `node eras/tools/film.mjs OUT scenes=mortar stills=3.4 close=rfMortar` | The crew close up from four sides, without most of the grass. `close=mortar2` for one man, `span=0.6` to go nearer |
 
 The film refuses a scene with a fault, in every second it is asked to show, and it refuses when its actors stand otherwise than in the checks. To look at a fault add `anyway=1`: the picture gets a red bar and FAULTY in its name.
 
@@ -129,6 +153,8 @@ When a hand is not on its grip, the message says whether he could reach it. **Ou
 - the object looks right, has the right size, or stands in the right light
 - a thumb lies on the usual side: an underhand grip on a round bar passes
 - a hand lies on the thing where no grip is
+- a movement has the right speed
+- one part of a thing stands inside another
 
 ## 6. Prove the check
 
@@ -138,7 +164,7 @@ Plant the fault your object could have and see it caught. One line in the list o
 ['nobody says what a hand does', "rfObject('rfX',{build:rfMortar,touch:'solid',grips:'none',stands:{a:{at:[0,0],faces:0,role:'mortar',plan:'mortarLay',left:'free'}},openings:'none',moves:'none'})", 'load', 'what does his right hand do'],
 ```
 
-`load` is the contract itself, `mesh` the check of the shape, `touch` the played scene. A check that has never failed has not been tested. `node eras/tools/faults.mjs` does the same on a larger scale: it breaks the exploder in some forty ways and asks whether the film would have been refused.
+`load` is the contract itself, `mesh` the check of the shape, `touch` the played scene. A check that has never failed has not been tested. `node eras/tools/faults.mjs` does the same on a larger scale: it breaks the exploder and a field pump in some fifty ways and asks whether the film would have been refused.
 
 ## What went wrong before
 
@@ -151,4 +177,5 @@ Plant the fault your object could have and see it caught. One line in the list o
 | Two men stood in each other in a scene without objects | Such scenes were never played | Every scene is played, as the film plays it |
 | Two hands worked in the empty air | The contract said nothing about them, and nothing was asked | Every hand is spoken for |
 | An object hovered 30 cm above the grass | Only its grips were measured | It stands on the ground, in one piece |
+| A lever pumped with nobody at it, or jumped off its pin | Moving parts were only asked about their grips | They stay joined, do not jump, and a handle moves only in a hand |
 | Arms through each other, a rifle through the pack, a shin through the other knee | A man was asked about others, never about himself | `body.mjs` |

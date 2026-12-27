@@ -128,7 +128,7 @@
       next: { at: [78, -400], faces: -18, role: "loader", plan: "howNext", left: "carries", right: "carries" }, leader: { at: [190, -190], faces: -30, role: "officer", plan: "howWord", left: "free", right: "free", gives: "fire" } },
     beside: { shells: { thing: "rfPallet", at: [-128, -448], faces: 150 } },
   });
-  rfObject("rfPallet", { build: rfPallet, touch: "solid", grips: "none", stands: "none", openings: "none", moves: "none" });
+  rfObject("rfPallet", { build: rfPallet, touch: "solid", loose: 2 /* shells that lie on the wood */, grips: "none", stands: "none", openings: "none", moves: "none" });
   // Shells on a pallet, noses up, some lying; charges in their cases
   function rfPallet(p) {
     p.on(0).use("wood", 0x9c8a62); for (let i = 0; i < 6; i++) p.box(0, 11, -42 + i * 17, 100, 2.6, 13); for (const x of [-42, 0, 42]) p.box(x, 5, 0, 9, 9, 100); for (const [x, z] of [[-34, -28], [-14, -30], [6, -27], [-34, -6], [-13, -7], [8, -5], [-33, 16]]) p.at(x, 42.4, z, 0, 0, 0, () => { const M = p.marks; p.marks = {}, rfShell(p), p.marks = M; }); p.use("bone", 0x3a4030); for (const [x, z, y] of [[34, -24, 20], [34, -5, 20], [34, 14, 20], [34, -14, 36], [34, 4, 36]]) p.tube([[x - 26 + 10, y, z], [x + 22, y, z]], 8.4, { seg: p.far ? 7 : 12, cap: "bt" });

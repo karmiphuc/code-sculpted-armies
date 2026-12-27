@@ -1,4 +1,4 @@
-// Would we notice? Faults a careless author could make, planted one at a time in a test object with its crew (faults/exploder.js), and asked of ready.mjs exactly as film.mjs asks.
+// Would we notice? Faults a careless author could make, planted one at a time in two test objects with their crews (faults/exploder.js, faults/pump.js), and asked of ready.mjs exactly as film.mjs asks.
 // node eras/tools/faults.mjs [only=hover,look] [show=1]     ends with an error when a fault passes that a person would see, or when the good scene is refused; about two minutes
 // An outside tester planted the first thirty without knowing the checks: eleven passed, six of them plain to see. contract.mjs spoil plants its faults in the mortar and the howitzer.
 import { spawn } from 'node:child_process'
@@ -7,8 +7,8 @@ import os from 'node:os'
 import path from 'node:path'
 import { bundle } from './bundle.mjs'
 import { root } from '../../tools/core.mjs'
-const o = Object.fromEntries(process.argv.slice(2).map((a) => a.split('='))), src = path.resolve(root, bundle()), work = fs.mkdtempSync(path.join(os.tmpdir(), 'faults-')), object = fs.readFileSync(path.resolve(root, 'eras/tools/faults/exploder.js'), 'utf8')
-const scene = (props = [], men = []) => ({ exploder: { from: 0.4, secs: 6, pitch: 0.3, span: 0.95, up: 0.5, still: [0, 0], js: 'rsLook="mix"', word: 'the exploder', crew: ['rfExploder', 0, 0, 0], props, men } })
+const o = Object.fromEntries(process.argv.slice(2).map((a) => a.split('='))), src = path.resolve(root, bundle()), work = fs.mkdtempSync(path.join(os.tmpdir(), 'faults-')), objects = Object.fromEntries(['exploder', 'pump'].map((n) => [n, fs.readFileSync(path.resolve(root, `eras/tools/faults/${n}.js`), 'utf8')]))
+const scene = (name, props = [], men = [], view = {}) => ({ [name]: { ...{ exploder: { from: 0.4, secs: 6, pitch: 0.3, span: 0.95, up: 0.5, still: [0, 0], js: 'rsLook="mix"', word: 'the exploder', crew: ['rfExploder', 0, 0, 0], props, men }, pump: { from: 0.2, secs: 7.6, pitch: 0.36, span: 2.1, up: 0.62, still: [0, 0], js: 'rsLook="mix"', word: 'the pump', crew: ['rfPump', 0, 0, -60], props, men } }[name], ...view } })
 const CM = 0.00655, man = (x, z, faces, plan) => [0, x * CM, z * CM, faces, { plan, role: 'rifle' }], KNEEL = '[0,"post","kneel"],[0,"hold","low"],[20,"end"]'
 const L = 'rfMark(p, "barL", [9, T.bar, 0], { bar: [-1, 0, 0], from: [0, 0.5, -1], r: 1.6 })', R = 'rfMark(p, "barR", [-9, T.bar, 0], { bar: [1, 0, 0], from: [0, 0.5, -1], r: 1.6 })', BAR = 'p.tube([[-16, T.bar, 0], [16, T.bar, 0]], 1.6,', HEAD = 'const n = p.far ? 6 : 10, T = rfExploderAt;', RIGHT = '[0.02, "right", "blast"],'
 const HL = '[0.5, 8, "barL", 9], [0.8, 8, "barL"], [6, 8, "barL"]', HR = '[0.5, 8, "barR", 9], [0.8, 8, "barR"], [6, 8, "barR"]', NAMES = 'left: "barL", right: "barR", works: [1.0, 5.0],', all = (y) => [[HEAD, `${HEAD} p.at(0, ${y}, 0, 0, 0, 0, () => {`], [R + ';', R + '; });']]
@@ -51,6 +51,17 @@ const FAULTS = {
   'the thing sinks 12 cm': [all(-12)],
   'its studs hang beside it': [[['top: 36,', 'top: 20,']]],
   'the plunger goes through the box': [[['down: 6 }', 'down: 26 }']]],
+  'the lever turns about the wrong place and leaves its pin': [[['knPut(B, 1, rfRot(a, 0, 0), T.piv, T.piv)', 'knPut(B, 1, rfRot(a, 0, 0), [0, 0, 0], [0, 0, 0])']], { scene: 'pump' }],
+  'the rod leaves the lever that drives it': [[['B[2 * 12 + 7] = 10 * Math.sin(a)', 'B[2 * 12 + 7] = 120 * Math.sin(a)']], { scene: 'pump' }],
+  'the rod stays in its hole and lets go of the lever': [[['p.tube([[0, 72, 0], [0, py, 0]], 1.0,', 'p.tube([[0, 30, 0], [0, 50, 0], [0, 72, 0], [0, 90, 0], [0, py, 0]], 1.0,'], ['B[2 * 12 + 7] = 10 * Math.sin(a)', 'B[2 * 12 + 7] = -60 * Math.abs(Math.sin(a))']], { scene: 'pump' }],
+  'he kneels at a bar for a standing man': [[['rfPlans.pumpWork = [[0, "duty", "rfPump.pumper", [], []],', 'rfPlans.pumpWork = [[0, "duty", "rfPump.pumper", [], []], [0, "post", "kneel"],']], { scene: 'pump' }],
+  'the lever jumps from one end to the other': [[['Math.sin((t - rfPumpAt.from) / rfPumpAt.every * knTau)', 'Math.sign(Math.sin((t - rfPumpAt.from) / rfPumpAt.every * knTau))']], { scene: 'pump' }],
+  'seven strokes a second': [[['every: 1.6', 'every: 0.14']], { scene: 'pump' }],
+  'the lever pumps while nobody holds it': [[['[0.5, 8, "barL", 9], [0.8, 8, "barL"]', '[2.8, 8, "barL", 9], [3.1, 8, "barL"]'], ['[0.5, 8, "barR", 9], [0.8, 8, "barR"]', '[2.8, 8, "barR", 9], [3.1, 8, "barR"]'], ['works: [1.0, 7.0]', 'works: [3.4, 7.0]']], { scene: 'pump' }],
+  'the pail floats 14 cm above its board, just under the spout': [[['p.tube([[tx - 6, 0, 0], [tx - 6, 0.6, 0], [tx - 6, 24, 0]]', 'p.tube([[tx - 6, 14, 0], [tx - 6, 14.6, 0], [tx - 6, 38, 0]]']], { scene: 'pump' }],
+  'a rifleman with his rifle in both hands is put at the bar': [[['at: [0, -82], faces: 0, role: "mortar"', 'at: [0, -82], faces: 0, role: "rifle"']], { scene: 'pump' }],
+  'the marks hang on another part than the bar': [[['rfMark(p, "barL", [10, py, T.bar]', 'p.on(0), rfMark(p, "barL", [10, py, T.bar]']], { scene: 'pump' }],
+  'the camera shows nobody': [[], { scene: 'pump', view: { span: 0.3 } }],
   'the slung rifle goes through his pack': [[], { js: 'rfStowPack.mortar=-16' }],
   'another man 22 cm away': [[], { men: [man(30, -34, 0, KNEEL)] }],
   'a man walks through': [[], { men: [man(-150, 10, 90, '[0,"go",1.0],[0,"hold","low"],[20,"end"]')] }],
@@ -58,14 +69,14 @@ const FAULTS = {
   'another man\'s rifle in his back': [[], { men: [man(8, -92, 0, KNEEL)] }],
   'a crate in the thing': [[], { props: [['rfCrates', 18 * CM, 8 * CM, 30]] }],
 }
-const lay = (name, changes, js) => {
-  let t = object; for (const [a, b] of changes) { if (!t.includes(a)) throw Error(`${name}: the object has no "${a.slice(0, 60)}"`); t = t.replace(a, () => b) } if (js) t += `\n  ${js};\n`
+const lay = (name, changes, js, from = 'exploder') => {
+  let t = objects[from] || objects.exploder; for (const [a, b] of changes) { if (!t.includes(a)) throw Error(`${name}: the object has no "${a.slice(0, 60)}"`); t = t.replace(a, () => b) } if (js) t += `\n  ${js};\n`
   const dir = fs.mkdtempSync(path.join(work, 'src-')); for (const f of fs.readdirSync(src)) fs.symlinkSync(path.join(src, f), path.join(dir, f)); fs.writeFileSync(path.join(dir, '04zw9-exploder.js'), t); return dir
 }
 const ask = (dir, scenes, name) => new Promise((ok) => { let t = ''; const p = spawn(process.execPath, [path.resolve(root, 'eras/tools/ready.mjs'), name, ...(o.show ? [] : ['first=1'])], { cwd: root, env: { ...process.env, SRC: dir, SCENES: JSON.stringify(scenes) } }); p.stdout.on('data', (d) => (t += d)), p.stderr.on('data', (d) => (t += d)), p.on('close', (code) => ok({ code, t: t.trim() })) })
-const only = o.only?.split(','), jobs = [['the good scene', [], { good: true }], ...Object.entries(FAULTS).map(([n, [c, q = {}]]) => [n, c, q])].filter(([n]) => !only || only.some((k) => n.includes(k))), out = []
+const only = o.only?.split(','), jobs = [['the good scene', [], { good: true }], ['the good scene with the pump', [], { good: true, scene: 'pump' }], ...Object.entries(FAULTS).map(([n, [c, q = {}]]) => [n, c, q])].filter(([n]) => !only || only.some((k) => n.includes(k))), out = []
 try {
-  await Promise.all(Array.from({ length: +(o.at || 2) }, async () => { while (jobs.length) { const [n, c, q] = jobs.shift(), r = await ask(lay(n, c, q.js), scene(q.props, q.men), q.scene || 'exploder'), crash = /^\s+at |Error\b|node:|is not defined|broke down/m.test(r.t), caught = r.code !== 0; out.push({ n, q, caught, crash, wrong: crash || (q.good ? caught : !caught && q.seen !== false) }); const s = crash ? 'BROKE  ' : q.good ? (caught ? 'REFUSED' : 'good   ') : caught ? 'caught ' : q.seen === false ? 'passes ' : 'MISSED '; console.log(s, n.padEnd(48), caught ? r.t.split('\n').find((l) => !/not ready|== |^\w+: \d+ (times|contracts)/.test(l))?.trim().slice(0, 110) || '' : q.seen === false ? '(looks right)' : ''); if (o.show) console.log(r.t) } }))
+  await Promise.all(Array.from({ length: +(o.at || 2) }, async () => { while (jobs.length) { const [n, c, q] = jobs.shift(), r = await ask(lay(n, c, q.js, q.scene), scene(q.scene === 'pump' ? 'pump' : 'exploder', q.props, q.men, q.view), q.scene || 'exploder'), crash = /^\s+at |Error\b|node:|is not defined|broke down/m.test(r.t), caught = r.code !== 0; out.push({ n, q, caught, crash, wrong: crash || (q.good ? caught : !caught && q.seen !== false) }); const s = crash ? 'BROKE  ' : q.good ? (caught ? 'REFUSED' : 'good   ') : caught ? 'caught ' : q.seen === false ? 'passes ' : 'MISSED '; console.log(s, n.padEnd(48), caught ? r.t.split('\n').find((l) => !/not ready|== |^\w+: \d+ (times|contracts)/.test(l))?.trim().slice(0, 110) || '' : q.seen === false ? '(looks right)' : ''); if (o.show) console.log(r.t) } }))
 } finally { fs.rmSync(work, { recursive: true, force: true }) }
 const F = out.filter((q) => !q.q.good), see = F.filter((q) => q.q.seen !== false), bad = out.filter((q) => q.wrong)
-console.log(`${see.filter((q) => q.caught && !q.crash).length} of ${see.length} faults a person would see are caught${bad.length ? '; wrong: ' + bad.map((q) => q.n).join(', ') : ', the good scene is ready'}`), process.exitCode = bad.length ? 1 : 0
+console.log(`${see.filter((q) => q.caught && !q.crash).length} of ${see.length} faults a person would see are caught${bad.length ? '; wrong: ' + bad.map((q) => q.n).join(', ') : ', the good scenes are ready'}`), process.exitCode = bad.length ? 1 : 0

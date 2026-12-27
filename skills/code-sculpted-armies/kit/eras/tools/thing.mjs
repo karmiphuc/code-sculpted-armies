@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { root } from '../../tools/core.mjs'
-const [out, name, ...rest] = process.argv.slice(2), o = Object.fromEntries(rest.map((a) => a.split('='))), g = openGame(process.env.SRC || bundle()), X = g.X, p = X(`new KnPen(${o.far ? 0.55 : 1})`); X(name)(p)
+const [said, name, ...rest] = process.argv.slice(2), out = path.basename(said).replace(/\.\w+$/, ''), o = Object.fromEntries(rest.map((a) => a.split('='))), g = openGame(process.env.SRC || bundle()), X = g.X, p = X(`new KnPen(${o.far ? 0.55 : 1})`); X(name)(p)
 const soil = X('knMat').soil, B = X('rfBonesOf')(name, +(o.t || 0), (o.shots || '').split(',').filter(Boolean).map(Number)), n = p.P.length / 3, V = new Float64Array(n * 3), box = o.from?.split(',').map(Number)
 for (let v = 0; v < n; v++) { const b = p.K[v * 4] * 12, q = [p.P[v * 3], p.P[v * 3 + 1], p.P[v * 3 + 2]]; for (let r = 0; r < 3; r++) V[v * 3 + r] = B[b + r * 4] * q[0] + B[b + r * 4 + 1] * q[1] + B[b + r * 4 + 2] * q[2] + B[b + r * 4 + 3] }
 const tris = []; for (let i = 0; i < p.I.length; i += 3) { const T = [p.I[i], p.I[i + 1], p.I[i + 2]]; if (box && !T.every((v) => [0, 1, 2].every((c) => V[v * 3 + c] >= box[c] && V[v * 3 + c] <= box[c + 3]))) continue; tris.push(T) }
