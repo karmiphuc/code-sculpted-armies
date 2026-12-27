@@ -7,6 +7,8 @@ npm install                                              once, for playwright-co
 node trailer/shoot.mjs still board                       real frames of every shot
 node trailer/shoot.mjs still try shots=ride,clash w=1920 some shots, larger
 node trailer/shoot.mjs film take shots=ride w=1920       a whole shot, 24 pictures a second (needs ffmpeg for the mp4)
+node trailer/shoot.mjs film take w=1920                  all shots
+node trailer/cut.mjs take                                the finished trailer: out/trailer/take/trailer.mp4
 ```
 
 Needs Node 20, Python 3 and Chrome. `CHROME_PATH` names another Chrome. Use a computer with a graphics card for whole shots.
@@ -15,20 +17,24 @@ Needs Node 20, Python 3 and Chrome. `CHROME_PATH` names another Chrome. Use a co
 |---|---|
 | `shots.json` | The shots: town, men, camera, light. `look` holds what they share |
 | `shoot.mjs` | Sets the stage and takes the pictures |
-| `film.js` | The film look: dust and light rays, soft focus, glow, colours, grain |
+| `film.js` | The film look: dust and light rays, motion blur, soft focus, glow, colours, grain |
+| `cut.mjs` | Joins the shots and lays the title over the last one |
+| `title.png` | The title, set in Cinzel (SIL Open Font License) |
 
 ## A shot
 
 - Places are right, down and height in tiles, seen from the play camera. `eye` and `to` are the camera and what it looks at; `eye2` and `to2` where they end.
 - `men`: a group marches as `speed` says, `turn` degrees away from the camera. A horse walks below 1.35, trots up to 2.65 and gallops from about 3.4. Much slower than 1, and it glides.
 - `follow` ties the camera to a group. `rules: 1` lets the game itself fight: a group attacks the group in `hits`.
+- `rush` in `look` lowers the lances, `hooves` throws up dust, `shake` carries the camera on horseback. `plain: 1` shows the game's own view.
 - `sun` is the side the sun stands on, 0 behind the army, and `up` its height in degrees.
+
+The Skeld sail under a longship here, not under the rune of the game: far off, that rune on red could be taken for something it is not.
 
 ## Still weak
 
-- Banners and cloth have jagged edges near the lens. There is no motion blur and no sound.
+- Banners and cloth have jagged edges near the lens. Only the camera's movement is blurred, not that of arms and horses.
 - The low sun shows the grain of painted shields as stripes.
-- The charge gallops, but looks too calm.
-- No title and no music yet, so no cut either.
+- No sound and no music yet, so the shots are not cut to a beat.
 
 The film look is adapted from [threejs-cinematic-skill-for-agents](https://github.com/michaelheina/threejs-cinematic-skill-for-agents) by Michael Heina, MIT, see `LICENSE-cinematic-skill`.

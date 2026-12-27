@@ -1,6 +1,6 @@
 (()=>{
 // The film look on top of the kit's wide lens. Adapted from threejs-cinematic-scenes by Michael Heina (MIT, LICENSE-cinematic-skill); the unit here is a tile, not a metre
-const F=window.cine={on:true,fov:27,eye:[0,1,0],look:[0,1,0],sunYaw:0,sunUp:12.5*Math.PI/180,exposure:1.0,vol:1.0,shaft:1.0,dof:[30,7,9],bloom:1,haze:1,grain:.05,frame:0,dusk:.8,f24:0,key:2,fill:.7,back:.5,dust:1,curve:.6,sat:1.15,black:.004};
+const F=window.cine={on:true,fov:27,eye:[0,1,0],look:[0,1,0],sunYaw:0,sunUp:12.5*Math.PI/180,exposure:1.0,vol:1.0,shaft:1.0,dof:[30,7,9],bloom:1,haze:1,grain:.05,frame:0,dusk:.8,f24:0,key:2,fill:.7,back:.5,dust:1,curve:.6,sat:1.15,black:.004,rush:0,blur:.5,cut:true};
 const oldCam=rideCamera;rideCamera=function(v,a,d){oldCam(v,a,d);const c=ride.camera;
   c.fov=F.fov;c.aspect=v.width/v.height;c.near=.12;c.far=560;c.position.set(...F.eye);c.up.set(0,1,0);c.lookAt(...F.look);c.updateProjectionMatrix();c.updateMatrixWorld(true);
   ride.tan=Math.tan(F.fov*Math.PI/360);ride.e=1;ride.k=1;const dx=F.look[0]-F.eye[0],dz=F.look[2]-F.eye[2],l=Math.hypot(dx,dz)||1,reach=F.reach||17;
@@ -9,13 +9,14 @@ const oldHour=rideHour;rideHour=function(view,time,e){oldHour(view,time,e);const
   rideA.set(Math.sin(F.sunYaw)*c,Math.sin(F.sunUp),Math.cos(F.sunYaw)*c).normalize();u.rideSun.value.copy(rideA);
   u.rideSunTint.value.setRGB(1.0,.70,.40);u.rideDusk.value=F.dusk;u.rideDawn.value=0;u.rideHaze.value*=F.haze;return F.dusk};
 const oldLight=rideLight;rideLight=function(view,time){oldLight(view,time);view.sun.intensity*=F.key;view.sun.shadow.normalBias=.055;view.sun.shadow.bias=-.0007;view.sky.intensity*=F.fill;view.scene.traverse(o=>{if(o.isDirectionalLight&&o!==view.sun){o.i0??=o.intensity;o.intensity=o.i0*F.back}})};
+const oldMove=knMove;knMove=function(d,action,t,dist,q,brace,charge,...more){return oldMove(d,action,t,dist,q,brace,F.rush&&action==="walk"?true:charge,...more)};
 const vs="varying vec2 uvS;void main(){uvS=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}";
 const geo=new li();geo.setAttribute("position",new qt([-1,-1,0,3,-1,0,-1,3,0],3));
 const pass=(fs,un)=>{const m=new ci(geo,new Qn({uniforms:un,depthTest:false,depthWrite:false,toneMapped:false,vertexShader:vs,fragmentShader:"varying vec2 uvS;\n"+fs}));m.frustumCulled=false;return m};
 let R=null;const V=(v)=>({value:v});
 function make(gl,w,h){
   const rt=(k)=>new Rn(Math.max(2,Math.round(w*k)),Math.max(2,Math.round(h*k)),{type:Ts,depthBuffer:false});
-  const r={w,h,a:rt(1),vol:rt(.5),vol2:rt(.5),shaft:rt(.25),comp:rt(1),dof:rt(1),b:[.5,.25,.125,.0625,.03125].map(k=>[rt(k),rt(k)])};
+  const r={w,h,a:rt(1),vol:rt(.5),vol2:rt(.5),shaft:rt(.25),comp:rt(1),moved:rt(1),dof:rt(1),b:[.5,.25,.125,.0625,.03125].map(k=>[rt(k),rt(k)])};
   const D="uniform vec4 lens;float dep(float d){return 2.*lens.x*lens.y/(lens.y+lens.x-(2.*d-1.)*(lens.y-lens.x));}";
   const U=rideU(),cam={rideEye:U.rideEye,rideAhead:U.rideAhead,rideRight:U.rideRight,rideUp:U.rideUp,lens:U.rideLens,rideSun:U.rideSun,sunCol:U.rideSunTint};
   r.pv=pass(`${D}uniform sampler2D dt;uniform highp sampler2DShadow sh;uniform mat4 shM;uniform vec3 rideEye,rideAhead,rideRight,rideUp,rideSun,sunCol;uniform float amount,dust,seed;
@@ -33,6 +34,11 @@ function make(gl,w,h){
   r.pvb=pass(`${D}uniform sampler2D im,dt;uniform vec2 dir;void main(){float z=dep(texture2D(dt,uvS).r);vec4 s=vec4(0.);float w=0.;for(int i=-4;i<=4;i++){vec2 u=uvS+dir*float(i);float k=exp(-float(i*i)*.10)/(1.+abs(dep(texture2D(dt,u).r)-z)*2.);s+=texture2D(im,u)*k;w+=k;}gl_FragColor=s/w;}`,{lens:U.rideLens,im:V(null),dt:V(null),dir:V(new Pt())});
   r.ps=pass(`uniform sampler2D im,dt;uniform vec2 sun;void main(){vec2 d=(sun-uvS)/40.;float j=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))),k=1.;vec2 u=uvS+d*j;vec3 s=vec3(0.);for(int i=0;i<40;i++){if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){float sky=step(.99999,texture2D(dt,u).r);vec3 c=texture2D(im,u).rgb;s+=sky*max(c-.62,0.)*k;}k*=.955;u+=d;}gl_FragColor=vec4(s/18.,1.);}`,{im:V(null),dt:V(null),sun:V(new Pt())});
   r.pc=pass(`uniform sampler2D im,vol,sf;uniform float sk;void main(){vec4 v=texture2D(vol,uvS);vec3 c=texture2D(im,uvS).rgb;c=min(c,vec3(14.))*v.a+v.rgb+texture2D(sf,uvS).rgb*vec3(1.,.84,.62)*sk;gl_FragColor=vec4(c,1.);}`,{im:V(null),vol:V(null),sf:V(null),sk:V(1)});
+  // The camera's own movement smears the land. Men keep sharp: they mostly go with the camera, and their alpha marks them
+  r.pm=pass(`${D}uniform sampler2D im,dt,who;uniform mat4 before;uniform vec3 rideEye,rideAhead,rideRight,rideUp;uniform float shut;uniform vec2 res;
+   void main(){vec3 c=texture2D(im,uvS).rgb;float me=texture2D(who,uvS).a;if(me>12.||shut<=0.){gl_FragColor=vec4(c,1.);return;}
+    vec2 n=uvS*2.-1.;float z=dep(texture2D(dt,uvS).r);vec4 q=before*vec4(rideEye+(rideAhead+rideRight*n.x*lens.z*lens.w+rideUp*n.y*lens.z)*z,1.);vec2 v=(uvS-(q.xy/q.w*.5+.5))*shut;float l=length(v*res);if(q.w<=0.||l<.6){gl_FragColor=vec4(c,1.);return;}v*=min(1.,res.y*.075/l);
+    float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),w=0.;vec3 s=vec3(0.);for(int i=0;i<16;i++){vec2 u=uvS+v*((float(i)+j)/16.-.5);float k=step(texture2D(who,u).a,12.)*step(z*.93,dep(texture2D(dt,u).r))+1e-4;s+=texture2D(im,u).rgb*k;w+=k;}gl_FragColor=vec4(w>.5?s/w:c,1.);}`,{...cam,im:V(null),dt:V(null),who:V(null),before:V(new St()),shut:V(0),res:V(new Pt(w,h))});
   r.pd=pass(`${D}uniform sampler2D im,dt;uniform vec3 dof;uniform vec2 px;float coc(vec2 u){float z=dep(texture2D(dt,u).r);vec2 p=u*2.-1.;return min(dof.x*abs(1./z-1./dof.y)+px.y*0.+2.2*smoothstep(.45,1.3,p.x*p.x+p.y*p.y*.26),dof.z);}
    void main(){float c0=coc(uvS),z0=dep(texture2D(dt,uvS).r);vec3 s=texture2D(im,uvS).rgb;float w=1.,rad=.6;for(int i=0;i<56;i++){float a=float(i)*2.399963;rad=sqrt((float(i)+.5)/56.)*dof.z;vec2 u=uvS+vec2(cos(a)*.62,sin(a))*rad*px;float zs=dep(texture2D(dt,u).r),cs=coc(u);if(zs>z0)cs=min(cs,c0*2.);float k=smoothstep(rad-.7,rad+.7,cs);s+=texture2D(im,u).rgb*k;w+=k;}gl_FragColor=vec4(s/w,1.);}`,{lens:U.rideLens,im:V(null),dt:V(null),dof:V(new ie()),px:V(new Pt())});
   r.pb=pass(`uniform sampler2D im;uniform vec2 dir;uniform float th;void main(){vec3 s=vec3(0.);float w=0.;for(int i=-5;i<=5;i++){float k=exp(-float(i*i)*.09);vec3 c=min(texture2D(im,uvS+dir*float(i)).rgb,vec3(6.));float l=max(c.r,max(c.g,c.b));c*=max(l-th,0.)/max(l,1e-4);s+=c*k;w+=k;}gl_FragColor=vec4(s/w,1.);}`,{im:V(null),dir:V(new Pt()),th:V(0)});
@@ -64,7 +70,9 @@ F.render=function(view){
   const vis=s.z<1?Math.max(0,1-Math.max(0,Math.max(Math.abs(s.x),Math.abs(s.y))-1)*1.4):0;
   go(R.ps,R.shaft,{im:R.a.texture,dt,sun:new Pt(s.x*.5+.5,s.y*.5+.5)});
   go(R.pc,R.comp,{im:R.a.texture,vol:R.vol.texture,sf:R.shaft.texture,sk:F.shaft*vis});
-  go(R.pd,R.dof,{im:R.comp.texture,dt,dof:new ie(F.dof[0]*h/816,F.dof[1],F.dof[2]*h/816),px:new Pt(1/w,1/h)});
+  const now=new St().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
+  go(R.pm,R.moved,{im:R.comp.texture,dt,who:T.texture,before:R.before&&!F.cut?R.before:now,shut:F.blur});R.before=now;F.cut=false;
+  go(R.pd,R.dof,{im:R.moved.texture,dt,dof:new ie(F.dof[0]*h/816,F.dof[1],F.dof[2]*h/816),px:new Pt(1/w,1/h)});
   let src=R.dof.texture;R.b.forEach(([a,b],i)=>{const W=a.width,H=a.height;go(R.pb,b,{im:src,dir:new Pt(1/W,0),th:i?0:.72});go(R.pb,a,{im:b.texture,dir:new Pt(0,1/H),th:0});src=a.texture});
   go(R.pf,was,{im:R.dof.texture,b0:R.b[0][0].texture,b1:R.b[1][0].texture,b2:R.b[2][0].texture,b3:R.b[3][0].texture,b4:R.b[4][0].texture,ex:F.exposure,bl:F.bloom,gr:F.grain,f24:F.f24,curve:F.curve,sat:F.sat,black:F.black});
   gl.setRenderTarget(was);gl.info.autoReset=au};

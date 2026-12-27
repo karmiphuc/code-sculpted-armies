@@ -19,6 +19,11 @@ fs.mkdirSync(out, { recursive: true })
 const kit = path.join(root, 'out/trailer', 'kit' + process.pid)
 fs.cpSync(path.join(root, 'skills/code-sculpted-armies/kit'), kit, { recursive: true, filter: (f) => !/[\\/](out|shots|node_modules|eras)$/.test(f) })
 { const f = path.join(kit, 'src/08q-rideland.js'), s = fs.readFileSync(f, 'utf8'), a = 'bool flower=kind>.968&&rideDry.z<.6'; if (!s.includes(a)) throw new Error('the lawn has changed: ' + a); fs.writeFileSync(f, s.replace(a, 'bool flower=false')) }
+// The Skeld sail under a longship here: far off, the rune of the game could be taken for something it is not
+const swap = (file, from, to) => { const f = path.join(kit, 'src', file), s = fs.readFileSync(f, 'utf8'); if (s.split(from).length !== 2) throw new Error(`${file} has changed: ${from}`); fs.writeFileSync(f, s.replace(from, () => to)) }
+const ship = [[-15, 6], [-12.4, 7], [-11, 0], [-8, -4], [-0.8, -4], [-0.8, -1.4], [-9, 0], [-7.6, 12.4], [-0.8, 12.4], [-0.8, 14.5], [0.8, 14.5], [0.8, 12.4], [7.6, 12.4], [9, 0], [0.8, -1.4], [0.8, -4], [8, -4], [11, 0], [12.4, 7], [15, 6], [13.4, -4], [9, -10.5], [-9, -10.5], [-13.4, -4]]
+swap('04-models.js', 'rT = [[0, 13], [8, 5], [4, 1], [11, -6], [8, -9], [0, -1], [-8, -9], [-11, -6], [-4, 1], [-8, 5]]', 'rT = ' + JSON.stringify(ship)) // shields, coats, walls
+swap('05q-standard.js', `const art = nr(name).split('stroke-width=".45">')[1] || "";`, `const art = name === "fjord" ? '<path d="M${ship.map(([a, b]) => `${25 + a * 1.18} ${25.4 - b * 1.18}`).join('L')}Z"/>' : nr(name).split('stroke-width=".45">')[1] || "";`) // flags
 const { studio } = await import(pathToFileURL(path.join(kit, 'tools/units/studio.mjs')).href), { given } = await import(pathToFileURL(path.join(kit, 'tools/look/clash.mjs')).href)
 const s = await studio({ out: path.join(kit, 'out/film.html'), width: W, height: H }), X = s.X
 const REALMS = ['vale', 'fjord', 'dune', 'jade', 'japan', 'france', 'spain', 'rome'], A = 0.53, c = Math.cos(A), n_ = Math.sin(A)
@@ -46,18 +51,25 @@ async function stage(shot) {
     const ids=${JSON.stringify(ids)},own=${JSON.stringify(own)},G=${JSON.stringify((shot.men || []).map((g) => ({ speed: g.speed || 0, turn: A + (g.turn || 0) * Math.PI / 180, hits: g.hits })))};window.troops=ids.map((id,i)=>({u:g.get(id),g:G[own[i]],o:own[i]})).filter(q=>q.u);
     for(const q of troops)q.x=q.u.x,q.z=q.u.z;const see=g.sight.bind(g);g.sight=()=>{see();g.visible.fill(1)};g.refresh();g.visible.fill(1);g.explored.fill(1);lab.view.land.fog(true);lab.view.quality=2;lab.view.resize();return 1})()`)
   if (shot.rules) say('orders', await X(`(()=>{const g=lab.game;ckGive(g);let n=0;for(const q of troops){const foes=troops.filter(e=>e.o===q.g.hits);if(!foes.length){q.u.order='hold';continue}n+=g.hostile(q.u.team,foes[0].u.team)?1:0;const near=foes.sort((a,b)=>Math.hypot(a.x-q.x,a.z-q.z)-Math.hypot(b.x-q.x,b.z-q.z));g.command(q.u,'attack',near[0].u)}for(let i=0;i<${Math.round((shot.pre || 0) * 10)};i++){g.step();g.winner=null;g.events.length=0}return n+' attack'})()`))
+  await X('cine.cut=true,cine.rush=0,1')
+  if (shot.plain) { await X(`(()=>{window.real=Object.getPrototypeOf(lab).loop;lab.loop=()=>{};lab.moveCamera=()=>{};lab.paused=false;lab.acc=0;lab.last=1e6;window.clock=0;return 1})()`); return }
   await X('cine.on=true,rideStart(lab,anchor),1'); await s.page.waitForFunction(() => ['in', 'on'].includes(window.X('ride.phase')), null, { timeout: 120000 })
-  await X(`(()=>{ride.k=1;ride.phase='on';window.real=Object.getPrototypeOf(lab).loop;lab.loop=()=>{};lab.view.pipeline.render=()=>cine.render(lab.view);window.filmAt=null;
+  await X(`(()=>{ride.k=1;ride.phase='on';delete lab.moveCamera;window.real=Object.getPrototypeOf(lab).loop;lab.loop=()=>{};lab.view.pipeline.render=()=>cine.render(lab.view);window.filmAt=null;
     lab.paused=false;lab.acc=0;lab.last=1e6;window.clock=0;
     // Without the rules every man goes straight on, a pure function of the time of the film
-    window.march=(T)=>{const n=Math.floor(T*10);for(const q of troops){const u=q.u,v=q.g.speed;if(!v)continue;const s=Math.sin(q.g.turn),k=Math.cos(q.g.turn);u.px=q.x+s*v*(n-1)*.1;u.pz=q.z+k*v*(n-1)*.1;u.x=q.x+s*v*n*.1;u.z=q.z+k*v*n*.1;u.action='walk'}lab.game.time=20+T;return T*10-n};return 1})()`)
+    window.march=(T)=>{const n=Math.floor(T*10);for(const q of troops){const u=q.u,v=q.g.speed;if(!v)continue;const s=Math.sin(q.g.turn),k=Math.cos(q.g.turn);u.px=q.x+s*v*(n-1)*.1;u.pz=q.z+k*v*(n-1)*.1;u.x=q.x+s*v*n*.1;u.z=q.z+k*v*n*.1;u.action='walk'}lab.game.time=20+T;return T*10-n};
+    // Hooves throw up the ground. The same dust as in the game, only more of it and lower
+    let grit=7;const any=()=>(grit=grit*16807%2147483647)/2147483647-.5;window.hooves=(much)=>{const air=lab.view.ln?.air;if(!air)return;for(const q of troops){if(!te[q.u.kind].mounted||!q.g.speed||any()+.5>much)continue;const s=Math.sin(q.g.turn),k=Math.cos(q.g.turn),v=q.g.speed;air.puff(1,q.u.x-s*.55+any()*.5,.06,q.u.z-k*.55+any()*.5,s*v*.35+any()*.5,.35+any()*.3,k*v*.35+any()*.5,1.1+any()*.6,.18,1.15,0xb59a6c,.42)}};return 1})()`)
 }
 // One picture at second t of the shot
 async function frame(shot, t, type = 'image/png') {
   const k = Math.min(1, Math.max(0, t / shot.secs)), e = shot.ease ? k * k * (3 - 2 * k) : k, V = { ...book.look, ...shot.look }, look = shot.look2 ? Object.fromEntries(Object.entries(V).map(([a, v]) => [a, a in shot.look2 ? mix(v, shot.look2[a], e) : v])) : V
   const eye = mix(shot.eye, shot.eye2 || shot.eye, e), to = mix(shot.to, shot.to2 || shot.to, e), g = shot.men?.[shot.follow], go = g ? g.speed * t : 0, turn = (g?.turn || 0) * Math.PI / 180, dr = Math.sin(turn) * go, dd = Math.cos(turn) * go
+  // A camera carried along on horseback
+  const sh = shot.shake || 0, w = (a, b, p) => Math.sin(t * a + p) * 0.6 + Math.sin(t * b + p * 2.3) * 0.4; eye[2] += sh * 0.05 * w(17, 29, 0.4), to[2] += sh * 0.05 * w(19, 31, 1.7), to[0] += sh * 0.05 * w(13, 23, 2.9)
+  if (shot.plain) return X(`(()=>{const v=lab.view,q=v.view,p=[${at(to[0], to[1])}],n=Math.max(0,${t}-clock);clock=${t};Object.assign(q,{x:p[0],z:p[1],span:${mix(shot.span, shot.span2 || shot.span, e)},pitch:.765,angle:${A}});v.syncCamera();lab.game.winner=null;real.call(lab,1e6+clock*1000);return v.gl.domElement.toDataURL('${type}',.94)})()`)
   return X(`(()=>{const F=cine,v=lab.view,e=[${at(eye[0] + dr, eye[1] + dd)}],l=[${at(to[0] + dr, to[1] + dd)}];F.eye=[e[0],${eye[2]},e[1]];F.look=[l[0],${to[2]},l[1]];Object.assign(F,${JSON.stringify(look)});F.sunYaw=${A}+Math.PI+(${look.sun})*Math.PI/180;F.sunUp=${look.up}*Math.PI/180;F.f24=${Math.round(t * FPS)};
-    ${shot.rules ? `{const n=Math.max(0,${t}-clock);clock=${t};ride.dt=0;lab.paused=false;lab.game.winner=null;real.call(lab,1e6+clock*1000)}` : `{const a=march(${t}+(${shot.start || 1}));ride.dt=0;v.draw(lab.game.time,a,1/${FPS},lab)}`}
+    ${shot.rules ? `{const n=Math.max(0,${t}-clock);clock=${t};ride.dt=0;lab.paused=false;lab.game.winner=null;real.call(lab,1e6+clock*1000)}` : `{const a=march(${t}+(${shot.start || 1}));ride.dt=0;hooves(${shot.hooves || 0});v.draw(lab.game.time,a,1/${FPS},lab)}`}
     return v.gl.domElement.toDataURL('${type}',.94)})()`)
 }
 const save = (f, u) => fs.writeFileSync(path.join(out, f), Buffer.from(u.split(',')[1], 'base64'))
@@ -71,7 +83,6 @@ for (const name of names) {
       if (shot.rules) { for (let q = Math.max(0, await X('clock')) + 0.1; q < t; q += 0.1) await X(`(()=>{const g=lab.game;clock=${q};lab.acc=0;lab.last=1e6+clock*1000;g.step();g.winner=null;return 1})()`); for (let i = 4; i > 0; i--) await frame(shot, Math.max(await X('clock'), t - i / FPS)) }
       else for (let i = 5; i > 0; i--) await frame(shot, t - i / FPS)
       save(`${name}-${t}.png`, await frame(shot, t)); say(name, t)
-      if (shot.play && t === shot.stills.at(-1)) { const f = shot.play; await X(`(()=>{rideStop();lab.loop=()=>{};const v=lab.view,q=v.view,p=[${at(f.at[0], f.at[1])}];Object.assign(q,{x:p[0],z:p[1],span:${f.span},pitch:.765,angle:${A}});v.syncCamera();for(let i=0;i<4;i++)v.draw(lab.game.time,1,1/24,lab);return 1})()`); save(`${name}-play.png`, await X(`(()=>{lab.view.draw(lab.game.time,1,1/24,lab);return lab.view.gl.domElement.toDataURL('image/png')})()`)); say(name, 'play view') }
     } else {
       const all = Math.round(shot.secs * FPS), from = +(o.from || 0), to = Math.min(all, +(o.to || all)), dir = path.join(out, name); fs.mkdirSync(dir, { recursive: true })
       if (shot.rules && from) throw new Error('a shot by the rules is played from its beginning')
