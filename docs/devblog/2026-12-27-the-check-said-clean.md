@@ -1,78 +1,98 @@
 # The check said clean
 
-*27 December 2026. How the modern soldiers got a film tool that can say no, and what that taught us about trusting a check.*
+*Karmi's devblog, 27 December 2026*
 
-The owner kept finding the same kind of fault by eye. A loader stood in the trail of the howitzer. Hands closed on the air beside the poles of a stretcher. A tank crew stuck in the roof of its own tank. Our checks had not said a word.
+Morning cả nhà. (That's "morning, everyone" where I come from.)
 
-So the task was not one more repair. Clipping and missed grips had to be stopped when an object is made, not found later by the owner.
+Breakfast today was a sous vide egg, made in a rice cooker. How am I doing? Tired but happy. The commit log says I merged one big piece at 23:47 and the next one at 07:44, so the tired part has evidence. The happy part is what this post is about.
 
-## Build the wheel where the hand is
+First, the egg. From the outside, every egg looks done. The shell will not tell you anything. You can trust the timer and you can trust the rice cooker, but sooner or later you have to crack it open and look.
 
-We used to shape an object first and pose a man against it afterwards, with numbers typed by hand. Move the wheel, and his hand stayed where it was.
+I just spent a whole project learning that again, with soldiers.
 
-Now the line that draws a handle also marks where the fist goes. The object carries a contract: who stands where, which hand holds what, what moves, what goes into it. The man's hand follows the mark. When we ran the new checks on the old mortar, they found 16 faults.
+## Short version
 
-That took care of the mortar. It did not explain how a check can say "clean" about a scene that is not. We found four ways, and none of them has much to do with soldiers.
+- I sculpt little soldiers in plain JavaScript, together with AI agents. My eyes kept finding men stuck inside things. The checks kept quiet.
+- One check that said "clean" had looked at 14 scenes. We have 53.
+- **Green means "I found nothing". It does not mean "I looked".**
+- So ask what was not looked at, break things on purpose, and then open the picture yourself.
 
-## Clean, because nobody looked
+## Where it started
 
-The contact check played 14 scenes. There were 53.
+A soldier loading a howitzer was standing *inside* its steel leg. Two men carried a stretcher with their hands closed on the air next to the poles. A tank crew was stuck in the roof of their own tank, like raisins in a cake.
 
-It skipped every scene that had no object in it, which sounded sensible: no object, nothing to walk into. But men can walk into each other. In `game`, one of the two scenes the film tool shows when you name none, two pairs of soldiers ran along inside one another.
+I would point at one, it got fixed, and then I found the next. Always the same kind of fault, and always found by me.
+
+Years ago I wrote a [note about stress](https://github.com/karmiphuc/learning-journey/blob/master/daily-archive/2017/2017-07-06-chuyen-stress.md) that says some people are mineral water and some are soda. Shake the first and nothing happens. Shake the second and, well. On this one I was soda.
+
+So I stopped asking for fixes and wrote down what I really wanted:
+
+> Clipping and missed grips should be prevented when an object is created, not found later by me.
+
+And one rule to go with it:
+
+> Passing numbers are not proof.
+
+## Four ways a check can say "clean" and be wrong
+
+### 1. It never looked
+
+The check skipped every scene without an object in it. Sounds fair: no object, nothing to bump into. But men can bump into each other. In one of the skipped scenes, two pairs of soldiers were running along inside one another.
 
 ![Left: one pair put back in its old places, two men in one body. Right: the same moment after the repair](game-before-after.webp)
 
-The check had never opened those scenes, and it had never said so.
+The check never lied. It just never said "by the way, I skipped 39 scenes".
 
-There were two more blind spots of the same kind. Nobody looked at the seconds before and after a scene's usual length, although the film tool would show them on request; there a soldier ran through a fallen man. And a shell in a man's arms was tested against his neighbours only in some crews.
+### 2. It looked at somebody else
 
-**A check should say what it left out.** "14 scenes clean, 39 not played" would have told us at once.
+The film and the check each worked out on their own where everybody stands. Two copies of the same truth, and they had drifted apart. One medic was measured 116 cm away from the place where he knelt in the film. The check was happy with a man nobody would ever see.
 
-## Clean, because it looked at someone else
+Now there is one piece of code for both. Before the film draws anything, it has to prove that its men are the men who were checked.
 
-Film and checks each worked out for themselves who stood where. The copies drifted apart. A medic knelt 116 cm from the place where he was measured, because the check had given him another man's gait. In the film the howitzer stood dead at its own shot, while the check, with its own list of shots, saw it kick.
+### 3. It was broken, and it broke quietly
 
-Now one piece of code sets the stage, and film and checks both call it. Before drawing, the film also reads every joint back from its actors and compares it with what the checks saw.
+This one turned up after we were done.
 
-Moving that code was the riskiest part, so we recorded the old film first: every place, turn and bone, at four moments in each scene. It paid off within the hour. In one scene the rebuilt version put a man 65 metres from where he belonged, because the new code had forgotten that some scenes hand out their roles themselves. In the end 52 scenes matched, to a hundredth of a centimetre. The 53rd could not be compared, because the old tool crashed on it.
+The film tool could finally refuse a bad scene. I was proud of that, and I still am. Everything was green, ready to merge. I typed six words: "Dblcheck and wrap up this one".
 
-## Clean, because it was broken
+Back came two holes, in the refusal itself. If a check crashed without a word, that counted as a pass. And a broken number simply got lost on the way, because the next good number took its place. The guard at the door was asleep, and we had written "nobody suspicious came by" in the logbook.
 
-The film now runs the checks first and refuses a scene with a fault. It passed its tests. Before merging we read the code once more, and found two holes in the refusal itself.
+### 4. It was right, and the picture was still wrong
 
-- A check that died without printing a word counted as passed. The code collected the lines of complaint and found none.
-- A broken number, `NaN`, vanished in the comparison between film and checks. The next good number simply took its place.
+One repair moved seven men apart so that nobody stood in anybody. Perfect numbers. Then the picture: two heads cut off at the top edge, in the one scene that exists to show *faces*. The second try had all the faces, behind a tree. The third was good.
 
-We made the same mistake by hand. Under one refusal our own test printed `exit 0`, and we noticed only later. The zero came from `tail`, at the end of the pipe, not from the film.
+None of our numbers told us. Somebody had to open the picture.
 
-**Silence is not a pass.** Only a check that finished and said yes counts as yes.
+## The part I keep thinking about
 
-## Break it on purpose
+It is not only my soldiers. In [Sonar's newest survey](https://www.sonarsource.com/company/press-releases/sonar-releases-2027-developer-survey-report/) of 1,026 developers and engineering managers, 94% do not fully trust that AI-written code is correct. And only 39% completely agree that they always check it before committing, down from 48% [a year earlier](https://www.theregister.com/2026/01/09/devs_ai_code/). (Sonar sells code checking, so take it with a pinch of salt.)
 
-A green line does not show that a check works. Plant the fault it is meant to catch, and watch it turn red.
+Maybe that is not laziness. Maybe we are just tired. A green line at the end of a long day is a very kind thing to see, and you want to believe it.
 
-Of our first 25 planted faults five slipped through, and two of those were real gaps in the checks. The list has 38 today and runs with the other tests.
+But when an agent writes the code *and* the check, both can have the same blind spot, and the green line only tells you that they agree with each other.
 
-Planting has traps of its own:
+A check cares about exactly what somebody told it to care about, and nothing more. No test failed over a hand that closed on the air beside a stretcher. I was the only alarm we had, and what that alarm sounded like was me being frustrated.
 
-- **A crash is not a catch.** One spoiled copy fell over before it reached the comparison. The film stopped, but for the wrong reason, so the comparison was still unproven. We planted a gentler fault.
-- **Sometimes the plant is harmless.** We pushed a man towards a shell and nothing was reported. The check was right. The shell passed 2 cm in front of his arm. So measure before you repair the check.
+So here is the lesson I am keeping: **that "no, this is not right yet" is not in the way of the work. It is the work.** Listen to it, and then teach it to the machine, one check at a time, so that you do not have to feel it twice for the same fault.
 
-## Clean, and still wrong
+## Steal this
 
-One repair moved seven men apart so that they no longer stood in each other. Every number was good. In the picture, two heads were cut off at the top edge, in the one scene that exists to show faces. The next try had whole faces and a tree in front of them. The third was right.
+Five questions for the next time something tells you it is clean:
 
-No check found that. We saw it in the picture.
+1. **What did you not look at?** Make it print the number it skipped.
+2. **Did you look at the real thing, or at your own copy of it?**
+3. **What do you say when you crash?** Silence is not a pass.
+4. **Have I ever seen you fail?** Plant a fault and watch it turn red. Of our first 25 planted faults, five slipped through. Today there are 38 on the list and all of them get caught. The idea is not new: it is called mutation testing, and an early paper on it is from [1978](https://doi.org/10.1109/C-M.1978.218136).
+5. **Has a human opened the picture?**
 
-## What we do now
+If you only take one, take number four. You get to break things and call it work :)
 
-1. Play everything, and name what was skipped.
-2. Let the check and the product run the same code. A copy proves only the copy.
-3. Record the old behaviour before rebuilding, and compare.
-4. Plant the fault first. See it caught, for the right reason.
-5. Treat silence, a crash and a number that is no number as a fault.
-6. Then open the picture, from more than one side.
+## What's next
 
-The checks still cannot tell whether a pose looks natural or a mortar looks like a mortar. And 24 smaller objects had no contract yet on the day this was written.
+There are still 24 smaller objects without a contract that says who holds them and where, so the work is not over. But I'm excited for it. From now on, when something new is wrong in a way we have taught it, the film says "no" before my eyes have to.
 
-To add an object yourself, follow [the page with the mortar](../../skills/code-sculpted-armies/kit/docs/ADD-AN-OBJECT.md). For the older lessons, read [how we worked](../how-we-worked.md).
+If you want to build an object yourself, here is [the page that walks you through a mortar](../../skills/code-sculpted-armies/kit/docs/ADD-AN-OBJECT.md). For the older lessons there is [how we worked](../how-we-worked.md).
+
+Now go crack one open.
+
+Karmi
