@@ -54,7 +54,7 @@
   // What lies on the ground of each land: how many pebbles, how much crust with cracks, how strong the relief, how much of the grass texture goes
   var rfGrains = { oasis: [0.42, 0.55, 0.62, 1], caldera: [0.55, 0.35, 0.62, 0.9], fjord: [0.05, 0.0, 0.35, 0.55], "": [0.10, 0.0, 0.40, 0.8] }, rfGrain = { value: [0, 0, 0, 0] };
   // The colour bare earth has there (linear), how far it takes the place of the soft clouds of the land, and how many clods as big as a fist lie on it
-  var rfLoams = { caldera: [0.168, 0.122, 0.076, 0.80, 0.75], oasis: [0, 0, 0, 0, 0.10] }, rfLoam = { value: [0, 0, 0, 0] }, rfClods = { value: 0 };
+  var rfLoams = { caldera: [0.225, 0.166, 0.104, 0.80, 0.75], oasis: [0, 0, 0, 0, 0.10] }, rfLoam = { value: [0, 0, 0, 0] }, rfClods = { value: 0 };
   // Height in cm at q (cm); tone: how much lighter or darker than the soil it is
   var rfGritCode = `
     vec4 rfHash(vec2 p){vec4 a=fract(p.xyxy*vec4(.1031,.1030,.0973,.1099));a+=dot(a,a.wzxy+33.33);return fract((a.xxyz+a.yzzw)*a.zywx);}
@@ -176,6 +176,6 @@
   // ----- The light and the ground of a war: sand without gold in it, burnt steppe, a hard winter sun. Only this layer changes them -----
   function rfWarLight() { // (called before the land is made: its table of lights is read later than this file)
     Object.assign(lnLooks.oasis, { ground: [0.80, 0.60, 0.40], key: [0xffe9c8, 4.0], sky: [0xb9cbe6, 1.70], bounce: 0xb59d7c, warm: [1.02, 1.0, 0.95], dust: 0xcdb48c, mud: 0x7a5f40 });
-    Object.assign(lnLooks.caldera, { ground: [0.88, 0.62, 0.20], key: [0xffe2c0, 3.9], bounce: 0x8a7a68, dust: 0xa8977e, mud: 0x4a3c30 });
+    Object.assign(lnLooks.caldera, { ground: [0.88, 0.62, 0.20], key: [0xffe2c0, 4.5], bounce: 0x8a7a68, dust: 0xa8977e, mud: 0x4a3c30 });
     Object.assign(lnLooks.fjord, { key: [0xfff0da, 2.9], ground: [0.92, 0.55, 0.40] });
   }

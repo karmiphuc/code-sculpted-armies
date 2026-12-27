@@ -93,7 +93,7 @@
           float net=max(smoothstep(.10,.02,abs(fract(vKn.x*1.7)-.5)*.6),smoothstep(.10,.02,abs(fract(vKn.y*1.7)-.5)*.6));kC*=1.+.07*net*(1.-smoothstep(.05,.13,knPix));
           kC=mix(kC,vec3(.150,.108,.062)*(.75+.6*kW.b),soil);
         }
-        else if(kM==27)kC=knDye[int(vKi.y+.5)]*kTint*(1.20+.16*fract(kSeed*31.7))*mix(.88,1.45,smoothstep(.35,1.25,knPix)),kC=mix(kC,mix(vec3(dot(kC,vec3(.3,.59,.11))),vec3(.165,.130,.085),.5),(.34+.22*smoothstep(.40,.70,kW.a))*(1.-smoothstep(.35,1.25,knPix))); // tape comes off one roll: it does not fade like wool, but it takes the dirt
+        else if(kM==27){float off_=smoothstep(.35,1.25,knPix)*(1.-.8*rfNearNow);kC=knDye[int(vKi.y+.5)]*kTint*(1.20+.16*fract(kSeed*31.7))*mix(.88,1.45,off_),kC=mix(kC,mix(vec3(dot(kC,vec3(.3,.59,.11))),vec3(.165,.130,.085),.5),(.34+.14*rfNearNow+.22*smoothstep(.40,.70,kW.a))*(1.-off_));} // tape comes off one roll: it does not fade like wool, but it takes the dirt
         else if(kM==30){ // paint on steel: two tones laid on with a wide gun, sun, streaks of rain, chips down to the primer, and the road on top of it all
           vec3 o=vObj;vec2 q=vec2(o.x+o.z*.83,o.y+(o.x-o.z)*.21);float big=rsNoise(vec2(o.x*.0010+o.y*.0014+.31,o.z*.0011+.17)).x,mid=rsNoise(q*.0062+.4).x,fine=rsNoise(q*.031).y;
           kDyed=0.;kC=kTint*mix(1.,.62,smoothstep(.50,.53,big+.05*(fine-.5)))*(.90+.22*mid);
@@ -131,5 +131,5 @@
     edge.customProgramCacheKey = () => Y4.customProgramCacheKey() + "-edge";
     // Bare earth throws no shadow on the grass that shows between its clods
     const shade = knShadowPaint; knShadowPaint = () => { const m = shade(); if (!m.rsSoil) { m.rsSoil = true; const first = m.onBeforeCompile, name = m.customProgramCacheKey; m.onBeforeCompile = (s, r) => { first(s, r), rfDeepText(s); s.vertexShader = s.vertexShader.replace("#include <project_vertex>", "if(abs(mod(skin.w,32.)-29.)<.5)transformed=vec3(0.,-4000.,0.);\n#include <project_vertex>"); }; m.customProgramCacheKey = () => name() + "-soil-3"; } return m; };
-    const key = Y4.customProgramCacheKey; Y4.customProgramCacheKey = () => key() + "-field-8";
+    const key = Y4.customProgramCacheKey; Y4.customProgramCacheKey = () => key() + "-field-9";
   }

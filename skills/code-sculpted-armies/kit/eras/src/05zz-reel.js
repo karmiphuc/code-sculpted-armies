@@ -71,7 +71,7 @@
       both ??= Object.assign(document.createElement("canvas"), { width: W, height: H }); const X = both.getContext("2d"), G = v.gl.domElement, gw = G.width, gh = G.height; X.imageSmoothingQuality = "high", X.drawImage(G, gw / 4, 0, gw / 2, gh, 0, 0, W / 2, H), v.view.angle = A + (c.other || 2.1), v.syncCamera(), v.draw(20 + t, 1, 0, app), X.drawImage(G, gw / 4, 0, gw / 2, gh, W / 2, 0, W / 2, H), X.fillStyle = "#111", X.fillRect(W / 2 - 3, 0, 6, H); return jpeg(both);
     }
     // A still of a moment in full swing: what was fired and thrown up in the second before it hangs in the air
-    function live(t, back = 1.1) { for (let u = t - back; u < t - 0.03; u += 1 / 20) frame(u, 1 / 20); return frame(t, 1 / 20); }
+    function live(t, back = 0.7) { for (let u = t - back; u < t - 0.03; u += 1 / 12) frame(u, 1 / 12); return frame(t, 1 / 30); }
     // What the actors really show, read back from them in the cm of the scene; last: once more after a picture has been drawn
     const back = (u, d) => { const x = u.x - origin.x, z = u.z - origin.z; return { x: (x * cA - z * sA) / k, z: (x * sA + z * cA) / k, a: u.angle - A, B: d.B }; }, shown = () => rfMoment(reel.map((r) => back(r.u, r.d)), field.map((q) => back(q.u, q.d)));
     function print(from, secs) { const out = rfMoments(from, secs).map((T) => { stand(T); for (const r of reel) pose(r, T); return shown(); }); frame(from, 0), out.push(shown()), eye = null; return out; }
