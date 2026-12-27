@@ -108,7 +108,7 @@
   // Craters open the land. list: [name, x, z] in tiles, k: tiles per cm
   function rfDig(list, k) {
     rfDepth.value = list.some((q) => q[0] === "rfTrench") ? -400 : -2.5;
-    let n = 0, m = 0; for (const [name, x, z, turn = 0] of list) if (name === "rfTrench") { const { P, w } = rfTrenchWay, s = Math.sin(turn), c = Math.cos(turn); for (let i = 0; i < P.length - 1 && m < 16; i++, m++) { const a = P[i], b = P[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), X = (a[0] + b[0]) / 2, Z = (a[1] + b[1]) / 2, dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l, more = (i ? 18 : 2) + (i < P.length - 2 ? 18 : 2); rfCuts.value.set([x + (X * c + Z * s) * k, z + (Z * c - X * s) * k, dx * c + dz * s, dz * c - dx * s, (l + more) / 2 * k, w * k, 0, 0], m * 8); } }
+    let n = 0, m = 0; for (const [name, x, z, turn = 0] of list) if (name === "rfTrench") { const { P, w } = rfTrenchWay, s = Math.sin(turn), c = Math.cos(turn); for (let i = 0; i < P.length - 1 && m < 16; i++, m++) { const a = P[i], b = P[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), X = (a[0] + b[0]) / 2, Z = (a[1] + b[1]) / 2, dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l, more = (i ? 26 : 2) + (i < P.length - 2 ? 26 : 2); rfCuts.value.set([x + (X * c + Z * s) * k, z + (Z * c - X * s) * k, dx * c + dz * s, dz * c - dx * s, (l + more) / 2 * k, w * k, 0, 0], m * 8); } }
     for (const [name, x, z] of list) { const r = { rfCraterBig: 96, rfCrater: 70, rfCraterSmall: 38 }[name]; r && n < 16 && rfHoles.value[n++].set(x, z, r * 0.93 * k); } }
   // Ruts of a truck: two wheels, each a pair of tyres, and the earth thrown up beside them. 14 m long, a little bent. Near, they are pressed into the land itself (04zw5-tracks.js)
   var rfRutBend = (z) => 60 * Math.sin(z * 0.0024) + 14 * Math.sin(z * 0.011);

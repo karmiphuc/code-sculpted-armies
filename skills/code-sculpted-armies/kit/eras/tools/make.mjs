@@ -34,12 +34,12 @@ export const ACTS = {
   aim: (r, S) => [`[0,"war",1],[0,"hold","low"],[0.1,"post","kneel"],[1.1,"hold","aim"]${fires(r, 1.8, S)}${END}`, { role: pick(r, ['rifle', 'rifle', 'marksman']) }, 0, KNEEL],
   prone: (r, S) => [`[0,"hold","low"],[0.05,"post","kneel"],[0.9,"hold","crawl"],[1.0,"post","down"],[2.6,"hold","aim"]${bursts(r, 3.2, S)}${END}`, { role: 'gunner' }, 0, PRONE],
   // the same without a shot: he covers those who come
-  cover: (r, S) => [`[0,"war",1],[0,"hold","low"],[0.2,"post","kneel"],[1.0,"hold","aim"],[${n1(3 + r() * 2)},"hold","low"]${looks(r, S, 4)},[${n1(6.5 + r() * 2)},"hold","aim"]${END}`, { role: 'rifle', cover: pick(r, ['rfBags', 'rfNest', 'rfWall', 'rfLog', 'rfStub']), at: 1.2, ahead: 58 }, 0, [0.72, 0.55, 0.85]],
+  cover: (r, S) => [`[0,"war",1],[0,"hold","low"],[0.2,"post","kneel"],[1.0,"hold","aim"],[${n1(3 + r() * 2)},"hold","low"]${looks(r, S, 4)},[${n1(6.5 + r() * 2)},"hold","aim"]${END}`, { role: 'rifle', cover: pick(r, ['rfBags', 'rfNest', 'rfNestOld', 'rfWall', 'rfLog', 'rfStub']), at: 1.2, ahead: 58 }, 0, [0.72, 0.55, 0.85]],
   lie: (r, S) => [`[0,"hold","low"],[0.05,"post","kneel"],[0.9,"hold","crawl"],[1.0,"post","down"],[2.6,"hold","aim"]${END}`, { role: 'gunner' }, 0, PRONE],
   walk: (r, S) => { const v = n1(1.0 + r() * 0.25); return [`[0,"go",${v}],[0,"hold","${pick(r, ['low', 'port'])}"]${looks(r, S)}${END}`, { role: pick(r, ['rifle', 'rifle', 'gunner', 'medic', 'grenadier', 'radio']) }, v * S, STAND] },
   haul: (r, S) => { const v = n1(0.95 + r() * 0.2); return [`[0,"go",${v}],[0,"hand","hug"],[0,"right","hug"]${END}`, { role: 'loader' }, v * S, STAND] },
   rush: (r, S) => [`[0,"go",2.5],[0,"low",0.6],[0,"hold","port"],[2.2,"go",1.75],[2.5,"stop"],[3.5,"post","kneel"],[4.4,"hold","aim"]${fires(r, 5, S)}${END}`, { role: pick(r, ['rifle', 'gunner', 'grenadier']) }, 7.4, KNEEL],
-  behind: (r, S) => [`[0,"war",1],[0,"hold","low"],[0.2,"post","kneel"],[1.0,"hold","aim"]${fires(r, 1.8, S)}${END}`, { role: 'rifle', cover: pick(r, ['rfBags', 'rfNest', 'rfWall', 'rfLog', 'rfStub']), at: 1.2, ahead: 58 }, 0, [0.72, 0.55, 0.85]],
+  behind: (r, S) => [`[0,"war",1],[0,"hold","low"],[0.2,"post","kneel"],[1.0,"hold","aim"]${fires(r, 1.8, S)}${END}`, { role: 'rifle', cover: pick(r, ['rfBags', 'rfNest', 'rfNestOld', 'rfWall', 'rfLog', 'rfStub']), at: 1.2, ahead: 58 }, 0, [0.72, 0.55, 0.85]],
   barrier: (r, S) => { const [p, q, ...m] = ACTS.behind(r, S); return [p, { ...q, cover: 'rfBarrier' }, ...m] },
   hit: (r, S) => [`[0,"go",2.5],[0,"low",0.6],[0,"hold","port"],[${n1(1.7 + r())},"die","${pick(r, ['run', 'sink', 'back'])}"]${END}`, { role: 'rifle' }, 6.6, [0.7, 0.6, 1.2]],
 }
