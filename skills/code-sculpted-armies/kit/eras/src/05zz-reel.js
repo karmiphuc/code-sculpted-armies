@@ -54,7 +54,12 @@
     }
     // One picture at second t of the scene; dt: how long it lasts (0 for a still). It comes back as a jpeg in base64
     let eye = null, both = null; const [W, H] = size, jpeg = (e) => e.toDataURL("image/jpeg", 0.96).slice(23);
-    function frame(t, dt) {
+    // close: { on: a thing by its name, or a man by role and number ("mortar2"), turn: degrees round it, span: tiles across, up, pitch }: a look at it from one side, without the grass, and without the houses of the land that stand before it
+    function frame(t, dt, close) {
+      if (close) {
+        stand(t); for (const r of reel) pose(r, t); const q = field.find((f) => f.g.n === close.on) || reel.find((r) => r.d.role + r.M.i === close.on), on = q && (close.with ? [q, ...reel.filter((r) => r.m.post?.startsWith(close.on + "."))] : [q]).map((e) => e.u); if (!on) throw Error(`close: there is no ${close.on}; there are ${[...field.map((f) => f.g.n), ...reel.map((r) => r.d.role + r.M.i)].join(", ")}`);
+        const x = on.reduce((s, u) => s + u.x / on.length, 0), z = on.reduce((s, u) => s + u.z / on.length, 0), v = V, seen = []; for (const o of v.land.grass) o.visible && (seen.push(o), o.visible = false); Object.assign(v.view, { x, z, lift: close.up + v.elevation({ x, z }), span: close.span, pitch: close.pitch, near: 58.3, angle: A + close.turn * Math.PI / 180 }), v.syncCamera(), v.draw(20 + t, 1, 1 / 60, app); const out = jpeg(v.gl.domElement); for (const o of seen) o.visible = true; v.view.near = 0; return out;
+      }
       const v = V, follow = c.follow; if (follow) for (const o of v.land.grass) for (const m of [o.material].flat()) m && (m.visible = false); stand(t); for (const r of reel) pose(r, t), dt && flash(r, t, t + dt); let x = 0, z = 0, n = 0; for (const r of reel) x += r.u.x, z += r.u.z, n++; x /= n, z /= n;
       if (follow) { const r = reel[0]; eye = { x: x + Math.sin(r.a) * 0.19, z: z + Math.cos(r.a) * 0.19 }; }
       const s = c.still; if (s) eye = { x: origin.x + s[0] * cA + s[1] * sA, z: origin.z - s[0] * sA + s[1] * cA }; const y = s ? v.elevation(eye) : v.elevation({ x, z }); eye ??= { x, z }; if (!follow && !s) { const e = 1 - Math.exp(-(dt || 9) * (c.quick || 1.6)); eye.x += (x - eye.x) * e, eye.z += (z - eye.z) * e; }

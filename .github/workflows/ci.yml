@@ -47,3 +47,7 @@ jobs:
         run: npm run contract:vary
       - name: Nobody goes through a thing or another man
         run: npm run touch
+      - name: Arms, gear, eyes and hands of every man are in order
+        run: npm run body
+      - name: Faults planted in a new object are refused, the good one is not
+        run: npm run faults
