@@ -38,6 +38,7 @@ const FAULTS = {
   'faces away from the thing': [[['faces: 0,', 'faces: 180,']]],
   'bows into the bar': [[[RIGHT, RIGHT + ' [0.5, "post", "exBow"],'], ['    rfPlans.exploderFire', '    rfMoves.exBow = () => [[0.4, { hp: 0.9, sp: 1.0, np: 0.5 }], [5, { hp: 0.9 }]];\n    rfPlans.exploderFire']]],
   'his feet crossed, leg through leg': [[[RIGHT, RIGHT + ' [0.5, "post", "exLegs"],'], ['    rfPlans.exploderFire', '    rfMoves.exLegs = () => [[0.3, { lx: -9 }], [5, { lx: -9 }]];\n    rfPlans.exploderFire']]],
+  'his boot slides over the ground while he works': [[[RIGHT, RIGHT + ' [2.0, "post", "exSlide"],'], ['    rfPlans.exploderFire', '    rfMoves.exSlide = () => [[0.6, { lx: 14, lz: 13 }], [3, {}]];\n    rfPlans.exploderFire']]],
   'a man jumps 45 cm in no time': [[], { js: 'rfMoves.exJump=()=>[[0.01,{hy:84}],[0.012,{hx:32,hz:-32}],[0.25,{hx:0,hz:0}]]', men: [man(-170, 60, 0, '[0,"hold","low"],[2,"post","exJump"],[20,"end"]')] }],
   'he kneels, and an idle hand floats beside his leg': [[], { js: 'rfThighs.r=[-20,101,26]', men: [[0, -1.2, 0.4, 0, { plan: '[0,"post","kneel"],[20,"end"]', role: 'mortar' }]] }],
   'the feeder of the mortar kneels with his boot in his other calf': [[], { scene: 'mortar', js: 'rfMoves.giveKneel=rfMoves.kneel' }],
