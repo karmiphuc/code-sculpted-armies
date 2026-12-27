@@ -50,11 +50,48 @@
   // The kit draws every man and thing 0.024 above the land, 3.7 cm: nobody sees it from the high camera of the game. Near, all soles hang in the air and every shadow
   // begins beside its foot. For near scenes the land comes up to the soles.
   var rfHoles = { value: Array.from({ length: 16 }, () => new ie(0, 0, 0)) }; // holes in the land: x, z, radius in tiles
+  // What lies on the ground of each land: how many pebbles, how much crust with cracks, how strong the relief, how much of the grass texture goes
+  var rfGrains = { oasis: [0.42, 0.55, 0.62, 1], caldera: [0.55, 0.35, 0.62, 0.9], fjord: [0.05, 0.0, 0.35, 0.55], "": [0.10, 0.0, 0.40, 0.8] }, rfGrain = { value: [0, 0, 0, 0] };
+  // Height in cm at q (cm); tone: how much lighter or darker than the soil it is
+  var rfGritCode = `
+    vec4 rfHash(vec2 p){vec4 a=fract(p.xyxy*vec4(.1031,.1030,.0973,.1099));a+=dot(a,a.wzxy+33.33);return fract((a.xxyz+a.yzzw)*a.zywx);}
+    float rfSoft(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rfHash(i).x,rfHash(i+vec2(1.,0.)).x,f.x),mix(rfHash(i+vec2(0.,1.)).x,rfHash(i+1.).x,f.x),f.y);}
+    // One stone at most to a cell of w cm, wholly inside it
+    float rfStone(vec2 q,float w,float r0,float r1,float share,inout float tone){vec2 i=floor(q/w);vec4 h=rfHash(i),k=rfHash(i+71.3);float thick=rfSoft(i*w/46.)*1.5+.25;if(h.z>share*thick)return 0.;float r=mix(r0,r1,k.x*k.x);vec2 d=q-(i+.5)*w-(h.xy-.5)*(w-2.2*r);float a=k.y*6.28;d=mat2(cos(a),sin(a),-sin(a),cos(a))*d;d.y*=1.15+.5*k.z;d+=.16*r*sin(d.yx*3.1/r+k.w*9.);float l=length(d)/r;if(l>1.)return 0.;tone=(k.w-.55)*.55;return r*.62*sqrt(1.-l*l);}
+    float rfGritAt(vec2 q,float px,out float tone){
+      tone=0.;float h=0.,big=1.-smoothstep(1.2,2.6,px),small_=1.-smoothstep(.45,1.1,px),grain=1.-smoothstep(.22,.6,px);
+      h+=(rfSoft(q/17.)*.9+rfSoft(q/6.1)*.42)*(1.-smoothstep(1.5,5.,px));
+      if(grain>0.){float n=rfSoft(q*1.7)+.6*rfSoft(q*3.9);h+=.16*n*grain;tone+=(n-.8)*.17*grain;}
+      if(rfGrain.y>0.&&small_>0.){ // crust: plates a hand wide, their edges open
+        vec2 w=q/13.+.12*vec2(rfSoft(q/4.),rfSoft(q/4.+9.)),g=floor(w);float f1=9.,f2=9.;for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){vec2 o=g+vec2(i,j);float d=length(o+rfHash(o).xy-w);if(d<f1)f2=f1,f1=d;else f2=min(f2,d);}
+        float here=smoothstep(.56,.74,rfSoft(q/88.+3.))*rfGrain.y,gap=smoothstep(.085,.02,f2-f1)*here*small_;h-=.5*gap;tone-=.42*gap;}
+      float t=0.,s=rfStone(q,11.,.9,3.1,rfGrain.x*.42,t);if(s*big>.02)h+=s*big,tone=t*big;
+      t=0.;s=rfStone(q+5.3,4.1,.35,1.15,rfGrain.x*.8,t);if(s*small_>.02)h+=s*small_,tone=t*small_;
+      return h;
+    }
+`;
   function rfGrounded(view) {
+    rfGrain.value = rfGrains[rfLand] || rfGrains[""];
     const g = view.land.ground, m = g.material; rfNearNow.value = 1, g.position.y = 0.0222, g.updateMatrixWorld(true); for (const h of rfHoles.value) h.set(0, 0, 0);
     if (m.rfHoles) return; m.rfHoles = true; const first = m.onBeforeCompile, key = m.customProgramCacheKey;
-    m.onBeforeCompile = function (s, r) { first.call(this, s, r), s.uniforms.rfHoles = rfHoles, s.fragmentShader = "uniform vec3 rfHoles[16];\n" + s.fragmentShader.replace("void main() {", "void main() {\nfor(int i=0;i<16;i++)if(distance(mapXZ,rfHoles[i].xy)<rfHoles[i].z)discard;"); };
-    m.customProgramCacheKey = function () { return key.call(this) + "-holes"; }, m.needsUpdate = true;
+    m.onBeforeCompile = function (s, r) {
+      first.call(this, s, r), s.uniforms.rfHoles = rfHoles, s.uniforms.rfGrain = rfGrain; const at = "diffuseColor.rgb=max(soil,vec3(0.));"; if (s.fragmentShader.split(at).length !== 2) throw Error("rfGrounded: the paint of the land has changed");
+      s.fragmentShader = "uniform vec3 rfHoles[16];uniform vec4 rfGrain;\n" + s.fragmentShader.replace("void main() {", rfGritCode + "void main() {\nfor(int i=0;i<16;i++)if(distance(mapXZ,rfHoles[i].xy)<rfHoles[i].z)discard;").replace(at, `
+            { // Near, bare ground is grit: the soft grass texture of the high camera steps back, grains, pebbles and a crust with cracks take its place (cm of the land)
+              vec2 q=mapXZ/.00655;float px=max(length(dFdx(q)),length(dFdy(q))),dry=(1.-.85*sod)*rfGrain.w;
+              soil=mix(soil,diffuseColor.rgb*(1.+.16*(broad.b-.5)+.12*(coarse.a-.5)),.75*dry);slope*=1.-.72*dry;
+              vec3 sun=vec3(.5,.8,.2);
+              #if NUM_DIR_LIGHTS > 0
+                sun=inverseTransformDirection(directionalLights[0].direction,viewMatrix);
+              #endif
+              vec2 fall_=sun.xz/max(.25,sun.y);float tone,c0=rfGritAt(q,px,tone),e=max(.18,px*.7),t1;vec2 g=vec2(rfGritAt(q+vec2(e,0.),px,t1)-c0,rfGritAt(q+vec2(0.,e),px,t1)-c0)/e;
+              slope-=clamp(g,-1.6,1.6)*rfGrain.z*mix(.25,1.,dry);
+              float t2,shade=clamp((rfGritAt(q+fall_*.9,px,t2)-c0-.25)*1.1,0.,1.);
+              soil*=(1.+tone*mix(.3,1.,dry))*(1.-.42*shade*mix(.3,1.,dry));
+            }
+            ` + at);
+    };
+    m.customProgramCacheKey = function () { return key.call(this) + "-grit"; }, m.needsUpdate = true;
   }
   // Craters open the land. list: [name, x, z] in tiles, k: tiles per cm
   function rfDig(list, k) { let n = 0; for (const [name, x, z] of list) { const r = { rfCraterBig: 96, rfCrater: 70, rfCraterSmall: 38 }[name]; r && n < 16 && rfHoles.value[n++].set(x, z, r * 0.93 * k); } }

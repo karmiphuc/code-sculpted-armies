@@ -1,5 +1,8 @@
 // The scenes of the films (film.mjs). Each: seconds, camera, and men: [start in the plan, place to the side, place ahead, turn, more]
 // more: { plan: a name in rfPlans, or a list written out as text; role; team; cover: "rfBags" | "rfWall" | "rfLog", at: second of his plan at which his place is measured, ahead: cm from him to it; far: cm his grenade flies }
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 const run = '...rfRun', stand = '...rfStand', low = '[0,"war",1],[0,"hold","low"]'
 const M = (lag, side, on, turn, plan, more = {}) => [lag, side, on, turn, { plan, ...more }]
 // The fight. Blue comes from the left, red lies on the right. u: along the way they go, v: to their right; both in tiles from the middle
@@ -127,3 +130,5 @@ scenes.arms = { secs: 7.2, pitch: 0.34, span: 1.95, up: 0.62, still: [0, 0], map
   M(0, 1.18, 0.1, -30, `[0,"hold","aim"],${shots(1.0, 1.4, 1.9)},[2.6,"hold","low"],[4.2,"hold","port"],[5.4,"hold","aim"],${shots(6.2)},[9,"end"]`, { role: 'rifle', team: 1 })] }
 // All who kneel, from several sides: both legs must be there
 scenes.kneel = { secs: 3, pitch: 0.34, span: 2.3, up: 0.45, still: [0, 0], map: "oasis", js: 'rsLook="mix"', word: 'kneel', men: [['rocket', 40], ['rocket', -50], ['rocket', 0], ['rifle', 40], ['gunner', 40], ['medic', 90]].map(([role, turn], i) => M(0, -1.75 + i * 0.7, 0, turn, `[0,"post","kneel"],[1.2,"hold","aim"],[9,"end"]`, { role })) }
+// Scenes that were made, not written: one file for each in eras/scenes (make.mjs). They play, film and are checked like the others
+{ const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '../scenes'); if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.json') && (f[0] !== '_' || process.argv.some((a) => a.includes(f.slice(0, -5))))).sort()) scenes[f.slice(0, -5)] = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) }

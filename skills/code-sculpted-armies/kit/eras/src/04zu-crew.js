@@ -41,7 +41,9 @@
     side ? (r.handR = name, r.handRAt = 0) : (r.hand = name, r.handAt = 0);
   }
   { const play = rfPlayer; rfPlayer = function (d, plan) { // two more things a plan can tell: what is held, and that the big gun fires
-    const r = d.rf; if (r.crew) plan = plan.map((q) => /^(hand|right|held|boom)$/.test(q[1]) ? [q[0], "sink", null, q] : q);
+    const r = d.rf; if (!r.crew) plan = plan.map((q) => { // gestures of men with empty hands begin where the hand hangs (rfFrom); who carries a rifle has his own for the same thing
+      const T = q[1] === "hand" ? rfHandTables : q[1] === "right" ? rfRightTables : null; if (!T || T[q[2]] && T[q[2]][0][1] !== 9) return q; const own = { point: "ahead", word: "halt", fire: "ahead", ear: "call" }[q[2]]; if (q[1] === "hand" && own) return [q[0], "hand", own]; throw Error(`${d.role || "rifle"} carries a rifle: "${q[1]} ${q[2]}" is for men with empty hands, or does not exist`); });
+    if (r.crew) plan = plan.map((q) => /^(hand|right|held|boom)$/.test(q[1]) ? [q[0], "sink", null, q] : q);
     const P = play(d, plan), tick = P.tick; let i = 0; if (!r.crew) return P;
     P.tick = (dt) => { while (i < plan.length && plan[i][0] <= P.t + dt) { const q = plan[i++][3]; if (!q) continue; if (q[1] === "hand" || q[1] === "right") rfFree(r, q[1] === "right" ? 1 : 0, q[2]); else if (q[1] === "held") rfHold(r, q[2], q[3]); else if (q[1] === "boom") P.fx.push({ t: P.t, kind: "boom", at: P.world(q[2].at), way: q[2].way, yaw: P.yaw, big: q[2].big || 1 }), P.log.push([P.t, q[2].big > 1 ? "howitzer" : "mortar"]); } r.speed = P.v; return tick(dt); }; return P;
   }; }
