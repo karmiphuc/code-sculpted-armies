@@ -35,6 +35,8 @@ await X(fs.readFileSync(path.join(here, 'film.js'), 'utf8')); await X(given)
 async function stage(shot) {
   await X(`ride.phase&&rideStop(),1`); await X(`delete lab.loop,1`)
   await s.scene({ map: shot.map || 'river', realms: REALMS, time: 20 }); await s.put([])
+  // Trees in the way of the riders or the camera
+  if (shot.clear) await X(`(()=>{const g=lab.game,[r0,d0,r1,d1,wide]=${JSON.stringify(shot.clear)},p=[${at('r0', 'd0')}],q=[${at('r1', 'd1')}],x=q[0]-p[0],z=q[1]-p[1],l=x*x+z*z;for(const o of [...g.nodes]){const k=Math.min(1,Math.max(0,((o.x-p[0])*x+(o.z-p[1])*z)/l));if(Math.hypot(o.x-p[0]-k*x,o.z-p[1]-k*z)<wide)g.nav.mark(o,true),o.amount=0,g.objects.delete(o.id)}g.nodes=g.nodes.filter(o=>o.amount>0);g.version++;lab.view.land.cameraChanged=true;return 1})()`)
   const missing = await X(`(()=>{const g=lab.game,bad=[];for(const t of g.teams)t.orders={economy:false,research:false,army:false};const t=g.teams[${REALMS.indexOf(shot.realm || 'vale')}];t.age=4;
     for(const [k,r,d] of ${JSON.stringify(shot.town || [])}){const p=[${at('r', 'd')}];try{g.structure(t,k,Math.round(p[0]),Math.round(p[1]),0,true).age=4}catch(e){bad.push(k+': '+e.message)}}return bad.join()})()`)
   if (missing) say('not built:', missing)
@@ -61,7 +63,7 @@ async function stage(shot) {
     // Do the legs keep up with the ground? For every man: the way he was carried in this picture, less the way his legs made, in cm
     window.filmLegs=()=>{const out=[[],[]];for(const q of troops){const m=lab.view.models.get(q.u.id),d=m&&l0.get(m);if(!d||d.phase==null||!q.g.speed)continue;const p=m.position,o=q.leg;q.leg=[p.x,p.z,d.phase];if(o)out[d.spec?0:1].push((Math.hypot(p.x-o[0],p.z-o[1])-(d.phase-o[2])*d.step)/d.cm)}return JSON.stringify(out)};
     // Hooves throw up the ground. The same dust as in the game, only more of it and lower
-    let grit=7;const any=()=>(grit=grit*16807%2147483647)/2147483647-.5;window.hooves=(much)=>{const air=lab.view.ln?.air;if(!air)return;for(const q of troops){if(!te[q.u.kind].mounted||!q.g.speed||any()+.5>much)continue;const s=Math.sin(q.g.turn),k=Math.cos(q.g.turn),v=q.g.speed;air.puff(1,q.u.x-s*.55+any()*.5,.06,q.u.z-k*.55+any()*.5,s*v*.35+any()*.5,.35+any()*.3,k*v*.35+any()*.5,1.1+any()*.6,.18,1.15,0xb59a6c,.42)}};return 1})()`)
+    let grit=7;const any=()=>(grit=grit*16807%2147483647)/2147483647-.5;window.hooves=(much)=>{const air=lab.view.ln?.air;if(!air)return;for(const q of troops){if(!te[q.u.kind].mounted||!q.g.speed||any()+.5>much)continue;const s=Math.sin(q.g.turn),k=Math.cos(q.g.turn),v=q.g.speed;air.puff(1,q.u.x-s*.55+any()*.5,.06,q.u.z-k*.55+any()*.5,s*v*.35+any()*.5,.35+any()*.3,k*v*.35+any()*.5,1.1+any()*.6,.18,1.15,0xa08a62,.13)}};return 1})()`)
 }
 // One picture at second t of the shot
 async function frame(shot, t, type = 'image/png') {

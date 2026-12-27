@@ -35,7 +35,9 @@ function make(gl,w,h){
     gl_FragColor=vec4(sunCol*inn*(.10+ph),exp(-ext));}`,{...cam,dt:V(null),sh:V(null),shM:V(new St()),amount:V(1),dust:V(1),seed:V(0)});
   r.pvb=pass(`${D}uniform sampler2D im,dt;uniform vec2 dir;void main(){float z=dep(texture2D(dt,uvS).r);vec4 s=vec4(0.);float w=0.;for(int i=-4;i<=4;i++){vec2 u=uvS+dir*float(i);float k=exp(-float(i*i)*.10)/(1.+abs(dep(texture2D(dt,u).r)-z)*2.);s+=texture2D(im,u)*k;w+=k;}gl_FragColor=s/w;}`,{lens:U.rideLens,im:V(null),dt:V(null),dir:V(new Pt())});
   r.ps=pass(`uniform sampler2D im,dt;uniform vec2 sun;void main(){vec2 d=(sun-uvS)/40.;float j=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))),k=1.;vec2 u=uvS+d*j;vec3 s=vec3(0.);for(int i=0;i<40;i++){if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){float sky=step(.99999,texture2D(dt,u).r);vec3 c=texture2D(im,u).rgb;s+=sky*max(c-.62,0.)*k;}k*=.955;u+=d;}gl_FragColor=vec4(s/18.,1.);}`,{im:V(null),dt:V(null),sun:V(new Pt())});
-  r.pc=pass(`uniform sampler2D im,vol,sf;uniform float sk;void main(){vec4 v=texture2D(vol,uvS);vec3 c=texture2D(im,uvS).rgb;c=min(c,vec3(14.))*v.a+v.rgb+texture2D(sf,uvS).rgb*vec3(1.,.84,.62)*sk;gl_FragColor=vec4(c,1.);}`,{im:V(null),vol:V(null),sf:V(null),sk:V(1)});
+  // The air is worked out at half size. Each point takes it from those of its neighbours that are as far away as itself, so no pale blocks stand round legs and grass
+  r.pc=pass(`${D}uniform sampler2D im,vol,sf,dt;uniform float sk;uniform vec2 half_;void main(){float z=dep(texture2D(dt,uvS).r),w=0.;vec4 v=vec4(0.);vec2 b=(floor(uvS/half_-.5)+.5)*half_,f=uvS/half_-b/half_;
+    for(int j=-1;j<3;j++)for(int i=-1;i<3;i++){vec2 o=vec2(float(i),float(j)),u=b+o*half_,g=o-f;float k=exp(-dot(g,g)*.8)/(.003+abs(dep(texture2D(dt,u).r)-z)/z);v+=texture2D(vol,u)*k;w+=k;}v/=w;vec3 c=texture2D(im,uvS).rgb;c=min(c,vec3(14.))*v.a+v.rgb+texture2D(sf,uvS).rgb*vec3(1.,.84,.62)*sk;gl_FragColor=vec4(c,1.);}`,{lens:U.rideLens,dt:V(null),half_:V(new Pt()),im:V(null),vol:V(null),sf:V(null),sk:V(1)});
   // The camera's own movement smears the land. Men keep sharp: they mostly go with the camera, and their alpha marks them
   r.pm=pass(`${D}uniform sampler2D im,dt,who;uniform mat4 before;uniform vec3 rideEye,rideAhead,rideRight,rideUp;uniform float shut;uniform vec2 res;
    void main(){vec3 c=texture2D(im,uvS).rgb;float me=texture2D(who,uvS).a;if(me>12.||shut<=0.){gl_FragColor=vec4(c,1.);return;}
@@ -71,7 +73,7 @@ F.render=function(view){
   const s=new ie().copy(rideU().rideSun.value).multiplyScalar(400).add(cam.position).project(cam);F.sunAt=[s.x*.5+.5,s.y*.5+.5,s.z];
   const vis=s.z<1?Math.max(0,1-Math.max(0,Math.max(Math.abs(s.x),Math.abs(s.y))-1)*1.4):0;
   go(R.ps,R.shaft,{im:R.a.texture,dt,sun:new Pt(s.x*.5+.5,s.y*.5+.5)});
-  go(R.pc,R.comp,{im:R.a.texture,vol:R.vol.texture,sf:R.shaft.texture,sk:F.shaft*vis});
+  go(R.pc,R.comp,{dt,half_:new Pt(1/R.vol.width,1/R.vol.height),im:R.a.texture,vol:R.vol.texture,sf:R.shaft.texture,sk:F.shaft*vis});
   const now=new St().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
   go(R.pm,R.moved,{im:R.comp.texture,dt,who:T.texture,before:R.before&&!F.cut?R.before:now,shut:F.blur});R.before=now;F.cut=false;
   go(R.pd,R.dof,{im:R.moved.texture,dt,dof:new ie(F.dof[0]*h/816,F.dof[1],F.dof[2]*h/816),px:new Pt(1/w,1/h)});

@@ -27,6 +27,8 @@ Needs Node 20, Python 3 and Chrome. `CHROME_PATH` names another Chrome. Use a co
 - `men`: a group marches as `speed` says, `turn` degrees away from the camera. A horse walks below 1.35, trots up to 2.65 and gallops from about 3.4. Much slower than 1, and it glides.
 - `follow` ties the camera to a group. `rules: 1` lets the game itself fight: a group attacks the group in `hits`.
 - `rush` in `look` lowers the lances, `hooves` throws up dust, `shake` carries the camera on horseback. `plain: 1` shows the game's own view.
+- `clear` takes the trees out of a strip: from right, down, to right, down, and how wide to each side.
+- A marching shot is measured while it is filmed: when legs and ground differ by more than 3 cm a picture, it is refused.
 - `sun` is the side the sun stands on, 0 behind the army, and `up` its height in degrees.
 
 The Skeld sail under a longship here, not under the rune of the game: far off, that rune on red could be taken for something it is not.
