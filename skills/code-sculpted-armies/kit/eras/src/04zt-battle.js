@@ -17,6 +17,7 @@
   var rfFront = { hx: -1, hy: 87, hz: 0, hp: 0.11, hw: -0.28, hr: 0, sp: 0.23, sw: -0.16, sr: 0, lx: 7, ly: 1, lz: 19, lp: 0, lw: 0.06, lkx: 0.18, lky: 0.05, lkz: 1, rx: -19.5, ry: 1, rz: -22, rp: 0, rw: -0.55, rkx: -0.55, rky: 0.05, rkz: 0.85 }; // how he stands after the stop
   var rfHome = Float32Array.from(rfCh, (c) => rfFront[c] || 0);
   var rfComes = {}; // movements that take him along: where his hips are to be when they are over (hz)
+  var rfLeans = (hy) => [[0.16, { hy: hy + 1, hz: -23, hp: 0.26, sp: 0.36 }], [0.44, { ...rfHid, lx: 11, hy, hz: -13, hp: 0.14, hw: -0.40, sp: 0.22, sw: -0.10 }]];
   Object.assign(rfMoves, {
     // Out of the run, over the left foot: a push, a short flight, belly and forearms take the ground, and he slides
     dive: (S, v) => {
@@ -56,6 +57,8 @@
     // Behind the wall: down till nothing shows, and up again to shoot over it
     hide: () => [[0.16, { hy: 41, hz: -24, hp: 0.40, sp: 0.52 }], [0.30, { ...rfHid, lx: 11 }]],
     over: () => [[0.16, { hy: 45, hz: -23, hp: 0.24, sp: 0.34 }], [0.40, { ...rfHid, lx: 11, hy: 52, hz: -14, hp: 0.06, hw: -0.40, sp: 0.15, sw: -0.10 }]],
+    // Behind the wall, his gun on it: lower than `over`, he leans in till the barrel lies on the edge
+rest: () => rfLeans(46), restLow: () => rfLeans(40.5), // (sandbags 87 cm high; a barrier of concrete, 82)
     // The throw, on his feet: weight back, the left foot goes forward, hips before chest, the right heel comes up
     toss: (S) => [
       [0.95, { hy: 86, hz: -3, hp: 0.04, hw: -0.55, sp: 0.14, sw: -0.20 }],

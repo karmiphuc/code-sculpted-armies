@@ -72,7 +72,7 @@
   rfObject("rfBarrier", { build: rfBarrier, touch: "solid", grips: "none", stands: "none", openings: "none", moves: "none" }), rfCoverSize.rfBarrier = [100, 0, 60, 82];
   // ----- A position of sandbags somebody has held for weeks: longer than a man lies, a little bent, high in the middle, given way at its ends -----
   function rfNest(p) {
-    rfBareEarth(p, 0, -36, 205, 105, 5), rfBareEarth(p, 10, 72, 180, 70, 6, 0x8a7650, 0.5); const R = knRand(171), tones = [0xa99b72, 0x9c8e66, 0x94896a, 0xb0a27a, 0x8d8160, 0xa39570, 0x857a5c], bend = (x) => 17 + 9 * Math.cos(x / 132 * 2.2), H = 17.0, high = [6, 6, 5, 5, 4]; // (how many bags a course has: from both ends it gets shorter)
+    rfBareEarth(p, 0, -36, 205, 105, 5), rfBareEarth(p, 10, 72, 180, 70, 6, 0x8a7650, 0.5); const R = knRand(171), tones = [0xa99b72, 0x9c8e66, 0x94896a, 0xb0a27a, 0x8d8160, 0xa39570, 0x857a5c], bend = (x) => 17 + 9 * Math.cos(x / 132 * 2.2), H = 17.9, high = [6, 6, 5, 5, 4]; // (how many bags a course has: from both ends it gets shorter)
     for (let c = 0; c < 5; c++) { const n = high[c], off = (c % 2 ? 21 : 0) + (c === 4 ? 5 : 0); for (let i = 0; i < n; i++) { const x = knClamp((i - (n - 1) / 2) * 43.2 + (n === 6 && c % 2 ? 0 : off * (n < 6 ? 0.25 : 0)) + (c % 2 && n === 6 ? 9 : 0), -110, 110), dirt = c === 0 ? 0.74 : 0.86 + 0.16 * R(), hex = new et(tones[R() * tones.length | 0]).multiplyScalar(dirt).getHex(), end = i === 0 || i === n - 1, sag = 0.8 + 1.6 * R() + (c > 2 ? 0.8 : 0); p.on(0).at(x + (R() - 0.5) * 3, 8.3 + c * H - (c > 2 ? 1 : 0) + (R() - 0.5) * 1.2, bend(x) + (R() - 0.5) * 4, (R() - 0.5) * 0.07, Math.sin(x / 132 * 2.2) * 0.14 + (R() - 0.5) * 0.16, (end && c ? Math.sign(x) * -0.13 : 0) + (R() - 0.5) * 0.06, () => rfBag(p, R, { L: 43 + 3 * R(), D: 32 + 3 * R(), H: 18.6 + 1.6 * R(), hex, torn: c === 1 && i === 4 ? 1 : 0, sag })); } }
     // Two that have come down, and what ran out of them
     for (const [x, z, t, r] of [[-116, 4, 0.7, 0.12], [118, 30, -1.0, -0.10]]) p.on(0).at(x, 27 * (x < 0 ? 0.32 : 0.30), z, 0.06, t, r, () => rfBag(p, R, { L: 40, D: 33, H: 15.5, hex: 0x8d8160, sag: 2.6, torn: 1 }));
@@ -83,7 +83,7 @@
     rfBareEarth(p, 0, -30, 190, 95, 7); const rag = rfRag_(11, 84, 9), top = (x) => rag(x) + 3 - 78 * knSmooth(44, 0, x) - 84 * knSmooth(176, 236, x); rfWallOf(p, { long: 236, thick: 24, top, hex: 0xe6d3ac, seed: 23 }, (x, y, z) => [-118 + x, y, 14 + z]);
     rfHeap(p, 84, 14, 74, 50, 24, p.far ? 10 : 26, 31, 0xe6d3ac), rfHeap(p, -100, 14, 44, 48, 16, p.far ? 6 : 14, 32, 0xe6d3ac);
   }
-  for (const [n, build, digs] of [["rfNest", rfNest, 2], ["rfStub", rfStub, 14]]) rfObject(n, { build, touch: "solid", digs, grips: "none", stands: "none", openings: "none", moves: "none" }); rfCoverSize.rfNest = [138, 0, 46, 86], rfCoverSize.rfStub = [122, -12, 40, 88];
+  for (const [n, build, digs] of [["rfNest", rfNest, 2], ["rfStub", rfStub, 14]]) rfObject(n, { build, touch: "solid", digs, grips: "none", stands: "none", openings: "none", moves: "none" }); rfCoverSize.rfNest = [138, 0, 46, 90], rfCoverSize.rfStub = [122, -12, 40, 88];
   // ----- What they do there. Each his own times, or a row of men moves like one -----
   { const shots = (...t) => t.map((x) => [x, "fire"]), duck = (t, s = 1) => [[t - 0.15, "snap"], [t - 0.1, "jolt", s * 0.45], [t, "hold", "port"]], up = (t) => [[t + 0.2, "hold", "aim"]], begin = [[0, "war", 1], [0, "hold", "aim"]], sort = (L) => L.sort((a, b) => a[0] - b[0]);
     Object.assign(rfPlans, {
