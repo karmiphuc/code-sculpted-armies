@@ -1,0 +1,85 @@
+// Films shots of the trailer with the kit's own soldiers, towns and rules, through a cine lens (film.js).
+//   node trailer/shoot.mjs still TAG [shots=ride,host] [w=1280]        one or more real frames of each shot, at the moments in its "stills"
+//   node trailer/shoot.mjs film TAG shots=ride [w=1280] [from=0 to=48]  every frame, 24 a second, and an mp4 when all are there
+// The shots stand in shots.json. Writes out/trailer/TAG. The kit is copied first; nothing in skills/ is changed.
+// Places are given as right, down, height, seen from the play camera, in tiles from the middle of the field.
+import fs from 'node:fs'
+import path from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..'), FPS = 24
+const [mode, tag, ...rest] = process.argv.slice(2), o = Object.fromEntries(rest.map((a) => a.split('=')))
+const book = JSON.parse(fs.readFileSync(path.join(here, 'shots.json'), 'utf8')), names = o.shots ? o.shots.split(',') : Object.keys(book.shots)
+if (!['still', 'film'].includes(mode) || !tag || names.some((n) => !book.shots[n])) { console.error(`node trailer/shoot.mjs still|film TAG [shots=${Object.keys(book.shots)}]`); process.exit(1) }
+const W = +(o.w || 1280), H = Math.round(W / 2.353 / 2) * 2, out = path.join(root, 'out/trailer', tag), t0 = Date.now(), say = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(0) + 's', ...a)
+fs.mkdirSync(out, { recursive: true })
+
+// A copy of the kit, for this run alone. Near the lens the small flowers of the lawn are plain cones, so they stay away
+const kit = path.join(root, 'out/trailer', 'kit' + process.pid)
+fs.cpSync(path.join(root, 'skills/code-sculpted-armies/kit'), kit, { recursive: true, filter: (f) => !/[\\/](out|shots|node_modules|eras)$/.test(f) })
+{ const f = path.join(kit, 'src/08q-rideland.js'), s = fs.readFileSync(f, 'utf8'), a = 'bool flower=kind>.968&&rideDry.z<.6'; if (!s.includes(a)) throw new Error('the lawn has changed: ' + a); fs.writeFileSync(f, s.replace(a, 'bool flower=false')) }
+const { studio } = await import(pathToFileURL(path.join(kit, 'tools/units/studio.mjs')).href), { given } = await import(pathToFileURL(path.join(kit, 'tools/look/clash.mjs')).href)
+const s = await studio({ out: path.join(kit, 'out/film.html'), width: W, height: H }), X = s.X
+const REALMS = ['vale', 'fjord', 'dune', 'jade', 'japan', 'france', 'spain', 'rome'], A = 0.53, c = Math.cos(A), n_ = Math.sin(A)
+const at = (r, d) => `C.x+(${r})*${c}+(${d})*${n_},C.z-(${r})*${n_}+(${d})*${c}`
+const mix = (a, b, t) => Array.isArray(a) ? a.map((x, i) => mix(x, b[i], t)) : typeof a === 'number' ? a + (b - a) * t : a
+
+await X(fs.readFileSync(path.join(here, 'film.js'), 'utf8')); await X(given)
+
+async function stage(shot) {
+  await X(`ride.phase&&rideStop(),1`); await X(`delete lab.loop,1`)
+  await s.scene({ map: shot.map || 'river', realms: REALMS, time: 20 }); await s.put([])
+  const missing = await X(`(()=>{const g=lab.game,bad=[];for(const t of g.teams)t.orders={economy:false,research:false,army:false};const t=g.teams[${REALMS.indexOf(shot.realm || 'vale')}];t.age=4;
+    for(const [k,r,d] of ${JSON.stringify(shot.town || [])}){const p=[${at('r', 'd')}];try{g.structure(t,k,Math.round(p[0]),Math.round(p[1]),0,true).age=4}catch(e){bad.push(k+': '+e.message)}}return bad.join()})()`)
+  if (missing) say('not built:', missing)
+  let seed = 9; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5
+  const men = [], own = []
+  for (const [gi, g] of (shot.men || []).entries()) {
+    const turn = (g.turn || 0) * Math.PI / 180, kinds = [].concat(g.kind), gap = g.gap || 0.62, row = g.row || 0.78, loose = g.loose ?? 0.15
+    const add = (side, back, i, rank) => { const x = side + rnd() * loose, y = -back + rnd() * loose; men.push({ team: REALMS.indexOf(g.realm || shot.realm || 'vale'), kind: kinds[rank % kinds.length], r: (g.at?.[0] || 0) + x * Math.cos(turn) + y * Math.sin(turn), d: (g.at?.[1] || 0) - x * Math.sin(turn) + y * Math.cos(turn), v: i % 4, a: A + turn + rnd() * 0.08, walk: g.speed ? 1 : 0, rank: 0 }), own.push(gi) }
+    if (g.wedge) for (let q = 0, i = 0; q < g.wedge; q++) for (let k = 0; k <= q; k++) add((k - q / 2) * gap * 2, q * row, i++, k)
+    else for (let q = 0; q < g.ranks; q++) for (let f = 0; f < g.files; f++) add((f - (g.files - 1) / 2) * gap, q * row, f + q, q)
+  }
+  const ids = JSON.parse(await s.put(men)); if (ids.includes(0)) say('NOT PLACED:', [...new Set(men.filter((_, i) => !ids[i]).map((m) => m.kind))].join())
+  await X(`(()=>{const g=lab.game,p=[${at(...(shot.anchor || [0, 17]))}],u=g.spawn(g.teams[0],'spearman',p[0],p[1]);u.x=u.px=p[0];u.z=u.pz=p[1];window.anchor=u;
+    const ids=${JSON.stringify(ids)},own=${JSON.stringify(own)},G=${JSON.stringify((shot.men || []).map((g) => ({ speed: g.speed || 0, turn: A + (g.turn || 0) * Math.PI / 180, hits: g.hits })))};window.troops=ids.map((id,i)=>({u:g.get(id),g:G[own[i]],o:own[i]})).filter(q=>q.u);
+    for(const q of troops)q.x=q.u.x,q.z=q.u.z;const see=g.sight.bind(g);g.sight=()=>{see();g.visible.fill(1)};g.refresh();g.visible.fill(1);g.explored.fill(1);lab.view.land.fog(true);lab.view.quality=2;lab.view.resize();return 1})()`)
+  if (shot.rules) say('orders', await X(`(()=>{const g=lab.game;ckGive(g);let n=0;for(const q of troops){const foes=troops.filter(e=>e.o===q.g.hits);if(!foes.length){q.u.order='hold';continue}n+=g.hostile(q.u.team,foes[0].u.team)?1:0;const near=foes.sort((a,b)=>Math.hypot(a.x-q.x,a.z-q.z)-Math.hypot(b.x-q.x,b.z-q.z));g.command(q.u,'attack',near[0].u)}for(let i=0;i<${Math.round((shot.pre || 0) * 10)};i++){g.step();g.winner=null;g.events.length=0}return n+' attack'})()`))
+  await X('cine.on=true,rideStart(lab,anchor),1'); await s.page.waitForFunction(() => ['in', 'on'].includes(window.X('ride.phase')), null, { timeout: 120000 })
+  await X(`(()=>{ride.k=1;ride.phase='on';window.real=Object.getPrototypeOf(lab).loop;lab.loop=()=>{};lab.view.pipeline.render=()=>cine.render(lab.view);window.filmAt=null;
+    lab.paused=false;lab.acc=0;lab.last=1e6;window.clock=0;
+    // Without the rules every man goes straight on, a pure function of the time of the film
+    window.march=(T)=>{const n=Math.floor(T*10);for(const q of troops){const u=q.u,v=q.g.speed;if(!v)continue;const s=Math.sin(q.g.turn),k=Math.cos(q.g.turn);u.px=q.x+s*v*(n-1)*.1;u.pz=q.z+k*v*(n-1)*.1;u.x=q.x+s*v*n*.1;u.z=q.z+k*v*n*.1;u.action='walk'}lab.game.time=20+T;return T*10-n};return 1})()`)
+}
+// One picture at second t of the shot
+async function frame(shot, t, type = 'image/png') {
+  const k = Math.min(1, Math.max(0, t / shot.secs)), e = shot.ease ? k * k * (3 - 2 * k) : k, V = { ...book.look, ...shot.look }, look = shot.look2 ? Object.fromEntries(Object.entries(V).map(([a, v]) => [a, a in shot.look2 ? mix(v, shot.look2[a], e) : v])) : V
+  const eye = mix(shot.eye, shot.eye2 || shot.eye, e), to = mix(shot.to, shot.to2 || shot.to, e), g = shot.men?.[shot.follow], go = g ? g.speed * t : 0, turn = (g?.turn || 0) * Math.PI / 180, dr = Math.sin(turn) * go, dd = Math.cos(turn) * go
+  return X(`(()=>{const F=cine,v=lab.view,e=[${at(eye[0] + dr, eye[1] + dd)}],l=[${at(to[0] + dr, to[1] + dd)}];F.eye=[e[0],${eye[2]},e[1]];F.look=[l[0],${to[2]},l[1]];Object.assign(F,${JSON.stringify(look)});F.sunYaw=${A}+Math.PI+(${look.sun})*Math.PI/180;F.sunUp=${look.up}*Math.PI/180;F.f24=${Math.round(t * FPS)};
+    ${shot.rules ? `{const n=Math.max(0,${t}-clock);clock=${t};ride.dt=0;lab.paused=false;lab.game.winner=null;real.call(lab,1e6+clock*1000)}` : `{const a=march(${t}+(${shot.start || 1}));ride.dt=0;v.draw(lab.game.time,a,1/${FPS},lab)}`}
+    return v.gl.domElement.toDataURL('${type}',.94)})()`)
+}
+const save = (f, u) => fs.writeFileSync(path.join(out, f), Buffer.from(u.split(',')[1], 'base64'))
+let bad = 0
+for (const name of names) {
+  const shot = book.shots[name]
+  try {
+    await stage(shot)
+    if (mode === 'still') for (const t of shot.stills || [shot.secs / 2]) {
+      // By the rules the fight has to be played up to the moment; otherwise a few pictures bring legs and cloth into their stride
+      if (shot.rules) { for (let q = Math.max(0, await X('clock')) + 0.1; q < t; q += 0.1) await X(`(()=>{const g=lab.game;clock=${q};lab.acc=0;lab.last=1e6+clock*1000;g.step();g.winner=null;return 1})()`); for (let i = 4; i > 0; i--) await frame(shot, Math.max(await X('clock'), t - i / FPS)) }
+      else for (let i = 5; i > 0; i--) await frame(shot, t - i / FPS)
+      save(`${name}-${t}.png`, await frame(shot, t)); say(name, t)
+      if (shot.play && t === shot.stills.at(-1)) { const f = shot.play; await X(`(()=>{rideStop();lab.loop=()=>{};const v=lab.view,q=v.view,p=[${at(f.at[0], f.at[1])}];Object.assign(q,{x:p[0],z:p[1],span:${f.span},pitch:.765,angle:${A}});v.syncCamera();for(let i=0;i<4;i++)v.draw(lab.game.time,1,1/24,lab);return 1})()`); save(`${name}-play.png`, await X(`(()=>{lab.view.draw(lab.game.time,1,1/24,lab);return lab.view.gl.domElement.toDataURL('image/png')})()`)); say(name, 'play view') }
+    } else {
+      const all = Math.round(shot.secs * FPS), from = +(o.from || 0), to = Math.min(all, +(o.to || all)), dir = path.join(out, name); fs.mkdirSync(dir, { recursive: true })
+      if (shot.rules && from) throw new Error('a shot by the rules is played from its beginning')
+      for (let f = shot.rules ? 0 : from - 4; f < to; f++) { const u = await frame(shot, f / FPS, 'image/jpeg'); if (f >= from) save(`${name}/${String(f).padStart(4, '0')}.jpg`, u) }
+      if (fs.readdirSync(dir).filter((f) => /^\d+\.jpg$/.test(f)).length === all) { const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(dir, '%04d.jpg'), '-c:v', 'libx264', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(out, name + '.mp4')], { encoding: 'utf8' }); if (r.status) throw new Error(r.stderr || 'ffmpeg failed') }
+      say(name, `${to - from} frames of ${all}`)
+    }
+  } catch (e) { bad = 1; say(name, 'FAILED', e.message.slice(0, 900)) }
+}
+const errors = [...new Set(s.errors)]; say(errors.length + ' page errors', errors.slice(0, 3).join('\n').slice(0, 1500))
+await s.close(); fs.rmSync(kit, { recursive: true, force: true }); process.exit(bad || errors.length ? 1 : 0)
