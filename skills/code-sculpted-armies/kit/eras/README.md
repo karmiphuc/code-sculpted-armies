@@ -38,8 +38,10 @@ Run them from the copy of the kit (`node eras/tools/...`).
 | `part.mjs OUT COLS WxH "BUILD\|YAW\|PITCH\|CM ACROSS\|CX,CY,CZ\|GUN"` | 1 s | one piece up close. Shape only: judge colour and cloth in `film.mjs` |
 | `hands.mjs look OUT "rocket\|west\|rocket\|4.2" ...` | 1 s a man | **first for every pose:** arms and hands close up, upper arm blue, forearm green, hands orange, from several sides |
 | `contract.mjs`, `contract.mjs spoil`, `contract.mjs twice`, `contract.mjs vary` | 1 s, then about a minute each | **first for every thing with a crew:** its contract against its real mesh; faults planted on purpose, each must be caught; two runs, the same to the last bit; the same crew of other men, from other armies, turned and moved |
-| `thing.mjs OUT rfWreck [turns=] [t=] [shots=]` | 2 s | a thing by itself from several sides, without a browser: while you build it |
+| `thing.mjs OUT rfWreck [turns=] [t=] [shots=]` | 2 s | a thing by itself from several sides, with its grips drawn over it, without a browser: while you build it |
 | `weight.mjs [scenes=...]` | 90 s | is every man carried by what touches the ground under him? Not asked of those who ride |
+| `body.mjs [scenes=...]` | 60 s | the man himself: arms and legs through each other, the rifle on his back in his pack, eyes away from his work, idle hands in the air, jumps from pose to pose |
+| `faults.mjs [only=...]` | 2 min | **would we notice?** An object made for the test is broken in some forty ways, and each must be refused by `ready.mjs` |
 | `touch.mjs [scenes=...] [place=1]` | 20 s | **after every new object, scene or path:** each man against the real mesh of each thing and against each other man, each thing against each other thing and the craters; hands on what they work at (`HANDS`, or `touch` in a scene); the nearest free place for a thing in the way |
 | `hands.mjs whole` | 40 s | every man of every scene from his first instant: no limb shrinks to nothing |
 | `hands.mjs measure [roles=...]` | 40 s | wrist, roll of the forearm and elbow of every role in every plan, against what a man can do |
@@ -50,7 +52,7 @@ Run them from the copy of the kit (`node eras/tools/...`).
 | `dry.mjs SCENE`, `walls.mjs` | 2 s | who does what where; nobody walks through cover or a comrade |
 | `clip.mjs js=rsLook=2` | 1 min | what is drawn against what is drawn |
 | `same.mjs` | 20 s | every bone of every medieval kind, with and without this layer: 0 may differ |
-| `ready.mjs mortar,howitzer` | 25 s a scene | may it be filmed? Contracts, contact, weight and limbs of these scenes. `film.mjs` asks this first |
+| `ready.mjs mortar,howitzer` | 25 s a scene | may it be filmed? Contracts, contact, weight, limbs and body of these scenes. `film.mjs` asks this first |
 | `film.mjs TAG scenes=kit stills=2` | a minute | the real picture. It refuses a scene with a fault, and one that would show something else than the checks have seen. `anyway=1` draws a fault, with a red bar and FAULTY in the name |
 | `film.mjs TAG scenes=kit,kitback,fight,react,arms,dmr,back,falls` | 10 min | the film with sound (needs ffmpeg) |
 | `mix.mjs TAG` | seconds | new sound under a finished film |
@@ -105,6 +107,7 @@ Run them from the copy of the kit (`node eras/tools/...`).
 - **A check with its own copy of the facts proves the copy.** The howitzer stood dead at its shot in the film, while `touch.mjs`, with its own list of shots, saw it kick and called the scene clean. A reviewer found it, and I had looked at the film. Film and checks take such lists from one place, and every new check gets a fault planted for it (`contract.mjs spoil`).
 - **A correction that looks at the last frame trembles.** The hips that came down to the knee did, 40 times as much as before, and no still picture shows it. Work it out in the same frame, then measure from frame to frame.
 - **Look at a thing from all sides while you build it** (`node eras/tools/thing.mjs OUT rfWreck`): the film shows one side, after minutes. The old car was all the time a closed block with a loose sheet on it.
+- **Silence is where the faults hide.** An outside tester built an object from the guide alone and planted thirty-one faults. Eleven passed, six of them plain to see: a contract that did not name a hand was asked nothing about it, an object hovered 30 cm in the air, a rifle went through its owner's pack. A contract now speaks for every hand, and `body.mjs` asks a man about himself.
 - **Bones 17 and 18 are the skirt of a coat.** The shader pushes what hangs there off the legs, and shells, grenades and slings were bent by it. Wrap the builder in `rfHi` and give `rfHigh` as the joint.
 - **An event stands in the sixth column of a hand table.** One in the fourth did nothing, and a shell hung in the air for half a second.
 - **Count the limbs in the real picture.** The owner saw a kneeling man without a front leg; the sketches showed both, and the first answer was "the camera angle". A plan that began with a movement found a man who had never stood: a knee without a direction shrinks thigh and shin to nothing. Six men in four scenes had lost a leg. A tool must start a man as the film does, and a new check must first fail on the broken state. `hands.mjs whole` looks at every man of every scene.

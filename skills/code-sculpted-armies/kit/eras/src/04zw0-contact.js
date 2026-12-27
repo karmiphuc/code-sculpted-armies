@@ -8,10 +8,13 @@
   // rfObject("rfMortar", { build, touch, grips, stands, openings, moves, beside })
   //   touch     "solid" | { soft: cm it gives way } | "underfoot" (ruts, brass: one walks on it)
   //   grips     { name: { hand: "L" | "R" | "both" } }: each must be marked in the builder, and each mark must stand here
-  //   stands    { name: { at: [x, z], faces: degrees, role, plan, left: grip, right: grip, hands: shapes (rsShape), be: second at which he has come there, gives: "fire" (the thing kicks at his seconds; far: false when the smoke rises where he says and not at its mouth), works: [from, to] seconds during which both hands must stay on their grips } }
+  //   stands    { name: { at: [x, z], faces: degrees, role, plan, left, right: what each hand does: a grip, "carries" (what he brings) or "free" (nothing of this thing), hands: shapes (rsShape), be: second at which he has come there, gives: "fire" (the thing kicks at his seconds; far: false when the smoke rises where he says and not at its mouth), works: [from, to] seconds during which both hands must stay on their grips,
+  //               idle: in words, why a hand of his may hang in the air beside the thing } }
   //   openings  { name: { takes: "rfBomb" | "man", deep: cm that must be free } }: marked in the builder as well
   //   moves     { name: { bone, how: in words, still: why it does not move yet } }: what rfPropMoves turns or shifts
   //   beside    { name: { thing, at: [x, z], faces } }: what always stands with it
+  //   rests     "hands" when it is made to be carried and never stands by itself. Everything else stands on the ground: its lowest corner between 1 cm above and 5 below;
+  //   digs      cm it goes deeper into the ground (spades, sandbags); loose: cm a part may hang from the rest (2.5 when nothing is said: a gap one sees is a fault)
   //   places    { name: in words }: a point that belongs to it, where two hands meet or something stands; marked in the builder
   // What there is none of is said: "none". Silence is refused
   function rfObject(name, c) {
@@ -20,12 +23,14 @@
     if (typeof c.build !== "function") bad("no builder");
     if (!(c.touch === "solid" || c.touch === "underfoot" || c.touch && Number.isFinite(c.touch.soft))) bad('touch must be "solid", "underfoot" or { soft: cm }');
     for (const k of ["grips", "stands", "openings", "moves"]) if (!(c[k] === "none" || c[k] && typeof c[k] === "object" && Object.keys(c[k]).length)) bad(`${k} is missing: say "none" if it has none`);
-    const known = ["build", "touch", "grips", "stands", "openings", "moves", "places", "beside"]; for (const k in c) known.includes(k) || bad(`nobody knows what "${k}" means`);
+    const known = ["build", "touch", "grips", "stands", "openings", "moves", "places", "beside", "rests", "digs", "loose"]; for (const k in c) known.includes(k) || bad(`nobody knows what "${k}" means`);
     for (const [n, g] of Object.entries(c.grips === "none" ? {} : c.grips)) /^(L|R|both)$/.test(g.hand) || bad(`grip ${n}: which hand, "L", "R" or "both"?`);
     for (const [n, s] of Object.entries(c.stands === "none" ? {} : c.stands)) {
-      num(s.at, 2) || bad(`stand ${n}: at must be [x, z]`), Number.isFinite(s.faces) || bad(`stand ${n}: which way does he face?`), s.role || bad(`stand ${n}: no role`), s.plan || bad(`stand ${n}: no plan`);
+      num(s.at, 2) || bad(`stand ${n}: at must be [x, z]`), Number.isFinite(s.faces) || bad(`stand ${n}: which way does he face?`), s.idle == null || typeof s.idle === "string" && s.idle.length > 12 || bad(`stand ${n}: idle says in words why a hand hangs in the air`), s.role || bad(`stand ${n}: no role`), s.plan || bad(`stand ${n}: no plan`);
+      s.does = {}; for (const [side, hand] of [["left", "L"], ["right", "R"]]) { s[side] || bad(`stand ${n}: what does his ${side} hand do? A grip, "carries" or "free"`); if (s[side] === "carries" || s[side] === "free") s.does[hand] = s[side], delete s[side]; }
       for (const [side, hand] of [["left", "L"], ["right", "R"]]) if (s[side]) { const g = c.grips[s[side]]; g || bad(`stand ${n}: there is no grip "${s[side]}"`), g.hand === "both" || g.hand === hand || bad(`stand ${n}: grip "${s[side]}" is not for the ${side} hand`); }
     }
+    if (c.stands !== "none") for (const n in c.grips === "none" ? {} : c.grips) Object.values(c.stands).some((s) => s.left === n || s.right === n) || bad(`grip ${n}: nobody at any stand holds it`);
     for (const [n, w] of Object.entries(c.openings === "none" ? {} : c.openings)) w.takes && w.deep > 0 || bad(`opening ${n}: what does it take, and how deep?`);
     for (const [n, m] of Object.entries(c.moves === "none" ? {} : c.moves)) Number.isInteger(m.bone) && m.how || bad(`moving part ${n}: which bone, and how?`);
     for (const [n, b] of Object.entries(c.beside || {})) b.thing && num(b.at, 2) && Number.isFinite(b.faces) || bad(`beside ${n}: thing, at and faces`);

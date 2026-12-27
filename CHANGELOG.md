@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Thirty-one faults of an outside tester:** eleven had passed the checks, six of them plain to see. They are planted again at every run now, with more of their kind (`eras/tools/faults.mjs`), and refused.
+- **Every hand is spoken for:** a contract says for each hand which grip it holds, that it carries, or that it is free. A grip that nobody holds is refused, and so are two fists in one place, an open hand on a bar and a shaft through the fist.
+- **An object stands on the ground, in one piece** (`rests`, `digs`, `loose`). Four old things have gaps of 3 to 6 cm between their parts; each says so.
+- **A man is asked about himself** (`eras/tools/body.mjs`): arms and legs through each other, the rifle on his back in his pack, eyes away from his work, idle hands in the air, jumps. It found the feeder of the mortar with his boot in his other calf; he stands wider now. A kneeling man with idle hands lays both on his legs.
+- **Close-ups from four sides in one command:** `film.mjs OUT scenes=mortar stills=3.4 close=rfMortar`. `thing.mjs` draws the grips over a thing and fits tall ones.
+- **A missed grip says why:** out of reach, or within reach and wrongly timed. `docs/ADD-AN-OBJECT.md` tells the whole way, with one small object as an example to copy.
 - **One stage for film and checks** (`04zx-stage.js`): places, poses and shots of a scene are worked out once. The film kept its own copy in a text string, and touch, weight, limbs and timetable each had another. The drawing is a file now as well (`05zz-reel.js`).
 - **The film refuses a scene with a fault,** and one in which it would show something else than the checks have seen. `anyway=1` draws it with a red bar and FAULTY in the name. A check that breaks down without a word, or a number that is none, counts as a fault.
 - **Every scene is checked.** Those without objects were skipped: men ran inside each other in `game` and `squad`, stood in each other in `faces`, and a hand was in a sleeve in the row of crews. They stand apart now. The scene `looks` can be filmed again. The checks also look at the seconds outside a scene's usual length when a film asks for them (`from`, `secs`, `stills`); there the rocket man ran over a fallen man, and the tank crew's arms went through the hatch. What a man carries (shell, bomb, map, field glasses) is checked against the men beside him in every scene, not only in crews.

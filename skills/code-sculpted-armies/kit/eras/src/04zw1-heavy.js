@@ -30,17 +30,17 @@
     const R = knRand(12); p.on(0).use("wood", 0x7d7a4c); for (const x of [-21, 21]) p.box(x, 13, 0, 2, 22, 58); for (const z of [-28, 28]) p.box(0, 13, z, 42, 22, 2); p.box(0, 3, 0, 42, 2, 56), p.use("wood", 0x8f8a5a), p.at(-36, 9, -4, 0, -0.1, 1.15, () => p.box(0, 0, 0, 44, 2, 58)); if (!p.far) p.use("linen", 0x2b2c26), p.box(21.2, 14, 0, 0.3, 5, 26), p.box(0, 14, 29.2, 22, 5, 0.3);
     for (let i = 0; i < 7; i++) { const x = 14 - (i % 4) * 9.4, z = i < 4 ? 13 : -13; p.on(3 + i).at(x, 23.4, z, 0, 0, 0.03 * (R() - 0.5), () => { const M = p.marks; p.marks = {}, rfBomb(p), p.marks = M; }); if (i < rfDrill.rounds) rfMark(p, "slot" + i, [x, 23.4, z], { bar: [0, 1, 0] }); } p.on(0); for (const [x, z, a] of [[-6, -46, 1.4], [8, -58, 1.75]]) p.at(x, 4.2, z, 1.57, a, 0, () => { p.use("bone", 0x33372b), rfTurned(p, 0, 0, [[-24, 4.4], [22, 4.4], [22, 3.8], [10, 3.8]], p.far ? 7 : 12); });
   }
-  rfObject("rfBomb", { build: rfBomb, touch: "solid", grips: { nose: { hand: "both" }, body: { hand: "both" }, tail: { hand: "both" } }, stands: "none", openings: "none", moves: "none" });
-  rfObject("rfBombCrate", { build: rfBombCrate, touch: "solid", grips: "none", stands: "none", openings: "none", places: { slot0: "the first bomb that is taken", slot1: "the second", slot2: "the third", slot3: "the fourth" }, moves: { bombs: { bone: 3, how: "bones 3 to 6 are gone once the feeder has taken them" } } });
+  rfObject("rfBomb", { build: rfBomb, touch: "solid", rests: "hands", grips: { nose: { hand: "both" }, body: { hand: "both" }, tail: { hand: "both" } }, stands: "none", openings: "none", moves: "none" });
+  rfObject("rfBombCrate", { build: rfBombCrate, touch: "solid", digs: 12 /* the tails of the bombs, under its floor */, loose: 3.4, grips: "none", stands: "none", openings: "none", places: { slot0: "the first bomb that is taken", slot1: "the second", slot2: "the third", slot3: "the fourth" }, moves: { bombs: { bone: 3, how: "bones 3 to 6 are gone once the feeder has taken them" } } });
   rfObject("rfMortar", {
     build: rfMortar, touch: "solid",
     grips: { wheel: { hand: "L" }, sight: { hand: "R" } }, openings: { mouth: { takes: "rfBomb", deep: 60 } }, places: { handover: "the feeder gives the bomb to the loader" },
     moves: { tube: { bone: 1, how: "2.6 cm back into its plate at the shot" }, wheel: { bone: 2, how: "once round for every bomb" } },
     stands: {
-      loader: { at: [-46, 38], faces: 90, role: "mortar", plan: "mortarServe", gives: "fire", far: false },
-      feeder: { at: [-32, -57], faces: 0, role: "mortar", plan: "mortarGive" },
+      loader: { at: [-46, 38], faces: 90, role: "mortar", plan: "mortarServe", left: "carries", right: "carries", idle: "the right hand waits beside the tube for the next bomb", gives: "fire", far: false },
+      feeder: { at: [-32, -57], faces: 0, role: "mortar", plan: "mortarGive", left: "carries", right: "carries" },
       layer: { at: [46, 37], faces: -90, role: "mortar", plan: "mortarLay", left: "wheel", right: "sight", works: [0.8, 4.5], hands: ["grip", "grip"] },
-      leader: { at: [-160, 30], faces: 40, role: "officer", plan: "command" },
+      leader: { at: [-160, 30], faces: 40, role: "officer", plan: "command", left: "free", right: "free" },
     },
     beside: { crate: { thing: "rfBombCrate", at: [-95, -28], faces: 90 } },
   });
@@ -120,12 +120,12 @@
     rfHowLayer.wheels.forEach(([x, y], i) => { const o = i ? -1 : 1; p.on(4 + i).use("steel", 0x6b7176), p.tube([[x, y, -34], [x, y, -42]], 1.8, { seg: 8, cap: "bt" }), p.tube(Array.from({ length: near ? 25 : 9 }, (_, q) => { const a = q / (near ? 24 : 8) * knTau; return [x + Math.cos(a) * 10.5, y + Math.sin(a) * 10.5, -42]; }), 1.3, { seg: 8, cap: "" }); for (const a of [0.5, 0.5 + knTau / 3, 0.5 + 2 * knTau / 3]) p.tube([[x, y, -42], [x + Math.cos(a) * 10, y + Math.sin(a) * 10, -42]], 0.9, { seg: 5 }); rfMark(p, i ? "right" : "left", [x + o * 10.5, y, -42], { bar: [0, 1, 0], from: [0, 0, -1], r: 1.3 }); });
     rsPaint(p, start, (x, y, z) => [Math.min(0.7, 0.60 * knSmooth(95, 15, y) + 0.12), rsDust, 1], knMat.paint);
   }
-  rfObject("rfShell", { build: rfShell, touch: "solid", grips: "none", places: { base: "the fist that drives it home", belly: "the hand that bears it from below" }, stands: "none", openings: "none", moves: "none" });
+  rfObject("rfShell", { build: rfShell, touch: "solid", rests: "hands", grips: "none", places: { base: "the fist that drives it home", belly: "the hand that bears it from below" }, stands: "none", openings: "none", moves: "none" });
   rfObject("rfHowitzer", {
-    build: rfHowitzer, touch: "solid", grips: { left: { hand: "L" }, right: { hand: "R" } }, openings: { breech: { takes: "rfShell", deep: 70 } },
+    build: rfHowitzer, touch: "solid", digs: 10 /* its spades */, loose: 3.2, grips: { left: { hand: "L" }, right: { hand: "R" } }, openings: { breech: { takes: "rfShell", deep: 70 } },
     moves: { tube: { bone: 2, how: "92 cm back along itself at the shot, home in a second and a half" }, wedge: { bone: 3, how: "up into the ring before the shot, down when the tube is home" }, laying: { bone: 4, how: "the left wheel, to and fro in his hand" }, lifting: { bone: 5, how: "the right wheel" }, cradle: { bone: 1, how: "starts at the shot" } },
-    stands: { layer: { at: [71, -80], faces: 0, role: "mortar", plan: "howLay", left: "left", right: "right", works: [1.1, 6.7] }, loader: { at: [0, -189], faces: 0, be: 3.85, role: "loader", plan: "howRam" }, cord: { at: [-150, -70], faces: 80, role: "loader", plan: "howCord" },
-      next: { at: [78, -400], faces: -18, role: "loader", plan: "howNext" }, leader: { at: [190, -190], faces: -30, role: "officer", plan: "howWord", gives: "fire" } },
+    stands: { layer: { at: [71, -80], faces: 0, role: "mortar", plan: "howLay", left: "left", right: "right", works: [1.1, 6.7], idle: "he lifts his hands off the wheels before the shot" }, loader: { at: [0, -189], faces: 0, be: 3.85, role: "loader", plan: "howRam", left: "carries", right: "carries" }, cord: { at: [-150, -70], faces: 80, role: "loader", plan: "howCord", left: "free", right: "free" },
+      next: { at: [78, -400], faces: -18, role: "loader", plan: "howNext", left: "carries", right: "carries" }, leader: { at: [190, -190], faces: -30, role: "officer", plan: "howWord", left: "free", right: "free", gives: "fire" } },
     beside: { shells: { thing: "rfPallet", at: [-128, -448], faces: 150 } },
   });
   rfObject("rfPallet", { build: rfPallet, touch: "solid", grips: "none", stands: "none", openings: "none", moves: "none" });
@@ -145,7 +145,7 @@
     p.use("linen", 0x2f3229); for (const [z, h] of [[-30, 25], [34, 19]]) p.tube([[-25.6, 1, z], [-21, h * 0.75, z], [-9, h, z], [9, h, z], [21, h * 0.75, z], [25.6, 1, z]], [[2.4, 0.4]], { seg: 4, up: [0, 0, 1], cap: "", smooth: near ? 3 : 1 });
     for (const [n, z] of [["fore", 113], ["back", -113]]) for (const k of xe) rfMark(p, n + (k > 0 ? "L" : "R"), [k * 25, 0, z], { bar: [0, 0, 1], from: [0, 1, 0], r: 2.1 });
   }
-  rfObject("rfLitter", { build: rfLitter, touch: "solid", grips: { foreL: { hand: "L" }, foreR: { hand: "R" }, backL: { hand: "L" }, backR: { hand: "R" } }, stands: "none", openings: "none", moves: "none" }); // (who carries it walks: touch.mjs asks whether his fists are on the poles)
+  rfObject("rfLitter", { build: rfLitter, touch: "solid", rests: "hands", grips: { foreL: { hand: "L" }, foreR: { hand: "R" }, backL: { hand: "L" }, backR: { hand: "R" } }, stands: "none", openings: "none", moves: "none" }); // (who carries it walks: touch.mjs asks whether his fists are on the poles)
   // White tape on little pickets: the lane that has been cleared
   function rfLane(p) { p.on(0); for (const k of xe) { for (const z of [-190, -110, -30, 50]) p.use("steel", 0xa9a698), p.tube([[k * 48, -4, z], [k * 47, 38, z + 1]], 0.6, { seg: 4 }), p.use("linen", 0xd07a2c), p.at(k * 47, 35, z + 1, 0, 0.4 * k + z, 0, () => p.grid(3, 1, (s, t, o) => { o.x = s * 11, o.y = (t - 0.5) * 7 * (1 - 0.6 * s), o.z = 1.0 * Math.sin(s * 5 + z); }, { thick: 0.2 })); p.use("linen", 0xd6d1c0), p.grid(p.far ? 6 : 24, 1, (s, t, o) => { o.x = k * 47.6 + (t - 0.5) * 2.2, o.z = -190 + 240 * s, o.y = 25 - 7 * Math.abs(Math.sin(s * Math.PI * 3)) + 0.4 * Math.sin(s * 40), o.shade = 1; }, { thick: 0.15 }); } }
   // A tube that has fired jumps back and creeps home; the mortar only starts in its plate
@@ -193,9 +193,10 @@
     for (const n of ["serve", "give", "lay"]) by(L[n]), by(R[n]); const end = [rfRound(rfDrill.rounds), "end"]; L.lay.push([end[0] - 0.75, 8, "wheel"], [end[0], 8, "wheel"]), R.lay.push([end[0] - 0.75, 8, "sight"], [end[0], 8, "sight"]);
     rfMoves.serve0 = [[0.02, { /* (he stands so from the start: nobody slides into his stance) */ hx: 0, hy: 85, hz: -2, hp: 0.12, hw: 0, hr: 0, sp: 0.20, sw: 0.10, sr: 0, lx: 17, ly: 1, lz: 16, lp: 0, lw: 0.30, lkx: 0.4, lky: 0, lkz: 1, rx: -17, ry: 1, rz: 8, rp: 0, rw: -0.35, rkx: -0.4, rky: 0, rkz: 1 }], [0.03, {}]];
     rfMoves.serveDuck = () => [[0.24, { hy: 76, hz: -12, hp: 0.34, sp: 0.52, sw: 0.34, sr: 0.12, hw: 0.20, np: 0.30, nw: 0.35 }], [0.42, { hy: 70, hz: -14, hp: 0.46, sp: 0.62 }], [0.62, { hy: 71 }]]; rfMoves.serveUp = () => [[0.55, { hx: 0, hy: 85, hz: -2, hp: 0.12, hw: 0.05, hr: 0, sp: 0.20, sw: 0.24, sr: 0, np: 0, nw: 0.25 }], [1.3, { sw: 0.10, hw: 0, nw: 0 }]];
+    rfMoves.giveKneel = () => [[0.02, { lx: 15 }], ...rfMoves.kneel]; // (he stands wide from the start: his knee swings in when he hands the bomb up, and it went through his other calf)
     rfMoves.giveDown = () => [[0.7, { hx: -3, hy: 45, hz: -18, hp: 0.42, sp: 0.50, sw: -0.22, sr: -0.10, np: 0.2, nw: -0.4 }]]; rfMoves.giveUp = () => [[0.75, { hx: -1, hy: 49.5, hz: -18, hp: 0.12, sp: 0.22, sw: 0.02, sr: 0, np: -0.10, nw: 0.1 }], [1.6, { hy: 52, hp: 0.06, sp: 0.10, np: -0.25 }]];
     rfMoves.layDuck = () => [[0.3, { hy: 42, hz: -26, hp: 0.44, sp: 0.62, sw: 0.18, np: 0.34 }], [1.2, { hy: 42 }]]; rfMoves.layUp = () => [[0.6, { hy: 49.5, hz: -16, hp: 0.16, sp: 0.30, sw: -0.04, np: 0.10 }]];
-    rfPlans.mortarServe = by([[0, "duty", "rfMortar.loader", carried, shots], [0, "post", "serve0"], [0.02, "hand", "serve"], [0.02, "right", "serve"], ...serve, end]), rfPlans.mortarGive = by([[0, "duty", "rfMortar.feeder", given, shots], [0, "post", "kneel"], [0.02, "hand", "give"], [0.02, "right", "give"], ...give, end]), rfPlans.mortarLay = by([[0, "duty", "rfMortar.layer", [], shots], [0, "post", "kneel"], [0.02, "hand", "lay"], [0.02, "right", "lay"], ...lay, end]);
+    rfPlans.mortarServe = by([[0, "duty", "rfMortar.loader", carried, shots], [0, "post", "serve0"], [0.02, "hand", "serve"], [0.02, "right", "serve"], ...serve, end]), rfPlans.mortarGive = by([[0, "duty", "rfMortar.feeder", given, shots], [0, "post", "giveKneel"], [0.02, "hand", "give"], [0.02, "right", "give"], ...give, end]), rfPlans.mortarLay = by([[0, "duty", "rfMortar.layer", [], shots], [0, "post", "kneel"], [0.02, "hand", "lay"], [0.02, "right", "lay"], ...lay, end]);
 
     // ----- The howitzer: one brings the shell in his arms and rams it, one lays, one pulls the cord, one gives the word -----
     // He comes with the shell across his breast, turns its nose to the breech, lets it slide in and drives it home with the left fist, the arm stretched, the body behind the ring.

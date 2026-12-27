@@ -10,12 +10,15 @@ import { placed } from './stage.mjs'
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import { apart, verdict } from './ready.mjs'
+import { loose, taken } from './shape.mjs'
 import path from 'node:path'
 import { root } from '../../tools/core.mjs'
 const OWED = 24 // things from before the contracts. This number only goes down
-const src = bundle(), touch = path.resolve(root, 'eras/tools/touch.mjs'), what = process.argv[2] || 'check', crews = Object.entries(scenes).filter(([, c]) => c.crew).map(([n]) => n)
+const src = process.env.SRC || bundle(), touch = path.resolve(root, 'eras/tools/touch.mjs'), what = process.argv[2] || 'check', crews = Object.entries(scenes).filter(([, c]) => c.crew).map(([n]) => n)
 const run = (args) => new Promise((ok) => { let t = ''; const p = spawn(process.execPath, [touch, ...args], { env: { ...process.env, SRC: src } }); p.stdout.on('data', (c) => (t += c)), p.stderr.on('data', (c) => (t += c)), p.on('close', (code) => ok({ code, t })) })
 const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], add = (a, b, k) => a.map((v, i) => v + b[i] * k)
+// How near the nearest of these faces is. One whose box lies farther than the best so far is not asked
+const nearest = (p, L) => { let d = 1e9; for (const t of L) { const b = (t.box ??= [0, 1, 2].map((k) => [Math.min(t.T[0][k], t.T[1][k], t.T[2][k]), Math.max(t.T[0][k], t.T[1][k], t.T[2][k])])); if (Math.hypot(...b.map(([l, h], k) => Math.max(0, l - p[k], p[k] - h))) < d) d = Math.min(d, toTri(p, t.T)) } return d }
 function toTri(p, [a, b, c]) { // the way from a point to a triangle
   const seg = (u, v) => { const e = sub(v, u), t = Math.max(0, Math.min(1, dot(sub(p, u), e) / (dot(e, e) || 1e-9))); return Math.hypot(...sub(p, add(u, e, t))) }, e = sub(b, a), f = sub(c, a), w = sub(p, a), ee = dot(e, e), ef = dot(e, f), ff = dot(f, f), D = ee * ff - ef * ef, u = (dot(w, e) * ff - dot(w, f) * ef) / D, v = (dot(w, f) * ee - dot(w, e) * ef) / D
   return D > 1e-9 && u >= 0 && v >= 0 && u + v <= 1 ? Math.hypot(...sub(p, add(add(a, e, u), f, v))) : Math.min(seg(a, b), seg(b, c), seg(c, a))
@@ -27,31 +30,42 @@ export function faults(g) {
   for (const [name, c] of Object.entries(things)) {
     const p = X('new KnPen(1)'); c.build(p); const M = X('rfMarks')(name), far = X('new KnPen(0.55)'); c.build(far); const tris = [], bones = new Set(); for (let i = 0; i < p.I.length; i += 3) { const v = [0, 1, 2].map((k) => p.I[i + k]); bones.add(p.K[v[0] * 4]), tris.push({ b: p.K[v[0] * 4], T: v.map((k) => [p.P[k * 3], p.P[k * 3 + 1], p.P[k * 3 + 2]]) }) }
     if (p.P.some((v) => !Number.isFinite(v))) say(name, 'a corner is no number')
+    // Rows are read from the first to the last: one that comes too early in time is skipped, or takes his hands off. The plan of a stand and the tables of its hands go up in time
+    for (const [n, s] of Object.entries(c.stands === 'none' ? {} : c.stands)) { const P = X('rfPlans')[s.plan], up = (L, what) => { if (Array.isArray(L)) L.forEach((q, i) => { if (i && q[0] < L[i - 1][0] - 1e-9) say(name, `stand ${n}: ${what} is not in order of time: ${L[i - 1][0]} s stands before ${q[0]} s`) }) }
+      if (Array.isArray(P)) { up(P, `plan ${s.plan}`); for (const q of P) if (q[1] === 'hand' || q[1] === 'right') up(X(q[1] === 'hand' ? 'rfHandTables' : 'rfRightTables')[q[2]], `the ${q[1] === 'hand' ? 'left' : 'right'} hand of "${q[2]}"`) } }
+    // It stands on the ground, and nothing of it hangs in the air (its parts where they are at the first second)
+    { const B = X('rfBonesOf')(name, 0, []), own = tris.map(({ b, T }) => ({ T: T.map((v) => [0, 4, 8].map((r) => B[b * 12 + r] * v[0] + B[b * 12 + r + 1] * v[1] + B[b * 12 + r + 2] * v[2] + B[b * 12 + r + 3])) })), low = Math.min(...own.map((q) => Math.min(q.T[0][1], q.T[1][1], q.T[2][1])))
+      if (c.touch !== 'underfoot' && c.rests !== 'hands') { if (low > 1) say(name, `it hovers: its lowest corner is ${low.toFixed(1)} cm above the ground`); if (low < -Math.max(5, c.digs || 0) - 0.5) say(name, `it stands ${(-low).toFixed(1)} cm in the ground: say digs: ${Math.ceil(-low)} if it shall`) }
+      if (c.touch !== 'underfoot') { const G = loose(own, c.loose ?? 2.5).filter((q) => c.rests === 'hands' || q.lo[1] > Math.max(1, c.loose ?? 2.5)); for (const q of G.slice(c.rests === 'hands' ? 1 : 0, 4)) say(name, `a part hangs in the air, more than ${c.loose ?? 2.5} cm from the rest: from ${q.lo.map((v) => v.toFixed(0))} to ${q.hi.map((v) => v.toFixed(0))}`) } }
+    // Two fists on one thing need room, a fist has nothing else running through it, and a hand on a bar is closed
+    for (const [n, s] of Object.entries(c.stands === 'none' ? {} : c.stands)) { const a = s.left && M[s.left], b = s.right && M[s.right]; if (a && b && Math.hypot(...sub(a.at, b.at)) < 9.5) say(name, `stand ${n}: his two fists are ${Math.hypot(...sub(a.at, b.at)).toFixed(1)} cm apart, they need 9.5`)
+      for (const [side, h] of [['left', 0], ['right', 1]]) { const m = s[side] && M[s[side]], hand = s.hands?.[h]; if (m && hand && hand !== 'grip' && hand !== 'trigger' && m.r <= (hand === 'cup' ? 2.2 : 3)) say(name, `stand ${n}: his ${side} hand is "${hand}" on a bar of ${m.r} cm, it does not close round it`) } }
     // A grip is on the thing: the surface of its own part lies as far from the middle of the fist as the bar is thick; and a fist has room along the bar
     for (const n of Object.keys(c.grips === 'none' ? {} : c.grips)) { const m = M[n], part = tris.filter((q) => q.b === m.bone), u = Math.abs(m.bar[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], x = add(u, m.bar, -dot(u, m.bar)), l = Math.hypot(...x), y = [m.bar[1] * x[2] - m.bar[2] * x[1], m.bar[2] * x[0] - m.bar[0] * x[2], m.bar[0] * x[1] - m.bar[1] * x[0]]
-      const d = Math.max(...[0, 1, 2, 3, 4, 5, 6, 7].map((k) => { const a = k * Math.PI / 4, q = add(add(m.at, x, Math.cos(a) * m.r / l), y, Math.sin(a) * m.r / l); return Math.min(...part.map((t) => toTri(q, t.T))) })); if (d > 0.6) say(name, `grip ${n}: there is no bar of ${m.r} cm round that place, its surface is ${d.toFixed(1)} cm off`); if (!m.from && c.stands !== 'none') say(name, `grip ${n}: from which side does the hand come?`)
-      for (const e of [-3, 3]) { const q = add(m.at, m.bar, e), l = Math.min(...part.map((t) => toTri(q, t.T))); if (l > m.r + 1.2) say(name, `grip ${n}: the bar ends ${Math.abs(e)} cm from the middle of the fist`) } }
+      const d = Math.max(...[0, 1, 2, 3, 4, 5, 6, 7].map((k) => { const a = k * Math.PI / 4, q = add(add(m.at, x, Math.cos(a) * m.r / l), y, Math.sin(a) * m.r / l); return nearest(q, part) })); if (d > 0.6) say(name, `grip ${n}: there is no bar of ${m.r} cm round that place, its surface is ${d.toFixed(1)} cm off`); else { const k = taken(tris, m); if (k > 0.02) say(name, `grip ${n}: something else runs through the fist (${Math.round(k * 100)} % of its room)`) } if (!m.from && c.stands !== 'none') say(name, `grip ${n}: from which side does the hand come?`)
+      for (const e of [-3, 3]) { const q = add(m.at, m.bar, e), l = nearest(q, part); if (l > m.r + 1.2) say(name, `grip ${n}: the bar ends ${Math.abs(e)} cm from the middle of the fist`) } }
     // A hole is open: nothing crosses it as deep as the contract says, and what goes in is thinner
     for (const [n, w] of Object.entries(c.openings === 'none' ? {} : c.openings)) { const m = M[n], in_ = w.takes === 'man' ? 20 : (() => { const q = X('new KnPen(1)'); things[w.takes].build(q); let r = 0; for (let i = 0; i < q.P.length; i += 3) r = Math.max(r, Math.hypot(q.P[i], q.P[i + 2])); return r })(); if (in_ >= m.r) say(name, `opening ${n} is ${m.r} cm wide, what goes in ${in_.toFixed(1)}`)
-      let shut = 0; for (let d = 0.5; d < w.deep; d += 0.5) { const q = add(m.at, m.bar, d); if (tris.some((t) => toTri(q, t.T) < in_ * 0.985)) { shut = d; break } } if (shut) say(name, `opening ${n} is blocked ${shut} cm down`) }
+      let shut = 0; for (let d = 0.5; d < w.deep; d += 0.5) { const q = add(m.at, m.bar, d); if (nearest(q, tris) < in_ * 0.985) { shut = d; break } } if (shut) say(name, `opening ${n} is blocked ${shut} cm down`) }
     // Moving parts have corners of their own, and really move
     for (const [n, m] of Object.entries(c.moves === 'none' ? {} : c.moves)) { if (!bones.has(m.bone)) say(name, `moving part ${n}: nothing hangs on bone ${m.bone}`); const at = (t) => [...X('rfBonesOf')(name, t, [5]).slice(m.bone * 12, m.bone * 12 + 12)].join(), was = at(0); let went = false; for (let t = 0; t < 20 && !went; t += 0.05) went = at(t) !== was; if (!went && !m.still) say(name, `moving part ${n} never moves`) }
     if (bones.size > 1 && c.moves === 'none') say(name, `it has ${bones.size} parts, but the contract says nothing moves`)
     // Nobody stands in it
-    for (const [n, s] of Object.entries(c.stands === 'none' ? {} : c.stands)) { let d = 1e9; for (const y of [30, 60, 90, 120]) d = Math.min(d, ...tris.map((t) => toTri([s.at[0], y, s.at[1]], t.T))); if (d < 12) say(name, `stand ${n} is in the thing: ${d.toFixed(0)} cm from the middle of the man`) ; if (!X('rfPlans')[s.plan]) say(name, `stand ${n}: there is no plan ${s.plan}`) }
+    for (const [n, s] of Object.entries(c.stands === 'none' ? {} : c.stands)) { let d = 1e9; for (const y of [30, 60, 90, 120]) d = Math.min(d, nearest([s.at[0], y, s.at[1]], tris)); if (d < 12) say(name, `stand ${n} is in the thing: ${d.toFixed(0)} cm from the middle of the man`) ; if (!X('rfPlans')[s.plan]) say(name, `stand ${n}: there is no plan ${s.plan}`) }
   }
   // The sixth place of a hand's row is an event, a word that is heard: a number there broke the sound of a film
   for (const [t, T] of [['left', X('rfHandTables')], ['right', X('rfRightTables')]]) for (const [n, L] of Object.entries(T)) for (const k of L) if (k[5] != null && typeof k[5] !== 'string') say('hands', `${t} "${n}" at ${k[0].toFixed(2)} s: the event is no word`)
   for (const n of Object.keys(scenes)) try { placed(scenes[n], posts) } catch (e) { say('scene ' + n, e.message) }
   return bad
 }
-// docs/ADD-AN-OBJECT.md quotes the mortar: every line of code there must still stand in the source
+// docs/ADD-AN-OBJECT.md quotes the mortar and the exploder: every line of code there must still stand in the source
 function quotes() {
-  const flat = (t) => t.replace(/\s+/g, ' '), page = fs.readFileSync(path.resolve(root, 'docs/ADD-AN-OBJECT.md'), 'utf8'), dir = path.resolve(root, 'eras/src'), all = flat([...fs.readdirSync(dir).map((f) => fs.readFileSync(path.join(dir, f), 'utf8')), fs.readFileSync(path.resolve(root, 'eras/tools/scenes.mjs'), 'utf8')].join('\n'))
+  const flat = (t) => t.replace(/\s+/g, ' '), page = fs.readFileSync(path.resolve(root, 'docs/ADD-AN-OBJECT.md'), 'utf8'), dir = path.resolve(root, 'eras/src'), all = flat([...fs.readdirSync(dir).map((f) => fs.readFileSync(path.join(dir, f), 'utf8')), ...['scenes.mjs', 'contract.mjs', 'faults/exploder.js'].map((f) => fs.readFileSync(path.resolve(root, 'eras/tools', f), 'utf8'))].join('\n'))
   return [...page.matchAll(/```js\n([\s\S]*?)```/g)].flatMap((m) => m[1].split('\n')).map((l) => flat(l).trim()).filter((l) => l && !all.includes(l)).map((l) => `docs/ADD-AN-OBJECT.md quotes what the source no longer says: ${l.slice(0, 120)}`)
 }
 if (what === 'check') {
-  const g = openGame(src), bad = [...faults(g), ...quotes()], n = Object.keys(g.X('rfObjects')); bad.forEach((b) => console.log('REFUSED', b)); console.log(bad.length ? `${bad.length} times a contract is broken` : `${n.length} contracts kept (${n.join(', ')}), ${g.X('rfOwed').length} things still without one`); process.exitCode = bad.length ? 1 : 0
+  let g; try { g = openGame(src) } catch (e) { console.log('REFUSED', e.message), process.exit(1) } // (rfObject itself says no)
+  const bad = [...faults(g), ...quotes()], n = Object.keys(g.X('rfObjects')); bad.forEach((b) => console.log('REFUSED', b)); console.log(bad.length ? `${bad.length} times a contract is broken` : `${n.length} contracts kept (${n.join(', ')}), ${g.X('rfOwed').length} things still without one`); process.exitCode = bad.length ? 1 : 0
 }
 if (what === 'twice') {
   let bad = 0; for (const n of crews) { const [a, b] = await Promise.all([0, 1].map(() => run([`scenes=${n}`, 'hash=1']))), h = (q) => /played: (\w+)/.exec(q.t)?.[1]; const same = h(a) && h(a) === h(b); bad += !same; console.log(same ? 'same' : 'DIFFERENT', n, h(a), h(b)) } process.exitCode = bad ? 1 : 0
@@ -68,7 +82,8 @@ if (what === 'spoil') {
     ['no word about grips', "rfObject('rfX',{build:rfMortar,touch:'solid',stands:'none',openings:'none',moves:'none'})", 'load', 'grips is missing'],
     ['solid or soft not said', "rfObject('rfX',{build:rfMortar,grips:'none',stands:'none',openings:'none',moves:'none'})", 'load', 'touch must be'],
     ['a stand without a direction', "rfObject('rfX',{build:rfMortar,touch:'solid',grips:'none',stands:{a:{at:[0,0],role:'mortar',plan:'mortarLay'}},openings:'none',moves:'none'})", 'load', 'which way does he face'],
-    ['a stand works at a grip that is not there', "rfObject('rfX',{build:rfMortar,touch:'solid',grips:{wheel:{hand:'L'}},stands:{a:{at:[0,0],faces:0,role:'mortar',plan:'mortarLay',right:'sight'}},openings:'none',moves:'none'})", 'load', 'there is no grip'],
+    ['a stand works at a grip that is not there', "rfObject('rfX',{build:rfMortar,touch:'solid',grips:{wheel:{hand:'L'}},stands:{a:{at:[0,0],faces:0,role:'mortar',plan:'mortarLay',left:'wheel',right:'sight'}},openings:'none',moves:'none'})", 'load', 'there is no grip'],
+    ['nobody says what a hand does', "rfObject('rfX',{build:rfMortar,touch:'solid',grips:'none',stands:{a:{at:[0,0],faces:0,role:'mortar',plan:'mortarLay',left:'free'}},openings:'none',moves:'none'})", 'load', 'what does his right hand do'],
     ['a new thing without a contract', "rfOwed.push('rfCart')", 'mesh', 'a new thing needs one'],
     ['a grip the builder does not mark', `${M}.grips.crank={hand:'L'}`, 'mesh', 'is not marked in its builder'],
     ['a mark nobody declared', wrap("rfMark(p,'odd',[0,50,20],{bar:[0,1,0],r:1})"), 'mesh', 'does not stand in it'],

@@ -9,7 +9,7 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "validate": "node scripts/validate.mjs",
-    "test": "node scripts/validate.mjs && node skills/code-sculpted-armies/bench/check.mjs && npm run -s gaps && npm run -s limbs && npm run -s weight && npm run -s contract && npm run -s touch && node scripts/audit.mjs status",
+    "test": "node scripts/validate.mjs && node skills/code-sculpted-armies/bench/check.mjs && npm run -s gaps && npm run -s limbs && npm run -s weight && npm run -s contract && npm run -s touch && npm run -s body && npm run -s faults && node scripts/audit.mjs status",
     "gaps": "node skills/code-sculpted-armies/kit/tools/look/gaps.mjs",
     "limbs": "node skills/code-sculpted-armies/kit/eras/tools/hands.mjs whole",
     "weight": "node skills/code-sculpted-armies/kit/eras/tools/weight.mjs",
@@ -17,6 +17,8 @@
     "contract:twice": "node skills/code-sculpted-armies/kit/eras/tools/contract.mjs twice",
     "contract:vary": "node skills/code-sculpted-armies/kit/eras/tools/contract.mjs vary",
     "touch": "node skills/code-sculpted-armies/kit/eras/tools/touch.mjs step=0.1",
+    "body": "node skills/code-sculpted-armies/kit/eras/tools/body.mjs",
+    "faults": "node skills/code-sculpted-armies/kit/eras/tools/faults.mjs",
     "audit": "node scripts/audit.mjs",
     "bench:shoot": "node skills/code-sculpted-armies/bench/shoot.mjs",
     "bench:check": "node skills/code-sculpted-armies/bench/check.mjs",

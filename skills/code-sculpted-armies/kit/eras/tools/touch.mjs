@@ -11,6 +11,7 @@ import { openGame, skin } from '../../tools/look/gauge.mjs'
 import { joints, LIMIT } from './hands.mjs'
 import { scenes } from './scenes.mjs'
 import { over, placed, played } from './stage.mjs'
+import { rodsOf, segSeg } from './rods.mjs'
 import crypto from 'node:crypto'
 export const SOFT = new Set(['rfTrodden', 'rfPath', 'rfCrater', 'rfCraterBig', 'rfCraterSmall', 'rfBrass', 'rfRuts', 'rfPrints', 'rfDebris', 'rfLane', 'rfDrone', 'rfRubble'])
 // plan => [hand, what: a thing of the scene | 'litter' | 'held', from, to in his plan, how far the middle of the fist may be from its surface]
@@ -19,11 +20,10 @@ export const HANDS = {
 }
 // Holes in the ground, their half width: nothing stands over them. What lies about counts where it is higher than 12 cm
 const PIT = { rfCraterBig: 90, rfCrater: 62, rfCraterSmall: 32 }, LIES = new Set(['rfDebris', 'rfRubble'])
-const CM = 0.00655, o = Object.fromEntries(process.argv.slice(2).map((a) => [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)])), rough = +(o.step || 0.1), min = +(o.min || 2.5), g = openGame(process.env.SRC || bundle()), X = g.X, J = g.T.J
+const CM = 0.00655, o = Object.fromEntries(process.argv.slice(2).map((a) => [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)])), rough = +(o.step || 0.1), min = +(o.min || 2.5), g = openGame(process.env.SRC || bundle()), X = g.X, J = g.T.J, rods = rodsOf(J)
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], cl = (v) => Math.max(0, Math.min(1, v))
 const turned = (p, a, at) => { const s = Math.sin(a), c = Math.cos(a); return [at[0] + p[0] * c + p[2] * s, p[1] + (at[1] || 0), at[2] + p[2] * c - p[0] * s] }
 // ----- geometry -----
-function segSeg(a, b, c, e) { const u = sub(b, a), v = sub(e, c), w = sub(a, c), A = dot(u, u) || 1e-9, E = dot(v, v) || 1e-9, f = dot(v, w), q = dot(u, w), m = dot(u, v), D = A * E - m * m; let s = D > 1e-6 ? cl((m * f - q * E) / D) : 0, t = (m * s + f) / E; if (t < 0) t = 0, s = cl(-q / A); else if (t > 1) t = 1, s = cl((m - q) / A); return [Math.hypot(...sub(add(a, u, s), add(c, v, t))), add(a, u, s)] }
 function ptTri(p, a, b, c) { const e = sub(b, a), f = sub(c, a), w = sub(p, a), ee = dot(e, e), ef = dot(e, f), ff = dot(f, f), we = dot(w, e), wf = dot(w, f), D = ee * ff - ef * ef; if (D > 1e-9) { const u = (we * ff - wf * ef) / D, v = (wf * ee - we * ef) / D; if (u >= 0 && v >= 0 && u + v <= 1) return Math.hypot(...sub(p, add(add(a, e, u), f, v))) } return Math.min(segSeg(p, p, a, b)[0], segSeg(p, p, b, c)[0], segSeg(p, p, c, a)[0]) }
 function hits(a, b, t0, t1, t2) { const d = sub(b, a), e = sub(t1, t0), f = sub(t2, t0), h = [d[1] * f[2] - d[2] * f[1], d[2] * f[0] - d[0] * f[2], d[0] * f[1] - d[1] * f[0]], k = dot(e, h); if (Math.abs(k) < 1e-9) return false; const s = sub(a, t0), u = dot(s, h) / k; if (u < 0 || u > 1) return false; const q = [s[1] * e[2] - s[2] * e[1], s[2] * e[0] - s[0] * e[2], s[0] * e[1] - s[1] * e[0]], v = dot(d, q) / k; if (v < 0 || u + v > 1) return false; const t = dot(f, q) / k; return t >= 0 && t <= 1 }
 function segTri(a, b, t0, t1, t2) { if (hits(a, b, t0, t1, t2)) return 0; return Math.min(ptTri(a, t0, t1, t2), ptTri(b, t0, t1, t2), segSeg(a, b, t0, t1)[0], segSeg(a, b, t1, t2)[0], segSeg(a, b, t2, t0)[0]) }
@@ -65,7 +65,7 @@ function contact(u, now, solids, T, shotsOf, note, place) {
     if (q.on === 'duty') { const w = X('rfMarkAt')(own, q.grip, T, shotsOf(thing.p)); at = turned(w.at, thing.p.a, thing.p.at), from = w.from && turned(w.from, thing.p.a, [0, 0, 0]) }
     else { const w = ways[q.i], y = X('rfWayAt')(w, u.t), mark = X('rfMarks')(w.thing)[q.grip]; at = it && it.i === q.i ? out(mark.at) : turned(add(y.at, y.y, mark.at[1]), thing.p.a, thing.p.at) }
     const l = Math.hypot(...sub(H, at)), name = q.on === 'duty' ? own + '.' + q.grip : ways[q.i].thing + '.' + q.grip
-    if (l > GRIP) note(`${me} hand ${side} is not on ${name}, cm away:`, T, l); else if (it && q.on === 'carried' && it.i === q.i) holds++
+    if (l > GRIP) { const S = u.L.find((r) => r[0] === 'upper arm ' + side), A = u.L.find((r) => r[0] === 'forearm ' + side), arm = Math.hypot(...sub(S[1], S[2])) + Math.hypot(...sub(A[1], A[2])) + 6, d = Math.hypot(...sub(S[1], at)); note(`${me} hand ${side} is not on ${name}${d > arm + 1 ? ` (${d > arm + 12 ? 'far ' : ''}out of reach: his arm is ${arm.toFixed(0)} cm long; let him stand nearer, bow or turn)` : ' (he could reach it: see the row of his hand at that second, and where the arm comes from)'}, cm away:`, T, l) } else if (it && q.on === 'carried' && it.i === q.i) holds++
     if (from) { const e = u.L.find((r) => r[0] === 'forearm ' + side), v = sub(e[1], e[2]), a = Math.acos(Math.max(-1, Math.min(1, dot(v, from) / Math.hypot(...v) / Math.hypot(...from)))) * deg; if (a > FROM) note(`${me} hand ${side} comes to ${name} from the wrong side, degrees:`, T, a) }
   })
   bent.forEach((q, h) => { for (const [k, v] of [['back', q.out], ['in', -q.out], ['thumb', q.side], ['little', -q.side], ['roll', q.open < 160 ? Math.abs(q.roll) : 0]]) if (v > LIMIT[k]) note(`${me} wrist ${'LR'[h]} bent (${k}, limit ${LIMIT[k]}), degrees:`, T, v); if (q.open < LIMIT.shut) note(`${me} elbow ${'LR'[h]} shut, degrees:`, T, q.open) })
@@ -86,13 +86,6 @@ function contact(u, now, solids, T, shotsOf, note, place) {
   if (!holds && !enters) note(`${it.n} of ${me} hangs in the air`, T, 9)
   for (const v of now) for (const [n, p, q, r] of v.L) { if (/forearm/.test(n) || n === 'rifle' && v === u) continue; const deep = r + I.r - segSeg(a, z, p, q)[0]; if (deep > min) note(`${it.n} of ${me} in ${v === u ? 'his own' : `${v.m.q.role || 'rifle'}${v.m.i}`} ${n}`, T, deep) }
   return gone
-}
-// ----- a man as rods: [name, from, to, radius] -----
-function rods(d) {
-  const B = d.B, at = (i, q = J[i]) => [0, 4, 8].map((r) => B[i * 12 + r] * q[0] + B[i * 12 + r + 1] * q[1] + B[i * 12 + r + 2] * q[2] + B[i * 12 + r + 3]), L = [['trunk', at(0), at(3), 12], ['head', at(4, [0, 168, 0]), at(4, [0, 172, 0]), 10]]
-  for (const [s, k, a, l] of [['L', 1, 5, 11], ['R', -1, 8, 14]]) L.push(['upper arm ' + s, at(a), at(a + 1), 4.4], ['forearm ' + s, at(a + 1), at(a + 2), 3.6], ['thigh ' + s, at(l), at(l + 1), 7], ['shin ' + s, at(l + 1), at(l + 2), 5], ['foot ' + s, at(l + 2, [k * 10, 5, -3]), at(l + 2, [k * 10.6, 4, 14]), 3.6])
-  const r = d.rf, W = r.out?.W, G = r.out?.G; if (W && G && r.gun.low?.length && !(r.crew && !r.stow)) { const p = (q) => [0, 1, 2].map((c) => G[c] + W[c] * q[0] + W[3 + c] * q[1] + W[6 + c] * q[2]); L.push(['rifle', p([0, r.gun.butt[1], 5]), p(r.gun.muzzle), 2]) }
-  return [L, { L: at(7, [0.242 * 5.6 + J[7][0], J[7][1] - 5.43, J[7][2]]), R: at(10, [J[10][0] - 0.242 * 5.6, J[10][1] - 5.43, J[10][2]]) }]
 }
 // How deep thing p at `at` stands in thing q (cm of its edges behind the faces of the other, 0: free)
 function meets(p, at, q) {

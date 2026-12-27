@@ -127,3 +127,5 @@ scenes.arms = { secs: 7.2, pitch: 0.34, span: 1.95, up: 0.62, still: [0, 0], map
   M(0, 1.18, 0.1, -30, `[0,"hold","aim"],${shots(1.0, 1.4, 1.9)},[2.6,"hold","low"],[4.2,"hold","port"],[5.4,"hold","aim"],${shots(6.2)},[9,"end"]`, { role: 'rifle', team: 1 })] }
 // All who kneel, from several sides: both legs must be there
 scenes.kneel = { secs: 3, pitch: 0.34, span: 2.3, up: 0.45, still: [0, 0], map: "oasis", js: 'rsLook="mix"', word: 'kneel', men: [['rocket', 40], ['rocket', -50], ['rocket', 0], ['rifle', 40], ['gunner', 40], ['medic', 90]].map(([role, turn], i) => M(0, -1.75 + i * 0.7, 0, turn, `[0,"post","kneel"],[1.2,"hold","aim"],[9,"end"]`, { role })) }
+// The fault bench (faults.mjs) plays scenes of its own, with an object that is only there for the test
+if (process.env.SCENES) Object.assign(scenes, JSON.parse(process.env.SCENES))
