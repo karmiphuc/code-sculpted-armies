@@ -3,6 +3,8 @@
 ## Unreleased
 
 - **Scenes that make themselves:** `eras/tools/make.mjs NAME place=checkpoint|battery|casualties|assault|depot seed= land= armies=` lays out a new scene by chance within the rules of the place, lets `touch.mjs` and `weight.mjs` play it, and lays anew whoever goes through something. Same words, same scene. Of 40 new ones, five places in four lands, 39 were made without a hand; the other one says that it was not made. Five are in `eras/scenes` and are tested with the rest.
+- **A trench line and a street** (`04zw4-places.js`), each a thing with a contract, and two more places for the maker: `place=trench`, `place=street`. The trench is cut through the land, 142 cm deep, in bays set off against each other, with a step to fire from and six stands on it. The street has asphalt, kerbs and slabs, a house of two floors with two stands at its upper windows, and barriers of concrete. In a land with a trench the kit no longer lifts what lies lower than the grass; before that, the men in it ended at the hips.
+- **The heart of a place never makes way:** the maker threw the trench out when a man found no room.
 - **Two rules the eye found:** nobody fires at his own, and nobody fires into a wall before his muzzle. `touch.mjs` asks both in every scene.
 - A scene may have several crews (`crews`). Who carries a rifle gets his own gesture where one for empty hands was asked for, or a clear message; it crashed before.
 - **Near ground is grit:** pebbles in two sizes with a light and a dark side, grain, crust with cracks. The soft grass texture of the high camera lay on it before.

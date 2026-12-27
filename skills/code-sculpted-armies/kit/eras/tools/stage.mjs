@@ -7,9 +7,9 @@ export function placed(c, posts) {
   // A scene may have several crews (`crews`). They come first, in order; men and things of the scene itself count on after them, and what they say of each other by number (`ride.prop`, `ride.on`) counts from the first of their own
   const men = [], props = [], crews = c.crews || (c.crew ? [c.crew] : [])
   for (const crew of crews) {
-    const base = men.length, gun = props.length, [thing, side, on, turn] = crew, T = posts.things[known(thing)], a = turn * Math.PI / 180, s = Math.sin(a), k = Math.cos(a), at = ([x, z]) => [side + (x * k + z * s) * CM, on + (z * k - x * s) * CM]
+    const base = men.length, gun = props.length, [thing, side, on, turn, team = 0] = crew, T = posts.things[known(thing)], a = turn * Math.PI / 180, s = Math.sin(a), k = Math.cos(a), at = ([x, z]) => [side + (x * k + z * s) * CM, on + (z * k - x * s) * CM]
     if (!T) throw Error(`${thing} has no contract, so it has no crew`)
-    men.push(...Object.entries(T.stands).map(([n, S]) => [0, ...at(S.at), turn + S.faces, { role: S.role, plan: S.plan, post: `${thing}.${n}`, ...(S.be ? { be: S.be } : {}), ...(S.gives === 'fire' && S.far !== false ? { gun } : {}) }]))
+    men.push(...Object.entries(T.stands).map(([n, S]) => [0, ...at(S.at), turn + S.faces, { role: S.role, plan: S.plan, post: `${thing}.${n}`, ...(S.be ? { be: S.be } : {}), ...(S.gives === 'fire' && S.far !== false ? { gun } : {}), ...(S.y ? { ride: { prop: gun, at: [S.at[0], S.y, S.at[1]], turn: S.faces * Math.PI / 180 } } : {}), ...(team ? { team } : {}) }]))
     const word = Object.values(T.stands).findIndex((S) => S.gives === 'fire') // whose word or hand fires it: it kicks and shuts at his seconds
     props.push([thing, side, on, turn, base + Math.max(0, word)], ...Object.values(T.beside).map((b) => [known(b.thing), ...at(b.at), turn + b.faces, base]))
   }

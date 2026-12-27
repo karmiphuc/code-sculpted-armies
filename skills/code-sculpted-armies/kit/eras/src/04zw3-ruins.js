@@ -3,8 +3,8 @@
   // The plaster itself (cracks, damp, bullet marks, bricks where it has fallen) is made for each pixel: material "wall", its colour value is the plaster, its dye value how much brick shows.
   // o: long, thick, top(x) height, holes [[x0, x1, y0, y1], ...], hex; at: where a point x along, y up, z through the wall comes to lie
   // Laid in bricks of 25 by 8.2 cm with their joints, every second course half a brick over, as the paint draws them (04zp-cloth.js, kM==31): so it breaks along the joints, whole bricks or halves
-  function rfWallOf(p, { long, thick = 22, top, holes = [], hex = 0xeedbb4, seed = 1 }, at) {
-    const far = p.far ? 3 : 1, dx = 12.5 * far, dy = 8.2 * far, nx = Math.max(2, Math.round(long / dx)), ny = Math.ceil(330 / dy), R = knRand(seed * 97 + 5), J = Array.from({ length: (nx + 3) * (ny + 1) }, () => R() - 0.5), wide = long / nx / dx;
+  function rfWallOf(p, { long, thick = 22, top, holes = [], hex = 0xeedbb4, seed = 1, high = 330 }, at) {
+    const far = p.far ? 3 : 1, dx = 12.5 * far, dy = 8.2 * far, nx = Math.max(2, Math.round(long / dx)), ny = Math.ceil(high / dy), R = knRand(seed * 97 + 5), J = Array.from({ length: (nx + 3) * (ny + 1) }, () => R() - 0.5), wide = long / nx / dx;
     const solid = (i, j) => { if (i < 0 || i >= nx || j < 0 || j >= ny) return false; const m = far > 1 ? 0 : (i + j % 2) & 1, x = (i - m + (far > 1 ? 0.5 : 1)) * dx, y = (j + 0.5) * dy + 9 * J[j * (nx + 3) + i - m + 1]; return y < top(knClamp(x, 0, long)) && !holes.some(([a, b, e, f]) => (i + 0.5) * dx > a && (i + 0.5) * dx < b && (j + 0.5) * dy > e && (j + 0.5) * dy < f); };
     // How near a corner lies to a broken edge, in cells: there the plaster has come off
     const S = Uint8Array.from({ length: nx * ny }, (_, k) => solid(k % nx, Math.floor(k / nx)) ? 1 : 0);
@@ -49,6 +49,7 @@
   }
   // The kit draws every man and thing 0.024 above the land, 3.7 cm: nobody sees it from the high camera of the game. Near, all soles hang in the air and every shadow
   // begins beside its foot. For near scenes the land comes up to the soles.
+  var rfCuts = { value: new Float32Array(16 * 8) }; // and straight cuts: middle x and z, cosine and sine of its way, half its length and breadth
   var rfHoles = { value: Array.from({ length: 16 }, () => new ie(0, 0, 0)) }; // holes in the land: x, z, radius in tiles
   // What lies on the ground of each land: how many pebbles, how much crust with cracks, how strong the relief, how much of the grass texture goes
   var rfGrains = { oasis: [0.42, 0.55, 0.62, 1], caldera: [0.55, 0.35, 0.62, 0.9], fjord: [0.05, 0.0, 0.35, 0.55], "": [0.10, 0.0, 0.40, 0.8] }, rfGrain = { value: [0, 0, 0, 0] };
@@ -72,11 +73,11 @@
 `;
   function rfGrounded(view) {
     rfGrain.value = rfGrains[rfLand] || rfGrains[""];
-    const g = view.land.ground, m = g.material; rfNearNow.value = 1, g.position.y = 0.0222, g.updateMatrixWorld(true); for (const h of rfHoles.value) h.set(0, 0, 0);
+    const g = view.land.ground, m = g.material; rfNearNow.value = 1, g.position.y = 0.0222, g.updateMatrixWorld(true); for (const h of rfHoles.value) h.set(0, 0, 0); rfCuts.value.fill(0);
     if (m.rfHoles) return; m.rfHoles = true; const first = m.onBeforeCompile, key = m.customProgramCacheKey;
     m.onBeforeCompile = function (s, r) {
-      first.call(this, s, r), s.uniforms.rfHoles = rfHoles, s.uniforms.rfGrain = rfGrain; const at = "diffuseColor.rgb=max(soil,vec3(0.));"; if (s.fragmentShader.split(at).length !== 2) throw Error("rfGrounded: the paint of the land has changed");
-      s.fragmentShader = "uniform vec3 rfHoles[16];uniform vec4 rfGrain;\n" + s.fragmentShader.replace("void main() {", rfGritCode + "void main() {\nfor(int i=0;i<16;i++)if(distance(mapXZ,rfHoles[i].xy)<rfHoles[i].z)discard;").replace(at, `
+      first.call(this, s, r), s.uniforms.rfHoles = rfHoles, s.uniforms.rfCuts = rfCuts, s.uniforms.rfGrain = rfGrain; const at = "diffuseColor.rgb=max(soil,vec3(0.));"; if (s.fragmentShader.split(at).length !== 2) throw Error("rfGrounded: the paint of the land has changed");
+      s.fragmentShader = "uniform vec3 rfHoles[16];uniform vec4 rfCuts[32];uniform vec4 rfGrain;\n" + s.fragmentShader.replace("void main() {", rfGritCode + "void main() {\nfor(int i=0;i<16;i++)if(distance(mapXZ,rfHoles[i].xy)<rfHoles[i].z)discard;\nfor(int i=0;i<16;i++){vec4 a=rfCuts[i*2],b=rfCuts[i*2+1];if(b.x<=0.)break;vec2 v=mapXZ-a.xy;if(abs(v.x*a.z+v.y*a.w)<b.x&&abs(v.y*a.z-v.x*a.w)<b.y)discard;}").replace(at, `
             { // Near, bare ground is grit: the soft grass texture of the high camera steps back, grains, pebbles and a crust with cracks take its place (cm of the land)
               vec2 q=mapXZ/.00655;float px=max(length(dFdx(q)),length(dFdy(q))),dry=(1.-.85*sod)*rfGrain.w;
               soil=mix(soil,diffuseColor.rgb*(1.+.16*(broad.b-.5)+.12*(coarse.a-.5)),.75*dry);slope*=1.-.72*dry;
@@ -94,7 +95,10 @@
     m.customProgramCacheKey = function () { return key.call(this) + "-grit"; }, m.needsUpdate = true;
   }
   // Craters open the land. list: [name, x, z] in tiles, k: tiles per cm
-  function rfDig(list, k) { let n = 0; for (const [name, x, z] of list) { const r = { rfCraterBig: 96, rfCrater: 70, rfCraterSmall: 38 }[name]; r && n < 16 && rfHoles.value[n++].set(x, z, r * 0.93 * k); } }
+  function rfDig(list, k) {
+    rfDepth.value = list.some((q) => q[0] === "rfTrench") ? -400 : -2.5;
+    let n = 0, m = 0; for (const [name, x, z, turn = 0] of list) if (name === "rfTrench") { const { P, w } = rfTrenchWay, s = Math.sin(turn), c = Math.cos(turn); for (let i = 0; i < P.length - 1 && m < 16; i++, m++) { const a = P[i], b = P[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), X = (a[0] + b[0]) / 2, Z = (a[1] + b[1]) / 2, dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l, more = (i ? 18 : 2) + (i < P.length - 2 ? 18 : 2); rfCuts.value.set([x + (X * c + Z * s) * k, z + (Z * c - X * s) * k, dx * c + dz * s, dz * c - dx * s, (l + more) / 2 * k, w * k, 0, 0], m * 8); } }
+    for (const [name, x, z] of list) { const r = { rfCraterBig: 96, rfCrater: 70, rfCraterSmall: 38 }[name]; r && n < 16 && rfHoles.value[n++].set(x, z, r * 0.93 * k); } }
   // Ruts of a truck: two wheels, each a pair of tyres, and the earth thrown up beside them. 14 m long, a little bent
   function rfRuts(p) {
     const near = !p.far, bend = (z) => 60 * Math.sin(z * 0.0024) + 14 * Math.sin(z * 0.011); for (const k of xe) for (const e of xe) rfEarthed(p, 0x86704e, near ? 90 : 12, near ? 6 : 2, (s, t) => { const z = (s - 0.5) * 1400; return [k * 96 + e * 15 + bend(z) + (t - 0.5) * 34, z]; }, (s, t) => (1.02 - 0.80 * Math.abs(t * 2 - 1) ** 2.6) * Math.min(1, Math.min(s, 1 - s) * 5) * (0.80 + 0.25 * Math.sin(s * 31 + k * 2 + e)), () => 1.0 + e * 0.05 + k * 0.03, (s, t) => 0.80 + 0.13 * Math.sin(s * 420) * (Math.abs(t * 2 - 1) < 0.6 ? 1 : 0));

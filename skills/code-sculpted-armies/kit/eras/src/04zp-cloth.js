@@ -7,6 +7,8 @@
   // Which pattern an army wears: 0 MultiCam, 1 the digital flora of the east, 2 arid, 3 snow, 4 plain green, 5 old woodland
   var rfLand = ""; // the land the scene lies on ("oasis", "caldera", "fjord"): bare earth takes its colour, in "fjord" snow lies on everything
   var rsSoilPaint, rsSoiled = false; // is there bare earth in the scene at all
+  // The kit lifts whatever of a man comes under the grass (2.5 cm). In a land with a trench one may stand lower: how low, in cm
+  var rfDepth = { value: -2.5 }, rfDeepText = (s) => { const a = "max(0.,-2.5-dot("; if (s.vertexShader.split(a).length !== 2) throw Error("the skin of the men has changed: the ground"); s.uniforms.rfDepth = rfDepth, s.vertexShader = "uniform float rfDepth;\n" + s.vertexShader.replace(a, "max(0.,rfDepth-dot("); };
   var rfNearNow = { value: 0 }; // 1 in the near scenes of this layer (rfGrounded): the men and towns of the kit keep their light
   var rsField = { value: [0, 0, 1, 0, 1, 0, 1, 0, 1] };
   // A colour from 0x1000000 up means camouflage: the last two digits are its strength in hundredths. So the paint pots below can hold cloth as well as colours
@@ -120,12 +122,12 @@
           vec3 pu`, `if(kHang>0&&kHang!=4||rsCloth||kM==31){
           vec3 pu`);
     };
-    const must0 = Y4.onBeforeCompile; Y4.onBeforeCompile = (s) => { must0(s); const a = "gl_FragColor.a=24.+floor(vKi.y+.5)+.125*step(.5,vKi.w);"; if (s.fragmentShader.split(a).length !== 2) throw Error("the paint of the men has changed: alpha"); s.fragmentShader = s.fragmentShader.replace(a, a + "if(kM==29)gl_FragColor.a=1.;"); }; // earth is ground, not a man: it takes the light of the ground
+    const must0 = Y4.onBeforeCompile; Y4.onBeforeCompile = (s) => { must0(s), rfDeepText(s); const a = "gl_FragColor.a=24.+floor(vKi.y+.5)+.125*step(.5,vKi.w);"; if (s.fragmentShader.split(a).length !== 2) throw Error("the paint of the men has changed: alpha"); s.fragmentShader = s.fragmentShader.replace(a, a + "if(kM==29)gl_FragColor.a=1.;"); }; // earth is ground, not a man: it takes the light of the ground
     // The edge of the earth: the same pages once more, only their soil, blended
     const edge = rsSoilPaint = new fa({ vertexColors: true, specular: 0, shininess: 1, side: 2, transparent: true });
     edge.onBeforeCompile = (s) => { Y4.onBeforeCompile(s); s.fragmentShader = "#define RS_EDGE true\nflat varying float rsDeep;\n" + s.fragmentShader.replace("if(kM==29)gl_FragColor.a=1.;", "gl_FragColor.a=1.-pow(1.-rsThick,2.4);gl_FragDepth=gl_FragCoord.z+rsDeep*(1.-rsThick)*(.0015+.95*clamp(vObj.y,0.,4.)*.00655)/max(.2,abs(viewMatrix[1][2]));"), s.vertexShader = "flat varying float rsDeep;\n" + s.vertexShader.replace("#include <project_vertex>", "rsDeep=-.5*projectionMatrix[2][2];if(abs(mod(skin.w,32.)-29.)>.5)transformed=vec3(0.,-4000.,0.);\n#include <project_vertex>"); }; // (the thin layer sinks to the ground as it fades, or the shade of the screen pass draws its edge as a step)
     edge.customProgramCacheKey = () => Y4.customProgramCacheKey() + "-edge";
     // Bare earth throws no shadow on the grass that shows between its clods
-    const shade = knShadowPaint; knShadowPaint = () => { const m = shade(); if (!m.rsSoil) { m.rsSoil = true; const first = m.onBeforeCompile, name = m.customProgramCacheKey; m.onBeforeCompile = (s, r) => { first(s, r); s.vertexShader = s.vertexShader.replace("#include <project_vertex>", "if(abs(mod(skin.w,32.)-29.)<.5)transformed=vec3(0.,-4000.,0.);\n#include <project_vertex>"); }; m.customProgramCacheKey = () => name() + "-soil"; } return m; };
-    const key = Y4.customProgramCacheKey; Y4.customProgramCacheKey = () => key() + "-field-6";
+    const shade = knShadowPaint; knShadowPaint = () => { const m = shade(); if (!m.rsSoil) { m.rsSoil = true; const first = m.onBeforeCompile, name = m.customProgramCacheKey; m.onBeforeCompile = (s, r) => { first(s, r), rfDeepText(s); s.vertexShader = s.vertexShader.replace("#include <project_vertex>", "if(abs(mod(skin.w,32.)-29.)<.5)transformed=vec3(0.,-4000.,0.);\n#include <project_vertex>"); }; m.customProgramCacheKey = () => name() + "-soil-2"; } return m; };
+    const key = Y4.customProgramCacheKey; Y4.customProgramCacheKey = () => key() + "-field-7";
   }
