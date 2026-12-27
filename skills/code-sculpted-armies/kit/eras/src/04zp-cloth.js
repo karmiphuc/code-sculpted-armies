@@ -18,7 +18,7 @@
     KnPen.prototype.use = function (mat, hex, dye = 0) {
       if (typeof hex === "number" && hex >= 0x1000000) return hex < 0x2000000 ? use.call(this, mat === "bone" ? "gear" === mat ? 25 : 24 : 24, [1, 1, 1].map(() => (hex & 255) / 100), 0) : use.call(this, "gear", hex - 0x2000000, dye);
       if (mat === "soil") rsSoiled = true;
-      if (mat === "soil" && rfLand && typeof hex === "number") { const a = knCol(hex), b = knCol({ oasis: 0xb0976c, caldera: 0x5d5142, fjord: 0x6b6156 }[rfLand] || hex), l = (a[0] + a[1] + a[2]) / 0.55; return use.call(this, mat, b.map((v, i) => knMix(a[i], v * (0.55 + 0.45 * Math.min(1.6, l)), 0.8)), dye); }
+      if (mat === "soil" && rfLand && typeof hex === "number") { const a = knCol(hex), b = knCol({ oasis: 0xb0976c, caldera: 0x86735a, fjord: 0x6b6156 }[rfLand] || hex), l = (a[0] + a[1] + a[2]) / 0.55; return use.call(this, mat, b.map((v, i) => knMix(a[i], v * (0.55 + 0.45 * Math.min(1.6, l)), 0.8)), dye); }
       return use.call(this, mat, hex, dye);
     };
     const lin = (h) => `vec3(${knCol(h).map((v) => v.toFixed(4)).join(",")})`, before = Y4.onBeforeCompile;
