@@ -14,7 +14,23 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Two jobs side by side: in one after the other they had come to 25 minutes, the limit
 jobs:
+  bar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: The kit still meets the measured bar
+        run: npm run bench:check
+      - name: No pose crashes or jumps in a battle
+        run: npm run gaps
+
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -31,10 +47,6 @@ jobs:
         run: npm run format:check
       - name: The page can be built
         run: python3 skills/code-sculpted-armies/kit/tools/build.py out/game.html --debug
-      - name: The kit still meets the measured bar
-        run: npm run bench:check
-      - name: No pose crashes or jumps in a battle
-        run: npm run gaps
       - name: No modern soldier loses a limb in any scene
         run: npm run limbs
       - name: Nobody stands, kneels or sits on nothing

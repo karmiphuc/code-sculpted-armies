@@ -54,7 +54,7 @@
   // What lies on the ground of each land: how many pebbles, how much crust with cracks, how strong the relief, how much of the grass texture goes
   var rfGrains = { oasis: [0.42, 0.55, 0.62, 1], caldera: [0.55, 0.35, 0.62, 0.9], fjord: [0.05, 0.0, 0.35, 0.55], "": [0.10, 0.0, 0.40, 0.8] }, rfGrain = { value: [0, 0, 0, 0] };
   // The colour bare earth has there (linear), how far it takes the place of the soft clouds of the land, and how many clods as big as a fist lie on it
-  var rfLoams = { caldera: [0.225, 0.166, 0.104, 0.80, 0.75], oasis: [0, 0, 0, 0, 0.10] }, rfLoam = { value: [0, 0, 0, 0] }, rfClods = { value: 0 };
+  var rfLoams = { caldera: [0.225, 0.166, 0.104, 0.80, 0.75], oasis: [0.52, 0.375, 0.232, 0.55, 0.10] }, rfLoam = { value: [0, 0, 0, 0] }, rfClods = { value: 0 }, rfDunes = { value: 0 };
   // Height in cm at q (cm); tone: how much lighter or darker than the soil it is
   var rfGritCode = `
     vec4 rfHash(vec2 p){vec4 a=fract(p.xyxy*vec4(.1031,.1030,.0973,.1099));a+=dot(a,a.wzxy+33.33);return fract((a.xxyz+a.yzzw)*a.zywx);}
@@ -68,6 +68,10 @@
       if(rfGrain.y>0.&&small_>0.){ // crust: plates a hand wide, their edges open
         vec2 w=q/13.+.12*vec2(rfSoft(q/4.),rfSoft(q/4.+9.)),g=floor(w);float f1=9.,f2=9.;for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){vec2 o=g+vec2(i,j);float d=length(o+rfHash(o).xy-w);if(d<f1)f2=f1,f1=d;else f2=min(f2,d);}
         float here=smoothstep(.56,.74,rfSoft(q/88.+3.))*rfGrain.y,gap=smoothstep(.085,.02,f2-f1)*here*small_;h-=.5*gap;tone-=.42*gap;}
+      if(rfDunes>0.){ // desert is not one stuff: here gravel lies close, there wind has laid the sand in ripples, between them it is trodden hard
+        float bed=rfSoft(q/170.+2.7)+.45*rfSoft(q/61.+8.1)-.22,g=smoothstep(.62,.80,bed),r=smoothstep(.44,.26,bed);
+        if(g>0.){float t1=0.,c=rfStone(q+17.3,6.6,.8,2.5,3.2*g,t1)*big;if(c>.02)h+=c,tone+=t1*.8-.05;t1=0.;c=rfStone(q+52.9,3.1,.35,1.1,3.2*g,t1)*small_;if(c>.02)h+=c,tone+=t1*.7;tone-=.10*g;}
+        if(r>0.){float w=dot(q,vec2(.83,.56))/8.6+1.9*rfSoft(q/34.)+.7*rfSoft(q/12.),s=fract(w);h+=r*rfDunes*1.05*(s<.68?s/.68:(1.-s)/.32)*(1.-smoothstep(1.6,3.6,px))*(.45+.8*rfSoft(q/47.+4.));tone+=.05*r;}}
       if(rfClods>0.){float t0=0.,c=rfStone(q+31.7,27.,2.2,7.5,rfClods*.55,t0)*(1.-smoothstep(3.,6.,px));if(c>.02){h+=c*(.75+.45*rfSoft(q*.9));tone+=t0*.5-.05;}c=rfStone(q+3.1,13.,1.2,3.6,rfClods*.8,t0)*big;if(c>.02)h+=c*(.8+.4*rfSoft(q*1.7)),tone+=t0*.4;}
       float t=0.,s=rfStone(q,11.,.9,3.1,rfGrain.x*.42,t);if(s*big>.02)h+=s*big,tone+=t*big;
       t=0.;s=rfStone(q+5.3,4.1,.35,1.15,rfGrain.x*.8,t);if(s*small_>.02)h+=s*small_,tone+=t*small_;
@@ -75,12 +79,12 @@
     }
 `;
   function rfGrounded(view) {
-    rfGrain.value = rfGrains[rfLand] || rfGrains[""]; { const q = rfLoams[rfLand] || [0, 0, 0, 0, 0]; rfLoam.value = q.slice(0, 4), rfClods.value = q[4]; }
+    rfGrain.value = rfGrains[rfLand] || rfGrains[""]; { const q = rfLoams[rfLand] || [0, 0, 0, 0, 0]; rfLoam.value = q.slice(0, 4), rfClods.value = q[4], rfDunes.value = rfLand === "oasis" ? 1 : 0; }
     const g = view.land.ground, m = g.material; rfNearNow.value = 1, g.position.y = 0.0222, g.updateMatrixWorld(true); for (const h of rfHoles.value) h.set(0, 0, 0); rfCuts.value.fill(0), rfTracksAt.value = [0, 0, 1, 0];
     if (m.rfHoles) return; m.rfHoles = true; m.polygonOffset = true, m.polygonOffsetFactor = 1.5, m.polygonOffsetUnits = 60; /* what lies flat on it wins, millimetres above: from a high camera the two took turns in blocks */ const first = m.onBeforeCompile, key = m.customProgramCacheKey;
     m.onBeforeCompile = function (s, r) {
-      first.call(this, s, r), s.uniforms.rfHoles = rfHoles, s.uniforms.rfCuts = rfCuts, s.uniforms.rfGrain = rfGrain, s.uniforms.rfLoam = rfLoam, s.uniforms.rfClods = rfClods, s.uniforms.rfTracks = rfTracks, s.uniforms.rfTracksAt = rfTracksAt, s.uniforms.rfTracksNow = rfTracksNow; const at = "diffuseColor.rgb=max(soil,vec3(0.));"; if (s.fragmentShader.split(at).length !== 2) throw Error("rfGrounded: the paint of the land has changed");
-      s.fragmentShader = "uniform vec3 rfHoles[16];uniform vec4 rfCuts[32];uniform vec4 rfGrain,rfTracksAt;uniform sampler2D rfTracks;uniform float rfTracksNow,rfClods;uniform vec4 rfLoam;\n" + s.fragmentShader.replace("void main() {", rfGritCode + rfTrackCode + "void main() {\nfor(int i=0;i<16;i++)if(distance(mapXZ,rfHoles[i].xy)<rfHoles[i].z)discard;\nfor(int i=0;i<16;i++){vec4 a=rfCuts[i*2],b=rfCuts[i*2+1];if(b.x<=0.)break;vec2 v=mapXZ-a.xy;if(abs(v.x*a.z+v.y*a.w)<b.x&&abs(v.y*a.z-v.x*a.w)<b.y)discard;}").replace(at, `
+      first.call(this, s, r), s.uniforms.rfHoles = rfHoles, s.uniforms.rfCuts = rfCuts, s.uniforms.rfGrain = rfGrain, s.uniforms.rfLoam = rfLoam, s.uniforms.rfClods = rfClods, s.uniforms.rfDunes = rfDunes, s.uniforms.rfTracks = rfTracks, s.uniforms.rfTracksAt = rfTracksAt, s.uniforms.rfTracksNow = rfTracksNow; const at = "diffuseColor.rgb=max(soil,vec3(0.));"; if (s.fragmentShader.split(at).length !== 2) throw Error("rfGrounded: the paint of the land has changed");
+      s.fragmentShader = "uniform vec3 rfHoles[16];uniform vec4 rfCuts[32];uniform vec4 rfGrain,rfTracksAt;uniform sampler2D rfTracks;uniform float rfTracksNow,rfClods,rfDunes;uniform vec4 rfLoam;\n" + s.fragmentShader.replace("void main() {", rfGritCode + rfTrackCode + "void main() {\nfor(int i=0;i<16;i++)if(distance(mapXZ,rfHoles[i].xy)<rfHoles[i].z)discard;\nfor(int i=0;i<16;i++){vec4 a=rfCuts[i*2],b=rfCuts[i*2+1];if(b.x<=0.)break;vec2 v=mapXZ-a.xy;if(abs(v.x*a.z+v.y*a.w)<b.x&&abs(v.y*a.z-v.x*a.w)<b.y)discard;}").replace(at, `
             { // Near, bare ground is grit: the soft grass texture of the high camera steps back, grains, pebbles and a crust with cracks take its place (cm of the land)
               vec2 q=mapXZ/.00655;float px=max(length(dFdx(q)),length(dFdy(q))),dry=(1.-.85*sod)*rfGrain.w;
               vec3 loam=mix(diffuseColor.rgb,rfLoam.rgb*(.72+.62*rfSoft(q/210.)*.7+.36*rfSoft(q/37.+5.)),rfLoam.a);soil=mix(soil,loam*(1.+.16*(broad.b-.5)+.12*(coarse.a-.5)),.75*dry);slope*=1.-.72*dry;
@@ -99,7 +103,7 @@
             }
             ` + at);
     };
-    m.customProgramCacheKey = function () { return key.call(this) + "-grit-3"; }, m.needsUpdate = true;
+    m.customProgramCacheKey = function () { return key.call(this) + "-grit-4"; }, m.needsUpdate = true;
   }
   // Craters open the land. list: [name, x, z] in tiles, k: tiles per cm
   function rfDig(list, k) {
@@ -191,7 +195,7 @@
   function rfPole(p) { p.on(0).use("wood", 0x6b5a47), p.tube([[0, -10, 0], [8, 300, 4], [18, 620, 8]], [13, 11, 8], { seg: p.far ? 6 : 10 }), p.at(17, 578, 8, 0, 0.3, 0.05, () => { p.box(0, 0, 0, 150, 9, 9), p.use("bone", 0xc9c4b4), [-64, -30, 30, 64].forEach((x) => p.tube([[x, 4, 0], [x, 16, 0]], 4, { seg: 7, cap: "t" })); }); p.use("bone", 0x1f1f1f); for (const [x, e] of [[-46, 0], [78, 1]]) p.tube(Array.from({ length: p.far ? 7 : 30 }, (_, i, L) => { const t = i / (p.far ? 6 : 29), u = Math.min(1, t / 0.55), r = Math.max(0, t - 0.55) / 0.45; return [x + 74 * u + 90 * r + 26 * Math.sin(r * 7 + e) * r, Math.max(1.4, 592 * (1 - u) ** 1.5), 8 + e * 10 + 60 * u ** 2 + 110 * Math.sin(r * 4.4 + e * 2) * r]; }), 1.3, { seg: 4 }); }
   // ----- The light and the ground of a war: sand without gold in it, burnt steppe, a hard winter sun. Only this layer changes them -----
   function rfWarLight() { // (called before the land is made: its table of lights is read later than this file)
-    Object.assign(lnLooks.oasis, { ground: [0.80, 0.60, 0.40], key: [0xffe9c8, 4.0], sky: [0xb9cbe6, 1.70], bounce: 0xb59d7c, warm: [1.02, 1.0, 0.95], dust: 0xcdb48c, mud: 0x7a5f40 });
+    Object.assign(lnLooks.oasis, { ground: [0.80, 0.60, 0.40], key: [0xffe6c2, 4.5], sky: [0xa9c0e6, 1.28], bounce: 0xb59d7c, warm: [1.02, 1.0, 0.95], dust: 0xcdb48c, mud: 0x7a5f40 });
     Object.assign(lnLooks.caldera, { ground: [0.88, 0.62, 0.20], key: [0xffe2c0, 4.5], bounce: 0x8a7a68, dust: 0xa8977e, mud: 0x4a3c30 });
     Object.assign(lnLooks.fjord, { key: [0xfff0da, 2.9], ground: [0.92, 0.55, 0.40] });
   }
