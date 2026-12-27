@@ -60,6 +60,7 @@
   // (who comes walking stands at his place from second `be` on: every man walks a little otherwise, so where he has got to is asked then)
   function rfIntoMan(r, q) { const D = r.duty, v = rfFromStand(D.S, q); if (D.S.be) { if (!D.off && r.P.t > D.S.be + 0.01) D.off = [r.P.x, 0, r.P.z]; if (D.off) return r.P.man(rfAdd(v, D.off)); } return r.P.man(v); }
   function rfWayIntoMan(r, v) { return rfAdd(rfIntoMan(r, v), rfIntoMan(r, [0, 0, 0]), -1); }
+  // down: second from which it lies where its last key puts it, and nobody holds it any more. Only for the last thing a man carries
   // The way of a thing that is carried: { thing, from, to, keys: [second, place, way of its long side, rests there?] }. It leads and the hands follow. Smooth through its keys; where it rests it
   // stands still, and between two rests it goes in a straight line. drop: second at which it is let go, it slides on along its own long side
   function rfWayAt(w, t) {
@@ -79,7 +80,7 @@
   function rfGoals(r) { return [[r.hand, rfHandTables, r.handAt], [r.handR, rfRightTables, r.handRAt]].map(([n, T, at]) => !r.duty || !n ? [] : rfRowAt(T[n], at).slice(0, 2).filter((k) => k[1] === 8 || k[1] === 10).map((k) => rfSpot(k[1] === 8 ? [0, 8, k[2]] : [0, 10, k[2], k[3], k[4]], r.C)[0])); }
   { const play = rfPlayer; rfPlayer = function (d, plan) {
     const r = d.rf, q = plan.find((k) => k[1] === "duty"); r.duty = null; if (!q) return play(d, plan);
-    const S = rfStandOf(q[2]); r.duty = { name: q[2], thing: q[2].split(".")[0], S, ways: q[3] || [], shots: q[4] || [] }; const P = play(d, plan.map((k) => k[1] === "duty" ? [k[0], "sink"] : k)); r.P = P; return P;
+    const S = rfStandOf(q[2]); r.duty = { name: q[2], thing: q[2].split(".")[0], S, ways: (q[3] || []).map((w) => (w.down == null ? w : { ...w, to: 1e9 })), shots: q[4] || [] }; const P = play(d, plan.map((k) => k[1] === "duty" ? [k[0], "sink"] : k)); r.P = P; return P;
   }; }
   // What he carries is where its way says, not where a fist happens to be
   { const place = rfPlaceItems; rfPlaceItems = function (d, C) {

@@ -41,7 +41,7 @@ Run them from the copy of the kit (`node eras/tools/...`).
 | `thing.mjs OUT rfWreck [turns=] [t=] [shots=]` | 2 s | a thing by itself from several sides, with its grips drawn over it, without a browser: while you build it |
 | `weight.mjs [scenes=...]` | 90 s | is every man carried by what touches the ground under him? Not asked of those who ride |
 | `body.mjs [scenes=...]` | 60 s | the man himself: arms and legs through each other, the rifle on his back in his pack, eyes away from his work, idle hands in the air, jumps from pose to pose |
-| `faults.mjs [only=...]` | 2 min | **would we notice?** Two objects made for the test are broken in some fifty ways, and each must be refused by `ready.mjs` |
+| `faults.mjs [only=...]` | 2 min | **would we notice?** Three objects made for the test are broken in close to sixty ways, and each must be refused by `ready.mjs` |
 | `touch.mjs [scenes=...] [place=1]` | 20 s | **after every new object, scene or path:** each man against the real mesh of each thing and against each other man, each thing against each other thing and the craters; hands on what they work at (`HANDS`, or `touch` in a scene); the nearest free place for a thing in the way |
 | `hands.mjs whole` | 40 s | every man of every scene from his first instant: no limb shrinks to nothing |
 | `hands.mjs measure [roles=...]` | 40 s | wrist, roll of the forearm and elbow of every role in every plan, against what a man can do |

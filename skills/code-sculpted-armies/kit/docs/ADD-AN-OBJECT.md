@@ -1,8 +1,9 @@
 # How to add an object
 
-For the modern layer (`eras/`). Two worked examples:
+For the modern layer (`eras/`). Three worked examples:
 
 - **The exploder**, `eras/tools/faults/exploder.js`: one box, one man, both hands on a bar. It is the smallest complete object, every line it needs in twenty-five. Copy it to begin.
+- **The charging bench**, `eras/tools/faults/dynamo.js`: one man sets a battery down, another turns a crank. Copy it when something is carried.
 - **The mortar**, `eras/src/04zw1-heavy.js`: three men, a wheel, a sight, bombs that pass from hand to hand.
 
 The code on this page is quoted from those files, and `contract.mjs` fails when a quote no longer fits.
@@ -105,18 +106,29 @@ rfStays.add("blast");
 - `rfFrom(0)` for the left, `rfFrom(1)` for the right: from wherever the hand hangs
 - `8` is a grip of the object. A number after the name means: so many centimetres before it, with the hand still open. First 9 before it, then on it
 - `10` is a grip of what he carries: `[c + 1.80, 10, "body", i, [-0.5, 0, 0.85]]`
-- `2` is a place in his own centimetres. Only for a hand that is on its way or shields an ear, never for one that works
+- `2` is a place in his own centimetres: `[second, 2, [x, y, z], where the thumb points, where the knuckles look]`. Only for a hand that is on its way or shields an ear. A hand held out in the air for two seconds is refused
+- `7` is where a hand rests: `[1, 7, 0]` left, `[1, 7, 1]` right
 - `rfStays`: the hand stays where the last row left it. Without it, it goes back to the rifle
 
 ### Something that is carried
 
-What is carried leads and the hands follow. It is an object of its own with `rests: "hands"` and its own grips, and a stand says `"carries"` for the hand that brings it. Its way stands in the `"duty"` row, in the centimetres of the thing that is served: from when to when it is in his hands, and keys of a second, a place, and the way its long side points. A `1` at the end of a key means that it rests there. This is the bomb from the feeder's hand to the mouth of the mortar:
+What is carried leads and the hands follow. It is an object of its own with `rests: "hands"` and its own grips, and a stand says `"carries"` for the hand that brings it. Its way stands in the `"duty"` row, in the centimetres of the thing that is served: from when to when it is in his hands, and keys of a second, a place, and the way its long side points. A `1` at the end of a key means that it rests there. What the way names is what is drawn in his hands; the role needs no change.
+
+**To set something down,** give `down` in place of `to`. From that second it lies where the last key puts it, and his hand goes away:
+
+```js
+const way = [{ thing: "rfCell", from: g, down: c + 0.1, keys:
+```
+
+Only the last thing a man carries can stay where it is, and something must bear it. On the shelf it came from it is a part with a bone of its own, which `rfPropMoves` hides (500 cm down) at the second he takes it, and the place it lay is marked and named under `places`.
+
+**To hand it on or drop it into a hole,** give `to`. This is the bomb from the feeder's hand to the mouth of the mortar:
 
 ```js
 carried.push({ thing: "rfBomb", from: c + 0.32, to: c + 2.10, drop: c + 1.80, keys: [[c - 1, hand, Y1, 1], [c + 0.36, hand, Y1, 1], [c + 0.90, [-10, 128, 26], [0, 1, 0.12]], [c + 1.38, over(24), up, 1], [c + 1.50, over(24), up, 1], [c + 1.80, over(8), up, 1]] });
 ```
 
-`drop` is the second at which he lets go and it slides on along its own long side. Two men who pass something each have a way for it: the second begins where and when the first ends. The hands hold it by rows of kind `10`: the grip, the number of the way in the list (`i`), and the side the arm comes from. A thing that goes into a hole needs an `openings` mark, and the check follows it in.
+`drop` is the second at which he lets go and it slides on along its own long side. Two men who pass something each have a way for it: the second begins where and when the first ends. The hands hold it by rows of kind `10`: the grip, the number of the way in the list (`i`), and the side the arm comes from. In place of `i` can stand `{ i, above: cm }` for a hand that is still coming, and `thumb`: the way his thumb points, for a handle that lies across. The grips of a carried thing lie on its long axis, y; only their height counts. A thing that goes into a hole needs an `openings` mark, and the check follows it in.
 
 Name the places: out of the crate, to where both men reach it, over the mouth, in along the tube. Let nobody start a movement before he has ended the last one: a man who bent down while he was still kneeling down hung with his knee in the air.
 
@@ -164,7 +176,7 @@ Plant the fault your object could have and see it caught. One line in the list o
 ['nobody says what a hand does', "rfObject('rfX',{build:rfMortar,touch:'solid',grips:'none',stands:{a:{at:[0,0],faces:0,role:'mortar',plan:'mortarLay',left:'free'}},openings:'none',moves:'none'})", 'load', 'what does his right hand do'],
 ```
 
-`load` is the contract itself, `mesh` the check of the shape, `touch` the played scene. A check that has never failed has not been tested. `node eras/tools/faults.mjs` does the same on a larger scale: it breaks the exploder and a field pump in some fifty ways and asks whether the film would have been refused.
+`load` is the contract itself, `mesh` the check of the shape, `touch` the played scene. A check that has never failed has not been tested. `node eras/tools/faults.mjs` does the same on a larger scale: it breaks the exploder, a field pump and the charging bench in close to sixty ways and asks whether the film would have been refused.
 
 ## What went wrong before
 
