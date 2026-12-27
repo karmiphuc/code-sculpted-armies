@@ -8,10 +8,13 @@
   // rfObject("rfMortar", { build, touch, grips, stands, openings, moves, beside })
   //   touch     "solid" | { soft: cm it gives way } | "underfoot" (ruts, brass: one walks on it)
   //   grips     { name: { hand: "L" | "R" | "both" } }: each must be marked in the builder, and each mark must stand here
-  //   stands    { name: { at: [x, z], faces: degrees, role, plan, left: grip, right: grip, hands: shapes (rsShape), be: second at which he has come there, gives: "fire" (the thing kicks at his seconds; far: false when the smoke rises where he says and not at its mouth), works: [from, to] seconds during which both hands must stay on their grips } }
+  //   stands    { name: { at: [x, z], faces: degrees, role, plan, left, right: what each hand does: a grip, "carries" (what he brings) or "free" (nothing of this thing), hands: shapes (rsShape), be: second at which he has come there, gives: "fire" (the thing kicks at his seconds; far: false when the smoke rises where he says and not at its mouth), works: [from, to] seconds during which both hands must stay on their grips,
+  //               idle: in words, why a hand of his may hang in the air beside the thing; high: in words, why he works with his hands as high as his shoulders } }
   //   openings  { name: { takes: "rfBomb" | "man", deep: cm that must be free } }: marked in the builder as well
   //   moves     { name: { bone, how: in words, still: why it does not move yet } }: what rfPropMoves turns or shifts
   //   beside    { name: { thing, at: [x, z], faces } }: what always stands with it
+  //   rests     "hands" when it is made to be carried and never stands by itself. Everything else stands on the ground: its lowest corner between 1 cm above and 5 below;
+  //   digs      cm it goes deeper into the ground (spades, sandbags); loose: cm a part may hang from the rest (1 when nothing is said: a gap one sees is a fault)
   //   places    { name: in words }: a point that belongs to it, where two hands meet or something stands; marked in the builder
   // What there is none of is said: "none". Silence is refused
   function rfObject(name, c) {
@@ -20,12 +23,14 @@
     if (typeof c.build !== "function") bad("no builder");
     if (!(c.touch === "solid" || c.touch === "underfoot" || c.touch && Number.isFinite(c.touch.soft))) bad('touch must be "solid", "underfoot" or { soft: cm }');
     for (const k of ["grips", "stands", "openings", "moves"]) if (!(c[k] === "none" || c[k] && typeof c[k] === "object" && Object.keys(c[k]).length)) bad(`${k} is missing: say "none" if it has none`);
-    const known = ["build", "touch", "grips", "stands", "openings", "moves", "places", "beside"]; for (const k in c) known.includes(k) || bad(`nobody knows what "${k}" means`);
+    const known = ["build", "touch", "grips", "stands", "openings", "moves", "places", "beside", "rests", "digs", "loose"]; for (const k in c) known.includes(k) || bad(`nobody knows what "${k}" means`);
     for (const [n, g] of Object.entries(c.grips === "none" ? {} : c.grips)) /^(L|R|both)$/.test(g.hand) || bad(`grip ${n}: which hand, "L", "R" or "both"?`);
     for (const [n, s] of Object.entries(c.stands === "none" ? {} : c.stands)) {
-      num(s.at, 2) || bad(`stand ${n}: at must be [x, z]`), Number.isFinite(s.faces) || bad(`stand ${n}: which way does he face?`), s.role || bad(`stand ${n}: no role`), s.plan || bad(`stand ${n}: no plan`);
+      num(s.at, 2) || bad(`stand ${n}: at must be [x, z]`), Number.isFinite(s.faces) || bad(`stand ${n}: which way does he face?`), s.idle == null || typeof s.idle === "string" && s.idle.length > 12 || bad(`stand ${n}: idle says in words why a hand hangs in the air`), s.role || bad(`stand ${n}: no role`), s.plan || bad(`stand ${n}: no plan`);
+      s.does = {}; for (const [side, hand] of [["left", "L"], ["right", "R"]]) { s[side] || bad(`stand ${n}: what does his ${side} hand do? A grip, "carries" or "free"`); if (s[side] === "carries" || s[side] === "free") s.does[hand] = s[side], delete s[side]; }
       for (const [side, hand] of [["left", "L"], ["right", "R"]]) if (s[side]) { const g = c.grips[s[side]]; g || bad(`stand ${n}: there is no grip "${s[side]}"`), g.hand === "both" || g.hand === hand || bad(`stand ${n}: grip "${s[side]}" is not for the ${side} hand`); }
     }
+    if (c.stands !== "none") for (const n in c.grips === "none" ? {} : c.grips) Object.values(c.stands).some((s) => s.left === n || s.right === n) || bad(`grip ${n}: nobody at any stand holds it`);
     for (const [n, w] of Object.entries(c.openings === "none" ? {} : c.openings)) w.takes && w.deep > 0 || bad(`opening ${n}: what does it take, and how deep?`);
     for (const [n, m] of Object.entries(c.moves === "none" ? {} : c.moves)) Number.isInteger(m.bone) && m.how || bad(`moving part ${n}: which bone, and how?`);
     for (const [n, b] of Object.entries(c.beside || {})) b.thing && num(b.at, 2) && Number.isFinite(b.faces) || bad(`beside ${n}: thing, at and faces`);
@@ -55,6 +60,7 @@
   // (who comes walking stands at his place from second `be` on: every man walks a little otherwise, so where he has got to is asked then)
   function rfIntoMan(r, q) { const D = r.duty, v = rfFromStand(D.S, q); if (D.S.be) { if (!D.off && r.P.t > D.S.be + 0.01) D.off = [r.P.x, 0, r.P.z]; if (D.off) return r.P.man(rfAdd(v, D.off)); } return r.P.man(v); }
   function rfWayIntoMan(r, v) { return rfAdd(rfIntoMan(r, v), rfIntoMan(r, [0, 0, 0]), -1); }
+  // down: second from which it lies where its last key puts it, and nobody holds it any more. Only for the last thing a man carries
   // The way of a thing that is carried: { thing, from, to, keys: [second, place, way of its long side, rests there?] }. It leads and the hands follow. Smooth through its keys; where it rests it
   // stands still, and between two rests it goes in a straight line. drop: second at which it is let go, it slides on along its own long side
   function rfWayAt(w, t) {
@@ -74,7 +80,7 @@
   function rfGoals(r) { return [[r.hand, rfHandTables, r.handAt], [r.handR, rfRightTables, r.handRAt]].map(([n, T, at]) => !r.duty || !n ? [] : rfRowAt(T[n], at).slice(0, 2).filter((k) => k[1] === 8 || k[1] === 10).map((k) => rfSpot(k[1] === 8 ? [0, 8, k[2]] : [0, 10, k[2], k[3], k[4]], r.C)[0])); }
   { const play = rfPlayer; rfPlayer = function (d, plan) {
     const r = d.rf, q = plan.find((k) => k[1] === "duty"); r.duty = null; if (!q) return play(d, plan);
-    const S = rfStandOf(q[2]); r.duty = { name: q[2], thing: q[2].split(".")[0], S, ways: q[3] || [], shots: q[4] || [] }; const P = play(d, plan.map((k) => k[1] === "duty" ? [k[0], "sink"] : k)); r.P = P; return P;
+    const S = rfStandOf(q[2]); r.duty = { name: q[2], thing: q[2].split(".")[0], S, ways: (q[3] || []).map((w) => (w.down == null ? w : { ...w, to: 1e9 })), shots: q[4] || [] }; const P = play(d, plan.map((k) => k[1] === "duty" ? [k[0], "sink"] : k)); r.P = P; return P;
   }; }
   // What he carries is where its way says, not where a fist happens to be
   { const place = rfPlaceItems; rfPlaceItems = function (d, C) {

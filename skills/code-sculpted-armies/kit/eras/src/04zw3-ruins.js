@@ -100,7 +100,7 @@
     rsPaint(p, from, (x, y, z) => { if (Math.abs(x) > 57 && Math.min(Math.hypot(y - 27, z + 132), Math.hypot(y - 27, z - 136)) < 33) return [0.55, 0x2a211b, 1]; const n = Math.sin(x * 0.07 + y * 0.09) + Math.sin(z * 0.043 - y * 0.05 + 1) + 0.7 * Math.sin(z * 0.11 + x * 0.05), soot = knSmooth(70, 10, Math.abs(z - 90)) * knSmooth(60, 85, y); return soot > 0.35 ? [0.7 * soot, 0x231d19, 1] : n > 0.4 ? [0.62, 0x4a352a, 1] : n < -0.9 ? [0.55, 0xb0815a, 1] : z < 70 && y < 78 && y > 30 && Math.abs(x) > 60 && Math.sin(z * 0.037 + y * 0.06 + 2) + Math.sin(y * 0.13 - z * 0.02) > 0.95 ? [0.62, 0x7c8a8c, 1] : null; }); // (low down and at the tail some of its paint is left)
     rfEarthed(p, 0x3a322b, near ? 30 : 9, near ? 8 : 3, (s, t) => { const a = s * knTau; return [Math.cos(a) * 210 * t, Math.sin(a) * 330 * t]; }, (s, t) => 0.98 * (1 - t ** 1.4), (s, t) => 3.0 * (1 - t) + 0.5);
   }
-  rfObject("rfWreck", { build: rfWreck, touch: "solid", grips: "none", stands: "none", openings: "none", moves: "none" });
+  rfObject("rfWreck", { build: rfWreck, touch: "solid", loose: 6.2 /* burnt sheets that came apart */, grips: "none", stands: "none", openings: "none", moves: "none" });
   // Turned on the lathe about a line along x at height y, place z. rows [x, radius]
   function rfTurnedX(p, y, z, rows, n) { p.on(0).grid(n, rows.length - 1, (s, t, o, i, j) => { const a = s * knTau; o.x = rows[j][0], o.y = y + Math.cos(a) * rows[j][1], o.z = z + Math.sin(a) * rows[j][1]; }, { flip: rows.at(-1)[0] > 0 }); }
   // ----- Boots that went before: a trail of prints, side by side, now and then a stumble. In snow they are deep and blue, in sand shallow -----
