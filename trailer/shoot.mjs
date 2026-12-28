@@ -41,11 +41,11 @@ const mix = (a, b, t) => Array.isArray(a) ? a.map((x, i) => mix(x, b[i], t)) : t
 await X(fs.readFileSync(path.join(here, 'film.js'), 'utf8')); await X(given)
 
 async function stage(shot) {
-  A = shot.square ? 0 : TURN; c = Math.cos(A); n_ = Math.sin(A)
+  A = shot.field?.[2] ?? (shot.square ? 0 : TURN); c = Math.cos(A); n_ = Math.sin(A)
   if (shot.game) return game(shot)
   await s.page.setViewportSize({ width: W, height: H }); await s.page.evaluate(() => { document.body.classList.add('plain'); window.copy?.remove(); window.copy = null })
   await X(`ride.phase&&rideStop(),1`); await X(`delete lab.loop,1`)
-  await s.scene({ map: shot.map || 'river', realms: REALMS, time: 20 }); await s.put([]); await s.time(20) // the clock and the steps of the game agree, or nothing falls down in its own time
+  await s.scene({ map: shot.map || 'river', realms: REALMS, time: 20, ...(Array.isArray(shot.field) ? { x: shot.field[0], z: shot.field[1] } : {}) }); if (Array.isArray(shot.field)) await X(`lab.view.view.angle=${A},1`); await s.put([]); await s.time(20) // the clock and the steps of the game agree, or nothing falls down in its own time
   // Trees in the way of the riders or the camera
   if (shot.clear) await X(`(()=>{const g=lab.game,[r0,d0,r1,d1,wide]=${JSON.stringify(shot.clear)},p=[${at('r0', 'd0')}],q=[${at('r1', 'd1')}],x=q[0]-p[0],z=q[1]-p[1],l=x*x+z*z;for(const o of [...g.nodes]){const k=Math.min(1,Math.max(0,((o.x-p[0])*x+(o.z-p[1])*z)/l));if(Math.hypot(o.x-p[0]-k*x,o.z-p[1]-k*z)<wide)g.nav.mark(o,true),o.amount=0,g.objects.delete(o.id)}g.nodes=g.nodes.filter(o=>o.amount>0);g.version++;lab.view.land.cameraChanged=true;return 1})()`)
   const missing = await X(`(()=>{const g=lab.game,bad=[];for(const t of g.teams)t.orders={economy:false,research:false,army:false};const t=g.teams[${REALMS.indexOf(shot.realm || 'vale')}];t.age=4;
