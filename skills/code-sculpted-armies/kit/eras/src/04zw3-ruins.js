@@ -54,13 +54,15 @@
   // What lies on the ground of each land: how many pebbles, how much crust with cracks, how strong the relief, how much of the grass texture goes
   var rfGrains = { oasis: [0.42, 0.55, 0.62, 1], caldera: [0.55, 0.35, 0.62, 0.9], fjord: [0.05, 0.0, 0.35, 0.55], "": [0.10, 0.0, 0.40, 0.8] }, rfGrain = { value: [0, 0, 0, 0] };
   // The colour bare earth has there (linear), how far it takes the place of the soft clouds of the land, and how many clods as big as a fist lie on it
-  var rfLoams = { caldera: [0.40, 0.295, 0.185, 0.80, 0.75], oasis: [0.52, 0.375, 0.232, 0.55, 0.10] }, rfLoam = { value: [0, 0, 0, 0] }, rfClods = { value: 0 }, rfDunes = { value: 0 };
+  var rfLoams = { caldera: [0.40, 0.295, 0.185, 0.80, 0.75], oasis: [0.52, 0.375, 0.232, 0.55, 0.10], "": [0.27, 0.195, 0.122, 0.92, 0.20] }, rfLoam = { value: [0, 0, 0, 0] }, rfClods = { value: 0 }, rfDunes = { value: 0 }, rfMeadow = { value: 0 };
   // Height in cm at q (cm); tone: how much lighter or darker than the soil it is
   var rfGritCode = `
     vec4 rfHash(vec2 p){vec4 a=fract(p.xyxy*vec4(.1031,.1030,.0973,.1099));a+=dot(a,a.wzxy+33.33);return fract((a.xxyz+a.yzzw)*a.zywx);}
     float rfSoft(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rfHash(i).x,rfHash(i+vec2(1.,0.)).x,f.x),mix(rfHash(i+vec2(0.,1.)).x,rfHash(i+1.).x,f.x),f.y);}
     // One stone at most to a cell of w cm, wholly inside it
     float rfStone(vec2 q,float w,float r0,float r1,float share,inout float tone){vec2 i=floor(q/w);vec4 h=rfHash(i),k=rfHash(i+71.3);float thick=rfSoft(i*w/46.)*1.5+.25;if(h.z>share*thick)return 0.;float r=mix(r0,r1,k.x*k.x);vec2 d=q-(i+.5)*w-(h.xy-.5)*(w-2.2*r);float a=k.y*6.28;d=mat2(cos(a),sin(a),-sin(a),cos(a))*d;d.y*=1.15+.5*k.z;d+=.16*r*sin(d.yx*3.1/r+k.w*9.);float l=length(d)/r;if(l>1.)return 0.;tone=(k.w-.55)*.55;return r*.62*sqrt(1.-l*l);}
+    // Short grass from above: blades that lean this way and that, four to a cell of w cm. x how high the topmost one here is, y a number of its own
+    vec2 rfBlades(vec2 q,float w){vec2 i=floor(q/w),best=vec2(0.);for(int b=-1;b<2;b++)for(int a=-1;a<2;a++)for(int n=0;n<2;n++){vec2 g=i+vec2(a,b);vec4 h=rfHash(g+float(n)*37.7),k=rfHash(g+float(n)*19.1+5.5);vec2 p=(g+h.xy)*w;float t=h.z*6.28+1.6*rfSoft(g*w/60.),l=w*(.55+.75*h.w);vec2 d=vec2(cos(t),sin(t));vec2 v=q-p;float s=clamp(dot(v,d)/l,0.,1.),r=w*.085*(1.15-s)*(.8+.7*k.x),c=length(v-d*s*l);float on=smoothstep(r*1.5,r*.6,c)*(.35+.65*s)*(.6+.4*k.y);if(on>best.x)best=vec2(on,k.z);}return best;}
     float rfGritAt(vec2 q,float px,out float tone){
       tone=0.;float h=0.,big=1.-smoothstep(1.2,2.6,px),small_=1.-smoothstep(.45,1.1,px),grain=1.-smoothstep(.22,.6,px);
       h+=(rfSoft(q/17.)*.9+rfSoft(q/6.1)*.42)*(1.-smoothstep(1.5,5.,px));
@@ -79,14 +81,21 @@
     }
 `;
   function rfGrounded(view) {
-    rfGrain.value = rfGrains[rfLand] || rfGrains[""]; { const q = rfLoams[rfLand] || [0, 0, 0, 0, 0]; rfLoam.value = q.slice(0, 4), rfClods.value = q[4], rfDunes.value = rfLand === "oasis" ? 1 : 0; }
+    rfGrain.value = rfGrains[rfLand] || rfGrains[""]; { const q = rfLoams[rfLand] || [0, 0, 0, 0, 0]; rfLoam.value = q.slice(0, 4), rfClods.value = q[4], rfDunes.value = rfLand === "oasis" ? 1 : 0, rfMeadow.value = rfLand ? 0 : 1; }
     const g = view.land.ground, m = g.material; rfNearNow.value = 1, g.position.y = 0.0222, g.updateMatrixWorld(true); for (const h of rfHoles.value) h.set(0, 0, 0); rfCuts.value.fill(0), rfTracksAt.value = [0, 0, 1, 0];
     if (m.rfHoles) return; m.rfHoles = true; m.polygonOffset = true, m.polygonOffsetFactor = 1.5, m.polygonOffsetUnits = 60; /* what lies flat on it wins, millimetres above: from a high camera the two took turns in blocks */ const first = m.onBeforeCompile, key = m.customProgramCacheKey;
     m.onBeforeCompile = function (s, r) {
-      first.call(this, s, r), s.uniforms.rfHoles = rfHoles, s.uniforms.rfCuts = rfCuts, s.uniforms.rfGrain = rfGrain, s.uniforms.rfLoam = rfLoam, s.uniforms.rfClods = rfClods, s.uniforms.rfDunes = rfDunes, s.uniforms.rfTracks = rfTracks, s.uniforms.rfTracksAt = rfTracksAt, s.uniforms.rfTracksNow = rfTracksNow; const at = "diffuseColor.rgb=max(soil,vec3(0.));"; if (s.fragmentShader.split(at).length !== 2) throw Error("rfGrounded: the paint of the land has changed");
-      s.fragmentShader = "uniform vec3 rfHoles[16];uniform vec4 rfCuts[32];uniform vec4 rfGrain,rfTracksAt;uniform sampler2D rfTracks;uniform float rfTracksNow,rfClods,rfDunes;uniform vec4 rfLoam;\n" + s.fragmentShader.replace("void main() {", rfGritCode + rfTrackCode + "void main() {\nfor(int i=0;i<16;i++)if(distance(mapXZ,rfHoles[i].xy)<rfHoles[i].z)discard;\nfor(int i=0;i<16;i++){vec4 a=rfCuts[i*2],b=rfCuts[i*2+1];if(b.x<=0.)break;vec2 v=mapXZ-a.xy;if(abs(v.x*a.z+v.y*a.w)<b.x&&abs(v.y*a.z-v.x*a.w)<b.y)discard;}").replace(at, `
+      first.call(this, s, r), s.uniforms.rfHoles = rfHoles, s.uniforms.rfCuts = rfCuts, s.uniforms.rfGrain = rfGrain, s.uniforms.rfLoam = rfLoam, s.uniforms.rfClods = rfClods, s.uniforms.rfDunes = rfDunes, s.uniforms.rfMeadow = rfMeadow, s.uniforms.rfTracks = rfTracks, s.uniforms.rfTracksAt = rfTracksAt, s.uniforms.rfTracksNow = rfTracksNow; const at = "diffuseColor.rgb=max(soil,vec3(0.));"; if (s.fragmentShader.split(at).length !== 2) throw Error("rfGrounded: the paint of the land has changed");
+      s.fragmentShader = "uniform vec3 rfHoles[16];uniform vec4 rfCuts[32];uniform vec4 rfGrain,rfTracksAt;uniform sampler2D rfTracks;uniform float rfTracksNow,rfClods,rfDunes,rfMeadow;uniform vec4 rfLoam;\n" + s.fragmentShader.replace("void main() {", rfGritCode + rfTrackCode + "void main() {\nfor(int i=0;i<16;i++)if(distance(mapXZ,rfHoles[i].xy)<rfHoles[i].z)discard;\nfor(int i=0;i<16;i++){vec4 a=rfCuts[i*2],b=rfCuts[i*2+1];if(b.x<=0.)break;vec2 v=mapXZ-a.xy;if(abs(v.x*a.z+v.y*a.w)<b.x&&abs(v.y*a.z-v.x*a.w)<b.y)discard;}").replace(at, `
             { // Near, bare ground is grit: the soft grass texture of the high camera steps back, grains, pebbles and a crust with cracks take its place (cm of the land)
-              vec2 q=mapXZ/.00655;float px=max(length(dFdx(q)),length(dFdy(q))),dry=(1.-.85*sod)*rfGrain.w;
+              vec2 q=mapXZ/.00655;float px=max(length(dFdx(q)),length(dFdy(q))),dry;
+              if(rfMeadow>0.){ // the painted meadow was felt: near, it is short grass, green and straw, thin in places, bare in some
+                float thin=rfSoft(q/150.+1.7)*.62+rfSoft(q/47.+3.1)*.38,bare=smoothstep(.33,.22,thin+.10*(rfSoft(q/9.)-.5)),far_=smoothstep(1.6,4.,px),clump=rfSoft(q/23.+6.);vec4 tr=rfTrackAt(q);bare=max(bare,clamp(-tr.x*.30-.25,0.,.9));
+                vec2 a_=rfBlades(q,9.),b_=rfBlades(q+4.7,5.6);if(b_.x>a_.x)a_=b_;float hi=mix(a_.x,.42,far_),straw=clamp(rfSoft(q/95.+7.)*.9-.12+.55*(a_.y-.5)*(1.-far_)+.25*(clump-.5),0.,1.);
+                vec3 grass=mix(vec3(.118,.150,.044),vec3(.34,.285,.140),straw)*(.55+1.30*hi)*(.80+.40*clump),earth=vec3(.27,.195,.122)*(.75+.5*rfSoft(q/6.));
+                soil=mix(soil,mix(grass,earth,bare*(1.-.55*step(.5,a_.x))),rfMeadow*sod);slope*=.35;sod*=1.-bare*.9;
+              }
+              dry=(1.-.85*sod)*rfGrain.w;
               vec3 loam=mix(diffuseColor.rgb,rfLoam.rgb*(.72+.62*rfSoft(q/210.)*.7+.36*rfSoft(q/37.+5.)),rfLoam.a);soil=mix(soil,loam*(1.+.16*(broad.b-.5)+.12*(coarse.a-.5)),.75*dry);slope*=1.-.72*dry;
               vec3 sun=vec3(.5,.8,.2);
               #if NUM_DIR_LIGHTS > 0
@@ -103,7 +112,7 @@
             }
             ` + at);
     };
-    m.customProgramCacheKey = function () { return key.call(this) + "-grit-4"; }, m.needsUpdate = true;
+    m.customProgramCacheKey = function () { return key.call(this) + "-grit-5"; }, m.needsUpdate = true;
   }
   // Craters open the land. list: [name, x, z] in tiles, k: tiles per cm
   function rfDig(list, k) {
