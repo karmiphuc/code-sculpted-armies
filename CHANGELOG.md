@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The tank has a size:** weld seams, bolted blocks in two rows on its slope (one torn off, its studs left), lids with hinges and clasps on the bins, cans under a strap, tools in clamps, a steel rope, tow hooks, rubber flaps, eyes to lift the turret by, a rolled net. It was bare plates.
+- **Bent, the gun stays low:** whoever stopped bent with the gun before his breast pressed his arm into it, 29 of 144 men; held low, none does, and the machine gunner bends as low as the others.
 - **Legs bend as legs do.** Whoever lay on his belly lay like a frog, thighs out to the sides, and going down and getting up one thigh was bent up to 175 degrees; the owner saw it, no check did. Lying, going down, getting up, dive, drop and both crawls now tell their legs by the joints (`rfLimb`: thigh forward, out, turned; knee; sole) and no longer by where the foot goes.
 - **`body.mjs` asks for hip, knee and ankle** (`joints.mjs`). The limits are what people do in the 46 movements of the Universal Animation Library by Quaternius (CC0), read with the same sums, and a little more. Three planted faults go with it.
 - **Two crawls.** `creep`, on forearms and knees: one thigh comes up while the other pushes, arm and leg go crosswise, 42 cm a pull; after the last one he lies down by himself (`lie`). `sideOn` and `sidle`, on the left hip: the whole forearm lies on the ground and carries (`le`, `lex`, `ley`, `lez`), the upper foot pushes, the hip lifts, goes 38 cm forward and is set down. A new number `hl` rolls the hips round his own length.
