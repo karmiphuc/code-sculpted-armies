@@ -48,7 +48,7 @@ function make(gl,w,h){
   r.pd=pass(`${D}uniform sampler2D im,dt;uniform vec3 dof;uniform vec2 px;float coc(vec2 u){float z=dep(texture2D(dt,u).r);vec2 p=u*2.-1.;return min(dof.x*abs(1./z-1./dof.y)+px.y*0.+2.2*smoothstep(.45,1.3,p.x*p.x+p.y*p.y*.26),dof.z);}
    void main(){float c0=coc(uvS),z0=dep(texture2D(dt,uvS).r);vec3 s=texture2D(im,uvS).rgb;float w=1.,rad=.6;for(int i=0;i<56;i++){float a=float(i)*2.399963;rad=sqrt((float(i)+.5)/56.)*dof.z;vec2 u=uvS+vec2(cos(a)*.62,sin(a))*rad*px;float zs=dep(texture2D(dt,u).r),cs=coc(u);if(zs>z0)cs=min(cs,c0*2.);float k=smoothstep(rad-.7,rad+.7,cs);s+=texture2D(im,u).rgb*k;w+=k;}gl_FragColor=vec4(s/w,1.);}`,{lens:U.rideLens,im:V(null),dt:V(null),dof:V(new ie()),px:V(new Pt())});
   r.pb=pass(`uniform sampler2D im;uniform vec2 dir;uniform float th;void main(){vec3 s=vec3(0.);float w=0.;for(int i=-5;i<=5;i++){float k=exp(-float(i*i)*.09);vec3 c=min(texture2D(im,uvS+dir*float(i)).rgb,vec3(6.));float l=max(c.r,max(c.g,c.b));c*=max(l-th,0.)/max(l,1e-4);s+=c*k;w+=k;}gl_FragColor=vec4(s/w,1.);}`,{im:V(null),dir:V(new Pt()),th:V(0)});
-  r.pf=pass(`uniform sampler2D im,b0,b1,b2,b3,b4,air;uniform float ex,bl,gr,f24,curve,sat,black;uniform vec2 res;
+  r.pf=pass(`uniform sampler2D im,b0,b1,b2,b3,b4,air;uniform float ex,bl,gr,f24,curve,sat,black,warm;uniform vec2 res;
    float hable(float x){return (x*(.15*x+.05)+.004)/(x*(.15*x+.5)+.06)-.0666667;}vec3 hv(vec3 c){return vec3(hable(c.r),hable(c.g),hable(c.b));}
    float h2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
    void main(){vec2 p=uvS*2.-1.;float r2=p.x*p.x+p.y*p.y*.26;vec2 u=.5+.5*p*(1.+.03*(r2-1.2));vec2 ca=p*r2*.0009;
@@ -57,12 +57,12 @@ function make(gl,w,h){
     c+=bb*bl*.34+vec3(1.,.33,.12)*max(dot(bb,vec3(.33))-.25,0.)*.10*bl;c*=ex;
     c=hv(c*1.9)/hable(11.2)*1.32;float l=dot(c,vec3(.2126,.7152,.0722));
     c*=mix(vec3(.98,1.,1.03),vec3(1.045,1.,.91),smoothstep(.12,.70,l));c=mix(c,c*vec3(.90,.985,1.10),(1.-smoothstep(0.,.38,l))*.65);
-    c=pow(max(c,0.),vec3(.97));c=max(c-black,0.)/(1.-black);c=clamp(c,0.,1.);
+    c*=mix(vec3(1.),vec3(1.16,.99,.74),warm);c=pow(max(c,0.),vec3(.97));c=max(c-black,0.)/(1.-black);c=clamp(c,0.,1.);
     vec3 s=pow(c,vec3(1./2.2));s=mix(s,s*s*(3.-2.*s),curve);s=max(mix(vec3(dot(s,vec3(.2126,.7152,.0722))),s,sat),0.);
     vec4 am=texture2D(air,u);s=s*(1.-min(am.a,1.))+am.rgb;
     s*=1.-.26*smoothstep(.35,1.5,r2);
     vec2 gp=gl_FragCoord.xy*(1080./res.y)/1.35+vec2(h2(vec2(f24,2.3)),h2(vec2(f24,7.9)))*977.;float a=gn(gp)+gn(gp*1.93+17.)*.62+gn(gp*3.71+51.)*.38,sl=clamp(dot(s,vec3(.3,.6,.1)),0.,1.);
-    s+=(a-1.)*1.35*gr*mix(.35,1.,4.*sl*(1.-sl));gl_FragColor=vec4(s,1.);}`,{im:V(null),air:V(null),b0:V(null),b1:V(null),b2:V(null),b3:V(null),b4:V(null),ex:V(1),bl:V(1),gr:V(.05),f24:V(0),curve:V(.5),sat:V(1.1),black:V(0),res:V(new Pt(w,h))});
+    s+=(a-1.)*1.35*gr*mix(.35,1.,4.*sl*(1.-sl));gl_FragColor=vec4(s,1.);}`,{im:V(null),air:V(null),b0:V(null),b1:V(null),b2:V(null),b3:V(null),b4:V(null),ex:V(1),bl:V(1),gr:V(.05),f24:V(0),curve:V(.5),sat:V(1.1),black:V(0),warm:V(0),res:V(new Pt(w,h))});
   return r}
 F.render=function(view){
   const gl=view.gl,cam=ride.camera,T=view.pipeline.target,w=T.width,h=T.height;
@@ -84,6 +84,6 @@ F.render=function(view){
   go(R.pm,R.moved,{im:R.comp.texture,dt,who:T.texture,before:R.before&&!F.cut?R.before:now,shut:F.blur});R.before=now;F.cut=false;
   go(R.pd,R.dof,{im:R.moved.texture,dt,dof:new ie(F.dof[0]*h/816,F.dof[1],F.dof[2]*h/816),px:new Pt(1/w,1/h)});
   let src=R.dof.texture;R.b.forEach(([a,b],i)=>{const W=a.width,H=a.height;go(R.pb,b,{im:src,dir:new Pt(1/W,0),th:i?0:.72});go(R.pb,a,{im:b.texture,dir:new Pt(0,1/H),th:0});src=a.texture});
-  go(R.pf,was,{im:R.dof.texture,air:R.air.texture,b0:R.b[0][0].texture,b1:R.b[1][0].texture,b2:R.b[2][0].texture,b3:R.b[3][0].texture,b4:R.b[4][0].texture,ex:F.exposure,bl:F.bloom,gr:F.grain,f24:F.f24,curve:F.curve,sat:F.sat,black:F.black});
+  go(R.pf,was,{im:R.dof.texture,air:R.air.texture,b0:R.b[0][0].texture,b1:R.b[1][0].texture,b2:R.b[2][0].texture,b3:R.b[3][0].texture,b4:R.b[4][0].texture,ex:F.exposure,bl:F.bloom,gr:F.grain,f24:F.f24,curve:F.curve,sat:F.sat,black:F.black,warm:F.warm||0});
   gl.setRenderTarget(was);gl.info.autoReset=au};
 return 1})()
