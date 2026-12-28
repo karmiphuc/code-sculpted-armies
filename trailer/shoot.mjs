@@ -76,7 +76,7 @@ async function stage(shot) {
   if (shot.game) return game(shot)
   await s.page.setViewportSize({ width: W, height: H }); await s.page.evaluate(() => { document.body.classList.add('plain'); window.copy?.remove(); window.copy = null })
   await X(`ride.phase&&rideStop(),1`); await X(`delete lab.loop,1`)
-  await X(`window.filmLand=${JSON.stringify(shot.land || null)},1`)
+  await X(`window.wallFoes=undefined,window.filmLand=${JSON.stringify(shot.land || null)},1`)
   await s.scene({ map: shot.map || 'river', realms: REALMS, time: 20, ...(Array.isArray(shot.field) ? { x: shot.field[0], z: shot.field[1] } : {}) }); if (Array.isArray(shot.field)) await X(`lab.view.view.angle=${A},1`); await s.put([]); await s.time(20) // the clock and the steps of the game agree, or nothing falls down in its own time
   // Trees in the way of the riders or the camera
   if (shot.clear) await X(`(()=>{const g=lab.game,[r0,d0,r1,d1,wide]=${JSON.stringify(shot.clear)},p=[${at('r0', 'd0')}],q=[${at('r1', 'd1')}],x=q[0]-p[0],z=q[1]-p[1],l=x*x+z*z;for(const o of [...g.nodes]){const k=Math.min(1,Math.max(0,((o.x-p[0])*x+(o.z-p[1])*z)/l));if(Math.hypot(o.x-p[0]-k*x,o.z-p[1]-k*z)<wide)g.nav.mark(o,true),o.amount=0,g.objects.delete(o.id)}g.nodes=g.nodes.filter(o=>o.amount>0);g.version++;lab.view.land.cameraChanged=true;return 1})()`)
@@ -131,6 +131,8 @@ async function stage(shot) {
         else if(q.g.ride){const c=Math.cos(${A}),n=Math.sin(${A}),[r,d]=q.g.ride;g.command(q.u,'march',{x:q.x+r*c+d*n,z:q.z-r*n+d*c})}
         else if(q.g.go){const A=${A},c=Math.cos(A),n=Math.sin(A),[r,d]=q.g.go;g.command(q.u,'march',{x:C.x+r*c+d*n+(q.x-C.x)*.0,z:C.z-r*n+d*c})}
         else{const f=near(troops.filter(e=>e.o===q.g.hits&&e.u.hp>0).map(e=>e.u));f&&g.command(q.u,'attack',f)}}
+      // Musketeers on a wall choose a foe and shoot at him for as long as he stands, each in his own time
+      if(${shot.guns || 0})for(const q of troops){const u=q.u;if(!q.g.post||!(u.hp>0)||!u.post||T<.2)continue;const f=g.get(u.focus);if(!(f?.hp>0)){q.pick=((q.pick||u.id)*16807)%2147483647;const l=window.wallFoes??=troops.filter(e=>g.hostile(e.u.team,u.team));const e=l[q.pick%l.length];if(e?.u.hp>0&&g.command(u,'attack',e.u)&&!q.aimed){q.aimed=1;u.cd=(u.id%11)*.17}}}
       // Horses at a full gallop tear up the ground
       {const air=lab.view.ln?.air,R=()=>(dirt=dirt*16807%2147483647)/2147483647-.5;if(air)for(const q of troops){const u=q.u,x=u.x-u.px,z=u.z-u.pz,v=Math.hypot(x,z)*10;if(!(u.hp>0)||!te[u.kind].mounted||v<5.5||R()>.12)continue;air.puff(1,u.x-x*5+R()*.6,.10,u.z-z*5+R()*.6,x*2.2+R()*.7,.55+R()*.5,z*2.2+R()*.7,1.5+R()*.9,.30,1.5+R()*.6,R()>0?0xb39c70:0x8f8156,.20)}}
       // "loose": a group of archers holds its arrows until then, and lets them go together

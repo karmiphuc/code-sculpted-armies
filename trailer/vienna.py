@@ -177,7 +177,7 @@ city_("wings",2.8,storm(1.35,a=3.4,v_=3.1)+wings(5,near=-169.0,rear=-164.2,fell=
 pl=-163.4
 city_("plain",2.0,lean+foot2(d=-164)+skein(pl+4,1)+[hus(r,pl-9,8,3,run(r,pl-9)) for r in(-22.6,-11.3,0,11.3,22.6)],E(-27,pl-21,9.5),E(5,pl+27,0),{**toCity,"up":15,"fov":40,"dof":[3,50,1.2],"reach":60,"haze":.18,"rush":1,"exposure":.92,"dust":.6},tents=tents(),pre=1.4,eye2=E(-24,pl-12,8.8),to2=E(6,pl+36,0),shake=.2)
 city_("camp",3.2,guards+wave(cw,4,ram=[0,1,2]),[-9.4,-33.4+CAMP,1.9],[-1.5,-43.5+CAMP,1.2],{"fov":42,"dof":[8,11,3],"rush":1,"exposure":1.05},fallen=False,tents=tents(),pre=2.3,eye2=[-9.0,-31.4+CAMP,1.9],to2=[0,-39+CAMP,1.0],shake=.4,cues=[{"at":round((t[2]-cw)/v+.15,2),"fall":t[3]["tag"]} for t in tents()])
-shot("front",2.4,wave(-86,5),[2.6,-46.5,.6],[0,-60,1.6],{"fov":32,"dof":[7,14,3],"rush":1,"exposure":.8,"vol":.35,"reach":36},trees=-88,city=False,walls=[],fort=[],pre=2.5,to2=[0,-54,1.6])
+shot("front",2.4,wave(-88.6,5),[2.6,-46.5,.6],[0,-60,1.6],{"fov":32,"dof":[7,14,3],"rush":1,"exposure":.8,"vol":.35,"reach":36},trees=-88,city=False,walls=[],fort=[],pre=2.5,to2=[0,-54,1.6])
 sw=-80.5
 city_("strike",3.5,[turk(-13,-39,14,6,faces=[[1,180]]),turk(0,-39,12,6,faces=[[1.2,180]]),turk(13,-39,14,6,faces=[[1.1,180]]),turk(-6.5,-31.5,14,4),turk(6.5,-31.5,14,4)]+wave(sw,4,ram=[0,1,2,3,4]),[-10.8,-35.2,2.0],[0,-43.5,1.0],{"fov":42,"dof":[9,10.5,4],"rush":1,"exposure":.92,"dust":.8},pre=2.9,eye2=[-9.8,-33.0,2.4],to2=[1,-38.5,.7],shake=.4)
 few=lambda path=None,doom=None:[foot(-3.4,D0+1.2,4,1,[[p[0],-3.4,p[1]] for p in path] if path else None,hp=9),pike(0,D0+1.2,5,1,[[p[0],0,p[1]] for p in path] if path else None,hp=9),foot(3.4,D0+1.2,4,1,[[p[0],3.4,p[1]] for p in path] if path else None,hp=9)]
