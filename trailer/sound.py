@@ -1,95 +1,50 @@
 #!/usr/bin/env python3
-"""The sound of the film, made from nothing: python3 trailer/sound.py BOOK.json OUT.wav
-   Reads the scenes and their lengths, so drums, cannon, volleys, steel and hooves fall where they are seen. "sound" on a scene: a list of [second, what, how loud]."""
-import json, sys, wave
+"""What is heard under the song: python3 trailer/sound.py BOOK.json SONG.mp3 OUT.wav
+   The song runs untouched from its first to its last sample; cannon, the mine, volleys, steel, hooves and the war horn are made here and laid under it.
+   "heard" in the book: [shot, seconds into the shot as cut, what, how loud, ...]"""
+import json, subprocess, sys, wave
 import numpy as np
-SR = 44100; rng = np.random.default_rng(1683)
-book = json.load(open(sys.argv[1])); shots = book['shots']
-for q in shots.values(): q['from'] = q.get('use', [0])[0]; q['secs'] = q['use'][1] - q['use'][0] if 'use' in q else q['secs']; order = book.get('cut') or list(shots)
-at, t = {}, 0.0
-for n in order: at[n] = t; t += shots[n]['secs']
-TOTAL = t; N = int((TOTAL + 1) * SR); dry = np.zeros((N, 2)); wet = np.zeros((N, 2)); music = np.zeros((N, 2)); mwet = np.zeros((N, 2))
-def put(buf, sig, sec, gain=1.0, pan=0.0):
-    i = int(sec * SR); j = max(0, -i); i = max(0, i); s = sig[j:j + max(0, N - i)]
-    if len(s) == 0: return
-    a = (pan + 1) * np.pi / 4; buf[i:i + len(s), 0] += s * gain * np.cos(a) * 1.414; buf[i:i + len(s), 1] += s * gain * np.sin(a) * 1.414
-def band(x, lo, hi, soft=.35):
-    f = np.fft.rfftfreq(len(x), 1 / SR); X = np.fft.rfft(x); g = np.ones_like(f)
-    if lo: g *= 1 / (1 + (lo / np.maximum(f, 1e-3)) ** (2 / soft))
-    if hi: g *= 1 / (1 + (f / hi) ** (2 / soft))
-    return np.fft.irfft(X * g, len(x))
-def T(sec): return np.arange(int(sec * SR)) / SR
-def noise(sec): return rng.standard_normal(int(sec * SR))
-def env(n, a, r):
-    e = np.ones(n); A = min(n, int(a * SR)); R = min(n, int(r * SR)); e[:A] *= np.linspace(0, 1, A) ** 1.5; e[n - R:] *= np.linspace(1, 0, R) ** 1.5; return e
-# ----- things that strike -----
-def drum(f=46, big=1.0):
-    x = T(2.2 * big); ph = 2 * np.pi * np.cumsum(f * (1 + 2.1 * np.exp(-x * 26))) / SR
-    return (np.sin(ph) * np.exp(-x * 2.6 / big) + .45 * np.sin(2.31 * ph) * np.exp(-x * 9) + band(noise(2.2 * big), 180, 2600) * np.exp(-x * 42) * .8)
-def snare(): x = T(.35); return band(noise(.35), 900, 7000) * np.exp(-x * 17) * .7 + np.sin(2 * np.pi * 185 * x) * np.exp(-x * 28) * .5
+SR = 44100; rng = np.random.default_rng(1683); book = json.load(open(sys.argv[1])); at, t = {}, 0.0
+for n in book['cut']: at[n] = t; u = book['shots'][n]['use']; t += u[1] - u[0]
+raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', sys.argv[2], '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+song = np.frombuffer(raw, '<f4').reshape(-1, 2).astype(float); N = len(song); fx = np.zeros((N, 2)); far = np.zeros((N, 2))
+def put(sig, sec, g, pan=0.0, room=.3):
+    i = int(sec * SR); sig = sig[max(0, -i):]; i = max(0, i); s = sig[:max(0, N - i)]; a = (pan + 1) * np.pi / 4
+    for c, k in ((0, np.cos(a)), (1, np.sin(a))): fx[i:i + len(s), c] += s * g * k * 1.414; far[i:i + len(s), c] += s * g * room
+def band(x, lo, hi):
+    f = np.fft.rfftfreq(len(x), 1 / SR); g = 1 / (1 + (lo / np.maximum(f, 1e-3)) ** 5) / (1 + (f / hi) ** 5); return np.fft.irfft(np.fft.rfft(x) * g, len(x))
+T = lambda s: np.arange(int(s * SR)) / SR; noise = lambda s: rng.standard_normal(int(s * SR))
 def cannon(big=1.0):
-    x = T(4.0); ph = 2 * np.pi * np.cumsum(34 * big ** -.3 * (1 + 3 * np.exp(-x * 15))) / SR; n = noise(4.0)
-    return np.tanh(2.6 * (np.sin(ph) * np.exp(-x * 1.8) * 1.2 + band(n, 30, 900) * np.exp(-x * 4.2) * 1.7 + band(n, 700, 6500) * np.exp(-x * 30) * 1.0)) * .8 + band(noise(4.0), 40, 260) * np.exp(-x * 1.3) * .7
-def shot(): x = T(.5); n = noise(.5); return np.tanh(3 * (band(n, 400, 9000) * np.exp(-x * 46) + band(n, 90, 700) * np.exp(-x * 15) * .8)) * .55
+    x = T(3.4); ph = 2 * np.pi * np.cumsum(36 * big ** -.3 * (1 + 3 * np.exp(-x * 15))) / SR; n = noise(3.4)
+    return np.tanh(2.4 * (np.sin(ph) * np.exp(-x * 1.9) + band(n, 30, 900) * np.exp(-x * 4) * 1.7 + band(n, 700, 6500) * np.exp(-x * 28)))
+def shot(): x = T(.4); n = noise(.4); return np.tanh(3 * (band(n, 500, 9000) * np.exp(-x * 45) + band(n, 90, 700) * np.exp(-x * 16) * .7))
 def steel():
-    f0 = rng.uniform(1500, 3300); d = rng.uniform(.18, .55); x = T(d * 2); s = np.zeros_like(x)
-    for m, a in zip((1, 1.47, 2.09, 2.56, 3.39, 4.17), (1, .7, .55, .45, .3, .2)): s += a * np.sin(2 * np.pi * f0 * m * rng.uniform(.99, 1.01) * x + rng.uniform(0, 6)) * np.exp(-x * (5 + 4 * m) / d * .35)
-    return (s * .22 + band(noise(d * 2), 2500, 9500) * np.exp(-x * 60) * .5) * np.minimum(1, x * 900)
-def thud(): x = T(.22); return band(noise(.22), 120, 900) * np.exp(-x * 26) + np.sin(2 * np.pi * rng.uniform(70, 110) * x) * np.exp(-x * 24) * .6
-def hoof(): x = T(.13); f = rng.uniform(55, 105); return np.sin(2 * np.pi * f * x * (1 + .6 * np.exp(-x * 60))) * np.exp(-x * 34) + band(noise(.13), 250, 1800) * np.exp(-x * 60) * .35
-# ----- things that go on -----
-def swell(sec, n=None): x = np.linspace(0, 1, n or int(sec * SR)); return x
-def voicey(sec, vowel=((620, 90, 1), (1080, 110, .55), (2500, 180, .22))):
-    n = noise(sec); return sum(band(n, c - w, c + w, .22) * a for c, w, a in vowel)
-def crowd(sec):
-    s = np.zeros(int(sec * SR))
-    for _ in range(int(sec * 34)):
-        d = rng.uniform(.18, .8); x = T(d); f = rng.uniform(105, 265) * (1 + rng.uniform(.05, .45) * np.sin(np.pi * x / d)); ph = 2 * np.pi * np.cumsum(f) / SR; src = sum(np.sin(k * ph + rng.uniform(0, 6)) / k ** .8 for k in range(1, 15)); v = rng.choice([500, 640, 760]); src = band(src, v - 190, v + 260, .25) + .5 * band(src, 1000, 1500, .25); i = rng.integers(0, max(1, len(s) - len(x))); s[i:i + len(x)] += src[:len(s) - i] * np.sin(np.pi * x / d) ** .7 * rng.uniform(.2, 1)
-    return s / (np.abs(s).max() + 1e-9)
-def gallop(sec, dens): # a mass of horses: many quick threes, blurred
-    s = np.zeros(int(sec * SR))
-    for _ in range(int(dens)):
-        ph, per = rng.uniform(0, .5), rng.uniform(.40, .50); g = rng.uniform(.25, 1)
-        k = ph
-        while k < sec - .5:
-            for o in (0, .09, .19):
-                h = hoof(); i = int((k + o + rng.normal(0, .008)) * SR); s[i:i + len(h)] += h[:len(s) - i] * g * rng.uniform(.6, 1)
-            k += per * rng.uniform(.97, 1.03)
-    return s / np.sqrt(max(1, dens)) + band(noise(sec), 22, 85) * .5
-# ----- music -----
-def note(m): return 440 * 2 ** ((m - 69) / 12)
-def strings(ms, sec, bright=900, a=.5, r=.9):
-    x = T(sec); s = np.zeros((len(x), 2))
-    for m in ms:
-        for v in range(5):
-            f = note(m) * 2 ** (rng.normal(0, 5) / 1200); ph = 2 * np.pi * np.cumsum(f * (1 + .0028 * np.sin(2 * np.pi * rng.uniform(4.7, 5.8) * x + rng.uniform(0, 6)))) / SR + rng.uniform(0, 6)
-            w = sum(np.sin(k * ph) / k for k in range(1, 13)); p = rng.uniform(0, 1); s[:, 0] += w * (1 - p); s[:, 1] += w * p
-    for c in (0, 1): s[:, c] = band(s[:, c], 40, bright)
-    return s * env(len(x), a, r)[:, None] / (2.2 * np.sqrt(len(ms) * 5))
-def choir(ms, sec, a=.7, r=1.1):
-    x = T(sec); s = np.zeros((len(x), 2))
-    for m in ms:
-        for v in range(6):
-            f = note(m) * 2 ** (rng.normal(0, 9) / 1200); ph = 2 * np.pi * np.cumsum(f * (1 + .005 * np.sin(2 * np.pi * rng.uniform(4.6, 6) * x + rng.uniform(0, 6)))) / SR + rng.uniform(0, 6); w = sum(np.sin(k * ph) / k ** .75 for k in range(1, 20)); w = band(w, 480, 760, .25) + .6 * band(w, 980, 1300, .25) + .22 * band(w, 2300, 2900, .3); p = rng.uniform(0, 1); s[:, 0] += w * (1 - p); s[:, 1] += w * p
-    return s * env(len(x), a, r)[:, None] / (1.2 * np.sqrt(len(ms) * 6))
-def horn(m, sec, bright=1.0):
-    x = T(sec); e = env(len(x), .05, min(.35, sec * .4)); s = np.zeros_like(x)
-    for v in range(4):
-        f = note(m) * 2 ** (rng.normal(0, 4) / 1200); ph = 2 * np.pi * np.cumsum(f * (1 - .02 * np.exp(-x * 30))) / SR; s += sum(np.sin(k * ph) / k ** (1.0 + .5 * np.exp(-3 * e[len(e) // 4]) / bright) * np.exp(-k * .10 / bright) for k in range(1, 15))
-    return np.tanh(s * e * .5) * .55
-def mput(sig, sec, g, w=.35):
-    i = int(sec * SR); s = sig[:max(0, N - i)]; music[i:i + len(s)] += s * g; mwet[i:i + len(s)] += s * g * w
-def hput(m, sec, d, g, pan=0): h = horn(m, d); put(music, h, sec, g, pan); put(mwet, h, sec, g * .6, pan)
-exec(open(sys.argv[1].rsplit('/', 1)[0] + '/' + book['score']).read())
-# ----- the room -----
-def room(sec, dark):
-    n = int(sec * SR); x = np.arange(n) / SR; o = np.zeros((n, 2))
-    for c in (0, 1): o[:, c] = band(rng.standard_normal(n), 90, dark) * np.exp(-x * 6.2 / sec) * np.minimum(1, x * 60)
-    return o / np.sqrt((o ** 2).sum(0))
-def conv(x, h):
-    n = len(x) + len(h); L = 1 << (n - 1).bit_length(); return np.stack([np.fft.irfft(np.fft.rfft(x[:, c], L) * np.fft.rfft(h[:, c], L), L)[:len(x)] for c in (0, 1)], 1)
-mix = dry + conv(wet + dry * .16, room(3.2, 3200)) * .9 + (music + conv(mwet, room(4.2, 4200)) * .9)
-fade = np.ones(N); k = int(1.6 * SR); e = int(TOTAL * SR); fade[e - k:e] = np.linspace(1, 0, k) ** 1.3; fade[e:] = 0; mix *= fade[:, None]
-# loud, but never broken: a slow hand on the level, then a soft ceiling
-lev = np.sqrt(np.maximum(1e-9, np.convolve((mix ** 2).mean(1)[::64], np.ones(400) / 400, 'same'))); lev = np.repeat(lev, 64)[:N]; lev = np.pad(lev, (0, N - len(lev)), 'edge'); mix *= ((.17 / np.maximum(lev, .035)) ** .45)[:, None]; mix = np.tanh(mix * 1.15) * .92
-w = wave.open(sys.argv[2], 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix[:e] * 32000).astype('<i2').tobytes()); w.close(); print(sys.argv[2], round(TOTAL, 2), 's, loudest', round(float(np.abs(mix).max()), 3))
+    f0, x = rng.uniform(1600, 3300), T(.5); return (sum(a * np.sin(2 * np.pi * f0 * m * x + rng.uniform(0, 6)) * np.exp(-x * (9 + 5 * m)) for m, a in ((1, 1), (1.47, .7), (2.09, .5), (2.56, .4), (3.39, .3))) * .3 + band(noise(.5), 2500, 9500) * np.exp(-x * 60) * .4) * np.minimum(1, x * 900)
+STEEL = [steel() for _ in range(14)]; HOOF = [np.sin(2 * np.pi * f * T(.12) * (1 + .5 * np.exp(-T(.12) * 60))) * np.exp(-T(.12) * 34) + band(noise(.12), 250, 1800) * np.exp(-T(.12) * 60) * .3 for f in rng.uniform(55, 105, 12)]
+def horn(m, sec): # an ox horn: rough, a little flat at first, it swells
+    x = T(sec); f = 440 * 2 ** ((m - 69) / 12) * (1 - .05 * np.exp(-x * 11)) * (1 + .003 * np.sin(2 * np.pi * 5.1 * x)); e = np.minimum(1, x / .10) * np.minimum(1, (sec - x) / .28); ph = 2 * np.pi * np.cumsum(f) / SR
+    s = sum(np.sin(k * ph + .3 * k) * k ** -.55 * np.exp(-k * (.24 - .13 * e)) for k in range(1, 22)); return np.tanh((s * .55 + band(noise(sec), 300, 1800) * .05) * e * 1.2)
+def gallop(sec, dens):
+    s = np.zeros(int(sec * SR) + SR)
+    for _ in range(dens):
+        k, per, g = rng.uniform(0, .5), rng.uniform(.41, .49), rng.uniform(.3, 1)
+        while k < sec:
+            for o in (0, .09, .19): h = HOOF[rng.integers(12)]; i = int((k + o) * SR); s[i:i + len(h)] += h * g
+            k += per
+    return s[:int(sec * SR)] / np.sqrt(dens)
+def swell(s, a, b): n = len(s); x = np.arange(n) / SR; return s * np.minimum(1, x / a) * np.minimum(1, (n / SR - x) / b)
+for n, sec, what, g, *more in book['heard']:
+    w = at[n] + sec
+    if what == 'cannon': put(cannon(*more[:1]), w, g, more[1] if len(more) > 1 else 0, .5)
+    elif what == 'volley':
+        for _ in range(more[0]): put(shot(), w + abs(rng.normal(0, .035)), g * rng.uniform(.4, 1), rng.uniform(-.7, .7))
+    elif what == 'fight':
+        for _ in range(int(more[0] * more[1])): put(STEEL[rng.integers(14)], w + rng.uniform(0, more[0]), g * rng.uniform(.2, 1), rng.uniform(-.8, .8))
+    elif what == 'horses': put(swell(gallop(more[0], more[1]), .3, .25), w, g, 0, .15)
+    elif what == 'horn': put(horn(more[0], more[1]), w, g, more[2] if len(more) > 2 else 0, .9)
+m = int(2.6 * SR); x = np.arange(m) / SR; L = 1 << (N + m).bit_length(); wet = np.zeros((N, 2))
+for c in (0, 1): h = band(rng.standard_normal(m), 90, 3400) * np.exp(-x * 2.6) * np.minimum(1, x * 60); h /= np.sqrt((h ** 2).sum()); wet[:, c] = np.fft.irfft(np.fft.rfft(far[:, c], L) * np.fft.rfft(h, L), L)[:N]
+under = (fx + wet) * .62; duck = np.convolve(np.abs(under).max(1)[::256], np.ones(24) / 24, 'same'); duck = np.repeat(duck, 256)[:N]; duck = np.pad(duck, (0, N - len(duck)), 'edge') # the song gives way a little to the loudest blows
+mix = song * (1 - .22 * np.clip(duck, 0, 1))[:, None] * .90 + under; peak = np.abs(mix); mix = np.where(peak > .82, np.sign(mix) * (.82 + .17 * np.tanh((peak - .82) / .17)), mix)
+w = wave.open(sys.argv[3], 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(mix, -1, 1) * 32700).astype('<i2').tobytes()); w.close()
+rms = lambda a: 20 * np.log10(np.sqrt((a ** 2).mean()) + 1e-9); print(sys.argv[3], round(N / SR, 3), 's; film', round(t, 3), 's; song', round(rms(song), 1), 'dB, laid under it', round(rms(under), 1), 'dB, limited', round(float((peak > .82).mean() * 100), 2), '%')
