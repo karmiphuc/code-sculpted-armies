@@ -18,10 +18,38 @@
   var rfHome = Float32Array.from(rfCh, (c) => rfFront[c] || 0);
   var rfComes = {}; // movements that take him along: where his hips are to be when they are over (hz)
   var rfLeans = (hy) => [[0.16, { hy: hy + 1, hz: -23, hp: 0.26, sp: 0.36 }], [0.44, { ...rfHid, lx: 11, hy, hz: -13, hp: 0.14, hw: -0.40, sp: 0.22, sw: -0.10 }]];
+  // He sees the place he throws himself at (goal in his plan): a little faster or slower and he lands on it. secs: how long he glides, more: what his place moves besides
+  var rfAimedAt = null, rfLands = (v, secs, more) => rfAimedAt == null ? v : knClamp((rfAimedAt - more) / secs, 0.5 * v, 1.15 * v);
   Object.assign(rfMoves, {
+    // Under fire nobody stands up first: from the knee straight into the run, the back still bent
+    spring: [
+      [0.14, { hy: 57, hz: -4, hp: 0.38, sp: 0.36 }],
+      [0.30, { hy: 71, hz: 4, hp: 0.36, sp: 0.32, rky: 0, rkz: 1, rx: -16, ry: 9, rz: -28, rp: 0.55, rw: -0.4 }],
+      [0.50, { home: [...rfBody, ...rfLeftLeg, ...rfRightLeg] }],
+    ],
+    // The same from the belly: hands push, the right knee comes under him, and he is off
+    burst: [
+      [0.17, { hy: 25, hz: 22, hp: 1.48, hw: 0, sw: 0, sp: -0.28, rx: -24, ry: 7, rz: -54, rp: 1.55, rw: 0, ro: -0.5, rkx: -0.8, rky: -0.8 }],
+      [0.34, { hy: 38, hz: 14, hp: 1.34, sp: 0.04, ...rfToes, ro: 0, rkx: -0.1, rky: -0.9, rkz: 0.4, lx: 24, ly: 9, lz: -46, lp: 1.6, lw: 0, lo: 0 }],
+      [0.44, { hy: 45, hz: 8, hp: 1.16, sp: 0.18, lx: 27, ly: 14, lz: -22, lp: 1.1, lkx: 1, lky: -0.1, lkz: 0.5 }],
+      [0.54, { hy: 52, hz: 2, hp: 0.92, sp: 0.30, lx: 16, ly: 11, lz: -2, lp: 0.6, lw: 0.1, lkx: 0.5, lky: 0.2, lkz: 1, rky: -0.4, rkz: 1 }],
+      [0.72, { hy: 68, hz: 0, hp: 0.52, sp: 0.36, home: rfLeftLeg, rx: -16, ry: 9, rz: -28, rp: 0.55, rw: -0.4, rkx: -0.3, rky: 0 }],
+      [0.90, { home: [...rfBody, ...rfLeftLeg, ...rfRightLeg] }],
+    ],
+    // On the belly, one pull with each leg, 44 cm: a knee comes up outside, that foot holds the ground and pushes, the other one is dragged; hips and shoulders wring against each other
+    creep: (S) => {
+      const h = S[rfIx.hz], L = h - 84, R = h - 87; rfComes.creep = h; const on = { hx: 1, hy: 13.8, hp: 1.55, hr: 0 };
+      return [
+        [0.26, { ...on, hz: h + 3, hw: 0.02, sw: -0.26, rx: -45, rz: R + 27, rkx: -1, rky: -0.12, rp: 1.6, lz: L + 2 }],
+        [0.55, { ...on, hz: h + 22, hw: -0.14, sw: -0.10, rx: -42, lz: L + 22 }],
+        [0.81, { ...on, hz: h + 25, hw: -0.26, sw: 0.02, lx: 50, lz: L + 49, lkx: 1, lky: -0.12, lp: 1.6, rx: -36, rz: R + 29, rp: 1.72, rky: -0.2 }],
+        [1.10, { ...rfLain, hz: h + 44, lz: L + 49, rz: R + 44, lx: 46 }],
+        [1.16, { ...rfLain, hz: h + 44, lz: L + 47, rz: R + 44, lx: 43 }],
+      ];
+    },
     // Out of the run, over the left foot: a push, a short flight, belly and forearms take the ground, and he slides
     dive: (S, v) => {
-      const I = rfIx, h = S[I.hz], l = S[I.lz], x = S[I.lx], at = (t) => h + v * t; rfComes.dive = 27; const e = at(0.60) + 26;
+      const I = rfIx, h = S[I.hz], l = S[I.lz], x = S[I.lx]; v = rfLands(v, 0.60, h - 1); const at = (t) => h + v * t; rfComes.dive = 27; const e = at(0.60) + 26;
       return [
         [0.10, { hy: 78, hz: at(0.10), hp: 0.42, hw: 0, hr: 0, sp: 0.42, sw: 0, sr: 0, lx: x, ly: 1, lz: l, lp: 0.02, lkx: 0.2, lky: 0, lkz: 1, rx: -12, ry: 26, rz: at(0.10) - 30, rp: 1.0, rw: 0, rkx: -0.15, rky: 0, rkz: 1 }],
         [0.22, { hy: 72, hz: at(0.22), hp: 0.88, sp: 0.30, ly: 4, lz: l + 4, lp: 0.95, ry: 32, rz: at(0.22) - 48, rp: 1.35 }],
@@ -45,7 +73,7 @@
     },
     // Out of the run on hip and shin behind a low wall; the left foot stops him
     slide: (S, v) => {
-      const I = rfIx, h = S[I.hz], l = S[I.lz], x = S[I.lx], at = (t) => h + v * t, e = at(0.50); rfComes.slide = -26;
+      const I = rfIx, h = S[I.hz], l = S[I.lz], x = S[I.lx]; v = rfLands(v, 0.50, h + 26); const at = (t) => h + v * t, e = at(0.50); rfComes.slide = -26;
       return [
         [0.13, { hy: 70, hz: at(0.13), hp: -0.20, hw: -0.20, hr: 0, sp: 0.24, sw: 0, sr: 0, lx: x, ly: 1, lz: l + 10, lp: -0.05, lkx: 0.2, lky: 0, lkz: 1, rx: -14, ry: 14, rz: at(0.13) - 36, rp: 0.9, rw: -0.2, rkx: -0.2, rky: 0, rkz: 1 }],
         [0.29, { hy: 38, hz: at(0.28), hp: -0.62, hw: -0.32, sp: 0.20, lx: 10, ly: 10, lz: at(0.28) + 70, lp: -0.40, lw: 0.05, rx: -16, ry: 7.5, rz: at(0.28) - 25, rp: 1.15, rkx: -0.45, rky: -0.4, rkz: 0.9 }],
@@ -115,7 +143,7 @@ rest: () => rfLeans(46), restLow: () => rfLeans(40.5), // (sandbags 87 cm high; 
     const r = d.rf, M = rfMoves[r.alt?.[name] || name] || rfMoves[name]; r.pure && r.S.set(r.pure); if (!(r.S[rfIx.hy] > 1)) r.S.set(rfHome), r.home = Float32Array.from(rfHome); /* a plan that begins with a movement: he has not stood yet, and a knee without a direction shrinks thigh and shin to nothing */
     if (name === "stop") return r.post = rfStop(r.S, r.pace), r.at = 0, r.name = name, void 0;
     if (!r.home || name === "kneel" || name === "aid") r.home = r.name === "stance" || name === "kneel" || name === "aid" ? Float32Array.from(r.S) : rfHome;
-    const rows = typeof M === "function" ? M(r.S, r.pace) : M; r.post = rfKeys(r.S, rows, r.home), r.at = 0, r.name = name;
+    rfAimedAt = r.reach ?? null, r.reach = null; const rows = typeof M === "function" ? M(r.S, r.pace) : M; r.post = rfKeys(r.S, rows, r.home), r.at = 0, r.name = name;
     r.comes = typeof M === "function" ? rfComes[name] : null;
     if (r.comes != null) { const h = rfIx.hz, X = r.post; X.G[0][h] = Math.min(r.pace, 3 * (X.V[1][h] - X.V[0][h]) / X.T[1]); }
     if (name === "aid") r.hand = r.handR = "aid", r.handAt = r.handRAt = 0;
@@ -140,7 +168,7 @@ rest: () => rfLeans(46), restLow: () => rfLeans(40.5), // (sandbags 87 cm high; 
     (r.pure ??= new Float32Array(S.length)).set(S), r.pure[rfIx.hy] += r.sunk || 0 /* (his posture without what his knee took off it, or the next movement takes it off again) */; const a = r.jolt || 0, dt = r.dtNow || 0;
     // low: bent and with soft knees while they shoot at him. press: the breast flat on the ground
     r.low = (r.low || 0) + ((r.lowTo || 0) - (r.low || 0)) * (1 - Math.exp(-dt * 7)), r.press = (r.press || 0) + ((r.hold === "flat" ? 1 : 0) - (r.press || 0)) * (1 - Math.exp(-dt * 13));
-    { const l = r.low * (1 - prone) * knSmooth(56, 74, S[I.hy]); if (l > 0.004) S[I.hy] -= 10 * l, S[I.hp] += 0.17 * l, S[I.sp] += 0.27 * l, S[I.hz] -= 3 * l; if (r.press > 0.004) S[I.sp] += 0.13 * r.press * prone, S[I.hy] -= 0.6 * r.press * prone; }
+    { const l = r.low * (1 - prone) * knSmooth(56, 74, S[I.hy]); if (l > 0.004) { const b = Math.min(l, Math.max(0, 1.22 - S[I.hp] - S[I.sp]) / 0.44); /* (bent through a right angle he would no longer know which way his gun points) */ S[I.hy] -= 10 * l, S[I.hp] += 0.17 * b, S[I.sp] += 0.27 * b, S[I.hz] -= 3 * l; } if (r.press > 0.004) S[I.sp] += 0.13 * r.press * prone, S[I.hy] -= 0.6 * r.press * prone; }
     if (a < 0.004) return; // (pure: how he stands without the start; every new movement begins from there)
     const f = 1 - prone, low = knSmooth(36, 60, S[I.hy]);
     S[I.hy] -= 10 * a * f * low, S[I.hp] += 0.09 * a * f * (0.4 + 0.6 * low), S[I.sp] += 0.34 * a * f * (0.4 + 0.6 * low) + 0.12 * a * prone * (1 - 0.6 * (r.press || 0)), S[I.hy] += 1.2 * a * prone, S[I.lz] += 7 * a * prone, S[I.lx] += 3 * a * prone, S[I.rz] += 4 * a * prone, S[I.sw] += 0.10 * a * f * (r.side || 1), S[I.sr] += 0.05 * a * (r.side || 1);
