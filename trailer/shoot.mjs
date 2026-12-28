@@ -98,6 +98,8 @@ async function stage(shot) {
       // "kneel": down until that second, then up again to load
       for(const q of troops)if(q.g.kneel&&q.u.hp>0){const m=lab.view.models.get(q.u.id),k=m&&l0.get(m);if(k)k.kneel=Math.min(1,Math.max(0,(q.g.kneel-T)/.5+.5))}
       // "keep": [forward, aside]: a man leaves his place in the ranks no further than that, so two lines meet and do not mix
+      // Who holds his place looks for the nearest man he can reach, again and again
+      if(g.ticks%6===0)for(const q of troops)if(q.g.keep&&q.g.hits!=null&&te[q.u.kind].range<2.2&&q.u.hp>0&&!q.u.swing){const h=q.g.hits,foe=troops[h]&&g.get(q.u.target);if(foe&&foe.hp>0&&Math.hypot(foe.x-q.u.x,foe.z-q.u.z)<1.2)continue;let best=null,least=9;for(const e of troops)if(e.u.team!==q.u.team&&e.u.hp>0){const w=Math.hypot(e.u.x-q.u.x,e.u.z-q.u.z);if(w<least)least=w,best=e.u}best&&g.command(q.u,'attack',best)}
       for(const q of troops)if(q.g.keep&&q.u.hp>0){const u=q.u,a=q.g.turn,S=Math.sin(a),K=Math.cos(a),x=u.x-q.x,z=u.z-q.z,f=x*S+z*K,l=x*K-z*S,F=Math.min(q.g.keep[0],Math.max(-.7,f)),L=Math.min(q.g.keep[1],Math.max(-q.g.keep[1],l));if(F!==f||L!==l){const nx=q.x+S*F+K*L,nz=q.z+K*F-S*L;if(Math.hypot(nx-u.px,nz-u.pz)<.02){u.px=nx;u.pz=nz;if(!u.swing&&u.action==='walk')u.action='idle'}u.x=nx;u.z=nz;u.vx=u.x-u.px;u.vz=u.z-u.pz}}
       // "charge": [second, tiles a second, groups]: riders at a full gallop. Whom they ride into goes down; every man costs a rider speed, and when he has none left he fights on by the rules
       for(const q of troops)if(q.g.charge&&q.u.hp>0&&!q.spent){const u=q.u,a=q.g.turn,[t0,v0,who]=q.g.charge,S=Math.sin(a),K=Math.cos(a);if(q.v==null)q.v=0,q.cx=u.x,q.cz=u.z,q.lag=(u.id%5)*.06;
