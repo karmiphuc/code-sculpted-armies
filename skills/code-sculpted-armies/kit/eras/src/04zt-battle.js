@@ -29,7 +29,7 @@
   var rfLainLeg = { down: [[7, 24, 25, 5, 49], [7, 24, 25, 5, 49]], downClose: [[7, 9, 10, 5, 50], [7, 9, 10, 5, 50]], downDrawn: [[7, 18, 18, 5, 49], [84, 55, -4, 85, 20]] };
   var rfLainAt = (z, how = "down") => ({ ...rfBelow({ hx: 1, hy: how === "downDrawn" ? 15.5 : 13.8, hz: z, hp: 1.55, hw: -0.12, hl: how === "downDrawn" ? -0.30 : 0 }, ...rfLainLeg[how]), sp: rfLie[2], sw: how === "downDrawn" ? 0.14 : -0.16, sr: how === "downDrawn" ? 0.04 : 0 });
   // On his left hip and forearm, his breast to the right. The upper leg stands on its foot: gathered, then it pushes and the hip comes up, then it is nearly straight
-  var rfSided = [[17.5, 1.30, [81, 39, -25, 132, -25], [-12, -5, 32, 50, 29], -0.45, 0], [25, 1.22, [55, 30, -34, 101, -18], [2, -5, 11, 39, 35], -0.45, 0], [19, 1.32, [37, 21, -32, 69, -9], [-7, -5, 17, 19, 36], -0.60, 0.15]];
+  var rfSided = [[17.5, 1.30, [81, 39, -25, 132, -25], [-13, -5, 24, 15, 35], -0.45, 0], [25, 1.22, [55, 30, -34, 101, -18], [-4, -5, 14, 31, 39], -0.45, 0], [19, 1.32, [37, 21, -32, 69, -9], [-11, -3, 18, 16, 38], -0.60, 0.15]];
   var rfSidedAt = (n, z) => { const [hy, hp, r, l, sp, sr] = rfSided[n]; return { ...rfBelow({ hy, hz: z, hp, hl: -0.95 }, l, r), sp, sw: -0.10, sr }; };
   var rfOnArm = (z, le = 1) => ({ le, lex: 22, ley: 0.12, lez: z }); // his left forearm on the ground, the elbow at z
   var rfComes = {}; // movements that take him along: where his hips are to be when they are over (hz)
@@ -92,6 +92,8 @@
       [0.45, { ...rfSidedAt(1, 4), ...rfOnArm(78) }],
       [0.85, rfSidedAt(0, 8)],
     ],
+    // The same from the belly: he rolls over his left hip, the elbow comes under him, the upper foot is drawn up
+    sideOver: (S) => { const h = S[rfIx.hz]; rfComes.sideOver = h; return [[0.02, rfOnArm(h + 70, 0)], [0.30, { ...rfSidedAt(2, h), ...rfOnArm(h + 70, 0.8) }], [0.62, { ...rfSidedAt(0, h), ...rfOnArm(h + 70) }]]; },
     // One push, 38 cm: the whole forearm lies on the ground and carries, the upper foot pushes, the hip comes off the ground, goes forward and is set down; then forearm and foot go after it
     sidle: (S) => {
       const h = S[rfIx.hz]; rfComes.sidle = h; const foot = (o, from, u, up) => { for (const c of ["rx", "ry", "rz"]) o[c] = knMix(from[c], o[c], u); o.ry += up; return o; };

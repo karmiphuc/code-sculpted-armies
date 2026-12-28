@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **They do crawl now.** In `battle.mjs` 13 of 423 tries to crawl came to something: who lay beside a wall had no room for his knee, and on the side he could go only out of the knee. From the belly he rolls on his hip now (`sideOver`), and the lower leg trails 27 cm beside him, not 52. In the same fights 47 ways are crawled where there were 14. The camera goes near who crawls. The round on sand (`sand1`) and both in the trench are fought anew.
+- **The marksman's dive** no longer crosses his arms.
 - **The tank has a size:** weld seams, bolted blocks in two rows on its slope (one torn off, its studs left), lids with hinges and clasps on the bins, cans under a strap, tools in clamps, a steel rope, tow hooks, rubber flaps, eyes to lift the turret by, a rolled net. It was bare plates.
 - **Bent, the gun stays low:** whoever stopped bent with the gun before his breast pressed his arm into it, 29 of 144 men; held low, none does, and the machine gunner bends as low as the others.
 - **Legs bend as legs do.** Whoever lay on his belly lay like a frog, thighs out to the sides, and going down and getting up one thigh was bent up to 175 degrees; the owner saw it, no check did. Lying, going down, getting up, dive, drop and both crawls now tell their legs by the joints (`rfLimb`: thigh forward, out, turned; knee; sole) and no longer by where the foot goes.
