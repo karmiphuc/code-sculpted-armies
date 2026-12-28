@@ -48,7 +48,7 @@ swap('04yz-act.js', 'd.shot = fight ? shot : d.xbow ? 1', `if (d.kneel > 0) { co
 // He who blows the horn lifts it to his mouth, whatever else his arm was doing. d.horn: 0 to 1
 swap('04yz-act.js', 'const P = d.P ??= new Float32Array(knN * 2);', `if (d.horn != null) { const e = Math.max(0, Math.min(1, d.horn)), k = e * e * (3 - 2 * e), m = (i, a, b) => { Q[i] = a + (b - a) * k; }, br = Math.sin(t * 5.2) * 0.5 * k;
       // at rest it hangs in his hand beside the thigh, the bell to the ground; then it swings out and up to his lips and he leans back into the blow
-      m(6, 0.02, -0.13 - 0.02 * br), m(9, 0.02, -0.12), m(10, 0, 0), m(11, 0, 0), m(22, -27, -5.5), m(23, 92, 160.5 + br), m(24, 8 + 26 * Math.sin(Math.PI * k), 30.5), m(25, -0.22, -0.06), m(26, -0.93, 0.34), m(27, 0.30, 0.94), m(28, 0, 0), m(36, 0, 0); }
+      m(6, 0.02, -0.13 - 0.02 * br), m(9, 0.02, -0.12), m(10, 0, 0), m(11, 0, 0), m(22, -27, -5.5), m(23, 92, 160.5 + br), m(24, 8 + 26 * Math.sin(Math.PI * k), 30.5), m(25, -0.22, -0.06), m(26, -0.93, 0.10), m(27, 0.30, 0.94), m(28, 0, 0), m(36, 0, 0); }
     // A blade raised to the sky. d.cheer: 0 to 1
     if (d.cheer > 0 && !d.bow && !d.gun) { const k = d.cheer, m = (i, v) => { Q[i] += (v - Q[i]) * k; }, up = Math.sin(t * 6.1 + d.seed) * 5; m(6, -0.10), m(9, -0.22), m(22, -22), m(23, 189 + up), m(24, 12), m(25, -0.06 + 0.02 * up), m(26, 0.98), m(27, 0.18), m(28, 0), Q[36] > .5 || m(36, 0); }
     const P = d.P ??= new Float32Array(knN * 2);`)

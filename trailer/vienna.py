@@ -133,7 +133,7 @@ up=lambda r,off=0:[[0,r,-207+off],[1.2,r,-207+off],[4.4,r,-200.5+off],[60,r,-200
 lean=horde
 city_("ridge",2.8,lean+far+[king(0,-204,up(0,3)),horn(1.75,-204.5,up(1.75,2.5))]+[hus(r,-207,8,2,up(r)) for r in WIDE],E(-3.0,-219,8.8),E(.6,-181,0),{**toCity,"fov":32,"dof":[6,40,1.6],"reach":60,"haze":.2,"exposure":1.02,"warm":.45},tents=tents(),trees=-96,pre=2.6,eye2=E(-2.4,-217,9.4),to2=E(.6,-179,0))
 line3=lambda ranks,**k:[king(0,R+3.2,**k),horn(1.75,R+2.7,**k)]+[hus(r,R,8,ranks,**k) for r in(-11.3,0,11.3)]
-shot("horn",2.8,[king(0,R+3.2),horn(1.55,R+3.0,horn=[1.75,9]),*line3(2)[2:]],[-3.0,R+6.3,1.45],[-.85,R+3.1,1.72],{"fov":30,"dof":[14,3.4,6],"exposure":.92,"up":9,"fill":1.0},**hill,eye2=[-2.75,R+5.9,1.5],to2=[-1.0,R+3.05,1.78])
+shot("horn",2.8,[king(.35,R+1.9),horn(1.35,R+3.3,horn=[1.75,9]),*line3(2)[2:]],[-5.0,R+4.7,1.5],[-.7,R+3.15,1.86],{"fov":30,"dof":[14,3.4,6],"exposure":.92,"up":9,"fill":1.0},**hill,eye2=[-4.6,R+4.75,1.58],to2=[-.75,R+3.35,1.9])
 still=[king(0,-197.5),horn(1.75,-198)]+[hus(r,-200.5,8,2) for r in WIDE]
 city_("full",1.4,blue(4,n=1,f=(3,4,3),a=.9,t=.1)+[green(.1),*rows[:6],turk(-9,-34,14,5,faces=[[4.3,180]]),turk(9,-34,14,5,faces=[[4.6,180]]),turk(27,-34,14,5)]+far+still,EY["eye"],EY["to"],EL,tents=tents(),pre=4,eye2=[-.5,7.25,1.62])
 CH=[1.45,9]
