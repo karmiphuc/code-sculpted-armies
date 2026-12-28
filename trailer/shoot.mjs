@@ -125,7 +125,7 @@ async function stage(shot) {
         if(q.hush)continue; // (it happened long ago)
         // The earth goes up in a column that widens at the top, dark at first; low clouds roll out from its foot
         const raw=air.raw||air.puff.bind(air),nb=q.blown.length;for(const b of q.blown){const mid=1-Math.abs(q.blown.indexOf(b)-(nb-1)/2)/nb*1.3;
-          if(t<.15)for(let i=0;i<7;i++){const a=R()*6.283,v=(R()+.5)*3;raw(0,b.x+.9+R(),.4+(R()+.5)*1.8,b.z+R()*1.2,Math.abs(Math.sin(a)*v)+.8,2+4*(R()+.5)*mid,Math.cos(a)*v,1.2+(R()+.5),1.1,2.6,i%3?0x4a3a2c:0xd08a3a,.85)}
+          if(t<.06){raw(6,b.x,.7,b.z,0,0,0,.16,1.6*mid+.6,3.4*mid+.8,0xffffff,.8);for(let i=0;i<5;i++)raw(3,b.x+R(),.4+R()*.5,b.z+R(),R()*5,3+7*(R()+.5)*mid,R()*5,.35+.3*(R()+.5),.5,.12,0xffffff,.95)}if(t<.2)for(let i=0;i<18;i++){const a=R()*6.283,v=(R()+.5)*3.4;raw(0,b.x+R()*1.2,.1+(R()+.5)*.7,b.z+R()*1.2,Math.sin(a)*v,(1.5+6.5*(R()+.5))*mid,Math.cos(a)*v,1.0+(R()+.5)*1.1,.45+.5*(R()+.5),1.5+1.3*(R()+.5),[0x3a2c20,0x54402e,0x7a4a26,0x42352a,0x8e5426,0x4a3a2c][i%6],.6)}
           if(t<.7)for(let i=0;i<9;i++){const a=R()*6.283,v=(R()+.5)*1.5,up=(1.2+6.4*(R()+.5)*mid)*(1-t*.9);raw(0,b.x+R()*1.1,.3+(R()+.5)*1.2,b.z+R()*1.1,Math.sin(a)*v,up,Math.cos(a)*v,1.7+(R()+.5)*2.2,.7,2.1+(R()+.5)*1.6,[0x3d332a,0x5c4d3c,0x7a6850,0x4a3d30][i%4],.62)}
           if(t<2.2)for(let i=0;i<4;i++){const a=R()*6.283,v=(t<.6?3.2:1)*(R()+.6);raw(0,b.x+R()*1.6,.35,b.z+R()*1.6,Math.sin(a)*v,.35+.4*(R()+.5),Math.cos(a)*v,2.2+(R()+.5)*1.8,.8,2.4,i%2?0x8f7d63:0x6f5f4b,.40*Math.max(0,1-t/2.3)+.04)}}
         if(!q.stones&&window.filmStones)q.stones=filmStones(q.blown,T-${shot.pre || 0})}}
