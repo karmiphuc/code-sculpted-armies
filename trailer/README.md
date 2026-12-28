@@ -32,6 +32,7 @@ Needs Node 20, Python 3 and Chrome. `CHROME_PATH` names another Chrome. Use a co
 - `like` takes everything from another shot and changes what stands here. `square: 1` lays the shot along the squares of the map, as walls need. `slow: 0.5` is half speed.
 - `walls` are `[from, to, down, [gates]]`, `fort` single buildings `[kind, right, down, { tag, life, realm }]`. Under the rules a group may `storm` a tag or a kind of building, `post` itself on one, `wait` some seconds or `go` to a place.
 - `cues` happen at a second of the fight: `fall` brings down a building, `rush` sends a group at the nearest enemy. `blaze` lets damaged buildings burn for so long before the shot begins.
+- In `cues`, `{"at": 2.5, "loose": 0}` lets group 0 hold its arrows until second 2.5 and shoot together. `pour` on a group, `[second, tiles a second, line]`, makes it run straight through a gap and spread out behind that line; this is staged, not played by the rules.
 - `game` shows the real game with its own screen, in one of its own ready battles (`Ab` Goldmere, `mb` Kingsford). `view` is where it looks: right and down from the place the battle opens with, and how much it shows.
 - `card` is a line of text on black, from `SHOT.png`.
 - `sun` is the side the sun stands on, 0 behind the army, and `up` its height in degrees.
