@@ -69,7 +69,7 @@ async function stage(shot) {
         if(q.g.storm){const b=near(forts.filter(b=>b.hp>0&&(b.tag===q.g.storm||b.kind===q.g.storm)));b&&g.command(q.u,'attack',b)}
         else if(q.g.go){const A=${A},c=Math.cos(A),n=Math.sin(A),[r,d]=q.g.go;g.command(q.u,'march',{x:C.x+r*c+d*n+(q.x-C.x)*.0,z:C.z-r*n+d*c})}
         else{const f=near(troops.filter(e=>e.o===q.g.hits&&e.u.hp>0).map(e=>e.u));f&&g.command(q.u,'attack',f)}}
-      for(const q of cues)if(!q.done&&T>=q.at){q.done=true;const b=forts.find(b=>b.tag===q.fall&&b.hp>0);if(q.fall&&b)g.destroy(b,b.team?0:5),q.was=b;if(q.rush!=null)for(const m of troops)if(m.o===q.rush&&m.u.hp>0){const f=troops.filter(e=>e.u.team!==m.u.team&&e.u.hp>0&&!e.u.post).map(e=>e.u).sort((a,b)=>Math.hypot(a.x-m.u.x,a.z-m.u.z)-Math.hypot(b.x-m.u.x,b.z-m.u.z))[0];f&&g.command(m.u,'attack',f)}if(q.burn){const h=forts.find(b=>b.tag===q.burn);h&&(h.hp=h.max*.2)}}
+      for(const q of cues)if(!q.done&&T>=q.at){q.done=true;const b=forts.find(b=>b.tag===q.fall&&b.hp>0);if(q.fall&&b)g.destroy(b,b.team?0:5),q.was=b;if(q.rush!=null)for(const m of troops)if(m.o===q.rush&&m.u.hp>0){const f=troops.filter(e=>e.u.team!==m.u.team&&e.u.hp>0&&!e.u.post).map(e=>e.u).sort((a,b)=>Math.hypot(a.x-m.u.x,a.z-m.u.z)-Math.hypot(b.x-m.u.x,b.z-m.u.z))[0];if(q.to){const A=${A},c=Math.cos(A),n=Math.sin(A),r=q.to[0]+(m.u.id%9-4)*.55,d=q.to[1]-m.u.id%5*.7;g.command(m.u,'march',{x:C.x+r*c+d*n,z:C.z-r*n+d*c})}else f&&g.command(m.u,'attack',f)}if(q.burn){const h=forts.find(b=>b.tag===q.burn);h&&(h.hp=h.max*.2)}}
       // Stone that comes down throws up far more dust than the game, seen from high above, needs
       const air=lab.view.ln?.air,R=()=>(dirt=dirt*16807%2147483647)/2147483647-.5;if(air)for(const q of cues)if(q.was&&T<q.at+2.2){const b=q.was,z=b.size,k=1-(T-q.at)/2.4;for(let i=0;i<Math.round(10+z*9);i++){const a=R()*6.283,r=z*(.1+(R()+.5)*.6),up=R()+.5;air.puff(1,b.x+Math.sin(a)*r,.05+up*up*z*.7*k,b.z+Math.cos(a)*r,Math.sin(a)*(.3+z*.3),.25+up*.8,Math.cos(a)*(.3+z*.3),1.8+R()*1.4,.22*Math.sqrt(z),(.7+up*.5)*Math.sqrt(z),i%3?0xf0cf98:0xcaa877,.30*k+.05)}}
       step()};
@@ -116,6 +116,8 @@ for (const name of names) {
   const shot = book.shots[name]
   try {
     await stage(shot); if (shot.rules && (mode === 'still' || shot.blaze)) await frame(shot, 0) // what falls must have been seen standing
+    // Near the lens each ball of smoke is seen for itself: more of them, larger and thinner, make one cloud
+    if (!shot.game) await X(`(()=>{const a=lab.view.ln?.air;if(!a||a.soft)return 0;a.soft=true;const old=a.puff.bind(a),R=()=>Math.random()-.5;a.puff=(k,x,y,z,vx,vy,vz,life,from,to,tint,alpha,...m)=>{if(k!==4&&k!==0)return old(k,x,y,z,vx,vy,vz,life,from,to,tint,alpha,...m);for(let i=0;i<4;i++)old(0,x+R()*from*1.6,y+R()*.7,z+R()*from*1.6,vx+.22+R()*.25,vy*(1+R()*.4),vz+R()*.25,life*.8,from*1.7,to*1.5,0x57504a,alpha*.22,...m)};return 1})()`)
     // Fires grow only while somebody looks: here they have burnt for a while when the shot begins
     if (shot.blaze) await X(`(()=>{const v=lab.view,s=v.ln,now=s.air.now;for(let i=0;i<${shot.blaze * 10};i++){s.air.now=now-${shot.blaze}+i*.1;lnCheckFires(v,s);lnBlaze(v,s,.1)}s.air.now=now;return 1})()`)
     if (mode === 'still' && shot.game) { let q = 0; for (const t of shot.stills) { for (; q < t; q += 0.1) await X(`(()=>{lab.game.step();lab.game.winner=null;return 1})()`); await X(`clock=${t},lab.acc=0,lab.last=1e6+${t}*1000,1`); await frame(shot, t); save(`${name}-${t}.jpg`, await frame(shot, t)); say(name, t) } }
