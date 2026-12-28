@@ -10,7 +10,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..'), FPS = 24
 const [mode, tag, ...rest] = process.argv.slice(2), o = Object.fromEntries(rest.map((a) => a.split('=')))
-const book = JSON.parse(fs.readFileSync(path.join(here, 'shots.json'), 'utf8')), names = o.shots ? o.shots.split(',') : Object.keys(book.shots)
+const book = JSON.parse(fs.readFileSync(o.book || path.join(here, 'shots.json'), 'utf8')), names = o.shots ? o.shots.split(',') : Object.keys(book.shots).filter((n) => !book.shots[n].card)
+for (const [n, q] of Object.entries(book.shots)) if (q.like) book.shots[n] = { ...book.shots[q.like], ...q, look: { ...book.shots[q.like].look, ...q.look } }
 if (!['still', 'film'].includes(mode) || !tag || names.some((n) => !book.shots[n])) { console.error(`node trailer/shoot.mjs still|film TAG [shots=${Object.keys(book.shots)}]`); process.exit(1) }
 const W = +(o.w || 1280), H = Math.round(W / 2.353 / 2) * 2, out = path.join(root, 'out/trailer', tag), t0 = Date.now(), say = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(0) + 's', ...a)
 fs.mkdirSync(out, { recursive: true })
@@ -23,23 +24,33 @@ fs.cpSync(path.join(root, 'skills/code-sculpted-armies/kit'), kit, { recursive: 
 const swap = (file, from, to) => { const f = path.join(kit, 'src', file), s = fs.readFileSync(f, 'utf8'); if (s.split(from).length !== 2) throw new Error(`${file} has changed: ${from}`); fs.writeFileSync(f, s.replace(from, () => to)) }
 const ship = [[-15, 6], [-12.4, 7], [-11, 0], [-8, -4], [-0.8, -4], [-0.8, -1.4], [-9, 0], [-7.6, 12.4], [-0.8, 12.4], [-0.8, 14.5], [0.8, 14.5], [0.8, 12.4], [7.6, 12.4], [9, 0], [0.8, -1.4], [0.8, -4], [8, -4], [11, 0], [12.4, 7], [15, 6], [13.4, -4], [9, -10.5], [-9, -10.5], [-13.4, -4]]
 swap('04-models.js', 'rT = [[0, 13], [8, 5], [4, 1], [11, -6], [8, -9], [0, -1], [-8, -9], [-11, -6], [-4, 1], [-8, 5]]', 'rT = ' + JSON.stringify(ship)) // shields, coats, walls
-swap('05q-standard.js', `const art = nr(name).split('stroke-width=".45">')[1] || "";`, `const art = name === "fjord" ? '<path d="M${ship.map(([a, b]) => `${25 + a * 1.18} ${25.4 - b * 1.18}`).join('L')}Z"/>' : nr(name).split('stroke-width=".45">')[1] || "";`) // flags
+swap('05q-standard.js', `const art = nr(name).split('stroke-width=".45">')[1] || "";`, `const art = name === "fjord" ? '<path d="M4 25C5 36 13 42 25 42C37 42 45 36 46 25L42 21C42 31 36 34.500 25 34.500C14 34.500 8 31 8 21ZM24 7h2v28h-2zM11 10h6v18h-6zM19 10h4v18h-4zM27 10h4v18h-4zM33 10h6v18h-6z"/>' : nr(name).split('stroke-width=".45">')[1] || "";`) // flags
+// In the game men near the lens fade away, to clear the view of the rider
+swap('08qb-ridemen.js', 'float rideSee=rideShown*mix(1.,smoothstep(.36,.82,distance(rideSpot,rideEye)),rideK);', 'float rideSee=smoothstep(.10,.25,distance(rideSpot,rideEye));')
 const { studio } = await import(pathToFileURL(path.join(kit, 'tools/units/studio.mjs')).href), { given } = await import(pathToFileURL(path.join(kit, 'tools/look/clash.mjs')).href)
 const s = await studio({ out: path.join(kit, 'out/film.html'), width: W, height: H }), X = s.X
-const REALMS = ['vale', 'fjord', 'dune', 'jade', 'japan', 'france', 'spain', 'rome'], A = 0.53, c = Math.cos(A), n_ = Math.sin(A)
+const REALMS = ['vale', 'fjord', 'dune', 'jade', 'japan', 'france', 'spain', 'rome'], TURN = 0.53
 const at = (r, d) => `C.x+(${r})*${c}+(${d})*${n_},C.z-(${r})*${n_}+(${d})*${c}`
+let A = TURN, c = Math.cos(A), n_ = Math.sin(A) // a shot with "square" lies along the squares of the map, as walls do
 const mix = (a, b, t) => Array.isArray(a) ? a.map((x, i) => mix(x, b[i], t)) : typeof a === 'number' ? a + (b - a) * t : a
 
 await X(fs.readFileSync(path.join(here, 'film.js'), 'utf8')); await X(given)
 
 async function stage(shot) {
+  A = shot.square ? 0 : TURN; c = Math.cos(A); n_ = Math.sin(A)
+  if (shot.game) return game(shot)
+  await s.page.setViewportSize({ width: W, height: H }); await s.page.evaluate(() => { document.body.classList.add('plain'); window.copy?.remove(); window.copy = null })
   await X(`ride.phase&&rideStop(),1`); await X(`delete lab.loop,1`)
-  await s.scene({ map: shot.map || 'river', realms: REALMS, time: 20 }); await s.put([])
+  await s.scene({ map: shot.map || 'river', realms: REALMS, time: 20 }); await s.put([]); await s.time(20) // the clock and the steps of the game agree, or nothing falls down in its own time
   // Trees in the way of the riders or the camera
   if (shot.clear) await X(`(()=>{const g=lab.game,[r0,d0,r1,d1,wide]=${JSON.stringify(shot.clear)},p=[${at('r0', 'd0')}],q=[${at('r1', 'd1')}],x=q[0]-p[0],z=q[1]-p[1],l=x*x+z*z;for(const o of [...g.nodes]){const k=Math.min(1,Math.max(0,((o.x-p[0])*x+(o.z-p[1])*z)/l));if(Math.hypot(o.x-p[0]-k*x,o.z-p[1]-k*z)<wide)g.nav.mark(o,true),o.amount=0,g.objects.delete(o.id)}g.nodes=g.nodes.filter(o=>o.amount>0);g.version++;lab.view.land.cameraChanged=true;return 1})()`)
   const missing = await X(`(()=>{const g=lab.game,bad=[];for(const t of g.teams)t.orders={economy:false,research:false,army:false};const t=g.teams[${REALMS.indexOf(shot.realm || 'vale')}];t.age=4;
     for(const [k,r,d] of ${JSON.stringify(shot.town || [])}){const p=[${at('r', 'd')}];try{g.structure(t,k,Math.round(p[0]),Math.round(p[1]),0,true).age=4}catch(e){bad.push(k+': '+e.message)}}return bad.join()})()`)
   if (missing) say('not built:', missing)
+  // Walls, towers and what else stands on the squares: [kind, right, down, { realm, life, rot, up: how far it is built }]. "walls": [from, to, down, [gates]]
+  const fort = [...(shot.fort || []), ...(shot.walls || []).flatMap(([a, b, d, gates = [], more = {}]) => Array.from({ length: b - a + 1 }, (_, i) => a + i).map((r) => [gates.includes(r) ? 'gate' : 'wall', r + 0.5, d + 0.5, more]))]
+  const poor = await X(`(()=>{const g=lab.game,bad=[];window.forts=[];for(const [k,r,d,m={}] of ${JSON.stringify(fort)}){const p=[${at('r', 'd')}],z=Me[k].size,f=v=>Math.round(v-z/2)+z/2,t=g.teams[m.realm?${JSON.stringify(REALMS)}.indexOf(m.realm):${REALMS.indexOf(shot.realm || 'vale')}];t.age=4;try{const b=g.structure(t,k,f(p[0]),f(p[1]),m.rot||0,true);b.age=4;if(m.life)b.hp=b.max*m.life;if(m.up!=null)b.done=false,b.progress=m.up;b.tag=m.tag;forts.push(b)}catch(e){bad.push(k+' '+r+','+d+': '+e.message)}}return bad.join()})()`)
+  if (poor) say('not built:', poor)
   let seed = 9; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5
   const men = [], own = []
   for (const [gi, g] of (shot.men || []).entries()) {
@@ -50,9 +61,19 @@ async function stage(shot) {
   }
   const ids = JSON.parse(await s.put(men)); if (ids.includes(0)) say('NOT PLACED:', [...new Set(men.filter((_, i) => !ids[i]).map((m) => m.kind))].join())
   await X(`(()=>{const g=lab.game,p=[${at(...(shot.anchor || [0, 17]))}],u=g.spawn(g.teams[0],'spearman',p[0],p[1]);u.x=u.px=p[0];u.z=u.pz=p[1];window.anchor=u;
-    const ids=${JSON.stringify(ids)},own=${JSON.stringify(own)},G=${JSON.stringify((shot.men || []).map((g) => ({ speed: g.speed || 0, turn: A + (g.turn || 0) * Math.PI / 180, hits: g.hits })))};window.troops=ids.map((id,i)=>({u:g.get(id),g:G[own[i]],o:own[i]})).filter(q=>q.u);
+    const ids=${JSON.stringify(ids)},own=${JSON.stringify(own)},G=${JSON.stringify((shot.men || []).map((g) => ({ speed: g.speed || 0, turn: A + (g.turn || 0) * Math.PI / 180, hits: g.hits, storm: g.storm, post: g.post, wait: g.wait || 0, go: g.go })))};window.troops=ids.map((id,i)=>({u:g.get(id),g:G[own[i]],o:own[i]})).filter(q=>q.u);
     for(const q of troops)q.x=q.u.x,q.z=q.u.z;const see=g.sight.bind(g);g.sight=()=>{see();g.visible.fill(1)};g.refresh();g.visible.fill(1);g.explored.fill(1);lab.view.land.fog(true);lab.view.quality=2;lab.view.resize();return 1})()`)
-  if (shot.rules) say('orders', await X(`(()=>{const g=lab.game;ckGive(g);let n=0;for(const q of troops){const foes=troops.filter(e=>e.o===q.g.hits);if(!foes.length){q.u.order='hold';continue}n+=g.hostile(q.u.team,foes[0].u.team)?1:0;const near=foes.sort((a,b)=>Math.hypot(a.x-q.x,a.z-q.z)-Math.hypot(b.x-q.x,b.z-q.z));g.command(q.u,'attack',near[0].u)}for(let i=0;i<${Math.round((shot.pre || 0) * 10)};i++){g.step();g.winner=null;g.events.length=0}return n+' attack'})()`))
+  if (shot.rules) say('orders', await X(`(()=>{const g=lab.game;ckGive(g);let n=0;for(const q of troops){if(q.g.post){const b=forts.filter(b=>b.tag===q.g.post||b.kind===q.g.post).sort((a,b)=>a.seats.length-b.seats.length||Math.hypot(a.x-q.x,a.z-q.z)-Math.hypot(b.x-q.x,b.z-q.z))[0];if(b)q.u.manual=true,Wf(g,b,q.u,[b.id]);continue}if(q.g.wait||q.g.storm||q.g.go){q.u.order='hold';continue}const foes=troops.filter(e=>e.o===q.g.hits);if(!foes.length){q.u.order='hold';continue}n+=g.hostile(q.u.team,foes[0].u.team)?1:0;const near=foes.sort((a,b)=>Math.hypot(a.x-q.x,a.z-q.z)-Math.hypot(b.x-q.x,b.z-q.z));g.command(q.u,'attack',near[0].u)}window.sent=new Set;let dirt=11;window.cues=${JSON.stringify(shot.cues || [])};const step=g.step.bind(g);window.tick0=g.ticks;
+    // What the players order, and when: seconds from the first step
+    g.step=()=>{const T=(g.ticks-tick0)/10;for(const q of troops){if(sent.has(q)||!(q.u.hp>0)||T<q.g.wait||!(q.g.wait||q.g.storm||q.g.go))continue;sent.add(q);const near=l=>l.sort((a,b)=>Math.hypot(a.x-q.u.x,a.z-q.u.z)-Math.hypot(b.x-q.u.x,b.z-q.u.z))[0];
+        if(q.g.storm){const b=near(forts.filter(b=>b.hp>0&&(b.tag===q.g.storm||b.kind===q.g.storm)));b&&g.command(q.u,'attack',b)}
+        else if(q.g.go){const A=${A},c=Math.cos(A),n=Math.sin(A),[r,d]=q.g.go;g.command(q.u,'march',{x:C.x+r*c+d*n+(q.x-C.x)*.0,z:C.z-r*n+d*c})}
+        else{const f=near(troops.filter(e=>e.o===q.g.hits&&e.u.hp>0).map(e=>e.u));f&&g.command(q.u,'attack',f)}}
+      for(const q of cues)if(!q.done&&T>=q.at){q.done=true;const b=forts.find(b=>b.tag===q.fall&&b.hp>0);if(q.fall&&b)g.destroy(b,b.team?0:5),q.was=b;if(q.rush!=null)for(const m of troops)if(m.o===q.rush&&m.u.hp>0){const f=troops.filter(e=>e.u.team!==m.u.team&&e.u.hp>0&&!e.u.post).map(e=>e.u).sort((a,b)=>Math.hypot(a.x-m.u.x,a.z-m.u.z)-Math.hypot(b.x-m.u.x,b.z-m.u.z))[0];f&&g.command(m.u,'attack',f)}if(q.burn){const h=forts.find(b=>b.tag===q.burn);h&&(h.hp=h.max*.2)}}
+      // Stone that comes down throws up far more dust than the game, seen from high above, needs
+      const air=lab.view.ln?.air,R=()=>(dirt=dirt*16807%2147483647)/2147483647-.5;if(air)for(const q of cues)if(q.was&&T<q.at+2.2){const b=q.was,z=b.size,k=1-(T-q.at)/2.4;for(let i=0;i<Math.round(10+z*9);i++){const a=R()*6.283,r=z*(.1+(R()+.5)*.6),up=R()+.5;air.puff(1,b.x+Math.sin(a)*r,.05+up*up*z*.7*k,b.z+Math.cos(a)*r,Math.sin(a)*(.3+z*.3),.25+up*.8,Math.cos(a)*(.3+z*.3),1.8+R()*1.4,.22*Math.sqrt(z),(.7+up*.5)*Math.sqrt(z),i%3?0xf0cf98:0xcaa877,.30*k+.05)}}
+      step()};
+    for(let i=0;i<${Math.round((shot.pre || 0) * 10)};i++){g.step();g.winner=null;g.events.length=0}return n+' attack'})()`))
   await X('cine.cut=true,cine.rush=0,1')
   if (shot.plain) { await X(`(()=>{window.real=Object.getPrototypeOf(lab).loop;lab.loop=()=>{};lab.moveCamera=()=>{};lab.paused=false;lab.acc=0;lab.last=1e6;window.clock=0;return 1})()`); return }
   await X('cine.on=true,rideStart(lab,anchor),1'); await s.page.waitForFunction(() => ['in', 'on'].includes(window.X('ride.phase')), null, { timeout: 120000 })
@@ -66,8 +87,21 @@ async function stage(shot) {
     let grit=7;const any=()=>(grit=grit*16807%2147483647)/2147483647-.5;window.hooves=(much)=>{const air=lab.view.ln?.air;if(!air)return;for(const q of troops){if(!te[q.u.kind].mounted||!q.g.speed||any()+.5>much)continue;const s=Math.sin(q.g.turn),k=Math.cos(q.g.turn),v=q.g.speed;air.puff(1,q.u.x-s*.55+any()*.5,.06,q.u.z-k*.55+any()*.5,s*v*.35+any()*.5,.35+any()*.3,k*v*.35+any()*.5,1.1+any()*.6,.18,1.15,0xa08a62,.13)}};return 1})()`)
 }
 // One picture at second t of the shot
+async function game(shot) { // the real game with its own screen, in one of its own ready battles
+  await s.page.setViewportSize({ width: 1920, height: 816 }); await s.page.evaluate(() => document.body.classList.remove('plain'))
+  await X(`(()=>{const p=${shot.game}();lab.loadGame(p,p.game);window.filmView={...p.view};${shot.where === 'home' ? 'Object.assign(filmView,{x:p.game.me.home.x,z:p.game.me.home.z});' : ''}lab.game.spectating=false;lab.paused=false;lab.select((p.groups[${shot.group || 1}]||[]).map(id=>p.game.get(id)).filter(Boolean));${shot.first || ''};lab.view.quality=2;lab.view.resize();window.real=Object.getPrototypeOf(lab).loop;lab.loop=()=>{};lab.moveCamera=()=>{};lab.acc=0;lab.last=1e6;window.clock=0;window.did=new Set;const g=lab.game;for(let i=0;i<${Math.round((shot.pre || 0) * 10)};i++){g.step();g.winner=null}return 1})()`)
+}
 async function frame(shot, t, type = 'image/png') {
-  const k = Math.min(1, Math.max(0, t / shot.secs)), e = shot.ease ? k * k * (3 - 2 * k) : k, V = { ...book.look, ...shot.look }, look = shot.look2 ? Object.fromEntries(Object.entries(V).map(([a, v]) => [a, a in shot.look2 ? mix(v, shot.look2[a], e) : v])) : V
+  if (shot.game) {
+    const k = Math.min(1, Math.max(0, t / shot.secs)), v = mix(shot.view, shot.view2 || shot.view, shot.ease ? k * k * (3 - 2 * k) : k)
+    await X(`(()=>{const v=lab.view;clock=Math.max(clock,${t});${(shot.does || []).map(([at, js], i) => `if(${t}>=${at}&&!did.has(${i})){did.add(${i});${js}}`).join('')};Object.assign(v.view,{x:filmView.x+(${v[0]}),z:filmView.z+(${v[1]}),span:${v[2]},pitch:${v[3] || 0.85},angle:${v[4] || 0.03}});v.syncCamera();lab.game.winner=null;real.call(lab,1e6+clock*1000);
+      // Chrome drops the picture of the world before it can be photographed with the screen round it: a copy stands in its place
+      const w=v.gl.domElement,i=window.copy??=(()=>{const i=new Image;i.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none';w.after(i);return i})();i.style.zIndex=getComputedStyle(w).zIndex;i.src=w.toDataURL('image/jpeg',.96);return 1})()`)
+    await s.page.evaluate(() => window.copy.decode())
+    return 'data:image/jpeg;base64,' + (await s.page.screenshot({ type: 'jpeg', quality: 95 })).toString('base64')
+  }
+  t = shot.slow ? t * shot.slow : t
+  const k = Math.min(1, Math.max(0, t / (shot.secs * (shot.slow || 1)))), e = shot.ease ? k * k * (3 - 2 * k) : k, V = { ...book.look, ...shot.look }, look = shot.look2 ? Object.fromEntries(Object.entries(V).map(([a, v]) => [a, a in shot.look2 ? mix(v, shot.look2[a], e) : v])) : V
   const eye = mix(shot.eye, shot.eye2 || shot.eye, e), to = mix(shot.to, shot.to2 || shot.to, e), g = shot.men?.[shot.follow], go = g ? g.speed * t : 0, turn = (g?.turn || 0) * Math.PI / 180, dr = Math.sin(turn) * go, dd = Math.cos(turn) * go
   // A camera carried along on horseback
   const sh = shot.shake || 0, w = (a, b, p) => Math.sin(t * a + p) * 0.6 + Math.sin(t * b + p * 2.3) * 0.4; eye[2] += sh * 0.05 * w(17, 29, 0.4), to[2] += sh * 0.05 * w(19, 31, 1.7), to[0] += sh * 0.05 * w(13, 23, 2.9)
@@ -81,11 +115,14 @@ let bad = 0
 for (const name of names) {
   const shot = book.shots[name]
   try {
-    await stage(shot)
-    if (mode === 'still') for (const t of shot.stills || [shot.secs / 2]) {
+    await stage(shot); if (shot.rules && (mode === 'still' || shot.blaze)) await frame(shot, 0) // what falls must have been seen standing
+    // Fires grow only while somebody looks: here they have burnt for a while when the shot begins
+    if (shot.blaze) await X(`(()=>{const v=lab.view,s=v.ln,now=s.air.now;for(let i=0;i<${shot.blaze * 10};i++){s.air.now=now-${shot.blaze}+i*.1;lnCheckFires(v,s);lnBlaze(v,s,.1)}s.air.now=now;return 1})()`)
+    if (mode === 'still' && shot.game) { let q = 0; for (const t of shot.stills) { for (; q < t; q += 0.1) await X(`(()=>{lab.game.step();lab.game.winner=null;return 1})()`); await X(`clock=${t},lab.acc=0,lab.last=1e6+${t}*1000,1`); await frame(shot, t); save(`${name}-${t}.jpg`, await frame(shot, t)); say(name, t) } }
+    else if (mode === 'still') for (const t of shot.stills || [shot.secs / 2]) {
       // By the rules the fight has to be played up to the moment; otherwise a few pictures bring legs and cloth into their stride
-      if (shot.rules) { for (let q = Math.max(0, await X('clock')) + 0.1; q < t; q += 0.1) await X(`(()=>{const g=lab.game;clock=${q};lab.acc=0;lab.last=1e6+clock*1000;g.step();g.winner=null;return 1})()`); for (let i = 4; i > 0; i--) await frame(shot, Math.max(await X('clock'), t - i / FPS)) }
-      else for (let i = 5; i > 0; i--) await frame(shot, t - i / FPS)
+      if (shot.rules) { for (let q = Math.max(0, await X('clock')) + 0.1; q < t * (shot.slow || 1); q += 0.1) await X(`(()=>{const g=lab.game;clock=${q};lab.acc=0;lab.last=1e6+clock*1000;g.step();g.winner=null;return 1})()`); for (let i = +(o.warm || 4); i > 0; i--) await frame(shot, Math.max(await X('clock') / (shot.slow || 1), t - i / FPS)) }
+      else for (let i = +(o.warm || 5); i > 0; i--) await frame(shot, t - i / FPS)
       save(`${name}-${t}.png`, await frame(shot, t)); say(name, t)
     } else {
       const all = Math.round(shot.secs * FPS), from = +(o.from || 0), to = Math.min(all, +(o.to || all)), dir = path.join(out, name); fs.mkdirSync(dir, { recursive: true })

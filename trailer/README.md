@@ -19,7 +19,7 @@ Needs Node 20, Python 3 and Chrome. `CHROME_PATH` names another Chrome. Use a co
 | `shoot.mjs` | Sets the stage and takes the pictures |
 | `film.js` | The film look: dust and light rays, motion blur, soft focus, glow, colours, grain |
 | `cut.mjs` | Joins the shots and lays the title over the last one |
-| `title.png` | The title, set in Cinzel (SIL Open Font License) |
+| `title.png`, `card*.png` | The title and the cards of the story, set in Cinzel (SIL Open Font License) |
 
 ## A shot
 
@@ -29,6 +29,11 @@ Needs Node 20, Python 3 and Chrome. `CHROME_PATH` names another Chrome. Use a co
 - `rush` in `look` lowers the lances, `hooves` throws up dust, `shake` carries the camera on horseback. `plain: 1` shows the game's own view.
 - `clear` takes the trees out of a strip: from right, down, to right, down, and how wide to each side.
 - A marching shot is measured while it is filmed: when legs and ground differ by more than 3 cm a picture, it is refused.
+- `like` takes everything from another shot and changes what stands here. `square: 1` lays the shot along the squares of the map, as walls need. `slow: 0.5` is half speed.
+- `walls` are `[from, to, down, [gates]]`, `fort` single buildings `[kind, right, down, { tag, life, realm }]`. Under the rules a group may `storm` a tag or a kind of building, `post` itself on one, `wait` some seconds or `go` to a place.
+- `cues` happen at a second of the fight: `fall` brings down a building, `rush` sends a group at the nearest enemy. `blaze` lets damaged buildings burn for so long before the shot begins.
+- `game` shows the real game with its own screen, in one of its own ready battles (`Ab` Goldmere, `mb` Kingsford). `view` is where it looks: right and down from the place the battle opens with, and how much it shows.
+- `card` is a line of text on black, from `SHOT.png`.
 - `sun` is the side the sun stands on, 0 behind the army, and `up` its height in degrees.
 
 The Skeld sail under a longship here, not under the rune of the game: far off, that rune on red could be taken for something it is not.

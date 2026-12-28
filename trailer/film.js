@@ -11,6 +11,8 @@ const oldHour=rideHour;rideHour=function(view,time,e){oldHour(view,time,e);const
 const oldLight=rideLight;rideLight=function(view,time){oldLight(view,time);view.sun.intensity*=F.key;view.sun.shadow.normalBias=.055;view.sun.shadow.bias=-.0007;view.sky.intensity*=F.fill;view.scene.traverse(o=>{if(o.isDirectionalLight&&o!==view.sun){o.i0??=o.intensity;o.intensity=o.i0*F.back}})};
 // In the game men far off get a new pose only in every second or third picture. At 24 pictures a second that is a stutter: here everybody gets one in each
 const oldBegin=trBegin;trBegin=function(...a){const r=oldBegin(...a);knSeldom=false;knCoarse=false;knSharp=true;return r};
+// Buildings come one by one in the game, so that no picture is late. Here none may be missing
+tfLater=()=>false;
 const oldMove=knMove;knMove=function(d,action,t,dist,q,brace,charge,...more){return oldMove(d,action,t,dist,q,brace,F.rush&&action==="walk"?true:charge,...more)};
 const vs="varying vec2 uvS;void main(){uvS=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}";
 const geo=new li();geo.setAttribute("position",new qt([-1,-1,0,3,-1,0,-1,3,0],3));
