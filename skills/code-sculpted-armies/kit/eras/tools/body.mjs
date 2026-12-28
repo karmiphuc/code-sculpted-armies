@@ -1,6 +1,6 @@
 // What a man does with himself: his own arms, his own gear, his eyes and his idle hands. touch.mjs asks about him and others, weight.mjs about him and the ground.
 // node eras/tools/body.mjs [scenes=mortar,howitzer] [span=0-40]     ends with an error when one of these lasts longer than a moment:
-//   his arms go through each other, or through his trunk; a leg goes through the other; he jumps from one pose to the next; his boot slides over the ground while he serves a thing; the rifle on his back is in his pack; he works at a thing and looks elsewhere;
+//   his arms go through each other, or through his trunk; a leg goes through the other, or is bent as no leg bends (joints.mjs); he jumps from one pose to the next; his boot slides over the ground while he serves a thing; the rifle on his back is in his pack; he works at a thing and looks elsewhere;
 //   nobody is to be seen in the picture (span, up and still of the scene);
 //   a handle that somebody works at a stand moves while nobody holds it;
 //   a hand hangs in the air beside the thing he serves and holds nothing; his contract says he carries, and his hands are on nothing
@@ -11,6 +11,8 @@ import { scenes } from './scenes.mjs'
 import { CM, over, placed, played } from './stage.mjs'
 import { rodsOf, segSeg } from './rods.mjs'
 import { toTri } from './shape.mjs'
+import { LIMIT as JOINTS, legs } from './joints.mjs'
+const JOINT = { knee: 'the knee bends as', flex: 'the thigh goes forward or back as', out: 'the thigh goes to the side as', twist: 'the thigh is turned in the hip as', ankle: 'the foot is bent as', toes: 'the foot is turned against the shin as' }
 const o = Object.fromEntries(process.argv.slice(2).map((a) => a.split('='))), g = openGame(process.env.SRC || bundle()), X = g.X, rods = rodsOf(g.T.J), posts = JSON.parse(X('rfPosts()')), names = o.scenes ? o.scenes.split(',') : Object.keys(scenes), STEP = 6 /* poses: ten looks a second */
 const LIMIT = { arm: 2.5, armFor: 0.4, leg: 2.5, jump: 17, slip: 8 /* cm; the crews that work well stay under 6.5 */, eyes: 60, eyesFor: 0.8, air: [4, 22], airFor: 1.4, lap: 7.5, high: -12 /* cm from the shoulder up to the hand: the crews work at -26 and -34 */, highFor: 2, deep: 3.6, part: 0.29 }
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = (a) => Math.hypot(...a), PAIRS = [['forearm L', 'forearm R'], ['upper arm L', 'forearm R'], ['forearm L', 'upper arm R'], ['upper arm L', 'upper arm R'], ['forearm L', 'trunk'], ['forearm R', 'trunk'], ['forearm L', 'head'], ['forearm R', 'head']], LEGS = [['shin L', 'thigh R'], ['shin R', 'thigh L'], ['shin L', 'shin R'], ['thigh L', 'thigh R'], ['foot L', 'shin R'], ['foot R', 'shin L'], ['foot L', 'foot R']]
@@ -44,6 +46,8 @@ for (const name of names) {
     if ((f + 1) % STEP || t + M.lag < (c.from || 0)) return; if (r.dead) return void [...runs.keys()].filter((k) => k.startsWith(me + '|')).forEach((k) => runs.delete(k))
     const [L, H] = rods(M.d), R = Object.fromEntries(L.map((q) => [q[0], q])); for (const [a, b] of PAIRS) { const d = R[a][3] + R[b][3] - segSeg(R[a][1], R[a][2], R[b][1], R[b][2])[0]; lasts(me, `${a} in his own ${b}, cm:`, d > LIMIT.arm, d, LIMIT.armFor, t) }
     for (const [a, b] of LEGS) { const d = R[a][3] + R[b][3] - segSeg(R[a][1], R[a][2], R[b][1], R[b][2])[0]; lasts(me, `${a} in his own ${b}, cm:`, d > LIMIT.leg, d, LIMIT.armFor, t) }
+    // Hip, knee and ankle bend as they can (joints.mjs)
+    for (const [p, q] of Object.entries(legs(M.d.B, g.T.J))) for (const [n, [lo, hi]] of Object.entries(JOINTS)) { const v = q[n], over = v == null ? 0 : v > hi ? v : v < lo ? -v : 0; lasts(me, `leg ${p}: ${JOINT[n]} no leg can do, degrees (${lo} to ${hi}):`, over !== 0, Math.abs(over), 0.2, t) }
     // Who kneels with nothing in his hands lays them on his legs
     for (const p of 'LR') { const idle = r.crew && !r.heldNow && !M.q.ride && (p === 'L' ? r.hand : r.handR) === 'rest' && r.S[X('rfIx').hy] < 62, d = idle ? Math.min(...L.filter((e) => e[0] !== 'rifle' && (!e[0].endsWith(p) || !/arm/.test(e[0]))).map((e) => segSeg(H[p], H[p], e[1], e[2])[0] - e[3])) : 0; lasts(me, `kneels, and his idle hand ${p} hangs in the air, cm from his leg:`, d > LIMIT.lap, d, LIMIT.armFor + 0.6, t) }
     const D = r.duty; if (!D) return; const C = X('rfObjects')[D.thing], claims = X('rfClaims')(r), goals = X('rfGoals')(r), grips = C.grips === 'none' ? [] : Object.keys(C.grips).map((k) => [k, X('rfIntoMan')(r, X('rfMarkAt')(D.thing, k, t, D.shots).at)])
