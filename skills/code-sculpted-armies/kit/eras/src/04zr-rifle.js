@@ -8,7 +8,7 @@
   var rfMG = { ...rfGun, butt: [0, -32, 3.6], muzzle: [0, 66, 8], bore: 8, sight: 16.5, fore: [0, 21, 1.6], back: [0.5, -21, -4.5], mag: [0, 9.5, -4.5], handle: [4.4, 4, 8], low: [[0, 66, 8], [0, -32, -5], [0, 9.5, -11]], pod: [0, 40, 5.6], leg: 25 };
   var rfEye = [-3.0, 164.4, 7.4], rfPocket = [7.5, 2.6, 13.0]; // right eye in the head; the pocket seen from the right shoulder joint, in the chest
   // Channels of a posture, all in the space of the man (cm, ground at 0, he looks along z)
-  var rfCh = ["hx", "hy", "hz", "hp", "hw", "hr", "sp", "sw", "sr", "lx", "ly", "lz", "lp", "lw", "lkx", "lky", "lkz", "rx", "ry", "rz", "rp", "rw", "rkx", "rky", "rkz", "lo", "ro", "le", "lex", "ley", "lez", "re", "rex", "rey", "rez", "np", "nw", "nr"], rfIx = Object.fromEntries(rfCh.map((c, i) => [c, i]));
+  var rfCh = ["hx", "hy", "hz", "hp", "hw", "hr", "sp", "sw", "sr", "lx", "ly", "lz", "lp", "lw", "lkx", "lky", "lkz", "rx", "ry", "rz", "rp", "rw", "rkx", "rky", "rkz", "lo", "ro", "le", "lex", "ley", "lez", "re", "rex", "rey", "rez", "np", "nw", "nr", "hl"], rfIx = Object.fromEntries(rfCh.map((c, i) => [c, i]));
   // Ways to hold it: b butt from the pocket (chest space), way of the barrel yaw pitch roll against the world, aim: how far the eye is bound to the sight, look: the head
   var rfHolds = {
     low: { b: [0, -1.5, 1.4], a: [0.24, -0.66, -0.05], aim: 0, look: [0, -0.05, 0], out: 0.8, slide: 0 },
@@ -49,11 +49,11 @@
   }
   // Every key tells only what changes against the one before it. "home" in a key: that foot and body go back to how he stood
   function rfKeys(from, rows, home) {
-    let now = Float32Array.from(from); const keys = [[0, now]];
+    let now = Float32Array.from(from); const keys = [[0, now]]; if (now[rfIx.le] > 0 && !rows.some((q) => "le" in q[1])) rows = rows.map((q, i) => i ? q : [q[0], { ...q[1], le: 0 }]); // (a movement that says nothing of it takes his forearm off the ground)
     for (const [t, set] of rows) { now = Float32Array.from(now); for (const k in set) if (k === "home") for (const c of set.home) now[rfIx[c]] = home[rfIx[c]]; else now[rfIx[k]] = set[k]; keys.push([t, now]); }
     return rfTable(keys);
   }
-  var rfAll = (p, a) => a.map((c) => p + c), rfBody = ["hx", "hy", "hz", "hp", "hw", "hr", "sp", "sw", "sr", "np", "nw", "nr"], rfLeftLeg = rfAll("l", ["x", "y", "z", "p", "w", "kx", "ky", "kz", "o"]), rfRightLeg = rfAll("r", ["x", "y", "z", "p", "w", "kx", "ky", "kz", "o"]);
+  var rfAll = (p, a) => a.map((c) => p + c), rfBody = ["hx", "hy", "hz", "hp", "hw", "hr", "sp", "sw", "sr", "np", "nw", "nr", "hl"], rfLeftLeg = rfAll("l", ["x", "y", "z", "p", "w", "kx", "ky", "kz", "o"]), rfRightLeg = rfAll("r", ["x", "y", "z", "p", "w", "kx", "ky", "kz", "o"]);
   // ----- Changes of posture: [seconds, what is new] -----
   // lx ly lz and rx ry rz are the balls of the feet: a foot that rolls over its ball does not skate
   var rfKneeled = { hx: -1, hy: 49.5, hz: -20, hp: 0.10, hw: -0.34, hr: 0, sp: 0.20, sw: -0.10, sr: 0 }, rfBall = [0, -7.5, 13];
@@ -124,6 +124,8 @@
   var rfV = (M, x, y, z) => [M[0] * x + M[3] * y + M[6] * z, M[1] * x + M[4] * y + M[7] * z, M[2] * x + M[5] * y + M[8] * z], rfTo = (M, v) => [M[0] * v[0] + M[1] * v[1] + M[2] * v[2], M[3] * v[0] + M[4] * v[1] + M[5] * v[2], M[6] * v[0] + M[7] * v[1] + M[8] * v[2]];
   var rfAdd = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], rfMix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], rfLen = (v) => Math.hypot(v[0], v[1], v[2]), rfNorm = (v) => { const l = rfLen(v) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }, rfX = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], rfDot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   var rfRot = (p, y, r) => knEuler(new Float32Array(9), p, y, r), rfTimes = (A, B) => knMul(new Float32Array(9), A, B);
+  // How his hips lie: pitch, way, tilt, and last hl, a roll round his own length. Without it nobody who lies can turn on his side: hw then only swings him round like the needle of a compass
+  var rfHips = (p, w, r, l) => l ? rfTimes(rfRot(p, w, r), rfRot(0, l, 0)) : rfRot(p, w, r);
   function rfBasis(y, z) { y = rfNorm(y); z = rfNorm(rfAdd(z, y, -rfDot(z, y))); const x = rfX(y, z); return Float32Array.from([...x, ...y, ...z]); } // y kept, z near
   function rfNew() { const h = rfHolds.low; return { hold: "low", H: Float32Array.from([...h.b, ...h.a, h.aim, ...h.look, h.out, h.slide]), H1: Float32Array.from([...h.b, ...h.a, h.aim, ...h.look, h.out, h.slide]), rate: 9, S: new Float32Array(rfCh.length), post: null, at: 0, home: null, from: null, leave: 0, pace: 0, stops: false, wasL: 0, name: "", hand: null, handAt: 0, mag: "gun", kick: 0, kicked: 0, yaw: 0, events: [], out: {}, gun: rfGun, pole: [] }; }
   var rfElbows = [[16, -22, 4], [-13, -26, -6], [-34, -4, -8]]; // where the elbows hang when he is not lying: left, right close to the body, right far out (out in rfHolds: no further than the magazine and the stock ask), seen from the middle of shoulder and hand, in the chest
@@ -191,7 +193,7 @@
   function rfKneeAt(a, b, high, pole) { const { c, R, k, e, f } = rfKneeRing(a, b), q = knClamp((c[1] - high) / Math.max(0.1, R * k), -1, 1), s = Math.sqrt(1 - q * q) * (rfDot(pole, f) < 0 ? -1 : 1); return [0, 1, 2].map((i) => e[i] * q + f[i] * s); }
   // By how much his hips are too high for that knee to touch the ground; and how much it is on its way there (1), or still up in the air (0): who shifts his feet or rises keeps his knee
   function rfKneeShort(S, i, p) {
-    const I = rfIx, J = knJoint, R = rfRot(S[I.hp], S[I.hw], S[I.hr]), h = rfAdd([S[I.hx], S[I.hy], S[I.hz]], rfV(R, J[i][0] - J[0][0], J[i][1] - J[0][1], J[i][2] - J[0][2])), T = rfAdd([S[I[p + "x"]], S[I[p + "y"]], S[I[p + "z"]]], rfV(rfTimes(rfRot(0, 0, S[I[p + "o"]]), rfRot(S[I[p + "p"]], S[I[p + "w"]], 0)), ...rfBall), -1);
+    const I = rfIx, J = knJoint, R = rfHips(S[I.hp], S[I.hw], S[I.hr], S[I.hl]), h = rfAdd([S[I.hx], S[I.hy], S[I.hz]], rfV(R, J[i][0] - J[0][0], J[i][1] - J[0][1], J[i][2] - J[0][2])), T = rfAdd([S[I[p + "x"]], S[I[p + "y"]], S[I[p + "z"]]], rfV(rfTimes(rfRot(0, 0, S[I[p + "o"]]), rfRot(S[I[p + "p"]], S[I[p + "w"]], 0)), ...rfBall), -1);
     const low = (d) => { const g = rfKneeRing([h[0], h[1] - d, h[2]], T); return g.c[1] - g.R * g.k - rfKneeOn; }; const g = rfKneeRing(h, T), P = [S[I[p + "kx"]], S[I[p + "ky"]], S[I[p + "kz"]]], x = rfDot(P, g.e), y = rfDot(P, g.f), near = knClamp((27 - (g.c[1] - g.R * g.k * x / Math.max(1e-3, Math.hypot(x, y)))) / 9);
     if (low(0) <= 0 || !near) return [0, near]; let a = 0, b = 14; if (low(b) <= 0) for (let n = 0; n < 12; n++) { const m = (a + b) / 2; low(m) > 0 ? a = m : b = m; } return [b, near];
   }
@@ -199,7 +201,7 @@
     const r = d.rf, S = r.S, I = rfIx, J = knJoint, B = d.B, O = r.out, rfGun = r.gun; if (r.dead) return rfDeadSolve(d); rfBeltPole = r.crew ? [11, -6, -26] : [24, -6, -18]; // (arms that only hang bend backwards, not out to the side)
     // On his feet: hips, spine and feet as the gait gives them
     if (!r.post) {
-      S[I.hx] = F[0], S[I.hy] = 94 + F[1], S[I.hz] = F[2], S[I.hp] = F[3], S[I.hw] = F[4], S[I.hr] = F[5], S[I.sp] = F[6], S[I.sw] = F[7], S[I.sr] = F[8];
+      S[I.hx] = F[0], S[I.hy] = 94 + F[1], S[I.hz] = F[2], S[I.hp] = F[3], S[I.hw] = F[4], S[I.hr] = F[5], S[I.hl] = S[I.le] = 0, S[I.sp] = F[6], S[I.sw] = F[7], S[I.sr] = F[8];
       for (const [k, i, p] of [[1, 12, "l"], [-1, 17, "r"]]) { const yaw = F[i + 4] * 0.6 + F[4] * 0.4; { const q = rfAdd([F[i], F[i + 1], F[i + 2]], rfV(rfRot(F[i + 3], F[i + 4], 0), ...rfBall)); S[I[p + "x"]] = q[0], S[I[p + "y"]] = q[1], S[I[p + "z"]] = q[2]; } S[I[p + "p"]] = F[i + 3], S[I[p + "w"]] = F[i + 4], S[I[p + "kx"]] = Math.sin(yaw) + k * 0.10, S[I[p + "ky"]] = 0.05, S[I[p + "kz"]] = Math.cos(yaw), S[I[p + "e"]] = 0, S[I[p + "o"]] = 0; }
       { const a = r.H[6] * knStep(66, 80, S[I.hy]); if (a > 0.01) S[I.hw] -= 0.16 * a, S[I.sw] -= 0.26 * a, S[I.sp] += 0.08 * a; } // (who shoots as he goes turns his left shoulder to the front)
       if (r.from) rfLeave(r, S, Float32Array.from(S)), (r.leave += d.dt || 0) >= 0.6 && (r.from = null);
@@ -215,7 +217,7 @@
     knHung = false, knMemo = d.memo ??= new Float32Array(12), knFar_(d.dt > 0 ? d.dt * 12 : 0), knSwingE = d.dt > 0 ? 1 - Math.exp(-d.dt * 18) : 1;
     const K = r.kick, breath = (F[6] - (r.breath0 ?? F[6])) || 0, prone = knClamp((S[I.hp] - 0.9) / 0.6);
     // Trunk. The kick goes through it at a third
-    const R0 = rfRot(S[I.hp], S[I.hw], S[I.hr]), p0 = [S[I.hx], S[I.hy], S[I.hz] - 1.3 * K]; knPut(B, 0, R0, p0, J[0]);
+    const R0 = rfHips(S[I.hp], S[I.hw], S[I.hr], S[I.hl]), p0 = [S[I.hx], S[I.hy], S[I.hz] - 1.3 * K]; knPut(B, 0, R0, p0, J[0]);
     const sp = S[I.sp] - 0.022 * K, hollow = 0.085 * Math.max(0, 1 - Math.abs(sp) * 2.2) * (1 - prone);
     const R1 = rfTimes(R0, rfRot(sp * 0.45 - hollow, S[I.sw] * 0.42, S[I.sr] * 0.45)), p1 = knGo([0, 0, 0], p0, R0, J[1], J[0]); knPut(B, 1, R1, p1, J[1]);
     const R2 = rfTimes(R1, rfRot(sp * 0.55 + hollow, S[I.sw] * 0.58 - 0.02 * K, S[I.sr] * 0.55)), p2 = knGo([0, 0, 0], p1, R1, J[2], J[1]); knPut(B, 2, R2, p2, J[2]);
@@ -254,7 +256,7 @@
       r.pole[k > 0 ? 0 : 1] = rfTo(R2, o); for (let i = 0; i < 3; i++) at[i] = S_[i] + n[i] * c + o[i] * 40;
       return rfArm(d, k, Array.from(sh), Array.from(g_), a_, e_, R2, inChest([0, 124, 0]), Array.from(at), hold, dt);
     };
-    const SRl = rfAdd(rfAdd(S0, rfTo(R2, slide), aim), rfTo(R2, back)), SR = inChest(SRl), eR = S[I.re] > 0.02 ? [S[I.rex], S[I.rey], S[I.rez]] : null, eL = S[I.le] > 0.02 ? [S[I.lex], S[I.ley], S[I.lez]] : null;
+    const SRl = rfAdd(rfAdd(S0, rfTo(R2, slide), aim), rfTo(R2, back)), SR = inChest(SRl), eR = S[I.re] > 0.02 ? [S[I.rex], S[I.rey], S[I.rez]] : null, lies = knSmooth(0, 1, S[I.le]);
     let planted = 0; const elbow = (k, s, g) => { // lying, his elbows stand on the grass; else they hang beside him
       const l = k > 0 ? 8 : -20, m = rfMix(s, g, 0.5), low = [m[0] + l, -30, m[2] + (k > 0 ? 6 : 0)], free = rfAdd(m, rfV(R2, ...(k > 0 ? rfElbowL(rfTo(R2, rfAdd(g, s, -1))) : rfMix(rfElbows[1], rfElbows[2], H[10])))); const o = rfMix(free, low, prone); return Float32Array.from(k > 0 && planted ? rfMix(o, [m[0] + 24, m[1] - 3, m[2] - 9], planted) : o); // (a hand that carries him has its elbow outside, not under his chest)
     };
@@ -275,6 +277,8 @@
       const free = (k) => k[1] === 1 || k[1] === 3 || k[1] === 7 ? 1 : 0, w = knSmooth(0, 0.4, free(T[i]) + (free(T[i + 1]) - free(T[i])) * knStep(T[i][0], T[i + 1][0], Math.min(r.handAt, T.at(-1)[0])));
       freeL = Math.max(freeL, w); if (w > 0) { const v = rfAdd(g, reach, -1), l = Math.min(53, rfLen(v)), n = rfNorm(v), c = (knArm1 * knArm1 - knArm2 * knArm2 + l * l) / (2 * l), h = Math.sqrt(Math.max(1, knArm1 * knArm1 - c * c)), q = rfAdd(pole, reach, -1), o = rfNorm(rfAdd(q, n, -rfDot(q, n))), E = rfAdd(rfAdd(reach, n, c), o, h), F = rfNorm(rfAdd(g, E, -1)), t = Math.acos(knClamp(rfDot(F, e), -1, 1)); if (t > rfWrist) { const k = w * (1 - rfWrist / t); e = rfNorm(rfMix(e, F, k)); } const m = rfAdd(a, e, -rfDot(a, e)); a = rfNorm(rfLen(m) > 0.2 ? rfMix(a, rfNorm(m), w) : a); }
     }
+    // His left forearm lies on the ground and carries him (le): the elbow at lex, lez, the fist before it, turned out by ley. It stays there while he goes on over it
+    if (lies > 0) { const w = [Math.sin(S[I.ley]), 0, Math.cos(S[I.ley])], E = [S[I.lex], 5.2, S[I.lez]], H_ = rfAdd(rfAdd(E, w, knArm2), [0, -0.4, 0]); g = rfAdd(rfMix(g, H_, lies), [0.6, 0, 0.8], 5 * Math.sin(Math.PI * lies)); a = rfNorm(rfMix(a, [0.25, 1, 0], lies)), e = rfNorm(rfMix(e, w, lies)); for (let i = 0; i < 3; i++) pole[i] += (E[i] - pole[i]) * lies; gun = lies > 0.05 ? 0 : gun, freeL = Math.max(freeL, 0.6 * lies); }
     O.want = g, O.gun = gun, O.left = arm(1, reach, g, a, e, pole, 1 - knClamp(freeL * 1.0)), C.aL = a, C.eL = e, r.crew && !r.crewGun && (C.aL = rfArmLast.a, C.eL = rfArmLast.e), C.left = O.left, r.C = C;
     // The magazine: in the gun, in the fist, or away. Origin: the middle of the fist that holds it
     if (r.mag === "none") B.set(rfHidden, 23 * 12), B[23 * 12 + 7] = -500; else if (r.mag === "gun") knPut(B, 23, W, place(rfGun.mag), J[23]); else { const M = rfBasis(e, a); knPut(B, 23, M, O.left, J[23]); }
@@ -339,7 +343,7 @@
     P.k = k, P.world = (q) => { const s = Math.sin(P.yaw), c = Math.cos(P.yaw); return [P.x + q[0] * c + q[2] * s, q[1], P.z - q[0] * s + q[2] * c]; }, P.man = (w) => { const s = Math.sin(P.yaw), c = Math.cos(P.yaw), x = w[0] - P.x, z = w[2] - P.z; return [x * c - z * s, w[1], x * s + z * c]; };
     const ahead = (cm) => { P.x += Math.sin(P.yaw) * cm, P.z += Math.cos(P.yaw) * cm; };
     // His place comes after his hips
-    const rebase = (dz) => { const X = r.post, i = ["hz", "lz", "rz"].map((c) => rfIx[c]); for (const c of i) { r.S[c] -= dz; for (const v of new Set(X.V)) v[c] -= dz; } ahead(dz * 1); for (const B of [d.B, r.B0, r.B1]) if (B) for (let n = 0; n < 26; n++) B[n * 12 + 11] -= dz; for (const n of ["G", "butt", "pocket", "want", "left", "right", "muzzle", "hips"]) r.out[n] && (r.out[n][2] -= dz); };
+    const rebase = (dz) => { const X = r.post, i = ["hz", "lz", "rz", "lez"].map((c) => rfIx[c]); for (const c of i) { r.S[c] -= dz; for (const v of new Set(X.V)) v[c] -= dz; } ahead(dz * 1); for (const B of [d.B, r.B0, r.B1]) if (B) for (let n = 0; n < 26; n++) B[n * 12 + 11] -= dz; for (const n of ["G", "butt", "pocket", "want", "left", "right", "muzzle", "hips"]) r.out[n] && (r.out[n][2] -= dz); };
     const DO = {
       stop: () => { r.stops = "stop"; }, leap: (x) => { r.stops = x; }, goal: (x) => { P.goal = x; }, go: (x) => { P.want = x; if (x && r.post && r.at >= r.post.end && r.S[rfIx.hy] > 78) r.post = null, r.home = null, r.from = Float32Array.from(r.pure || r.S), r.leave = 0, r.name = "", r.sown = false, x < 0 && rfHandOver(d); }, war: (x) => { P.war = x; }, hold: (x) => { r.hold = x; }, look: (x) => { r.glance = x; }, hand: (x) => { r.hand = x, r.handAt = 0; }, right: (x) => { r.handR = x, r.handRAt = 0; }, post: (x) => { r.pace = 0, rfPost(d, x); }, mag: () => { r.hand = r.gun.load || "mag", r.handAt = 0; },
       fire: () => { if (r.item === "pistol" && d.role === "grenadier") r.pushed2 = 2.2, r.events.push("forty"), P.fx.push({ t: P.t + 1.5, kind: "burst", at: P.world([40, 3, P.throwTo || 1500]) }); else if (r.item === "pistol") r.pushed2 = 1.4, r.events.push("pistol"); else rfShoot(d), r.events.push(d.role === "marksman" ? "dmr" : "fire"); },
@@ -358,7 +362,8 @@
       if (P.turning) { const T = P.turning; T.t += dt; P.yaw = T.from + (T.to - T.from) * knStep(0, T.secs, T.t); if (T.t > T.secs + 0.5) P.turning = null, r.keep = null; }
       // When he has stopped, his place is where his hips are
       if (r.name === "stop" && r.post && r.at >= r.post.end) { r.pure && r.S.set(r.pure); /* (his posture without the ducking, or he would duck twice) */ rebase(r.S[rfIx.hz]); r.post = rfTable([[0, Float32Array.from(r.S)], [1, Float32Array.from(r.S)]]), r.name = "stance", r.at = 0; }
-      else if (r.comes != null && r.post && r.at >= r.post.end) { r.pure && r.S.set(r.pure), r.rate = 9; rebase(r.S[rfIx.hz] - r.comes); const now = Float32Array.from(r.S); r.post = rfTable([[0, now], [0.01, now]]), r.at = 0.01, r.comes = null, r.home = rfHome, (r.name === "dive" || r.name === "drop" || r.name === "creep") && (r.name = "down"); } // (the bones too: a man who stands is not worked out in every frame)
+      else if (r.comes != null && r.post && r.at >= r.post.end) { r.pure && r.S.set(r.pure), r.rate = 9; rebase(r.S[rfIx.hz] - r.comes); const now = Float32Array.from(r.S); r.post = rfTable([[0, now], [r.name === "creep" ? 0.34 : 0.01, now]]), r.at = r.name === "creep" ? 0 : 0.01, r.comes = null, r.home = rfHome, (r.name === "dive" || r.name === "drop" || r.name === "creep" || r.name === "lie") && (r.name = "down"); } // (the bones too: a man who stands is not worked out in every frame)
+      else if (r.name === "down" && r.post && r.at >= r.post.end && r.S[rfIx.le] > 0.5) rfPost(d, "lie"); // (the last pull of a crawl: he lies, and the left hand goes back to the gun)
       const s = d.slip ??= { x: 0, z: 0, a: 0 }; s.z += go / k; ahead(go / k); if (d.tread && go && d.tread[gaAhead] * go < 0) d.tread[gaWay] = 0, d.tread[gaAhead] = Math.sign(go); /* (an exact half turn never starts by itself) */ rfTick(d, dt);
       if (r.dead || r.nade || r.tube && r.tube.u < 1 && r.tube.to || r.jolt > 0.01 || r.jolted > 0.01 || r.push2 > 0.01 || r.handR || P.turning || r.post && r.at < r.post.end || r.from || r.stops || r.hand || r.kick > 0.01 || r.kicked > 0.01) d.beat = 1; // (who changes his posture is worked out in every frame, not in every second one)
       knMove(d, Math.abs(P.v) > 0.05 ? "walk" : P.war ? "attack" : "idle", 20 + P.t, P.dist, 0, false, false, 0, f), f.landed && !r.dead && r.events.push("step"); rfThings(d, P, dt); for (const e of r.events) P.log.push([P.t, e]);
