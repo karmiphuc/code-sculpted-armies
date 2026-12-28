@@ -4,7 +4,7 @@ const P=knPot,xx=[-1,1];
 // The dyes of the armies: rome rides as Poland (crimson), spain stands for the men of Vienna (blue), dune for the Ottomans (green)
 clTints[8].set(0xa81222);clTints[7].set(0x2f4f92);clTints[3].set(0x3f6b45);
 // The foot of the relief army, regiments of the Empire: the pikes and muskets of the west, in coats of undyed, pearl-grey wool
-clTints[6].set(0xc4bca6);for(const k of["handgunner","pikeman"])knBooks.france.kit[k]=knEntry("spain",k);
+clTints[6].set(0xc4bca6);
 // Two wooden wings behind the shoulders, bent forward over the head, a comb of eagle feathers along each
 const arc=(t)=>{const y=106+134*Math.pow(t,.86),z=-19-13*Math.sin(Math.PI*Math.min(1,t*.92))+34*Math.pow(t,3.2);return[y,z]};
 const wings=(p)=>{for(const k of xx){const n=p.far?5:11,at=(t)=>{const [y,z]=arc(t);return[k*(7.5+15*Math.pow(t,1.15)),y,z]};
@@ -36,6 +36,8 @@ const bork=()=>knHat((p)=>{p.on(4).use("wool",0xf0eadc,0);p.loft([[169,11.2,12.1
 knBooks.dune.kit.manatarms={...knBooks.dune.kit.spearman,weapon:knBooks.dune.kit.swordsman.weapon};
 for(const k of["handgunner","swordsman"]){const e=knEntry("dune",k);knBooks.dune.kit[k]={...e,hats:k==="handgunner"?[bork()]:[bork(),...(e.hats||[])]}}
 knBooks.dune.kit.manatarms.hats=[bork()];
+// (only now: who has no dress of his own in the game borrows it from another realm, and must not borrow this one)
+for(const k of["handgunner","pikeman"])knBooks.france.kit[k]=knEntry("spain",k);
 // The camp: round tents of striped cloth, great ones for the pashas, a pole with horse tails before them
 const tug=(p,x,z,h)=>p.at(x,0,z,()=>{p.use("oak",0x7a2c20);p.beam([0,0,0],[0,h,0],.06,.05);p.use("gilt",0xc9a040);p.at(0,h,0,()=>p.turn([[.06,-.06],[.09,.04],[0,.16]],8,{cap:false}));p.use("cloth",0xb8281f,{vary:0});for(const s of[-1,0,1])p.beam([s*.05,h-.08,.04],[s*.12,h-.72,.08],.07,.03)});
 const cols=[[1,0xe6dcc2],[1,0xc9a040],[0,0xe2d6ba],[1,0xb8281f]];
