@@ -31,10 +31,10 @@ swap('08qb-ridemen.js', 'float rideSee=rideShown*mix(1.,smoothstep(.36,.82,dista
 swap('05l-land.js', 'pow(1.-q.y,.72)', 'pow(clamp(1.-q.y,0.,1.),.72)')
 swap('08q-rideland.js', '.replace("gl_FragColor*=dim;", `', '.replace("gl_FragColor.rgb*=k;", "gl_FragColor.rgb*=k;gl_FragColor=k>=0.&&k<=1.5&&dot(gl_FragColor.rgb,vec3(1.))<1e3?gl_FragColor:vec4(0.);").replace("gl_FragColor*=dim;", `')
 swap('05l-land.js', 'float age=look.x,seed=look.y,kind=look.z,', 'float age=look.x,seed=look.y,kind=floor(look.z+.5),') // the kind of a puff comes a hair beside its number, and squares of flame were painted as smoke
-// The great guns: in the game they toss a stone one can follow with the eye. Here the ball is too fast to be seen, and the powder makes the cloud of a siege gun
+// The great guns: in the game they toss a stone one can follow with the eye. Here no ball of lead or iron is seen, they are too fast, and the powder makes the cloud of a siege gun
 swap('02-sim.js', 'e.volley ? 31 : e.big', "e.volley ? 31 : i.get(e.from)?.kind === 'bombard' ? 34 : e.big")
 swap('05n-shots.js', '"organCart" ? 1.6 : 2.6 : 1', '"organCart" ? 1.6 : 5.2 : 1')
-swap('05-view.js', 'if (T > 0.6 && r.visible[Le(g.tx, g.tz)] && (!v', "if (r.get(g.from)?.kind === 'bombard') continue;\n          if (T > 0.6 && r.visible[Le(g.tx, g.tz)] && (!v")
+swap('05-view.js', 'if (T > 0.6 && r.visible[Le(g.tx, g.tz)] && (!v', "if (['bombard', 'handgunner'].includes(r.get(g.from)?.kind)) continue;\n          if (T > 0.6 && r.visible[Le(g.tx, g.tz)] && (!v")
 // The land is flat. "hill" on a shot raises it behind the camp; whoever stands there is lifted with it
 swap('05-view.js', 'T.position.set(se, _, le);\n        let re', '_ += window.filmHill ? filmHill(se, le) : 0, T.position.set(se, _, le);\n        let re')
 // A gunner of the front rank shoots kneeling: the hips go down, the right knee to the ground, and the gun with them. d.kneel: 0 to 1
