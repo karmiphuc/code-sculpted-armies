@@ -17,7 +17,9 @@
 - **Shots are seen** (`04zw6-shots.js`): flash, light on the ground, the bullet from the muzzle to where it strikes, dust or sparks there, and the case that falls out and stays. All of it is worked out from the second of the picture. Before, a flash of 0.05 s aged in a pool, and at thirty pictures a second a whole film had no gunfire in it; bullets were never drawn. A round that was fought says of every shot where it went. Bullets fly at about 170 metres a second here, much slower than real ones, so that the eye can follow; tracers of the west are red, those of the east green.
 - **Shot and reverse shot:** the film shows who fires before it shows whom he strikes.
 - **Not everybody kneels any more:** in `battle.mjs` who carries a gun on two legs looks for a place beside the end of a wall and fires past it lying down, both hands at his gun; he gets up again to go on. Nobody takes a place where another one's legs lie.
-- **No shade without a body:** scenes with tyre tracks had a dark blot in their middle, the soft shade the kit lays under every body, here under one that is empty.
+- **No shade without a body:** the kit lays a round soft shade under everything on the field; between scattered bricks and on tyre tracks it was a dark blot from nowhere. In films only men have it now.
+- **Snow lies thick and round** on bags, walls and wrecks, no longer in torn white sheets; nobody has his sleeves rolled up in it.
+- **The meadow has a war light of its own:** duller grass, a stronger sun, no more turquoise shadows.
 - **What they carried there lies beside them:** `rfStash`, a box of rounds, open, with belts in it, a tin, a pack, water. Spent brass lies where a man has really fired.
 - **Brown land lies in the sun:** paler ground, a sun half as strong again and bluer shade; before, nothing in these pictures was brighter than a middle grey. Sandbags are splashed with earth, the burnt car is black where the fire came out.
 - **The trench runs on to both sides** and no longer stops in the picture; loopholes and posts are set from where its men really stand; no slivers of land hang over its bends.

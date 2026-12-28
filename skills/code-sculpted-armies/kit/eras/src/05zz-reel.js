@@ -21,8 +21,8 @@
     });
     // No tuft stands in a crater: what grows there goes under the ground (each scene has a land of its own)
     rfDig(field.map((q) => [q.g.n, q.u.x, q.u.z, q.u.angle]), k);
-    // Tracks are pressed into the land itself here; the body that stands in for them is empty, but the kit lays a soft shade under every body: far away with it
-    { const gone = field.filter((q) => near && q.g.n === "rfRuts"), draw = V.draw; if (gone.length) V.draw = function (...a) { for (const { u } of gone) u.x += 40, u.px += 40; try { return draw.apply(this, a); } finally { for (const { u } of gone) u.x -= 40, u.px -= 40; } }; }
+    // The kit lays a round soft shade under every body, the size of a man. Under a thing it is a dark blot in the wrong place (between scattered bricks, on tracks that are pressed into the land itself): only men have one, things have their real shadows
+    if (near) { const set = V.shade.setMatrixAt; V.shade.setMatrixAt = function (n, m) { const e = m.elements; if (field.some(({ u }) => Math.hypot(u.x - e[12], u.z - e[14]) < 0.02)) { const was = [e[0], e[10]]; e[0] = e[10] = 0, set.call(this, n, m), [e[0], e[10]] = was; } else set.call(this, n, m); }; }
     { const holes = field.filter((q) => q.g.own == null).flatMap((q) => { const s = Math.sin(q.a), c = Math.cos(q.a); return rfBareOf(q.g.n).map(([x, z, r]) => [q.u.x + (x * c + z * s) * k, q.u.z + (z * c - x * s) * k, (r * k) ** 2]); });
       if (holes.length) for (const o of V.land.grass) { const a = o.isMesh && o.geometry.attributes, P = a && a.tuft && a.position; if (!P) continue; o.updateMatrixWorld(); const e = o.matrixWorld.elements; let n = 0; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), X = e[0] * x + e[4] * y + e[8] * z + e[12], Z = e[2] * x + e[6] * y + e[10] * z + e[14]; if (holes.some((q) => (q[0] - X) ** 2 + (q[1] - Z) ** 2 < q[2])) P.setY(i, y - 3), n++; } n && (P.needsUpdate = true); } }
     const aimed = c.men.some((m) => m[4]?.hits); // (a round that was fought says of every shot where it went)
