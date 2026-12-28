@@ -21,6 +21,7 @@
 - **No shade without a body:** the kit lays a round soft shade under everything on the field; between scattered bricks and on tyre tracks it was a dark blot from nowhere. In films only men have it now.
 - **Snow lies thick and round** on bags, walls and wrecks, no longer in torn white sheets; nobody has his sleeves rolled up in it.
 - **The meadow has a war light of its own:** duller grass, a stronger sun, no more turquoise shadows.
+- **Paint on steel no longer looks like wood:** its noise was drawn out into streaks on every deck. The tufts of the meadow have the colours of the grass they stand in. The shade under things is gone in every filmed scene; one with a steeper camera had been left out.
 - **The meadow is grass:** near, the ground is short blades that lean this way and that, green and straw, thin in places and bare in some; before it was felt. A tank has left the marks of its tracks behind it, and mud and dust lie on its deck in blots.
 - **What they carried there lies beside them:** `rfStash`, a box of rounds, open, with belts in it, a tin, a pack, water. Spent brass lies where a man has really fired.
 - **Brown land lies in the sun:** paler ground, a sun half as strong again and bluer shade; before, nothing in these pictures was brighter than a middle grey. Sandbags are splashed with earth, the burnt car is black where the fire came out.

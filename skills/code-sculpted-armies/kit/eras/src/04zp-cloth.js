@@ -95,9 +95,9 @@
         }
         else if(kM==27){float off_=smoothstep(.35,1.25,knPix)*(1.-.8*rfNearNow);kC=knDye[int(vKi.y+.5)]*kTint*(1.20+.16*fract(kSeed*31.7))*mix(.88,1.45,off_),kC=mix(kC,mix(vec3(dot(kC,vec3(.3,.59,.11))),vec3(.165,.130,.085),.5),(.34+.14*rfNearNow+.22*smoothstep(.40,.70,kW.a))*(1.-off_));} // tape comes off one roll: it does not fade like wool, but it takes the dirt
         else if(kM==30){ // paint on steel: two tones laid on with a wide gun, sun, streaks of rain, chips down to the primer, and the road on top of it all
-          vec3 o=vObj;vec2 q=vec2(o.x+o.z*.83,o.y+(o.x-o.z)*.21);float big=rsNoise(vec2(o.x*.0010+o.y*.0014+.31,o.z*.0011+.17)).x,mid=rsNoise(q*.0062+.4).x,fine=rsNoise(q*.031).y;
+          vec3 o=vObj;vec2 q=vec2(o.x+o.y*.6,o.z+o.y*.8);float up=abs(normalize(cross(dFdx(o),dFdy(o))+vec3(1e-6)).y); /* (seen from above a deck lies in x and z: any other pair of them drew it out into streaks like wood) */ float big=rsNoise(vec2(o.x*.0010+o.y*.0014+.31,o.z*.0011+.17)).x,mid=rsNoise(q*.0062+.4).x,fine=rsNoise(q*.031).y;
           kDyed=0.;kC=kTint*mix(1.,.62,smoothstep(.50,.53,big+.05*(fine-.5)))*(.90+.22*mid);
-          kC*=1.-.30*smoothstep(.55,.78,rsNoise(vec2((o.x+o.z*.7)*.021,o.y*.0021+.6)).x);
+          kC*=1.-.30*(1.-smoothstep(.45,.8,up))*smoothstep(.55,.78,rsNoise(vec2((o.x+o.z*.7)*.021,o.y*.0021+.6)).x);kC*=1.+up*(.24*(rsNoise(q*.0105+.13).x-.5)+.16*(fine-.5));
           float chip=rsCut(rsNoise(q*.047+.7).y,.735,.02)*smoothstep(.50,.62,rsNoise(q*.0058+.9).x);kC=mix(kC,vec3(.085,.062,.045),chip*.85);
           float soil=vColor.a;soil=clamp(soil*1.5*(.35+1.3*rsNoise(q*.013+.2).x)-.12+.10*soil*fine,0.,.92);kC=mix(kC,vec3(.235,.180,.112)*(.70+.6*mid),soil);
         }
