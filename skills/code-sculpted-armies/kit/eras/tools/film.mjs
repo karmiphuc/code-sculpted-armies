@@ -44,7 +44,7 @@ for (const name of use) {
     { const mine = JSON.parse(await s.X(`JSON.stringify(reel.print(${c.from || 0},${c.secs}))`)), S = played(g, c), theirs = g.X('rfPrint')(S, c.from || 0, c.secs); theirs.push(theirs[0]); const off = apart(mine, theirs)
       console.log(name, `film and checks differ by at most ${off.toFixed(3)} cm`); if (!(off <= 0.1)) { console.error(`REFUSED: ${name}: the film would show something else than the checks have looked at`); for (const f of parts) fs.rmSync(f, { force: true }); refused = true; break } }
     if (stills && o.close) { const n = +(o.sides || 4); for (const t of stills) for (let i = 0; i < n; i++) sheet.push(await s.X(`reel.frame(${t},0,${JSON.stringify({ on: o.close, with: 1, turn: i * 360 / n, span: +(o.span || 1.1), up: +(o.up || 0.5), pitch: +(o.pitch || 0.3) })})`)) }
-    else if (stills) { for (const t of stills) sheet.push(await s.X(`reel.frame(${t},0)`)) }
+    else if (stills) { for (const t of stills) sheet.push(await s.X(`${o.live ? `reel.live(${t})` : `reel.frame(${t},0)`}`)) }
     else {
       // Who fires what, how far away: for mix.mjs. With soundonly=1 nothing is drawn, only this list is written
       const file = path.join(tmp, `eras${process.pid}-${name}.mjpeg`), out = fs.openSync(file, 'w'), n = Math.round(c.secs * FPS)

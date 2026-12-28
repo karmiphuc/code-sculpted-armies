@@ -1,0 +1,193 @@
+{
+ "from": 0.3,
+ "secs": 13,
+ "pitch": 0.5,
+ "span": 6.23,
+ "up": 0.4,
+ "still": [
+  -1.38,
+  -2.18
+ ],
+ "js": "rsLook=\"mix\";rsRoles.rocket??={look:1};rsRoles.marksman??={look:1}",
+ "word": "the casualties",
+ "map": "caldera",
+ "armies": [
+  "west",
+  "east"
+ ],
+ "prints": [
+  0,
+  1
+ ],
+ "made": {
+  "place": "casualties",
+  "seed": 3,
+  "land": "caldera",
+  "armies": [
+   "west",
+   "east"
+  ],
+  "left": 0,
+  "rounds": 2
+ },
+ "props": [
+  [
+   "rfYard",
+   1,
+   2.67,
+   173
+  ],
+  [
+   "rfCraterBig",
+   -2.78,
+   1.13,
+   83
+  ],
+  [
+   "rfWreck",
+   2.87,
+   -2.18,
+   117
+  ],
+  [
+   "rfRubble",
+   -2.91,
+   -3.08,
+   319
+  ],
+  [
+   "rfRuts",
+   0.15,
+   -1.19,
+   83
+  ],
+  [
+   "rfTrodden",
+   0,
+   0,
+   207
+  ]
+ ],
+ "men": [
+  [
+   -2.4,
+   0.517,
+   -1.455,
+   344.8,
+   {
+    "plan": "dieBack",
+    "role": "rifle"
+   }
+  ],
+  [
+   0.5,
+   -1.922,
+   -4.019,
+   388,
+   {
+    "plan": "aid",
+    "role": "medic"
+   }
+  ],
+  [
+   0,
+   -4.35,
+   -6.33,
+   87,
+   {
+    "plan": "bear",
+    "role": "bearer"
+   }
+  ],
+  [
+   0,
+   -5.894,
+   -6.411,
+   87,
+   {
+    "plan": "bear",
+    "role": "bearer"
+   }
+  ],
+  [
+   0,
+   0.357,
+   -6.39,
+   87,
+   {
+    "plan": "lie",
+    "role": "casualty",
+    "ride": {
+     "on": 2,
+     "ahead": -118,
+     "y": 85.5
+    }
+   }
+  ],
+  [
+   0,
+   -4.657,
+   -5.438,
+   87,
+   {
+    "plan": "[0,\"go\",1.2],[0,\"hold\",\"low\"],[1.5,\"look\",0.7],[3.4,\"look\",0.1],[4.4,\"look\",0.8],[20,\"end\"]",
+    "role": "medic"
+   }
+  ],
+  [
+   0,
+   1.85,
+   0.48,
+   111,
+   {
+    "plan": "[0,\"war\",1],[0,\"hold\",\"low\"],[0.1,\"post\",\"kneel\"],[1.1,\"hold\",\"aim\"],[1.83,\"fire\"],[2.17,\"fire\"],[4.27,\"fire\"],[4.68,\"fire\"],[5.02,\"fire\"],[6.83,\"fire\"],[7.21,\"fire\"],[10.52,\"fire\"],[10.86,\"fire\"],[11.36,\"fire\"],[12.67,\"fire\"],[13.04,\"fire\"],[60,\"end\"]",
+    "role": "rifle",
+    "team": 0
+   }
+  ],
+  [
+   0,
+   3.14,
+   1.75,
+   50,
+   {
+    "plan": "[0,\"hold\",\"low\"],[0.05,\"post\",\"kneel\"],[0.9,\"hold\",\"crawl\"],[1.0,\"post\",\"down\"],[2.6,\"hold\",\"aim\"],...rfBurst(3.79,8),...rfBurst(7.18,6),...rfBurst(9.15,4),...rfBurst(12.57,4),[60,\"end\"]",
+    "role": "gunner",
+    "team": 0
+   }
+  ],
+  [
+   0,
+   -1.67,
+   -1.21,
+   257,
+   {
+    "plan": "[0,\"post\",\"kneel\"],[0,\"hold\",\"low\"],[1.7,\"look\",0.61],[5.22,\"look\",-0.14],[7.91,\"look\",0.61],[11.83,\"look\",0.02],[60,\"end\"]",
+    "role": "rocket",
+    "team": 0
+   }
+  ],
+  [
+   0,
+   0.3,
+   -2.73,
+   261,
+   {
+    "plan": "[0,\"post\",\"kneel\"],[0,\"hold\",\"low\"],[1.21,\"hand\",\"call\"],[3.49,\"look\",0.24],[7.17,\"look\",0.35],[10.38,\"look\",0.29],[60,\"end\"]",
+    "role": "radio",
+    "team": 0
+   }
+  ],
+  [
+   0,
+   0.72,
+   -1.25,
+   106,
+   {
+    "plan": "[0,\"look\",0.21],[1.47,\"hand\",\"point\"],[5.53,\"look\",-0.1],[60,\"end\"]",
+    "role": "officer",
+    "team": 0
+   }
+  ]
+ ]
+}

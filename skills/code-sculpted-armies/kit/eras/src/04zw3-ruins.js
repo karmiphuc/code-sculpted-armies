@@ -2,17 +2,22 @@
   // Walls stand on bone 0, in cm, ground at 0. A wall is laid course by course: what lies above its broken top or inside a hole is not there, and every raw edge shows the brick.
   // The plaster itself (cracks, damp, bullet marks, bricks where it has fallen) is made for each pixel: material "wall", its colour value is the plaster, its dye value how much brick shows.
   // o: long, thick, top(x) height, holes [[x0, x1, y0, y1], ...], hex; at: where a point x along, y up, z through the wall comes to lie
-  function rfWallOf(p, { long, thick = 22, top, holes = [], hex = 0xeedbb4, cell = 14, seed = 1 }, at) {
-    const c = p.far ? cell * 2.4 : cell, nx = Math.max(2, Math.round(long / c)), dx = long / nx, high = 330, ny = Math.round(high / c), dy = high / ny, R = knRand(seed * 97 + 5), J = Array.from({ length: (nx + 1) * (ny + 1) }, () => [R() - 0.5, R() - 0.5, R() - 0.5]);
-    const solid = (i, j) => { if (i < 0 || i >= nx || j < 0 || j >= ny) return false; const x = (i + 0.5) * dx, y = (j + 0.5) * dy; return y < top(x) && !holes.some(([a, b, e, f]) => x > a && x < b && y > e && y < f); };
-    const raw = (i, j) => { let n = 0; for (const [a, b] of [[0, 0], [-1, 0], [0, -1], [-1, -1]]) solid(i + a, j + b) || n++; return j === 0 ? 0 : n; }, open = (i, j) => i > 0 && i < nx && raw(i, j) > 0;
-    const spot = (i, j, side) => { const q = J[j * (nx + 1) + i], k = open(i, j) ? 0.62 : 0.0; return at(i * dx + q[0] * c * k, j * dy + q[1] * c * k, side * thick / 2 + q[2] * 1.2); };
+  // Laid in bricks of 25 by 8.2 cm with their joints, every second course half a brick over, as the paint draws them (04zp-cloth.js, kM==31): so it breaks along the joints, whole bricks or halves
+  function rfWallOf(p, { long, thick = 22, top, holes = [], hex = 0xeedbb4, seed = 1, high = 330 }, at) {
+    const far = p.far ? 3 : 1, dx = 12.5 * far, dy = 8.2 * far, nx = Math.max(2, Math.round(long / dx)), ny = Math.ceil(high / dy), R = knRand(seed * 97 + 5), J = Array.from({ length: (nx + 3) * (ny + 1) }, () => R() - 0.5), wide = long / nx / dx;
+    const solid = (i, j) => { if (i < 0 || i >= nx || j < 0 || j >= ny) return false; const m = far > 1 ? 0 : (i + j % 2) & 1, x = (i - m + (far > 1 ? 0.5 : 1)) * dx, y = (j + 0.5) * dy + 9 * J[j * (nx + 3) + i - m + 1]; return y < top(knClamp(x, 0, long)) && !holes.some(([a, b, e, f]) => (i + 0.5) * dx > a && (i + 0.5) * dx < b && (j + 0.5) * dy > e && (j + 0.5) * dy < f); };
+    // How near a corner lies to a broken edge, in cells: there the plaster has come off
+    const S = Uint8Array.from({ length: nx * ny }, (_, k) => solid(k % nx, Math.floor(k / nx)) ? 1 : 0);
+    { const held = [], seen = new Uint8Array(nx * ny); for (let i = 0; i < nx; i++) S[i] && (seen[i] = 1, held.push(i)); for (const k of held) { const i = k % nx, j = (k - i) / nx; for (const [a, b] of [[i - 1, j], [i + 1, j], [i, j - 1], [i, j + 1]]) { const q = b * nx + a; a >= 0 && a < nx && b >= 0 && b < ny && S[q] && !seen[q] && (seen[q] = 1, held.push(q)); } } S.set(seen); } // (no brick hangs in the air: what is not joined to the ground has fallen)
+    const is = (i, j) => i >= 0 && i < nx && j >= 0 && j < ny && S[j * nx + i] === 1, gone = (i, j) => i >= 0 && i < nx && j >= 0 && !is(i, j), bare = new Float32Array((nx + 1) * (ny + 1)), reach = far > 1 ? 1 : 3;
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { let d = 9; for (let b = -reach - 1; b <= reach; b++) for (let a = -reach - 1; a <= reach; a++) if (gone(i + a, j + b)) d = Math.min(d, Math.hypot(Math.max(0, a < 0 ? -1 - a : a), Math.max(0, b < 0 ? -1 - b : b) * 0.7)); bare[j * (nx + 1) + i] = d > 8 ? 0 : Math.max(0, 1 - d * 0.24 * far); }
+    const spot = (i, j, side) => at(i * dx * wide, j * dy, side * (thick / 2 - 1.1 * knSmooth(0.45, 0.65, bare[j * (nx + 1) + i])));
     p.on(0).use("wall", hex);
-    for (const side of [1, -1]) { p.group++; const id = new Map(), v = (i, j) => { const k = j * (nx + 1) + i; if (!id.has(k)) { const q = spot(i, j, side), e = raw(i, j) ? 1 : (raw(i - 1, j) || raw(i + 1, j) || raw(i, j - 1) || raw(i, j + 1)) ? 0.55 : 0; id.set(k, p.vert(...q, i * dx + (side < 0 ? 700 : 0) + seed * 211, j * dy, 1)), p.C[p.C.length - 1] = e; } return id.get(k); };
-      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) if (solid(i, j)) { const a = v(i, j), b = v(i + 1, j), d = v(i + 1, j + 1), e = v(i, j + 1); side > 0 ? p.I.push(a, b, d, a, d, e) : p.I.push(a, d, b, a, e, d); } }
-    // The raw edges between both faces
-    const edge = (i0, j0, i1, j1) => { p.group++; const a = spot(i0, j0, 1), b = spot(i1, j1, 1), d = spot(i1, j1, -1), e = spot(i0, j0, -1), k = p.P.length / 3; [[a, 0], [b, 1], [d, 2], [e, 3]].forEach(([q, n]) => { p.vert(...q, (n === 1 || n === 2 ? c : 0) + i0 * dx, (n > 1 ? thick : 0) + j0 * dy, 0.82), p.C[p.C.length - 1] = 1; }); p.I.push(k, k + 2, k + 1, k, k + 3, k + 2); };
-    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { if (!solid(i, j)) continue; solid(i, j + 1) || edge(i, j + 1, i + 1, j + 1); j && !solid(i, j - 1) && edge(i + 1, j, i, j); solid(i + 1, j) || edge(i + 1, j + 1, i + 1, j); solid(i - 1, j) || edge(i, j, i, j + 1); }
+    for (const side of [1, -1]) { p.group++; const id = new Map(), v = (i, j) => { const k = j * (nx + 1) + i; if (!id.has(k)) id.set(k, p.vert(...spot(i, j, side), i * dx + (side < 0 ? 700 : 0) + seed * 225, j * dy, 1)), p.C[p.C.length - 1] = bare[k]; return id.get(k); };
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) if (is(i, j)) { const a = v(i, j), b = v(i + 1, j), d = v(i + 1, j + 1), e = v(i, j + 1); side > 0 ? p.I.push(a, b, d, a, d, e) : p.I.push(a, d, b, a, e, d); } }
+    // The raw edges between both faces: beds and heads of bricks
+    const edge = (i0, j0, i1, j1) => { p.group++; const a = spot(i0, j0, 1), b = spot(i1, j1, 1), d = spot(i1, j1, -1), e = spot(i0, j0, -1), k = p.P.length / 3, flat = j0 === j1; [[a, 0], [b, 1], [d, 2], [e, 3]].forEach(([q, n]) => { const u = n === 1 || n === 2, z = n > 1; flat ? p.vert(...q, (z ? thick : 0) + 50 * (i0 + j0), 8.2 * 40 + 1.2 + (u ? 5.6 : 0) + 8.2 * (i0 & 1), 0.86) : p.vert(...q, (z ? thick : 0) + (j0 & 1) * 12.5, (u ? j1 : j0) * dy, 0.80); p.C[p.C.length - 1] = 1; }); p.I.push(k, k + 2, k + 1, k, k + 3, k + 2); };
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { if (!is(i, j)) continue; is(i, j + 1) || edge(i, j + 1, i + 1, j + 1); j && !is(i, j - 1) && edge(i + 1, j, i, j); is(i + 1, j) || edge(i + 1, j + 1, i + 1, j); is(i - 1, j) || edge(i, j, i, j + 1); }
   }
   // Rubble: bricks, lumps of wall with plaster on one face, dust between. n pieces in a heap w by d, h high
   function rfHeap(p, x, z, w, d, h, n, seed, hex = 0xeedbb4) {
@@ -44,18 +49,80 @@
   }
   // The kit draws every man and thing 0.024 above the land, 3.7 cm: nobody sees it from the high camera of the game. Near, all soles hang in the air and every shadow
   // begins beside its foot. For near scenes the land comes up to the soles.
+  var rfCuts = { value: new Float32Array(16 * 8) }; // and straight cuts: middle x and z, cosine and sine of its way, half its length and breadth
   var rfHoles = { value: Array.from({ length: 16 }, () => new ie(0, 0, 0)) }; // holes in the land: x, z, radius in tiles
+  // What lies on the ground of each land: how many pebbles, how much crust with cracks, how strong the relief, how much of the grass texture goes
+  var rfGrains = { oasis: [0.42, 0.55, 0.62, 1], caldera: [0.55, 0.35, 0.62, 0.9], fjord: [0.05, 0.0, 0.35, 0.55], "": [0.10, 0.0, 0.40, 0.8] }, rfGrain = { value: [0, 0, 0, 0] };
+  // The colour bare earth has there (linear), how far it takes the place of the soft clouds of the land, and how many clods as big as a fist lie on it
+  var rfLoams = { caldera: [0.40, 0.295, 0.185, 0.80, 0.75], oasis: [0.52, 0.375, 0.232, 0.55, 0.10], "": [0.27, 0.195, 0.122, 0.92, 0.20] }, rfLoam = { value: [0, 0, 0, 0] }, rfClods = { value: 0 }, rfDunes = { value: 0 }, rfMeadow = { value: 0 };
+  // Height in cm at q (cm); tone: how much lighter or darker than the soil it is
+  var rfGritCode = `
+    vec4 rfHash(vec2 p){vec4 a=fract(p.xyxy*vec4(.1031,.1030,.0973,.1099));a+=dot(a,a.wzxy+33.33);return fract((a.xxyz+a.yzzw)*a.zywx);}
+    float rfSoft(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rfHash(i).x,rfHash(i+vec2(1.,0.)).x,f.x),mix(rfHash(i+vec2(0.,1.)).x,rfHash(i+1.).x,f.x),f.y);}
+    // One stone at most to a cell of w cm, wholly inside it
+    float rfStone(vec2 q,float w,float r0,float r1,float share,inout float tone){vec2 i=floor(q/w);vec4 h=rfHash(i),k=rfHash(i+71.3);float thick=rfSoft(i*w/46.)*1.5+.25;if(h.z>share*thick)return 0.;float r=mix(r0,r1,k.x*k.x);vec2 d=q-(i+.5)*w-(h.xy-.5)*(w-2.2*r);float a=k.y*6.28;d=mat2(cos(a),sin(a),-sin(a),cos(a))*d;d.y*=1.15+.5*k.z;d+=.16*r*sin(d.yx*3.1/r+k.w*9.);float l=length(d)/r;if(l>1.)return 0.;tone=(k.w-.55)*.55;return r*.62*sqrt(1.-l*l);}
+    // Short grass from above: blades that lean this way and that, four to a cell of w cm. x how high the topmost one here is, y a number of its own
+    vec2 rfBlades(vec2 q,float w){vec2 i=floor(q/w),best=vec2(0.);for(int b=-1;b<2;b++)for(int a=-1;a<2;a++)for(int n=0;n<2;n++){vec2 g=i+vec2(a,b);vec4 h=rfHash(g+float(n)*37.7),k=rfHash(g+float(n)*19.1+5.5);vec2 p=(g+h.xy)*w;float t=h.z*6.28+1.6*rfSoft(g*w/60.),l=w*(.55+.75*h.w);vec2 d=vec2(cos(t),sin(t));vec2 v=q-p;float s=clamp(dot(v,d)/l,0.,1.),r=w*.085*(1.15-s)*(.8+.7*k.x),c=length(v-d*s*l);float on=smoothstep(r*1.5,r*.6,c)*(.35+.65*s)*(.6+.4*k.y);if(on>best.x)best=vec2(on,k.z);}return best;}
+    float rfGritAt(vec2 q,float px,out float tone){
+      tone=0.;float h=0.,big=1.-smoothstep(1.2,2.6,px),small_=1.-smoothstep(.45,1.1,px),grain=1.-smoothstep(.22,.6,px);
+      h+=(rfSoft(q/17.)*.9+rfSoft(q/6.1)*.42)*(1.-smoothstep(1.5,5.,px));
+      if(grain>0.){float n=rfSoft(q*1.7)+.6*rfSoft(q*3.9);h+=.16*n*grain;tone+=(n-.8)*.17*grain;}
+      if(rfGrain.y>0.&&small_>0.){ // crust: plates a hand wide, their edges open
+        vec2 w=q/13.+.12*vec2(rfSoft(q/4.),rfSoft(q/4.+9.)),g=floor(w);float f1=9.,f2=9.;for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){vec2 o=g+vec2(i,j);float d=length(o+rfHash(o).xy-w);if(d<f1)f2=f1,f1=d;else f2=min(f2,d);}
+        float here=smoothstep(.56,.74,rfSoft(q/88.+3.))*rfGrain.y,gap=smoothstep(.085,.02,f2-f1)*here*small_;h-=.5*gap;tone-=.42*gap;}
+      if(rfDunes>0.){ // desert is not one stuff: here gravel lies close, there wind has laid the sand in ripples, between them it is trodden hard
+        float bed=rfSoft(q/170.+2.7)+.45*rfSoft(q/61.+8.1)-.22,g=smoothstep(.62,.80,bed),r=smoothstep(.44,.26,bed);
+        if(g>0.){float t1=0.,c=rfStone(q+17.3,6.6,.8,2.5,3.2*g,t1)*big;if(c>.02)h+=c,tone+=t1*.8-.05;t1=0.;c=rfStone(q+52.9,3.1,.35,1.1,3.2*g,t1)*small_;if(c>.02)h+=c,tone+=t1*.7;tone-=.10*g;}
+        if(r>0.){float w=dot(q,vec2(.83,.56))/8.6+1.9*rfSoft(q/34.)+.7*rfSoft(q/12.),s=fract(w);h+=r*rfDunes*1.05*(s<.68?s/.68:(1.-s)/.32)*(1.-smoothstep(1.6,3.6,px))*(.45+.8*rfSoft(q/47.+4.));tone+=.05*r;}}
+      if(rfClods>0.){float t0=0.,c=rfStone(q+31.7,27.,2.2,7.5,rfClods*.55,t0)*(1.-smoothstep(3.,6.,px));if(c>.02){h+=c*(.75+.45*rfSoft(q*.9));tone+=t0*.5-.05;}c=rfStone(q+3.1,13.,1.2,3.6,rfClods*.8,t0)*big;if(c>.02)h+=c*(.8+.4*rfSoft(q*1.7)),tone+=t0*.4;}
+      float t=0.,s=rfStone(q,11.,.9,3.1,rfGrain.x*.42,t);if(s*big>.02)h+=s*big,tone+=t*big;
+      t=0.;s=rfStone(q+5.3,4.1,.35,1.15,rfGrain.x*.8,t);if(s*small_>.02)h+=s*small_,tone+=t*small_;
+      return h;
+    }
+`;
   function rfGrounded(view) {
-    const g = view.land.ground, m = g.material; rfNearNow.value = 1, g.position.y = 0.0222, g.updateMatrixWorld(true); for (const h of rfHoles.value) h.set(0, 0, 0);
-    if (m.rfHoles) return; m.rfHoles = true; const first = m.onBeforeCompile, key = m.customProgramCacheKey;
-    m.onBeforeCompile = function (s, r) { first.call(this, s, r), s.uniforms.rfHoles = rfHoles, s.fragmentShader = "uniform vec3 rfHoles[16];\n" + s.fragmentShader.replace("void main() {", "void main() {\nfor(int i=0;i<16;i++)if(distance(mapXZ,rfHoles[i].xy)<rfHoles[i].z)discard;"); };
-    m.customProgramCacheKey = function () { return key.call(this) + "-holes"; }, m.needsUpdate = true;
+    rfGrain.value = rfGrains[rfLand] || rfGrains[""]; { const q = rfLoams[rfLand] || [0, 0, 0, 0, 0]; rfLoam.value = q.slice(0, 4), rfClods.value = q[4], rfDunes.value = rfLand === "oasis" ? 1 : 0, rfMeadow.value = rfLand ? 0 : 1; }
+    const g = view.land.ground, m = g.material; rfNearNow.value = 1, g.position.y = 0.0222, g.updateMatrixWorld(true); for (const h of rfHoles.value) h.set(0, 0, 0); rfCuts.value.fill(0), rfTracksAt.value = [0, 0, 1, 0];
+    if (m.rfHoles) return; m.rfHoles = true; m.polygonOffset = true, m.polygonOffsetFactor = 1.5, m.polygonOffsetUnits = 60; /* what lies flat on it wins, millimetres above: from a high camera the two took turns in blocks */ const first = m.onBeforeCompile, key = m.customProgramCacheKey;
+    m.onBeforeCompile = function (s, r) {
+      first.call(this, s, r), s.uniforms.rfHoles = rfHoles, s.uniforms.rfCuts = rfCuts, s.uniforms.rfGrain = rfGrain, s.uniforms.rfLoam = rfLoam, s.uniforms.rfClods = rfClods, s.uniforms.rfDunes = rfDunes, s.uniforms.rfMeadow = rfMeadow, s.uniforms.rfTracks = rfTracks, s.uniforms.rfTracksAt = rfTracksAt, s.uniforms.rfTracksNow = rfTracksNow; const at = "diffuseColor.rgb=max(soil,vec3(0.));"; if (s.fragmentShader.split(at).length !== 2) throw Error("rfGrounded: the paint of the land has changed");
+      s.fragmentShader = "uniform vec3 rfHoles[16];uniform vec4 rfCuts[32];uniform vec4 rfGrain,rfTracksAt;uniform sampler2D rfTracks;uniform float rfTracksNow,rfClods,rfDunes,rfMeadow;uniform vec4 rfLoam;\n" + s.fragmentShader.replace("void main() {", rfGritCode + rfTrackCode + "void main() {\nfor(int i=0;i<16;i++)if(distance(mapXZ,rfHoles[i].xy)<rfHoles[i].z)discard;\nfor(int i=0;i<16;i++){vec4 a=rfCuts[i*2],b=rfCuts[i*2+1];if(b.x<=0.)break;vec2 v=mapXZ-a.xy;if(abs(v.x*a.z+v.y*a.w)<b.x&&abs(v.y*a.z-v.x*a.w)<b.y)discard;}").replace(at, `
+            { // Near, bare ground is grit: the soft grass texture of the high camera steps back, grains, pebbles and a crust with cracks take its place (cm of the land)
+              vec2 q=mapXZ/.00655;float px=max(length(dFdx(q)),length(dFdy(q))),dry;
+              if(rfMeadow>0.){ // the painted meadow was felt: near, it is short grass, green and straw, thin in places, bare in some
+                float thin=rfSoft(q/150.+1.7)*.62+rfSoft(q/47.+3.1)*.38,bare=smoothstep(.33,.22,thin+.10*(rfSoft(q/9.)-.5)),far_=smoothstep(1.6,4.,px),clump=rfSoft(q/23.+6.);vec4 tr=rfTrackAt(q);bare=max(bare,clamp(-tr.x*.30-.25,0.,.9));
+                vec2 a_=rfBlades(q,9.),b_=rfBlades(q+4.7,5.6);if(b_.x>a_.x)a_=b_;float hi=mix(a_.x,.42,far_),straw=clamp(rfSoft(q/95.+7.)*.9-.12+.55*(a_.y-.5)*(1.-far_)+.25*(clump-.5),0.,1.);
+                vec3 grass=mix(vec3(.118,.150,.044),vec3(.34,.285,.140),straw)*(.55+1.30*hi)*(.80+.40*clump),earth=vec3(.27,.195,.122)*(.75+.5*rfSoft(q/6.));
+                soil=mix(soil,mix(grass,earth,bare*(1.-.55*step(.5,a_.x))),rfMeadow*sod);slope*=.35;sod*=1.-bare*.9;
+              }
+              dry=(1.-.85*sod)*rfGrain.w;
+              vec3 loam=mix(diffuseColor.rgb,rfLoam.rgb*(.72+.62*rfSoft(q/210.)*.7+.36*rfSoft(q/37.+5.)),rfLoam.a);soil=mix(soil,loam*(1.+.16*(broad.b-.5)+.12*(coarse.a-.5)),.75*dry);slope*=1.-.72*dry;
+              vec3 sun=vec3(.5,.8,.2);
+              #if NUM_DIR_LIGHTS > 0
+                sun=inverseTransformDirection(directionalLights[0].direction,viewMatrix);
+              #endif
+              vec2 fall_=sun.xz/max(.25,sun.y);float tone,c0=rfGritAt(q,px,tone),e=max(.18,px*.7),t1;vec2 g=vec2(rfGritAt(q+vec2(e,0.),px,t1)-c0,rfGritAt(q+vec2(0.,e),px,t1)-c0)/e;
+              slope-=clamp(g,-1.6,1.6)*rfGrain.z*mix(.25,1.,dry);
+              float t2,shade=clamp((rfGritAt(q+fall_*.9,px,t2)-c0-.25)*1.1,0.,1.);
+              soil*=(1.+tone*mix(.3,1.,dry))*(1.-.42*shade*mix(.3,1.,dry));
+              { // what has been pressed into it: its own slope, its own shadow, darker at the bottom
+                float d=max(.55,px*.8);vec4 k0=rfTrackAt(q);vec2 kg=vec2(rfTrackAt(q+vec2(d,0.)).x-rfTrackAt(q-vec2(d,0.)).x,rfTrackAt(q+vec2(0.,d)).x-rfTrackAt(q-vec2(0.,d)).x)/(2.*d);
+                slope-=clamp(kg,-1.5,1.5)*.95;float ks=clamp((max(rfTrackAt(q+fall_*1.2).x,rfTrackAt(q+fall_*2.8).x-.9)-k0.x-.35)*.55,0.,1.);soil*=(1.+k0.y)*(1.-.40*ks)*(1.+clamp(k0.x,-5.,0.)*.035);
+              }
+            }
+            ` + at);
+    };
+    m.customProgramCacheKey = function () { return key.call(this) + "-grit-5"; }, m.needsUpdate = true;
   }
   // Craters open the land. list: [name, x, z] in tiles, k: tiles per cm
-  function rfDig(list, k) { let n = 0; for (const [name, x, z] of list) { const r = { rfCraterBig: 96, rfCrater: 70, rfCraterSmall: 38 }[name]; r && n < 16 && rfHoles.value[n++].set(x, z, r * 0.93 * k); } }
-  // Ruts of a truck: two wheels, each a pair of tyres, and the earth thrown up beside them. 14 m long, a little bent
+  function rfDig(list, k) {
+    rfDepth.value = list.some((q) => q[0] === "rfTrench") ? -400 : -2.5;
+    let n = 0, m = 0; for (const [name, x, z, turn = 0] of list) if (name === "rfTrench") { const { P, w } = rfTrenchWay, s = Math.sin(turn), c = Math.cos(turn); for (let i = 0; i < P.length - 1 && m < 16; i++, m++) { const a = P[i], b = P[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), X = (a[0] + b[0]) / 2, Z = (a[1] + b[1]) / 2, dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l, more = (i ? 26 : 2) + (i < P.length - 2 ? 26 : 2); rfCuts.value.set([x + (X * c + Z * s) * k, z + (Z * c - X * s) * k, dx * c + dz * s, dz * c - dx * s, (l + more) / 2 * k, w * k, 0, 0], m * 8); } }
+    for (const [name, x, z] of list) { const r = { rfCraterBig: 96, rfCrater: 70, rfCraterSmall: 38 }[name]; r && n < 16 && rfHoles.value[n++].set(x, z, r * 0.93 * k); } }
+  // Ruts of a truck: two wheels, each a pair of tyres, and the earth thrown up beside them. 14 m long, a little bent. Near, they are pressed into the land itself (04zw5-tracks.js)
+  var rfRutBend = (z) => 60 * Math.sin(z * 0.0024) + 14 * Math.sin(z * 0.011);
   function rfRuts(p) {
-    const near = !p.far, bend = (z) => 60 * Math.sin(z * 0.0024) + 14 * Math.sin(z * 0.011); for (const k of xe) for (const e of xe) rfEarthed(p, 0x86704e, near ? 90 : 12, near ? 6 : 2, (s, t) => { const z = (s - 0.5) * 1400; return [k * 96 + e * 15 + bend(z) + (t - 0.5) * 34, z]; }, (s, t) => (1.02 - 0.80 * Math.abs(t * 2 - 1) ** 2.6) * Math.min(1, Math.min(s, 1 - s) * 5) * (0.80 + 0.25 * Math.sin(s * 31 + k * 2 + e)), () => 1.0 + e * 0.05 + k * 0.03, (s, t) => 0.80 + 0.13 * Math.sin(s * 420) * (Math.abs(t * 2 - 1) < 0.6 ? 1 : 0));
+    const near = !p.far, bend = rfRutBend; if (rfNearNow.value) return void p.on(0).use("soil", 0x86704e).box(0, -40, 0, 2, 2, 2); for (const k of xe) for (const e of xe) rfEarthed(p, 0x86704e, near ? 90 : 12, near ? 6 : 2, (s, t) => { const z = (s - 0.5) * 1400; return [k * 96 + e * 15 + bend(z) + (t - 0.5) * 34, z]; }, (s, t) => (1.02 - 0.80 * Math.abs(t * 2 - 1) ** 2.6) * Math.min(1, Math.min(s, 1 - s) * 5) * (0.80 + 0.25 * Math.sin(s * 31 + k * 2 + e)), () => 1.0 + e * 0.05 + k * 0.03, (s, t) => 0.80 + 0.13 * Math.sin(s * 420) * (Math.abs(t * 2 - 1) < 0.6 ? 1 : 0));
     rfEarthed(p, 0x9a835e, near ? 60 : 8, near ? 6 : 2, (s, t) => { const z = (s - 0.5) * 1380; return [bend(z) + (t - 0.5) * 330, z]; }, (s, t) => 0.66 * (1 - Math.abs(t * 2 - 1) ** 2) * Math.min(1, Math.min(s, 1 - s) * 4), () => 0.5);
   }
   // Things a village loses: bricks, papers, a tyre, a jerry can, a chair, a plate of iron
@@ -97,7 +164,7 @@
     // Arches, bare rims that have sunk in, what is left of the tyres
     for (const k of xe) for (const z of [-132, 136]) { p.use("bone", 0x120f0d), p.tube([[k * 52, 30, z], [k * 57, 30, z]], 35, { seg: near ? 22 : 9, cap: "bt" }), p.grid(near ? 16 : 6, 1, (s, t, o) => { const a = -1.75 + 3.5 * s; o.x = k * knMix(56, 76, t), o.y = 29 + Math.cos(a) * 36, o.z = z + Math.sin(a) * 36; }, { thick: 0.8, flip: k > 0 }), p.use("steel", 0x6e5a4a), rfTurnedX(p, 21, z, [[k * 60, 23], [k * 62, 26], [k * 66, 22], [k * 76, 21], [k * 80, 26], [k * 82, 25], [k * 82, 24], [k * 79, 16], [k * 81, 7], [k * 81, 0.1]], near ? 20 : 9), near && [0, 1, 2, 3, 4].forEach((i) => { const a = i * knTau / 5; p.use("bone", 0x14100e), p.tube([[k * 79.2, 21 + Math.cos(a) * 12, z + Math.sin(a) * 12], [k * 81.6, 21 + Math.cos(a) * 12, z + Math.sin(a) * 12]], 3.2, { seg: 7, cap: "bt" }); }), p.use("wool", 0x211d1a), p.ball(k * 74, 2, z + 14, 12, 4, 20, 8, 5); }
     p.use("steel", 0x6e5a4a), p.tube([[-72, 40, 198], [-70, 38, 211], [0, 37, 217], [70, 34, 209], [73, 38, 196]], [[2.2, 5.4]], { seg: 6, up: [0, 1, 0], smooth: near ? 3 : 1 }), p.tube([[-72, 40, -194], [-69, 40, -209], [0, 40, -214], [67, 40, -210], [71, 39, -196]], [[2.2, 5.4]], { seg: 6, up: [0, 1, 0], smooth: near ? 3 : 1 }); for (const k of xe) for (const z of [-1, 1]) p.box(k * 42, 38, z * 204, 6, 5, 14); if (near) for (const k of xe) p.use("steel", 0x6e5a4a), k < 0 && p.box(k * 80.6, 66, 6, 1.6, 2.4, 11), p.box(k * 80.6, 66, -84, 1.6, 2.4, 11);
-    rsPaint(p, from, (x, y, z) => { if (Math.abs(x) > 57 && Math.min(Math.hypot(y - 27, z + 132), Math.hypot(y - 27, z - 136)) < 33) return [0.55, 0x2a211b, 1]; const n = Math.sin(x * 0.07 + y * 0.09) + Math.sin(z * 0.043 - y * 0.05 + 1) + 0.7 * Math.sin(z * 0.11 + x * 0.05), soot = knSmooth(70, 10, Math.abs(z - 90)) * knSmooth(60, 85, y); return soot > 0.35 ? [0.7 * soot, 0x231d19, 1] : n > 0.4 ? [0.62, 0x4a352a, 1] : n < -0.9 ? [0.55, 0xb0815a, 1] : z < 70 && y < 78 && y > 30 && Math.abs(x) > 60 && Math.sin(z * 0.037 + y * 0.06 + 2) + Math.sin(y * 0.13 - z * 0.02) > 0.95 ? [0.62, 0x7c8a8c, 1] : null; }); // (low down and at the tail some of its paint is left)
+    rsPaint(p, from, (x, y, z) => { if (Math.abs(x) > 57 && Math.min(Math.hypot(y - 27, z + 132), Math.hypot(y - 27, z - 136)) < 33) return [0.55, 0x2a211b, 1]; const n = Math.sin(x * 0.07 + y * 0.09) + Math.sin(z * 0.043 - y * 0.05 + 1) + 0.7 * Math.sin(z * 0.11 + x * 0.05), top = y > 100 ? knSmooth(-0.5, 0.7, Math.sin(x * 0.055 + 1) + Math.sin(z * 0.06 + x * 0.03) + 0.4 * Math.sin(x * 0.21 + z * 0.17)) : 0 /* the fire came out at the roof: bare grey-black in blots */, soot = Math.max(top, knSmooth(70, 10, Math.abs(z - 90)) * knSmooth(60, 85, y)); return soot > 0.35 ? [0.7 * soot + 0.25 * top, top > 0.5 ? 0x15120f : 0x231d19, 1] : n > 0.4 ? [0.62, 0x4a352a, 1] : n < -0.9 ? [0.55, 0xb0815a, 1] : z < 70 && y < 78 && y > 30 && Math.abs(x) > 60 && Math.sin(z * 0.037 + y * 0.06 + 2) + Math.sin(y * 0.13 - z * 0.02) > 0.95 ? [0.62, 0x7c8a8c, 1] : null; }); // (low down and at the tail some of its paint is left)
     rfEarthed(p, 0x3a322b, near ? 30 : 9, near ? 8 : 3, (s, t) => { const a = s * knTau; return [Math.cos(a) * 210 * t, Math.sin(a) * 330 * t]; }, (s, t) => 0.98 * (1 - t ** 1.4), (s, t) => 3.0 * (1 - t) + 0.5);
   }
   rfObject("rfWreck", { build: rfWreck, touch: "solid", loose: 6.2 /* burnt sheets that came apart */, grips: "none", stands: "none", openings: "none", moves: "none" });
@@ -111,13 +178,37 @@
   // Snow lies on what looks up. Runs after a thing is built: every corner between faces that look up turns white, bricks go under
   function rfSnowed(build) { return (p) => {
     build(p); if (rfLand !== "fjord") return; const n = p.P.length / 3, N = new Float32Array(n * 3), P = p.P; for (let t = 0; t < p.I.length; t += 3) { const [a, b, c] = [p.I[t], p.I[t + 1], p.I[t + 2]], u = [0, 1, 2].map((q) => P[b * 3 + q] - P[a * 3 + q]), v = [0, 1, 2].map((q) => P[c * 3 + q] - P[a * 3 + q]), m = rfX(u, v); for (const i of [a, b, c]) for (let q = 0; q < 3; q++) N[i * 3 + q] += m[q]; }
-    const w = knCol(0xe9eef3); for (let i = 0; i < n; i++) { if (p.K[i * 4 + 3] === knMat.soil) continue; const l = Math.hypot(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]) || 1, up = N[i * 3 + 1] / l, x = P[i * 3], z = P[i * 3 + 2], k = knSmooth(0.52, 0.78, up + 0.16 * Math.sin(x * 0.11 + z * 0.07) * Math.sin(z * 0.09)); if (k <= 0) continue; for (let q = 0; q < 3; q++) p.C[i * 4 + q] = knMix(p.C[i * 4 + q], w[q], k); if (p.K[i * 4 + 3] === knMat.wall || p.K[i * 4 + 3] === knMat.paint) p.C[i * 4 + 3] *= 1 - k; }
+    // (dents make every second corner of a sloping sheet look up a little more, and the snow on it became a chessboard: each corner takes the mean of its faces)
+    for (let round = 0; round < 2; round++) { const M = new Float32Array(n * 3); for (let t = 0; t < p.I.length; t += 3) for (let q = 0; q < 3; q++) { const e = N[p.I[t] * 3 + q] + N[p.I[t + 1] * 3 + q] + N[p.I[t + 2] * 3 + q]; for (let c = 0; c < 3; c++) M[p.I[t + c] * 3 + q] += e; } N.set(M); }
+    const w = knCol(0xe9eef3); for (let i = 0; i < n; i++) { if (p.K[i * 4 + 3] === knMat.soil) continue; const l = Math.hypot(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]) || 1, up = N[i * 3 + 1] / l, x = P[i * 3], z = P[i * 3 + 2], k = knSmooth(0.52, 0.78, up + 0.16 * Math.sin(x * 0.11 + z * 0.07) * Math.sin(z * 0.09)); if (k <= 0) continue; for (let q = 0; q < 3; q++) p.C[i * 4 + q] = knMix(p.C[i * 4 + q], w[q], p.far ? k : 0.3 * k); /* (near, the snow that lies on it does this: paint on wide triangles ended in teeth) */ if (p.K[i * 4 + 3] === knMat.wall || p.K[i * 4 + 3] === knMat.paint) p.C[i * 4 + 3] *= 1 - k; }
+    // (bare iron out in the snow has rusted dull: white on it shone like chrome)
+    for (let i = 0; i < n; i++) if (p.K[i * 4 + 3] === knMat.steel) { const g = (p.C[i * 4] + p.C[i * 4 + 1] + p.C[i * 4 + 2]) / 3; p.K[i * 4 + 3] = knMat.bone; if (g < 0.5) for (let q = 0; q < 3; q++) p.C[i * 4 + q] = knMix(p.C[i * 4 + q], [0.14, 0.085, 0.055][q], 0.6); }
+    p.far || rfSnowOn(p);
   }; }
+  // Snow as a layer of its own: up to six centimetres on every place that lies open to the sky, round at its edges, thinner here and gone there. White paint alone lay flat like enamel.
+  // The thing is seen from above in cells of 3 cm; only what is topmost there and looks up carries any
+  function rfSnowOn(p) {
+    const cell = 3, bones = new Map(), top = new Map(), P = p.P, key = (i, j) => i * 4096 + j, soil = knMat.soil;
+    for (let t = 0; t < p.I.length; t += 3) {
+      const [a, b, c] = [p.I[t] * 3, p.I[t + 1] * 3, p.I[t + 2] * 3], k = p.I[t] * 4; if (p.K[k + 3] === soil) continue; const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz); if (l < 1e-3 || Math.abs(ny) < 0.05 * l) continue;
+      const det = ux * vz - uz * vx, x0 = Math.min(P[a], P[b], P[c]), x1 = Math.max(P[a], P[b], P[c]), z0 = Math.min(P[a + 2], P[b + 2], P[c + 2]), z1 = Math.max(P[a + 2], P[b + 2], P[c + 2]);
+      for (let i = Math.ceil(x0 / cell - 0.5); (i + 0.5) * cell <= x1; i++) for (let j = Math.ceil(z0 / cell - 0.5); (j + 0.5) * cell <= z1; j++) { const x = (i + 0.5) * cell - P[a], z = (j + 0.5) * cell - P[a + 2], s = (x * vz - z * vx) / det, q = (z * ux - x * uz) / det; if (s < 0 || q < 0 || s + q > 1) continue; const y = P[a + 1] + s * uy + q * vy, h = key(i + 2048, j + 2048), o = top.get(h); if (!o || y > o.y) top.set(h, { i, j, y, up: Math.abs(ny) / l, bone: p.K[k] }); }
+    }
+    const soft = (x, z) => 0.5 + 0.25 * Math.sin(x * 0.043 + 1.3 + Math.sin(z * 0.031)) + 0.25 * Math.sin(z * 0.057 + 0.7 + 1.7 * Math.sin(x * 0.023)), on = (h) => { const o = top.get(h); return o && o.up > 0.60 && o.y > 9 && soft(o.i * cell, o.j * cell) > 0.13 ? o : null; }, snow = new Map(); for (const [h, o] of top) on(h) && snow.set(h, o);
+    // How far each cell is from the edge of its patch: four steps at most
+    let rim = []; const near = [[1, 0], [-1, 0], [0, 1], [0, -1]], next = (o, a, b) => { const q = snow.get(key(o.i + a + 2048, o.j + b + 2048)); return q && q.bone === o.bone && Math.abs(q.y - o.y) < 7.5 ? q : null; }; for (const o of snow.values()) near.some(([a, b]) => !next(o, a, b)) && (o.d = 1, rim.push(o)); for (let d = 2; d < 6; d++) { const L = []; for (const o of rim) for (const [a, b] of near) { const q = next(o, a, b); q && !q.d && (q.d = d, L.push(q)); } rim = L; }
+    const seen = new Map(), corner = (o, a, b) => { const x = o.i + a, z = o.j + b, h = key(x + 2048, z + 2048) + ":" + o.bone + ":" + Math.round(o.y / 14), was = seen.get(h); if (was != null && Math.abs(P[was * 3 + 1] - o.y) < 9) return was; let y = 0, n = 0, d = 9; for (const e of [-1, 0]) for (const f of [-1, 0]) { const q = snow.get(key(x + e + 2048, z + f + 2048)); if (q && q.bone === o.bone && Math.abs(q.y - o.y) < 7.5) y += q.y, n++, d = Math.min(d, q.d || 6); else d = 0; } y /= n; const u = Math.min(1, d / 5), X = x * cell, Z = z * cell, thick = 6.2 * (0.45 + 0.75 * soft(X * 1.7 + 40, Z * 1.7)) * Math.sqrt(1 - (1 - u) ** 2) - (d ? 0 : 0.5), v = p.vert(X + (d ? 0.5 * Math.sin(X + Z) : 1.4 * Math.sin(Z * 0.13 + X * 0.09)), y + thick, Z + (d ? 0.5 * Math.cos(X * 1.3) : 1.4 * Math.cos(X * 0.11 + Z * 0.07)), X, Z, 1); seen.set(h, v); return v; };
+    p.use("bone", 0xe6ebf1), p.group++; const from = p.I.length; for (const o of snow.values()) { p.on(o.bone); const a = corner(o, 0, 0), b = corner(o, 1, 0), c = corner(o, 1, 1), d = corner(o, 0, 1); p.I.push(a, d, c, a, c, b); }
+    // Its rim ran in steps from cell to cell: every point of the rim is drawn towards its two neighbours, till it is a line
+    { const E = new Map(), link = new Map(); for (let t = from; t < p.I.length; t += 3) for (let q = 0; q < 3; q++) { const a = p.I[t + q], b = p.I[t + (q + 1) % 3], h = a < b ? a * 1e6 + b : b * 1e6 + a; E.set(h, (E.get(h) || 0) + 1); } for (const [h, n] of E) if (n === 1) { const a = Math.floor(h / 1e6), b = h % 1e6; (link.get(a) || link.set(a, []).get(a)).push(b), (link.get(b) || link.set(b, []).get(b)).push(a); }
+      for (let round = 0; round < 5; round++) { const to = []; for (const [v, L] of link) if (L.length === 2) for (const q of [0, 1, 2]) to.push([v * 3 + q, P[v * 3 + q] * 0.4 + (P[L[0] * 3 + q] + P[L[1] * 3 + q]) * 0.3]); for (const [i, x] of to) P[i] = x; } }
+  }
   // A pole of the power line, leaning, its wires torn
   function rfPole(p) { p.on(0).use("wood", 0x6b5a47), p.tube([[0, -10, 0], [8, 300, 4], [18, 620, 8]], [13, 11, 8], { seg: p.far ? 6 : 10 }), p.at(17, 578, 8, 0, 0.3, 0.05, () => { p.box(0, 0, 0, 150, 9, 9), p.use("bone", 0xc9c4b4), [-64, -30, 30, 64].forEach((x) => p.tube([[x, 4, 0], [x, 16, 0]], 4, { seg: 7, cap: "t" })); }); p.use("bone", 0x1f1f1f); for (const [x, e] of [[-46, 0], [78, 1]]) p.tube(Array.from({ length: p.far ? 7 : 30 }, (_, i, L) => { const t = i / (p.far ? 6 : 29), u = Math.min(1, t / 0.55), r = Math.max(0, t - 0.55) / 0.45; return [x + 74 * u + 90 * r + 26 * Math.sin(r * 7 + e) * r, Math.max(1.4, 592 * (1 - u) ** 1.5), 8 + e * 10 + 60 * u ** 2 + 110 * Math.sin(r * 4.4 + e * 2) * r]; }), 1.3, { seg: 4 }); }
   // ----- The light and the ground of a war: sand without gold in it, burnt steppe, a hard winter sun. Only this layer changes them -----
   function rfWarLight() { // (called before the land is made: its table of lights is read later than this file)
-    Object.assign(lnLooks.oasis, { ground: [0.80, 0.60, 0.40], key: [0xffe9c8, 4.0], sky: [0xb9cbe6, 1.70], bounce: 0xb59d7c, warm: [1.02, 1.0, 0.95], dust: 0xcdb48c, mud: 0x7a5f40 });
-    Object.assign(lnLooks.caldera, { ground: [0.88, 0.62, 0.20], key: [0xffe2c0, 3.9], bounce: 0x8a7a68, dust: 0xa8977e, mud: 0x4a3c30 });
+    Object.assign(lnLooks.oasis, { ground: [0.80, 0.60, 0.40], key: [0xffe6c2, 4.5], sky: [0xa9c0e6, 1.28], bounce: 0xb59d7c, warm: [1.02, 1.0, 0.95], dust: 0xcdb48c, mud: 0x7a5f40 });
+    Object.assign(lnLooks.caldera, { ground: [0.88, 0.62, 0.20], key: [0xffe0b4, 6.6], sky: [0x9fb8ea, 1.45], bounce: 0x9a8468, dust: 0xb8a586, mud: 0x5a4a38 });
+    Object.assign(lnLooks.river, { ground: [0.86, 0.60, 0.20], key: [0xffdcaa, 5.0], sky: [0xb4c0dc, 1.30], bounce: 0x8c8062, cool: [1.02, 0.98, 0.96], warm: [1.08, 1.0, 0.86], dust: 0xb5a588, mud: 0x57483a });
     Object.assign(lnLooks.fjord, { key: [0xfff0da, 2.9], ground: [0.92, 0.55, 0.40] });
   }
