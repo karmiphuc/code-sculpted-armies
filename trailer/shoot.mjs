@@ -12,7 +12,7 @@ const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here
 const [mode, tag, ...rest] = process.argv.slice(2), o = Object.fromEntries(rest.map((a) => a.split('=')))
 const book = JSON.parse(fs.readFileSync(o.book || path.join(here, 'shots.json'), 'utf8')), names = o.shots ? o.shots.split(',') : Object.keys(book.shots).filter((n) => !book.shots[n].card)
 for (const [n, q] of Object.entries(book.shots)) if (q.like) book.shots[n] = { ...book.shots[q.like], ...q, look: { ...book.shots[q.like].look, ...q.look } }
-if (!['still', 'film'].includes(mode) || !tag || names.some((n) => !book.shots[n])) { console.error(`node trailer/shoot.mjs still|film TAG [shots=${Object.keys(book.shots)}]`); process.exit(1) }
+if (!['still', 'film', 'check'].includes(mode) || !tag || names.some((n) => !book.shots[n])) { console.error(`node trailer/shoot.mjs still|film|check TAG [shots=${Object.keys(book.shots)}]`); process.exit(1) }
 const W = +(o.w || 1280), H = Math.round(W / 2.353 / 2) * 2, out = path.join(root, 'out/trailer', tag), t0 = Date.now(), say = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(0) + 's', ...a)
 fs.mkdirSync(out, { recursive: true })
 
@@ -49,7 +49,7 @@ const at = (r, d) => `C.x+(${r})*${c}+(${d})*${n_},C.z-(${r})*${n_}+(${d})*${c}`
 let A = TURN, c = Math.cos(A), n_ = Math.sin(A) // a shot with "square" lies along the squares of the map, as walls do
 const mix = (a, b, t) => Array.isArray(a) ? a.map((x, i) => mix(x, b[i], t)) : typeof a === 'number' ? a + (b - a) * t : a
 
-await X(fs.readFileSync(path.join(here, 'film.js'), 'utf8')); await X(given)
+await X(fs.readFileSync(path.join(here, 'film.js'), 'utf8')); await X(given); await X(fs.readFileSync(path.join(here, 'moves.js'), 'utf8'))
 
 async function stage(shot) {
   A = shot.field?.[2] ?? (shot.square ? 0 : TURN); c = Math.cos(A); n_ = Math.sin(A)
@@ -59,6 +59,8 @@ async function stage(shot) {
   await s.scene({ map: shot.map || 'river', realms: REALMS, time: 20, ...(Array.isArray(shot.field) ? { x: shot.field[0], z: shot.field[1] } : {}) }); if (Array.isArray(shot.field)) await X(`lab.view.view.angle=${A},1`); await s.put([]); await s.time(20) // the clock and the steps of the game agree, or nothing falls down in its own time
   // Trees in the way of the riders or the camera
   if (shot.clear) await X(`(()=>{const g=lab.game,[r0,d0,r1,d1,wide]=${JSON.stringify(shot.clear)},p=[${at('r0', 'd0')}],q=[${at('r1', 'd1')}],x=q[0]-p[0],z=q[1]-p[1],l=x*x+z*z;for(const o of [...g.nodes]){const k=Math.min(1,Math.max(0,((o.x-p[0])*x+(o.z-p[1])*z)/l));if(Math.hypot(o.x-p[0]-k*x,o.z-p[1]-k*z)<wide)g.nav.mark(o,true),o.amount=0,g.objects.delete(o.id)}g.nodes=g.nodes.filter(o=>o.amount>0);g.version++;lab.view.land.cameraChanged=true;return 1})()`)
+  await X('lab.game.eliminate=()=>{},1') // nobody gives up the war while the camera runs
+  if (shot.raze) await X(`(()=>{const g=lab.game,[r0,d0,r1,d1]=${JSON.stringify(shot.raze)};for(const b of [...g.buildings]){const x=b.x-C.x,z=b.z-C.z,r=x*${c}-z*${n_},d=x*${n_}+z*${c};if(r>r0&&r<r1&&d>d0&&d<d1){g.nav.mark(b,true);g.objects.delete(b.id)}}g.buildings.length&&g.refresh();g.version++;g.dirty=true;return 1})()`)
   const missing = await X(`(()=>{const g=lab.game,bad=[];for(const t of g.teams)t.orders={economy:false,research:false,army:false};const t=g.teams[${REALMS.indexOf(shot.realm || 'vale')}];t.age=4;if(${!!shot.ages})for(const t of g.teams)t.age=4;
     for(const [k,r,d] of ${JSON.stringify(shot.town || [])}){const p=[${at('r', 'd')}];try{g.structure(t,k,Math.round(p[0]),Math.round(p[1]),0,true).age=4}catch(e){bad.push(k+': '+e.message)}}return bad.join()})()`)
   if (missing) say('not built:', missing)
@@ -76,12 +78,12 @@ async function stage(shot) {
   }
   const ids = JSON.parse(await s.put(men)); if (ids.includes(0)) say('NOT PLACED:', [...new Set(men.filter((_, i) => !ids[i]).map((m) => m.kind))].join())
   await X(`(()=>{const g=lab.game,p=[${at(...(shot.anchor || [0, 17]))}],u=g.spawn(g.teams[0],'spearman',p[0],p[1]);u.x=u.px=p[0];u.z=u.pz=p[1];window.anchor=u;
-    const ids=${JSON.stringify(ids)},own=${JSON.stringify(own)},G=${JSON.stringify((shot.men || []).map((g) => ({ speed: g.speed || 0, turn: A + (g.turn || 0) * Math.PI / 180, hits: g.hits, storm: g.storm, post: g.post, wait: g.wait || 0, go: g.go, pour: g.pour, ride: g.ride, glide: g.glide, keep: g.keep, charge: g.charge, kneel: g.kneel })))};window.troops=ids.map((id,i)=>({u:g.get(id),g:G[own[i]],o:own[i]})).filter(q=>q.u);
+    const ids=${JSON.stringify(ids)},own=${JSON.stringify(own)},G=${JSON.stringify((shot.men || []).map((g) => ({ speed: g.speed || 0, turn: A + (g.turn || 0) * Math.PI / 180, hits: g.hits, storm: g.storm, post: g.post, wait: g.wait || 0, go: g.go, pour: g.pour, ride: g.ride, glide: g.glide, keep: g.keep, charge: g.charge, kneel: g.kneel, path: g.path, start: g.turn || 0, files: g.files, gap: g.gap || 0.62, row: g.row || 0.78, loose: g.loose ?? 0.15, snake: g.snake, hp: g.hp, doom: g.doom, relief: g.relief, top: g.top, shoots: g.shoots, ram: g.ram, backs: g.backs, fights: g.fights })))};window.troops=ids.map((id,i)=>({u:g.get(id),g:G[own[i]],o:own[i]})).filter(q=>q.u);
     for(const q of troops)q.x=q.u.x,q.z=q.u.z;const see=g.sight.bind(g);g.sight=()=>{see();g.visible.fill(1)};g.refresh();g.visible.fill(1);g.explored.fill(1);lab.view.land.fog(true);lab.view.quality=2;lab.view.resize();return 1})()`)
   if (shot.stumps === 0) say('stumps away:', await X(`(()=>{const d=lab.view.land.woods?.down||[];for(const m of d)m.position.y=-60,m.updateMatrix(),m.updateMatrixWorld(true);return d.length})()`))
   // "lob": how far bows reach here; they stand behind the line and shoot high
   await X(`(()=>{window.farBows??=Object.fromEntries(['archer','longbow','yeoman','crossbow','arbalest','pavise','yumi','handgunner'].filter(k=>te[k]).map(k=>[k,te[k].range]));for(const k in farBows)te[k].range=(k==='handgunner'?${shot.guns || 0}:${shot.lob || 0})||farBows[k];window.filmLob=${shot.lob ? 9.5 : 0};return 1})()`)
-  if (shot.rules) say('orders', await X(`(()=>{const g=lab.game;ckGive(g);let n=0;for(const q of troops){if(q.g.post){const b=forts.filter(b=>b.tag===q.g.post||b.kind===q.g.post).sort((a,b)=>a.seats.length-b.seats.length||Math.hypot(a.x-q.x,a.z-q.z)-Math.hypot(b.x-q.x,b.z-q.z))[0];if(b)q.u.manual=true,Wf(g,b,q.u,[b.id]);continue}if(q.g.wait||q.g.storm||q.g.go||q.g.pour||q.g.ride||q.g.charge||q.g.keep===0){q.u.order='hold';continue}const foes=troops.filter(e=>e.o===q.g.hits);if(!foes.length){q.u.order='hold';continue}n+=g.hostile(q.u.team,foes[0].u.team)?1:0;const near=foes.sort((a,b)=>Math.hypot(a.x-q.x,a.z-q.z)-Math.hypot(b.x-q.x,b.z-q.z));g.command(q.u,'attack',near[0].u)}window.sent=new Set;let dirt=11;window.cues=${JSON.stringify(shot.cues || [])};const step=g.step.bind(g);window.tick0=g.ticks;
+  if (shot.rules) say('orders', await X(`(()=>{const g=lab.game;ckGive(g);let n=0;for(const q of troops){if(q.g.path)continue;if(q.g.post){const b=forts.filter(b=>b.tag===q.g.post||b.kind===q.g.post).sort((a,b)=>a.seats.length-b.seats.length||Math.hypot(a.x-q.x,a.z-q.z)-Math.hypot(b.x-q.x,b.z-q.z))[0];if(b)q.u.manual=true,Wf(g,b,q.u,[b.id]);continue}if(q.g.wait||q.g.storm||q.g.go||q.g.pour||q.g.ride||q.g.charge||q.g.keep===0){q.u.order='hold';continue}const foes=troops.filter(e=>e.o===q.g.hits);if(!foes.length){q.u.order='hold';continue}n+=g.hostile(q.u.team,foes[0].u.team)?1:0;const near=foes.sort((a,b)=>Math.hypot(a.x-q.x,a.z-q.z)-Math.hypot(b.x-q.x,b.z-q.z));g.command(q.u,'attack',near[0].u)}window.sent=new Set;window.moveStep=null;moves(g,${A});let dirt=11;window.cues=${JSON.stringify(shot.cues || [])};const step=g.step.bind(g);window.tick0=g.ticks;
     // What the players order, and when: seconds from the first step
     g.step=()=>{const T=(g.ticks-tick0)/10;for(const q of troops){if(sent.has(q)||!(q.u.hp>0)||T<q.g.wait||!(q.g.wait||q.g.storm||q.g.go||q.g.ride))continue;sent.add(q);const near=l=>l.sort((a,b)=>Math.hypot(a.x-q.u.x,a.z-q.u.z)-Math.hypot(b.x-q.u.x,b.z-q.u.z))[0];
         if(q.g.storm){const b=near(forts.filter(b=>b.hp>0&&(b.tag===q.g.storm||b.kind===q.g.storm)));b&&g.command(q.u,'attack',b)}
@@ -93,7 +95,7 @@ async function stage(shot) {
       for(const q of cues)if(!q.done&&T>=q.at){q.done=true;const b=forts.find(b=>b.tag===q.fall&&b.hp>0);if(q.fall&&b)g.destroy(b,b.team?0:5),q.was=b;if(q.rush!=null)for(const m of troops)if(m.o===q.rush&&m.u.hp>0){const f=troops.filter(e=>e.u.team!==m.u.team&&e.u.hp>0&&!e.u.post).map(e=>e.u).sort((a,b)=>Math.hypot(a.x-m.u.x,a.z-m.u.z)-Math.hypot(b.x-m.u.x,b.z-m.u.z))[0];if(q.to){const A=${A},c=Math.cos(A),n=Math.sin(A),r=q.to[0]+(m.u.id%9-4)*.55,d=q.to[1]-m.u.id%5*.7;g.command(m.u,'march',{x:C.x+r*c+d*n,z:C.z-r*n+d*c})}else f&&g.command(m.u,'attack',f)}if(q.burn){const h=forts.find(b=>b.tag===q.burn);h&&(h.hp=h.max*.2)}}
       // Stone that comes down throws up far more dust than the game, seen from high above, needs
       const air=lab.view.ln?.air,R=()=>(dirt=dirt*16807%2147483647)/2147483647-.5;if(air)for(const q of cues)if(q.was&&T<q.at+2.2){const b=q.was,z=b.size,k=1-(T-q.at)/2.4;for(let i=0;i<Math.round(10+z*9);i++){const a=R()*6.283,r=z*(.1+(R()+.5)*.6),up=R()+.5;air.puff(1,b.x+Math.sin(a)*r,.05+up*up*z*.7*k,b.z+Math.cos(a)*r,Math.sin(a)*(.3+z*.3),.25+up*.8,Math.cos(a)*(.3+z*.3),1.8+R()*1.4,.22*Math.sqrt(z),(.7+up*.5)*Math.sqrt(z),i%3?0xf0cf98:0xcaa877,.30*k+.05)}}
-      step();
+      window.moveStep?.(T,true);step();window.moveStep?.(T);
       // "pour": [second, tiles a second, line]: a group that runs straight on through a gap and spreads out behind that line, whatever stands beside it
       // "kneel": down until that second, then up again to load
       for(const q of troops)if(q.g.kneel&&q.u.hp>0){const m=lab.view.models.get(q.u.id),k=m&&l0.get(m);if(k)k.kneel=Math.min(1,Math.max(0,(q.g.kneel-T)/.5+.5))}
@@ -151,7 +153,15 @@ let bad = 0
 for (const name of names) {
   const shot = book.shots[name]
   try {
-    await stage(shot); if (shot.rules && (mode === 'still' || shot.blaze)) await frame(shot, 0) // what falls must have been seen standing
+    await stage(shot)
+    // How does everybody move? The fight without pictures: out/trailer/TAG/SHOT.json for check.py
+    if (mode === 'check') {
+      const ticks = Math.round(shot.secs * (shot.slow || 1) * 10)
+      const log = JSON.parse(await X(`(()=>{const g=lab.game,out=[],c=Math.cos(${A}),n=Math.sin(${A}),kinds={};let last=null;const swings=new Map;for(let i=0;i<${ticks};i++){g.step();g.winner=null;const row=[];for(const q of troops){const u=q.u;if(!(u.hp>0))continue;kinds[q.o]=u.kind;const x=u.x-C.x,z=u.z-C.z;row.push([u.id,q.o,+(x*c-z*n).toFixed(3),+(x*n+z*c).toFixed(3),+(u.angle-(${A})).toFixed(3),u.action[0],u.swing?1:0,+Math.hypot(u.px-u.x,u.pz-u.z).toFixed(4),+(u.px).toFixed(3),+(u.pz).toFixed(3),+(u.x).toFixed(3),+(u.z).toFixed(3)])}out.push(row)}return JSON.stringify({kinds,mounted:Object.fromEntries(Object.entries(kinds).map(([o,k])=>[o,te[k].mounted?1:0])),ticks:out,pre:${Math.round((shot.pre || 0) * 10)}})})()`))
+      const cam = (k) => [mix(shot.eye, shot.eye2 || shot.eye, k), mix(shot.to, shot.to2 || shot.to, k)]
+      fs.writeFileSync(path.join(out, name + '.json'), JSON.stringify({ ...log, cams: [0, 0.5, 1].map(cam), fov: shot.look?.fov || book.look.fov })); say(name, 'checked'); continue
+    }
+    if (shot.rules && (mode === 'still' || shot.blaze)) await frame(shot, 0) // what falls must have been seen standing
     // Near the lens each ball of smoke is seen for itself: more of them, larger and thinner, make one cloud
     if (!shot.game) await X(`(()=>{const a=lab.view.ln?.air;if(!a||a.soft)return 0;a.soft=true;const old=a.puff.bind(a),R=()=>Math.random()-.5;a.puff=(k,x,y,z,vx,vy,vz,life,from,to,tint,alpha,...m)=>{if(k===0&&tint===0xdad6ce){old(k,x,y,z,vx,vy,vz,life*2.6,from*1.4,to*2.1,0xe6e0d6,alpha*.8,...m);return}/* powder smoke hangs in the air */if(k!==4&&k!==0)return old(k,x,y,z,vx,vy,vz,life,from,to,tint,alpha,...m);for(let i=0;i<4;i++)old(0,x+R()*from*1.6,y+R()*.7,z+R()*from*1.6,vx+.22+R()*.25,vy*(1+R()*.4),vz+R()*.25,life*.8,from*1.7,to*1.5,0x57504a,alpha*.24,...m)};return 1})()`)
     // Fires grow only while somebody looks: here they have burnt for a while when the shot begins
