@@ -36,7 +36,7 @@ window.moves=(g,A)=>{
         if(go&&(!u.swing||G.shoots||h)){if(u.swing&&!G.shoots&&v>1.2)u.swing=null;u.action='walk'}else if(!u.swing)u.action='idle';
         u.walk=(q.walk0??=u.walk||0)+(q.way=(q.way||0)+v*dt);
         // Riders at speed ride down whoever stands before them; each costs time
-        if(G.ram&&v>2)for(const e of troops)if(G.ram.includes(e.o)&&e.u.hp>0){const x=e.u.x-u.x,z=e.u.z-u.z,S=Math.sin(q.a),K=Math.cos(q.a),f=x*S+z*K,w=x*K-z*S;if(f>-.2&&f<1&&Math.abs(w)<.46){g.hurt(e.u,999,u.team,u);q.off+=.07;q.vx*=.93;q.vz*=.93}}
+        if(G.ram&&v>(h?2:.9))for(const e of troops)if(G.ram.includes(e.o)&&e.u.hp>0){const x=e.u.x-u.x,z=e.u.z-u.z,S=Math.sin(q.a),K=Math.cos(q.a),f=x*S+z*K,w=x*K-z*S;if(f>-.2&&f<(G.reach||1)&&Math.abs(w)<(G.reach?.62:.46)){g.hurt(e.u,999,u.team,u);q.off+=.07;q.vx*=.93;q.vz*=.93}}
       }}
   };
   window.moveStep(-1,true);
