@@ -33,6 +33,7 @@ Needs Node 20, Python 3 and Chrome. `CHROME_PATH` names another Chrome. Use a co
 - `walls` are `[from, to, down, [gates]]`, `fort` single buildings `[kind, right, down, { tag, life, realm }]`. Under the rules a group may `storm` a tag or a kind of building, `post` itself on one, `wait` some seconds or `go` to a place.
 - `cues` happen at a second of the fight: `fall` brings down a building, `rush` sends a group at the nearest enemy. `blaze` lets damaged buildings burn for so long before the shot begins.
 - In `cues`, `{"at": 2.5, "loose": 0}` lets group 0 hold its arrows until second 2.5 and shoot together. `pour` on a group, `[second, tiles a second, line]`, makes it run straight through a gap and spread out behind that line; this is staged, not played by the rules.
+- `field: [x, z, turn]` lays a shot on that place of the map, `clear` takes the trees away and `stumps: 0` their stumps. `ages: 1` gives every realm its last age, so horse archers shoot while they ride. `ride: [right, down]` sends a group that far, each man on his own line; `kneel` is the second until which a gunner kneels. Whether two realms are enemies goes by turns: vale, dune, japan and spain against fjord, jade, france and rome.
 - `game` shows the real game with its own screen, in one of its own ready battles (`Ab` Goldmere, `mb` Kingsford). `view` is where it looks: right and down from the place the battle opens with, and how much it shows.
 - `card` is a line of text on black, from `SHOT.png`.
 - `sun` is the side the sun stands on, 0 behind the army, and `up` its height in degrees.
