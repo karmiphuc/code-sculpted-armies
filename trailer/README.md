@@ -59,9 +59,11 @@ The song is not in the project; a public film needs the right to use it.
 
 - `path` on a group is `[[second, right, down], ...]`. `faces: [[second, degrees]]` turns men who stand, `skein` lets the arms of a body trail back like geese, `level` keeps pikes down on the march, `cheer` and `horn` are `[from, to]`, `elite: 2` is the rank of the game.
 - `ram: [groups]` rides or runs those groups down, `reach` tiles before the man. `doom: [[from, to, share]]` lets some fall between two seconds: only for musket fire and for the dead who already lie there.
+- `mix: [[realm, kind, share]]` puts other men among a body: here allied knights and riders with sabres among the hussars. `holds` keeps men on their ground: they strike at whoever comes and take no step. `pokes` makes riders come up, cut and race away again. `top` is the speed a horse may reach.
+- Musketeers with `post: "wall"` each choose a foe and keep firing if the shot has `guns`, the tiles their shot carries.
 - `land: "grand"` is the widest map. `hill: [crest, height, foot, half width]` raises the ground; men, the dead, smoke and dust stand on it. `battery` is how far the great guns reach.
 - `cues`: `blow` is a mine under the walls with that tag, `hush` the same but long ago, `burst: [right, down, height, size]` a ball that strikes.
-- In the book `cut` is the order, `use` the seconds of a shot that are kept, `heard` the sounds, `before` the quiet seconds ahead of the song, `noflag` the realms that show no arms.
+- In the book `cut` is the order, `use` the seconds of a shot that are kept, `heard` the sounds, `before` the quiet seconds ahead of the song, `rise` the seconds in which it swells in, `noflag` the realms that show no arms.
 - `shoot.mjs check TAG` plays a fight without pictures, quickly.
 
 ## Still weak
