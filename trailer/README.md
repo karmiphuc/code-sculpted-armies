@@ -1,0 +1,159 @@
+# Crownvale on film
+
+This folder films Crownvale's own soldiers, towns and battle rules through a cinema camera. It places the camera among the men at golden hour, plays the battle, and saves it frame by frame as video.
+
+The kit in `skills/` is never changed. Each run makes a temporary copy of it under `out/trailer`, adapts that copy for filming, and removes it when the run ends.
+
+Two films are defined here:
+
+- **The game trailer**, in `shots.json`, follows an attack on a castle from the first approach to the last charge.
+- **Winged Hussars, Vienna 1683**, in `vienna.py`, tells the story of the siege and the relief of Vienna in 28 shots, cut to the beats of a song.
+
+The finished videos and the song are not part of this repository.
+
+## Getting started
+
+You need Node 20 or newer, Python 3, Chrome and ffmpeg. `sound.py` also needs the Python package `numpy`, and `check.py` needs `pillow`. If Chrome is not found by itself, set `CHROME_PATH` to its program file.
+
+Run all commands from the top folder of the repository. Install the one dependency first, then take a few still pictures to see that everything works:
+
+```
+npm install
+node trailer/shoot.mjs still board shots=ride,clash
+```
+
+The word after `still` is a name of your choice for this take. The pictures appear in `out/trailer/board`.
+
+When the stills look right, film the shots and join them:
+
+```
+node trailer/shoot.mjs film take1 w=1920
+node trailer/cut.mjs take1 size=1920:816
+```
+
+The first command films every shot at 24 frames a second. Add `shots=ride,clash` to film only some of them. The second command joins the shots, lays the title over the last one, and writes `out/trailer/take1/trailer.mp4`.
+
+Filming is slow. Without a graphics card, a shot of a few seconds at 1280 pixels took between 5 and 13 minutes, so a whole film takes hours.
+
+## How the pieces fit together
+
+| File | Purpose |
+|---|---|
+| `shoot.mjs` | Sets the stage for each shot, plays the battle and saves the pictures. |
+| `film.js` | Provides the lens and the light: soft focus, motion blur, glow, haze, colour and grain. |
+| `moves.js` | Leads each man along the path of his unit, so that nobody slides, jumps or turns on the spot. |
+| `shots.json` | Describes the shots of the game trailer. |
+| `vienna.py` | Describes the shots of the Vienna film and writes them to `vienna.json`. |
+| `vienna.js` | Provides the costumes and props for Vienna, such as the hussars' wings, the war horn and the tents. |
+| `sound.py` | Creates cannon, muskets, hooves, steel and the horn, and mixes them under a song. |
+| `cut.mjs` | Joins the filmed shots, adds the title and lays the sound underneath. |
+| `check.py` | Reports men who slide, jump, spin or stand inside each other. |
+
+`title.png` and the `card` pictures hold the title and the captions of the game trailer. They are set in the typeface Cinzel.
+
+## Describing a shot
+
+A shot is one entry in the shot list. It says who stands where, where the camera is, and how the light falls. The settings under `look` at the top of the list apply to all shots, and each shot can override them.
+
+### Places and the camera
+
+Places are given as `[right, down]` in tiles, measured from the middle of the field as the player sees it. The camera adds a height as a third number. `eye` is the position of the camera and `to` is the point it looks at. With `eye2` and `to2`, the camera travels to a second position during the shot.
+
+`secs` is the length of the shot and `pre` the seconds of battle played before the camera starts. `slow: 0.5` plays the shot at half speed. `follow` ties the camera to a unit, `shake` makes it tremble as if carried on horseback, and `jolt` shakes it once, as an explosion would.
+
+In `look`, `sun` is the direction of the sun, with 0 behind the army, and `up` is its height in degrees. `fov` is the angle of the lens. `rush` lowers the lances and blurs the picture for a charge.
+
+`like` copies another shot, so that a second camera angle needs only the lines that differ.
+
+### Soldiers
+
+`men` is a list of units. Each one has a `realm`, a `kind`, a number of `files` and `ranks`, a place `at` and a direction `turn`. Zero degrees faces the camera of the game.
+
+There are three ways to move a unit, and they suit different scenes:
+
+1. **Marching.** `speed` moves a unit straight ahead, in tiles a second. A horse walks below 1.35, trots up to 2.65 and gallops from about 3.4. While filming, the script compares the legs with the ground and refuses the shot if they drift more than 3 cm in a frame.
+2. **Fighting by the rules of the game.** With `rules: 1`, a unit attacks the unit named in `hits`. It can also `storm` a building, `post` itself on a wall, `wait` for some seconds, or `go` to a place.
+3. **Following a path.** `path` is a list of `[second, right, down]`. The unit moves along it and keeps its ranks, while the game decides only the blows and shots. The Vienna film works this way.
+
+Older shots use a few more staged movements. `keep` holds men near their place in the ranks, `charge` rides down the units it names, `glide` keeps a unit moving while it shoots, and `pour` sends a unit through a gap and lets it spread out behind.
+
+### Buildings and events
+
+`town` places houses, `walls` builds a stretch of wall with its gates, and `fort` places single buildings that can carry a `tag`. `square: 1` lines the shot up with the squares of the map, which walls need. `clear` removes trees from a strip of land.
+
+`cues` are events at a given second. `fall` brings down the building with that tag, `rush` sends a unit at the nearest enemy, and `loose` makes a group of archers hold its arrows and release them together. `blaze` lets damaged buildings burn for a while before the shot begins.
+
+### Other kinds of picture
+
+`game` shows the real game with its own screen, in one of its ready-made battles. `card` shows a line of text on black. Both appear in the game trailer.
+
+## The Vienna film
+
+The film is written in `vienna.py`. After every change, run the script again, because the other tools read the `vienna.json` it writes. You supply the song yourself.
+
+```
+python3 trailer/vienna.py
+node trailer/shoot.mjs film vienna w=1280 book=vienna.json
+python3 trailer/sound.py trailer/vienna.json SONG.mp3 out/trailer/vienna.wav
+node trailer/cut.mjs vienna book=vienna.json sound=out/trailer/vienna.wav title=1.96 rise=.3 end=.35 dim=.3
+```
+
+The song belongs to its owners. Showing the film in public needs their permission.
+
+### Cutting to the music
+
+The cut list in `vienna.py` names each shot and the beat on which it begins. In `vienna.json`, `cut` holds the order and `use` the seconds kept from each shot. `before` is the quiet time ahead of the song, `rise` the time in which the song swells to full strength, and `heard` the list of sounds laid under it. A different song needs its own beat length and cut list.
+
+### Leading the units
+
+A unit on a path can be given a character. `holds` keeps defenders on their ground, so they strike at whoever comes and never take a step. `pokes` makes riders come up, strike and race away again. `skein` lets the sides of a unit trail behind its middle, like geese in flight. `faces` turns men who stand still, and `level` keeps pikes lowered on the march.
+
+`mix` replaces a share of a unit with other soldiers. In the film it adds allied knights and riders with sabres to the hussars. `elite: 2` gives a unit the highest rank of the game, `hp` sets how much it can take, and `top` limits its speed.
+
+`cheer` and `horn` are given as `[from, to]` in seconds. The first raises the weapons, the second lifts the war horn to the lips.
+
+### Deciding who falls
+
+`ram` lists the units that riders can knock down, and `reach` is the distance in tiles at which they hit. Units that are not in the list stand unharmed in the middle of a charge, so the list has to be complete.
+
+`doom` is a list of `[from, to, share]` and lets that share of a unit fall between two seconds. It is meant for musket fire and for men who should already lie on the ground, not for hand-to-hand combat, where every fall should have a visible cause.
+
+### The battlefield
+
+`land: "grand"` uses the widest map of the game. `hill` raises the ground behind the camp, and the living, the fallen, the smoke and the dust all rest on the slope.
+
+`guns` sets how far hand guns reach and `battery` how far cannon reach. Musketeers posted on a wall choose their own targets and keep firing for as long as the shot sets `guns`.
+
+Among the cues, `blow` sets off a mine under the walls with that tag. Adding `hush` shows the damage without the explosion. `burst` lets a cannonball strike at a place.
+
+Some realms of the game stand in for others in this film. `noflag` lists the realms whose own banners must therefore not appear. `against` names the realm that all the others fight, and `dress` the file with the costumes.
+
+## Before a film is finished
+
+These habits come from mistakes made on the Vienna film, and they save far more time than they cost.
+
+**Agree on the story before filming.** Draw each scene as a simple wireframe that shows who stands where, how far apart the armies are, and who knows what. A wrong idea is changed in minutes on a sketch and in hours on film.
+
+**Begin with the music.** Place the scenes on the beats of the song first, and then stage each scene to fit its time.
+
+**Test the battle without the camera.** `node trailer/shoot.mjs check test1 shots=clash` plays a shot quickly and records how everyone moves. `python3 trailer/check.py out/trailer/test1` then lists men who slide, jump or stand inside each other.
+
+**Look at every scene in motion.** One good picture proves little. Men who float, slip between the riders or survive a charge untouched only show in a row of consecutive frames.
+
+**Look again after a repair.** Film the scene once more and check the same spot before calling it fixed.
+
+**Treat a reference film as a mood.** It shows a feeling to aim for. It is neither a historical source nor a plan to copy.
+
+## Known limitations
+
+Banners and cloth show jagged edges close to the lens. Only the movement of the camera is blurred, not that of arms and horses. In low sun, the grain of painted shields appears as stripes.
+
+The Vienna film is not an accurate picture of 1683. The city has the tall medieval walls of the game instead of low bastions, and its defenders wear the Spanish dress of the game.
+
+In these films the realm of Skeld sails under a longship instead of the rune it carries in the game. Seen from far away, that rune on red could be mistaken for a symbol it has nothing to do with.
+
+The scripts adapt their copy of the kit by replacing exact lines of its code. If one of those lines changes in the kit, filming stops with a message that names the file, and the replacement in `shoot.mjs` has to be updated.
+
+## Credits
+
+The film look in `film.js` is adapted from [threejs-cinematic-skill-for-agents](https://github.com/michaelheina/threejs-cinematic-skill-for-agents) by Michael Heina. It is used under the MIT licence, which is included as `LICENSE-cinematic-skill`. The typeface Cinzel is published under the SIL Open Font License.
