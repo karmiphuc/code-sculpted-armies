@@ -30,7 +30,7 @@ window.moves=(g,A)=>{
         // He does not shuffle: a small difference is left alone until it is worth a step
         if(wants<.05&&(q.still?near<(h?.35:q.foe?(q.inn?.04:.1):.22):near<(h?.2:q.inn?.04:.1)&&v<(h?1:.6)))q.still=1,q.vx=q.vz=v=0;else q.still=0;
         const px=q.X,pz=q.Z;q.X+=q.vx*dt;q.Z+=q.vz*dt;u.px=px;u.pz=pz;u.x=q.X;u.z=q.Z;u.vx=q.vx*dt;u.vz=q.vz*dt;q.fast=h&&v>1.2&&!G.shoots||!h&&v>.5;
-        const go=v>(q.went?.08:.2);q.went=go;let fd=s[2];if(G.faces)for(const [t9,w9] of G.faces)if(T>=t9+hash(u.id,6)*.9)fd=w9;let face=A+fd*Math.PI/180;if(q.foe&&q.foe.hp>0&&!h&&wants<.8)face=Math.atan2(q.foe.x-u.x,q.foe.z-u.z);else if(v>(G.backs?99:.45))face=Math.atan2(q.vx,q.vz);if(strike){const foe=g.get(u.swing.to);if(foe&&!(h&&go))face=Math.atan2(foe.x-u.x,foe.z-u.z)}
+        const go=v>(q.went?.08:.2);q.went=go;let fd=s[2];if(G.faces)for(const [t9,w9] of G.faces)if(T>=t9+hash(u.id,6)*.7)fd=w9;let face=A+fd*Math.PI/180;if(q.foe&&q.foe.hp>0&&!h&&wants<.8)face=Math.atan2(q.foe.x-u.x,q.foe.z-u.z);else if(v>(G.backs?99:.45))face=Math.atan2(q.vx,q.vz);if(strike){const foe=g.get(u.swing.to);if(foe&&!(h&&go))face=Math.atan2(foe.x-u.x,foe.z-u.z)}
         q.a=turnTo(q.a,face,(h?2.8:5)*dt);u.angle=u.front=q.a;
         if(G.shoots&&u.swing)u.swing.mobile=true;
         if(go&&(!u.swing||G.shoots||h)){if(u.swing&&!G.shoots&&v>1.2)u.swing=null;u.action='walk'}else if(!u.swing)u.action='idle';
