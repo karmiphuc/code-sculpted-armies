@@ -3,6 +3,8 @@
 const P=knPot,xx=[-1,1];
 // The dyes of the armies: rome rides as Poland (crimson), spain stands for the men of Vienna (blue), dune for the Ottomans (green)
 clTints[8].set(0xa81222);clTints[7].set(0x2f4f92);clTints[3].set(0x3f6b45);
+// The foot of the relief army, regiments of the Empire: the pikes and muskets of the west, in coats of undyed, pearl-grey wool
+clTints[6].set(0xc4bca6);for(const k of["handgunner","pikeman"])knBooks.france.kit[k]=knEntry("spain",k);
 // Two wooden wings behind the shoulders, bent forward over the head, a comb of eagle feathers along each
 const arc=(t)=>{const y=106+134*Math.pow(t,.86),z=-19-13*Math.sin(Math.PI*Math.min(1,t*.92))+34*Math.pow(t,3.2);return[y,z]};
 const wings=(p)=>{for(const k of xx){const n=p.far?5:11,at=(t)=>{const [y,z]=arc(t);return[k*(7.5+15*Math.pow(t,1.15)),y,z]};
