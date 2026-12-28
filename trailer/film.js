@@ -3,7 +3,7 @@
 const F=window.cine={on:true,fov:27,eye:[0,1,0],look:[0,1,0],sunYaw:0,sunUp:12.5*Math.PI/180,exposure:1.0,vol:1.0,shaft:1.0,dof:[30,7,9],bloom:1,haze:1,grain:.05,frame:0,dusk:.8,f24:0,key:2,fill:.7,back:.5,dust:1,curve:.6,sat:1.15,black:.004,rush:0,blur:.5,cut:true};
 const oldCam=rideCamera;rideCamera=function(v,a,d){oldCam(v,a,d);const c=ride.camera;
   c.fov=F.fov;c.aspect=v.width/v.height;c.near=.12;c.far=560;c.position.set(...F.eye);c.up.set(0,1,0);c.lookAt(...F.look);c.updateProjectionMatrix();c.updateMatrixWorld(true);
-  ride.tan=Math.tan(F.fov*Math.PI/360);for(const f of v.game?.fallen||[])if(f.fly){const k=Math.max(0,Math.min(1,(v.game.time+a*.1-f.at)/.75)),e=1-(1-k)*(1-k);f.x=f.fly[0]+f.fly[2]*e;f.z=f.fly[1]+f.fly[3]*e}
+  ride.tan=Math.tan(F.fov*Math.PI/360);for(const f of v.game?.fallen||[])if(f.fly){const k=Math.max(0,Math.min(1,(v.game.time+a*.1-f.at)/.75)),e=1-(1-k)*(1-k);f.x=f.fly[0]+f.fly[2]*e;f.z=f.fly[1]+f.fly[3]*e;/* up from the ground in a low arc, and down again; the game itself lets the height run out as 1-(g/.86)^2 */const g=Math.max(0,v.game.time+a*.1-f.at);f.above=g<.62?f.fly[4]*Math.sin(Math.PI*g/.62)/(1-(g/.86)**2):0}
   ride.e=1;ride.k=1;ride.far=480;/* the game draws nobody beyond 150 tiles; here armies stand farther apart */const dx=F.look[0]-F.eye[0],dz=F.look[2]-F.eye[2],l=Math.hypot(dx,dz)||1,reach=F.reach||17;
   ride.shade=reach;v.view.x=F.eye[0]+dx/l*reach*.72;v.view.z=F.eye[2]+dz/l*reach*.72;return c};
 const oldHour=rideHour;rideHour=function(view,time,e){oldHour(view,time,e);const u=rideU(),c=Math.cos(F.sunUp);

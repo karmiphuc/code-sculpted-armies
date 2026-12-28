@@ -37,7 +37,7 @@ window.moves=(g,A)=>{
         if(go&&(!u.swing||G.shoots||h)){if(u.swing&&!G.shoots&&!G.pokes&&v>1.2)u.swing=null;else if(u.swing&&G.pokes)u.swing.mobile=true;u.action='walk'}else if(!u.swing)u.action='idle';
         u.walk=(q.walk0??=u.walk||0)+(q.way=(q.way||0)+v*dt);
         // Riders at speed ride down whoever stands before them; each costs time
-        if(G.ram&&v>(h?2:.9))for(const e of troops)if(G.ram.includes(e.o)&&e.u.hp>0){const x=e.u.x-u.x,z=e.u.z-u.z,S=Math.sin(q.a),K=Math.cos(q.a),f=x*S+z*K,w=x*K-z*S;if(f>-.2&&f<(G.reach||1)&&Math.abs(w)<(G.reach?.62:.46)){g.hurt(e.u,999,u.team,u);if(h){const c9=g.fallen?.find(c=>c.id===e.u.id);if(c9){const r9=hash(e.u.id,8);c9.above=.35+.55*r9;c9.fly=[c9.x,c9.z,Math.sin(q.a+(r9-.5)*1.3)*v*(.16+.14*r9),Math.cos(q.a+(r9-.5)*1.3)*v*(.16+.14*r9)]}}/* a horse at full speed throws him */q.off+=G.top?.02:.07;q.vx*=G.top?.98:.93;q.vz*=G.top?.98:.93}}
+        if(G.ram&&v>(h?2:.9))for(const e of troops)if(G.ram.includes(e.o)&&e.u.hp>0){const x=e.u.x-u.x,z=e.u.z-u.z,S=Math.sin(q.a),K=Math.cos(q.a),f=x*S+z*K,w=x*K-z*S;if(f>-.2&&f<(G.reach||1)&&Math.abs(w)<(G.reach?.62:.46)){g.hurt(e.u,999,u.team,u);if(h){const c9=g.fallen?.find(c=>c.id===e.u.id);if(c9){const r9=hash(e.u.id,8);c9.fly=[c9.x,c9.z,Math.sin(q.a+(r9-.5)*1.3)*v*(.16+.14*r9),Math.cos(q.a+(r9-.5)*1.3)*v*(.16+.14*r9),.12+.36*r9]}}/* a horse at full speed throws him */q.off+=G.top?.02:.07;q.vx*=G.top?.98:.93;q.vz*=G.top?.98:.93}}
       }}
   };
   window.moveStep(-1,true);
