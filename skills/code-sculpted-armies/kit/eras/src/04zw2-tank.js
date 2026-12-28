@@ -4,7 +4,7 @@
   var rfHatches = [[38, -34, 27], [-40, -30, 27]]; /* holes: middle and half width */ var rfHatch = [38, 118, -34], rfHatch2 = [-40, 116, -30];
   // A plate cut out by its side view: pts [z, y] round a convex outline, from x0 to x1
   function rfPlate(p, pts, x0, x1) {
-    const P = pts.concat([pts[0]]); for (let i = 0; i < pts.length; i++) p.grid(1, 1, (s, t, o) => { const a = P[i], b = P[i + 1]; o.z = knMix(a[0], b[0], t), o.y = knMix(a[1], b[1], t), o.x = knMix(x0, x1, s); }, { flip: true }); // (each face has its own corners: hard edges)
+    const P = pts.concat([pts[0]]); const fine = (l) => p.far ? 1 : Math.max(1, Math.min(24, Math.round(l / 17))); for (let i = 0; i < pts.length; i++) p.grid(fine(Math.abs(x1 - x0)), fine(Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1])), (s, t, o) => { const a = P[i], b = P[i + 1]; o.z = knMix(a[0], b[0], t), o.y = knMix(a[1], b[1], t), o.x = knMix(x0, x1, s); }, { flip: true }); // (each face has its own corners: hard edges)
     for (const [x, up] of [[x1, 0], [x0, 1]]) { p.group++; const b = p.P.length / 3; pts.forEach((q) => p.vert(x, q[1], q[0], q[0], q[1])); for (let i = 1; i < pts.length - 1; i++) up ? p.I.push(b, b + i, b + i + 1) : p.I.push(b, b + i + 1, b + i); }
   }
   // A block bolted on a slanting face. at(s, t) the face, n its way out, from s0 to s1 and t0 to t1, h thick
@@ -13,7 +13,7 @@
     face(...top); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; face(c[i], c[j], top[j], top[i]); }
   }
   function rfTank(p) {
-    const near = !p.far, G = 0x767e56, D = 0x5f6747, N = near ? 20 : 9, dust = (from) => rsPaint(p, from, (x, y, z) => { const n = Math.sin(x * 0.05 + z * 0.031) + Math.sin(z * 0.07 - y * 0.06) * 0.8 + 0.5 * Math.sin(x * 0.11 + y * 0.13); return [Math.min(0.72, 0.62 * knSmooth(120, 30, y) + 0.14 * knSmooth(0.2, 1.4, n) + 0.08), rsDust, 1]; }); let from = p.P.length / 3;
+    const near = !p.far, G = 0x767e56, D = 0x5f6747, N = near ? 20 : 9, dust = (from) => rsPaint(p, from, (x, y, z) => { const n = Math.sin(x * 0.05 + z * 0.031) + Math.sin(z * 0.07 - y * 0.06) * 0.8 + 0.5 * Math.sin(x * 0.11 + y * 0.13), m = Math.sin(x * 0.17 + z * 0.06) * Math.sin(z * 0.15 - x * 0.05 + y * 0.2), flat = y > 134 && y < 150 ? 0.24 : 0; /* what boots carry up and what the tracks throw lies on the deck in blots */ return [Math.min(0.78, 0.66 * knSmooth(122, 30, y) + (0.16 + flat) * knSmooth(0.0, 1.3, n + 0.7 * m) + 0.08), m < -0.55 && y > 60 ? rsMud : rsDust, 1 - 0.10 * knSmooth(0.3, 0.9, m)]; }); let from = p.P.length / 3;
     p.on(0).use("paint", G); rfPlate(p, [[-338, 62], [-346, 122], [-330, 141], [178, 141], [344, 98], [334, 74], [262, 40], [-306, 40]], -112, 112), p.use("paint", D), rfPlate(p, [[-300, 30], [-318, 118], [236, 118], [226, 30]], -124, 124);
     // Shelves over the tracks, bins on them, exhaust grille behind the turret
     for (const k of xe) { const a = k > 0 ? 110 : -182, b = k > 0 ? 182 : -110; rfPlate(p, [[-344, 116], [-344, 140], [196, 140], [338, 104], [338, 96], [196, 128]], a, b); p.use("paint", D); if (near) for (const [z, l] of [[-250, 90], [-140, 100]]) rfPlate(p, [[z - l / 2, 140], [z - l / 2 + 3, 160], [z + l / 2 - 3, 160], [z + l / 2, 140]], k > 0 ? 132 : -178, k > 0 ? 178 : -132); p.use("paint", G); }

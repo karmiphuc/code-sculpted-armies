@@ -1,5 +1,8 @@
 // The scenes of the films (film.mjs). Each: seconds, camera, and men: [start in the plan, place to the side, place ahead, turn, more]
 // more: { plan: a name in rfPlans, or a list written out as text; role; team; cover: "rfBags" | "rfWall" | "rfLog", at: second of his plan at which his place is measured, ahead: cm from him to it; far: cm his grenade flies }
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 const run = '...rfRun', stand = '...rfStand', low = '[0,"war",1],[0,"hold","low"]'
 const M = (lag, side, on, turn, plan, more = {}) => [lag, side, on, turn, { plan, ...more }]
 // The fight. Blue comes from the left, red lies on the right. u: along the way they go, v: to their right; both in tiles from the middle
@@ -27,7 +30,7 @@ export const scenes = {
   // the three outlines of the modern rifleman, side by side (Gate 1)
   looks: { secs: 27.8, pitch: 0.46, span: 2.7, up: 0.5, follow: 0, quick: 6, js: 'rsLook=(seed)=>(seed-3)/4', men: [[0, -1.25, -2.6, 40], [0, 0, -2.6, 40], [0, 1.25, -2.6, 40]], word: 'three outlines' },
   // a section of nine, all three outlines mixed by chance
-  squad: { secs: 27.4, pitch: 0.765, span: 7.8, up: 0.3, follow: 0, quick: 3, js: 'rsLook="mix";rsRoleOf=(s)=>rsSection[(s-7)/4]', men: [[0, -3.45, -8.42, 62], [0.5, 0.16, -7.92, 55], [0.2, 2.67, -7.88, 70], [0.4, -2.87, -5.62, 66], [0.1, 1.25, -4.63, 50], [0.6, 3.4, -5.67, 60], [0.2, -4.65, -2.46, 74], [0.6, -0.8, -4.14, 64], [0.3, 3.37, -3.47, 57]], word: 'game camera' },
+  squad: { secs: 27.4, pitch: 0.765, span: 7.8, up: 0.3, follow: 0, quick: 3, js: 'rsLook="mix";rsRoleOf=(s)=>rsSection[(s-7)/4]', men: [[0, -3.45, -8.12, 62], [0.5, 0.16, -7.92, 55], [0.2, 2.67, -7.88, 70], [0.4, -2.87, -5.62, 66], [0.1, 1.25, -4.63, 50], [0.6, 3.4, -5.67, 60], [0.2, -4.65, -2.46, 74], [0.6, -0.54, -4.29, 64], [0.3, 3.11, -3.62, 57]], word: 'game camera' },
 
   // the kit, near, seven men in a row: front, then back
   kitback: { secs: 3, pitch: 0.34, span: 1.55, up: 0.66, still: [0, 0], js: 'rsLook="mix"', word: 'the kit from behind', men: ['leader', 'rifle', 'gunner', 'marksman', 'radio', 'rifle'].map((role, i) => M(0, (i - 2.5) * 0.44, 0, 180 + (i - 3) * 3 + 28 + [6, -9, 0, 11, -5, 8][i], waits(i, role), { role })) },
@@ -47,7 +50,7 @@ export const scenes = {
   ...Object.fromEntries(['west', 'east'].flatMap((army) => [0, 180].map((turn) => ['crew' + (army === 'west' ? '' : 'east') + (turn ? 'back' : ''), { secs: 4, pitch: 0.34, span: 1.55, up: 0.66, still: [0, 0], js: 'rsLook="mix"', word: 'the crews', armies: [army], prints: army === 'west' ? [0, 0] : [1, 1], men: ['officer', 'tanker', 'pilot', 'loader', 'mortar', 'sapper'].map((role, i) => M(0, (i - 2.5) * 0.44 - (i ? 0 : 0.05), 0, turn + (i - 3) * 3 + 28 + [6, -9, 0, 11, -5, 8][i], role === 'loader' ? '[0,"hand","hug"],[0,"right","hug"],[30,"end"]' : role === 'mortar' ? '[0,"hand","ready"],[0,"right","ready"],[0.3,"held","both"],[30,"end"]' : `[0,"look",${[0.3, -0.3, 0.2, -0.1, 0.4, 0][i]}],[30,"end"]`, { role })) }]))),
   // ----- What men do under fire, nearer -----
   react: { from: 1.9, secs: 9.4, pitch: 0.46, span: 3.0, up: 0.35, still: [-0.55, 0], js: 'rsLook="mix";rsRoles.rocket??={look:1};rsRoles.marksman??={look:1}', word: 'under fire', men: [
-    M(0, -8.8, -5.1, 62, 'dive'), M(0.3, -7.4, -3.9, 62, 'cover2', { cover: 'rfBags', at: 4.95, ahead: 58 }), M(0, -3.55, -0.1, 62, 'pinned')] },
+    M(0, -8.69, -5.34, 62, 'dive'), M(0.3, -7.4, -3.9, 62, 'cover2', { cover: 'rfBags', at: 4.95, ahead: 58 }), M(0, -3.55, -0.1, 62, 'pinned')] },
   arms: { from: 2.3, secs: 8.2, pitch: 0.46, span: 2.9, up: 0.45, still: [0.1, 0], js: 'rsLook="mix";rsRoles.rocket??={look:1};rsRoles.marksman??={look:1}', word: 'other weapons', men: [
     M(0, -2.8, 0.45, 60, 'toss', { role: 'rifle', far: 1500 }), M(0, -1.9, -1.0, 60, 'pistol', { role: 'leader' }), M(0, -1.05, -2.45, 60, 'rocket', { role: 'rocket' })] },
   back: { from: 2.6, secs: 10.6, pitch: 0.46, span: 4.0, up: 0.3, still: [-1.3, -0.9], js: 'rsLook="mix";rsRoles.rocket??={look:1};rsRoles.marksman??={look:1}', word: 'falling back', men: [
@@ -127,5 +130,7 @@ scenes.arms = { secs: 7.2, pitch: 0.34, span: 1.95, up: 0.62, still: [0, 0], map
   M(0, 1.18, 0.1, -30, `[0,"hold","aim"],${shots(1.0, 1.4, 1.9)},[2.6,"hold","low"],[4.2,"hold","port"],[5.4,"hold","aim"],${shots(6.2)},[9,"end"]`, { role: 'rifle', team: 1 })] }
 // All who kneel, from several sides: both legs must be there
 scenes.kneel = { secs: 3, pitch: 0.34, span: 2.3, up: 0.45, still: [0, 0], map: "oasis", js: 'rsLook="mix"', word: 'kneel', men: [['rocket', 40], ['rocket', -50], ['rocket', 0], ['rifle', 40], ['gunner', 40], ['medic', 90]].map(([role, turn], i) => M(0, -1.75 + i * 0.7, 0, turn, `[0,"post","kneel"],[1.2,"hold","aim"],[9,"end"]`, { role })) }
+// Scenes that were made, not written: one file for each in eras/scenes (make.mjs). They play, film and are checked like the others
+{ const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '../scenes'); if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.json') && (f[0] !== '_' || process.argv.some((a) => a.includes(f.slice(0, -5))))).sort()) scenes[f.slice(0, -5)] = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) }
 // The fault bench (faults.mjs) plays scenes of its own, with an object that is only there for the test
 if (process.env.SCENES) Object.assign(scenes, JSON.parse(process.env.SCENES))

@@ -14,6 +14,7 @@ const L = 'rfMark(p, "barL", [9, T.bar, 0], { bar: [-1, 0, 0], from: [0, 0.5, -1
 const HL = '[0.5, 8, "barL", 9], [0.8, 8, "barL"], [6, 8, "barL"]', HR = '[0.5, 8, "barR", 9], [0.8, 8, "barR"], [6, 8, "barR"]', NAMES = 'left: "barL", right: "barR", works: [1.0, 5.0],', all = (y) => [[HEAD, `${HEAD} p.at(0, ${y}, 0, 0, 0, 0, () => {`], [R + ';', R + '; });']]
 const swap = [['grips: { barL: { hand: "L" }, barR: { hand: "R" } }', 'grips: { barL: { hand: "R" }, barR: { hand: "L" } }'], [NAMES, NAMES.replace('barL', 'barX').replace('barR', 'barL').replace('barX', 'barR')], [HL, HL.replaceAll('barL', 'barX')], [HR, HR.replaceAll('barR', 'barL')], [HL.replaceAll('barL', 'barX'), HL.replaceAll('barL', 'barR')]]
 const free = (x) => `[0.5, 2, [${x}, 78, 30], [${-Math.sign(x)}, 0, 0], [0, 0.3, 1]], [6, 2, [${x}, 78, 30], [${-Math.sign(x)}, 0, 0], [0, 0.3, 1]]`
+const LIE = '[0,"hold","low"],[0.1,"post","kneel"],[1.1,"hold","crawl"],[1.2,"post","down"],[20,"end"]', lies = (leg) => ({ js: `for (const n of ["down", "downDrawn", "downClose"]) rfMoves[n] = [...rfGoesDown, [1.36, { ...rfLainAt(27), ...rfLimb("r", { hy: 13.8, hz: 27, hp: 1.55, hw: -0.12 }, ${leg}) }]]`, men: [man(-170, 40, 0, LIE)] })
 // name: [what a person sees, changes in the object [[from, to]...], { props, men, js }]. seen: false = it looks right, or nearly: it may pass
 const FAULTS = {
   'hand 5 cm above the grip': [[[R, R.replace('T.bar, 0]', 'T.bar + 5, 0]')]]],
@@ -39,6 +40,7 @@ const FAULTS = {
   'bows into the bar': [[[RIGHT, RIGHT + ' [0.5, "post", "exBow"],'], ['    rfPlans.exploderFire', '    rfMoves.exBow = () => [[0.4, { hp: 0.9, sp: 1.0, np: 0.5 }], [5, { hp: 0.9 }]];\n    rfPlans.exploderFire']]],
   'his feet crossed, leg through leg': [[[RIGHT, RIGHT + ' [0.5, "post", "exLegs"],'], ['    rfPlans.exploderFire', '    rfMoves.exLegs = () => [[0.3, { lx: -9 }], [5, { lx: -9 }]];\n    rfPlans.exploderFire']]],
   'his boot slides over the ground while he works': [[[RIGHT, RIGHT + ' [2.0, "post", "exSlide"],'], ['    rfPlans.exploderFire', '    rfMoves.exSlide = () => [[0.6, { lx: 14, lz: 13 }], [3, {}]];\n    rfPlans.exploderFire']]],
+  'a pose with a number that is none': [[], { js: 'rfMoves.exNone=()=>[[0.3,{hy:0/0}]]', men: [man(-170, 60, 0, '[0,"hold","low"],[2,"post","exNone"],[20,"end"]')] }],
   'a man jumps 45 cm in no time': [[], { js: 'rfMoves.exJump=()=>[[0.01,{hy:84}],[0.012,{hx:32,hz:-32}],[0.25,{hx:0,hz:0}]]', men: [man(-170, 60, 0, '[0,"hold","low"],[2,"post","exJump"],[20,"end"]')] }],
   'he kneels, and an idle hand floats beside his leg': [[], { js: 'rfThighs.r=[-20,101,26]', men: [[0, -1.2, 0.4, 0, { plan: '[0,"post","kneel"],[20,"end"]', role: 'mortar' }]] }],
   'the feeder of the mortar kneels with his boot in his other calf': [[], { scene: 'mortar', js: 'rfMoves.giveKneel=rfMoves.kneel' }],
@@ -73,6 +75,9 @@ const FAULTS = {
   'a man walks through': [[], { men: [man(-150, 10, 90, '[0,"go",1.0],[0,"hold","low"],[20,"end"]')] }],
   'another man\'s rifle in the thing': [[], { men: [man(4, 52, 180, KNEEL)] }],
   'another man\'s rifle in his back': [[], { men: [man(8, -92, 0, KNEEL)] }],
+  'he lies with one leg out square to the side, like a frog': [[], lies('[30, 80, 0, 70, 20]')],
+  'he lies, and his thigh is turned round in the hip': [[], lies('[10, 25, 80, 70, 20]')],
+  'he lies, and his thigh is folded up behind his back': [[], lies('[-65, 15, 0, 40, 20]')],
   'a crate in the thing': [[], { props: [['rfCrates', 18 * CM, 8 * CM, 30]] }],
 }
 const lay = (name, changes, js, from = 'exploder') => {
@@ -80,7 +85,7 @@ const lay = (name, changes, js, from = 'exploder') => {
   const dir = fs.mkdtempSync(path.join(work, 'src-')); for (const f of fs.readdirSync(src)) fs.symlinkSync(path.join(src, f), path.join(dir, f)); fs.writeFileSync(path.join(dir, '04zw9-exploder.js'), t); return dir
 }
 const ask = (dir, scenes, name) => new Promise((ok) => { let t = ''; const p = spawn(process.execPath, [path.resolve(root, 'eras/tools/ready.mjs'), name, ...(o.show ? [] : ['first=1'])], { cwd: root, env: { ...process.env, SRC: dir, SCENES: JSON.stringify(scenes) } }); p.stdout.on('data', (d) => (t += d)), p.stderr.on('data', (d) => (t += d)), p.on('close', (code) => ok({ code, t: t.trim() })) })
-const only = o.only?.split(','), jobs = [['the good scene', [], { good: true }], ['the good scene with the pump', [], { good: true, scene: 'pump' }], ['the good scene with the battery', [], { good: true, scene: 'dynamo' }], ...Object.entries(FAULTS).map(([n, [c, q = {}]]) => [n, c, q])].filter(([n]) => !only || only.some((k) => n.includes(k))), out = []
+const only = o.only?.split(','), jobs = [['the good scene', [], { good: true }], ['the good scene with a man who lies down', [], { good: true, men: [man(-170, 40, 0, LIE)] }], ['the good scene with the pump', [], { good: true, scene: 'pump' }], ['the good scene with the battery', [], { good: true, scene: 'dynamo' }], ...Object.entries(FAULTS).map(([n, [c, q = {}]]) => [n, c, q])].filter(([n]) => !only || only.some((k) => n.includes(k))), out = []
 try {
   await Promise.all(Array.from({ length: +(o.at || 2) }, async () => { while (jobs.length) { const [n, c, q] = jobs.shift(), r = await ask(lay(n, c, q.js, q.scene), scene(q.scene in objects ? q.scene : 'exploder', q.props, q.men, q.view), q.scene || 'exploder'), crash = /^\s+at |Error\b|node:|is not defined|broke down/m.test(r.t), caught = r.code !== 0; out.push({ n, q, caught, crash, wrong: crash || (q.good ? caught : !caught && q.seen !== false) }); const s = crash ? 'BROKE  ' : q.good ? (caught ? 'REFUSED' : 'good   ') : caught ? 'caught ' : q.seen === false ? 'passes ' : 'MISSED '; console.log(s, n.padEnd(48), caught ? r.t.split('\n').find((l) => !/not ready|== |^\w+: \d+ (times|contracts)/.test(l))?.trim().slice(0, 110) || '' : q.seen === false ? '(looks right)' : ''); if (o.show) console.log(r.t) } }))
 } finally { fs.rmSync(work, { recursive: true, force: true }) }

@@ -35,7 +35,7 @@
     const things = c.props.map(([n, x, z, turn, by]) => ({ n, at: [x / rfCM, 0, z / rfCM], a: turn * Math.PI / 180, by: by ?? null, own: null }));
     // Who is carried goes with a thing (a hatch) or with the first of his bearers
     for (const M of men) { const q = M.q.ride; if (!q) continue;
-      if (q.prop != null) { const g = things[q.prop], up = (B) => { for (let b = 0; b < 26; b++) B[b * 12 + 7] += q.at[1]; }; M.at = g.at, M.a = g.a, M.lift = q.at[1], M.B.forEach(up), M.way = M.way.map((w) => [w[0] + q.at[0], w[1] + q.at[2], w[2]]), M.raw = M.way; }
+      if (q.prop != null) { const g = things[q.prop], up = (B) => { for (let b = 0; b < 26; b++) B[b * 12 + 7] += q.at[1]; }; M.at = g.at, M.a = g.a, M.lift = q.at[1], M.B.forEach(up), M.way = M.way.map((w) => { const p = rfPlaced([w[0], 0, w[1]], q.turn || 0, [q.at[0], 0, q.at[2]]); return [p[0], p[2], w[2] + (q.turn || 0)]; }), M.raw = M.way; }
       else { const h = men[q.on]; M.at = h.at, M.a = h.a, M.lag = h.lag, M.lift = q.y || 0, M.B = h.B.map((_, i) => { const B = Float32Array.from(M.B[Math.min(i, M.B.length - 1)]); for (let b = 0; b < 26; b++) B[b * 12 + 7] += M.lift; return B; }), M.way = h.way.map((w) => [w[0] + Math.sin(w[2]) * q.ahead, w[1] + Math.cos(w[2]) * q.ahead, w[2]]), M.raw = M.way; } }
     // A cover stands before the man who uses it, where he is at that second
     for (const M of men) if (M.q.cover) { const w = at(M, M.q.at), o = M.q.ahead ?? 44; things.push({ n: M.q.cover, at: rfPlaced([w[0] + Math.sin(w[2]) * o, 0, w[1] + Math.cos(w[2]) * o], M.a, M.at), a: M.a + w[2], by: null, own: M.i }); }

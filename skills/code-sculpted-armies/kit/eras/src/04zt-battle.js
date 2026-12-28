@@ -12,23 +12,102 @@
   });
   // ----- The body -----
   var rfHid = { hx: -1, hy: 37, hz: -26, hp: 0.46, hw: -0.30, hr: 0, sp: 0.60, sw: -0.06, sr: 0, ly: 1, lz: 22, lp: 0, lw: 0.06, lkx: 0.28, lky: 0.05, lkz: 1, lo: 0, rx: -14, ry: 7.4, rz: -45, rp: 1.02, rw: -0.12, rkx: -0.45, rky: -0.5, rkz: 1, ro: 0 };
-  // Lying as after "down", told whole, for those who come there another way
-  var rfLain = { hx: 1, hy: 13.8, hp: 1.55, hw: -0.12, hr: 0, sp: rfLie[2], sw: -0.16, sr: 0, lx: 42, ly: 5.4, lp: 1.72, lw: 0, lo: 1.22, lkx: 1, lky: -0.3, lkz: 0, rx: -36, ry: 5.4, rp: 1.72, rw: 0, ro: -1.22, rkx: -1, rky: -0.2, rkz: 0 };
   var rfFront = { hx: -1, hy: 87, hz: 0, hp: 0.11, hw: -0.28, hr: 0, sp: 0.23, sw: -0.16, sr: 0, lx: 7, ly: 1, lz: 19, lp: 0, lw: 0.06, lkx: 0.18, lky: 0.05, lkz: 1, rx: -19.5, ry: 1, rz: -22, rp: 0, rw: -0.55, rkx: -0.55, rky: 0.05, rkz: 0.85 }; // how he stands after the stop
   var rfHome = Float32Array.from(rfCh, (c) => rfFront[c] || 0);
+  // A leg told by its joints, in degrees, and not by where the foot goes: flex the thigh forward, out to the side, turn round its own length, knee, sole (0: square to the shin, more: toes away).
+  // Who told it by feet and knees got thighs bent 120 degrees backwards. side: "l" or "r"; b: the numbers of his hips
+  function rfLimb(side, b, [flex, out, turn, knee, sole = 0]) {
+    const J = knJoint, k = side === "l" ? 1 : -1, i = k > 0 ? 11 : 14, D = Math.PI / 180, X1 = (a) => rfRot(a * D, 0, 0), Y1 = (a) => rfRot(0, a * D, 0), Z1 = (a) => rfRot(0, 0, a * D), R = rfHips(b.hp || 0, b.hw || 0, b.hr || 0, b.hl || 0), d = (p, q) => rfAdd(J[p], J[q], -1);
+    const T = rfTimes(R, rfTimes(X1(-flex), rfTimes(Z1(k * out), Y1(-k * turn)))), S = rfTimes(T, X1(knee)), F = rfTimes(S, X1(sole)), H = rfAdd([b.hx || 0, b.hy, b.hz || 0], rfV(R, ...d(i, 0))), K = rfAdd(H, rfV(T, ...d(i + 1, i))), A = rfAdd(K, rfV(S, ...d(i + 2, i + 1))), q = rfAdd(A, rfV(F, ...rfBall)), m = rfNorm(rfAdd(K, rfMix(H, A, 0.5), -1));
+    const x = rfV(F, 1, 0, 0), y = rfV(F, 0, 1, 0), z = rfV(F, 0, 0, 1), o = { x: q[0], y: q[1], z: q[2], w: Math.asin(knClamp(-x[2], -1, 1)), p: Math.atan2(y[2], z[2]), o: Math.atan2(x[1], x[0]), kx: m[0], ky: m[1], kz: m[2] };
+    const out_ = {}; for (const c in o) out_[side + c] = o[c]; Object.defineProperty(out_, "at", { value: { H, K, A, ball: q, heel: rfAdd(A, rfV(F, 0, -8, -6)) } }); return out_;
+  }
+  // The whole man below the belt: his hips, and both legs by their joints. z: where his hips are
+  function rfBelow(b, l, r) { const q = { hx: 0, hr: 0, hw: 0, hl: 0, ...b }; return { ...q, ...rfLimb("l", q, l), ...rfLimb("r", q, r) }; }
+  var rfLimbs = (o) => Object.fromEntries(Object.entries(o).filter(([c]) => /^[lr]/.test(c)));
+  // Lying: legs a little apart, together, or one thigh drawn up beside him; knees and toes on the ground
+  var rfLainLeg = { down: [[7, 24, 25, 5, 49], [7, 24, 25, 5, 49]], downClose: [[7, 9, 10, 5, 50], [7, 9, 10, 5, 50]], downDrawn: [[7, 18, 18, 5, 49], [84, 55, -4, 85, 20]] };
+  var rfLainAt = (z, how = "down") => ({ ...rfBelow({ hx: 1, hy: how === "downDrawn" ? 15.5 : 13.8, hz: z, hp: 1.55, hw: -0.12, hl: how === "downDrawn" ? -0.30 : 0 }, ...rfLainLeg[how]), sp: rfLie[2], sw: how === "downDrawn" ? 0.14 : -0.16, sr: how === "downDrawn" ? 0.04 : 0 });
+  // On his left hip and forearm, his breast to the right. The upper leg stands on its foot: gathered, then it pushes and the hip comes up, then it is nearly straight
+  var rfSided = [[17.5, 1.30, [81, 39, -25, 132, -25], [-12, -5, 32, 50, 29], -0.45, 0], [25, 1.22, [55, 30, -34, 101, -18], [2, -5, 11, 39, 35], -0.45, 0], [19, 1.32, [37, 21, -32, 69, -9], [-7, -5, 17, 19, 36], -0.60, 0.15]];
+  var rfSidedAt = (n, z) => { const [hy, hp, r, l, sp, sr] = rfSided[n]; return { ...rfBelow({ hy, hz: z, hp, hl: -0.95 }, l, r), sp, sw: -0.10, sr }; };
+  var rfOnArm = (z, le = 1) => ({ le, lex: 22, ley: 0.12, lez: z }); // his left forearm on the ground, the elbow at z
   var rfComes = {}; // movements that take him along: where his hips are to be when they are over (hz)
+  var rfLeans = (hy) => [[0.16, { hy: hy + 1, hz: -23, hp: 0.26, sp: 0.36 }], [0.44, { ...rfHid, lx: 11, hy, hz: -13, hp: 0.14, hw: -0.40, sp: 0.22, sw: -0.10 }]];
+  // He sees the place he throws himself at (goal in his plan): a little faster or slower and he lands on it. secs: how long he glides, more: what his place moves besides
+  var rfAimedAt = null, rfLands = (v, secs, more) => rfAimedAt == null ? v : knClamp((rfAimedAt - more) / secs, 0.5 * v, 1.15 * v);
+  // Between two poses a leg goes through its joints, not through the air: the angles are mixed, by way of the middle
+  function rfCreep(S, up) {
+    const h = S[rfIx.hz], A = [98, 49, 12, 95, 20], M = [42, 44, -14, 63, 26], B = [1, 21, 5, 15, 35], mix = (u) => A.map((v, i) => u < 0.5 ? knMix(v, M[i], u * 2) : knMix(M[i], B[i], u * 2 - 1)), roll = up === "r" ? -0.30 : 0.30; rfComes.creep = h;
+    const on = S[rfIx.le] > 0.5 ? 1 : 0, arm = (u) => up === "l" ? { le: Math.max(on, Math.min(1, u * 4)), lex: 21, ley: -0.15, lez: h + 66 } : { le: u >= 1 ? 1 : 0.72, lex: 21, ley: -0.15, lez: h + 24 + 84 * knStep(0.1, 1, u) }; // the arm across from the thigh that comes up goes forward with it, and carries in the next pull
+    return [[0.02, { ...arm(0), le: on }], ...[0.20, 0.38, 0.56, 0.74, 0.92].map((t, n) => { const u = [0.2, 0.42, 0.65, 0.88, 1][n], push = mix(Math.min(1, u / 0.72)), draw = mix(1 - Math.max(0, (u - 0.28) / 0.72)), b = { hy: 21 + 1.5 * Math.sin(Math.PI * u), hz: h + 42 * u, hp: 1.45, hl: roll * (2 * u - 1), hw: 0 }; return [t, { ...(up === "r" ? rfBelow(b, push, draw) : rfBelow(b, draw, push)), ...arm(u), sp: -0.16, sw: -roll * (2 * u - 1) * 0.9 - 0.10, sr: 0 }]; })];
+  }
+  // From the knee to the belly and back, the legs by their joints (the tables of 04zr-rifle.js told them by feet: thighs spread like a frog's, and one bent up further than any goes). He kicks the front leg out behind him while his trunk is still half up
+  var rfRow = (b, l, r) => { const q = { hx: 0, hw: 0, hr: 0, hl: 0, ...b }; return { ...q, ...(l ? rfLimb("l", q, l) : {}), ...(r ? rfLimb("r", q, r) : {}) }; };
+  var rfGoesDown = [
+    [0.26, { hy: 47, hz: -6, hp: 0.66, hw: -0.10, sp: 0.42, sw: -0.05 }],
+    [0.44, { ...rfRow({ hy: 47, hz: 2, hp: 0.95 }, [104, 22, 5, 122, 10]), sp: 0.36, sw: 0 }],
+    [0.60, { ...rfRow({ hy: 46, hz: 7, hp: 1.12 }, [66, 24, 0, 108, 25]), sp: 0.20 }],
+    [0.76, { ...rfRow({ hy: 41, hz: 11, hp: 1.30 }, [28, 18, 5, 62, 35], [32, 8, 0, 72, 25]), sp: 0.04 }],
+    [0.92, { ...rfRow({ hy: 32, hz: 18, hp: 1.44 }, [20, 18, 12, 36, 42], [24, 14, 6, 44, 38]), sp: -0.10 }],
+    [1.10, { ...rfRow({ hy: 24, hz: 24, hp: 1.50 }, [15, 20, 15, 22, 45], [15, 20, 15, 22, 45]), sp: -0.20 }],
+  ];
+  for (const how of ["down", "downDrawn", "downClose"]) rfMoves[how] = [...rfGoesDown, [1.36, rfLainAt(27, how)], [1.55, rfLainAt(27, how)]];
+  // T: the five moments
+  var rfGetsUp = (T, h = 0) => [
+    [T[0], { ...rfRow({ hy: 25, hz: 22, hp: 1.48 }, [18, 20, 15, 26, 45], [28, 24, 0, 62, 28]), sp: -0.30, sw: 0 }],
+    [T[1], { ...rfRow({ hy: 39, hz: 14, hp: 1.30 }, [26, 18, 5, 62, 35]), ...rfToes, ro: 0, rkx: -0.1, rky: -0.9, rkz: 0.4, sp: 0.04 }],
+    [T[2], { ...rfRow({ hy: 45 + h / 4, hz: 9, hp: 1.12 }, [66, 24, 0, 108, 25]), sp: 0.18 }],
+    [T[3], { ...rfRow({ hy: 47 + h / 2, hz: 2, hp: 0.93 }, [104, 22, 5, 122, 10]), rky: -0.6, rkz: 1, sp: 0.30 }],
+  ];
+  rfMoves.up = [...rfGetsUp([0.26, 0.50, 0.66, 0.82]), [1.12, { hy: 46, hz: -10, hp: 0.58, sp: 0.36, home: rfLeftLeg }], [1.40, { ...rfKneeled, rky: -0.5 }]];
   Object.assign(rfMoves, {
+    // Under fire nobody stands up first: from the knee straight into the run, the back still bent
+    spring: [
+      [0.14, { hy: 57, hz: -4, hp: 0.38, sp: 0.36 }],
+      [0.30, { hy: 71, hz: 4, hp: 0.36, sp: 0.32, rky: 0, rkz: 1, rx: -16, ry: 9, rz: -28, rp: 0.55, rw: -0.4 }],
+      [0.50, { home: [...rfBody, ...rfLeftLeg, ...rfRightLeg] }],
+    ],
+    // Up from the knee with a wall before his breast: straight, his weight over the hind foot, and only then forward
+    riseBack: [
+      [0.26, { hy: 55, hz: -17, hp: 0.12, sp: 0.16 }],
+      [0.52, { hy: 72, hz: -14, hp: 0.08, sp: 0.12, rky: 0, rkz: 1 }],
+      [0.76, { hy: 83, hz: -9, hp: 0.06, sp: 0.12, rx: -16, ry: 8, rz: -26, rp: 0.5, rw: -0.4 }],
+      [1.05, { home: [...rfBody, ...rfLeftLeg, ...rfRightLeg] }],
+    ],
+    // The same from the belly: hands push, the right knee comes under him, and he is off
+    burst: [
+      ...rfGetsUp([0.17, 0.32, 0.43, 0.54], 10),
+      [0.72, { hy: 68, hz: 0, hp: 0.52, sp: 0.36, home: rfLeftLeg, rx: -16, ry: 9, rz: -28, rp: 0.55, rw: -0.4, rkx: -0.3, rky: 0 }],
+      [0.90, { home: [...rfBody, ...rfLeftLeg, ...rfRightLeg] }],
+    ],
+    // On forearms and knees, the belly just off the ground, 42 cm with every leg. One thigh is drawn up beside him while the other one, its knee on the ground, pushes till it is straight; the hips roll to the side of the straight one.
+    creep: (S) => rfCreep(S, S[rfIx.rz] <= S[rfIx.lz] + 5 ? "r" : "l"), // (the leg that lies further back comes up)
+    // The crawl is over: he lies and has his left hand free again
+    lie: () => { rfComes.lie = 27; return [[0.32, { ...rfLainAt(27), le: 0 }]]; },
+    // On his side: hip, thigh and forearm of the left on the ground, the gun kept out of the dirt above them; the right foot pushes, 38 cm with every push. sideOn lays him down so, from the knee
+    sideOn: [
+      [0.02, rfOnArm(78, 0)],
+      [0.28, { hy: 42, hz: -4, hp: 0.80, hw: -0.20, hr: 0, sp: 0.20, sw: -0.10, sr: 0 }],
+      [0.45, { ...rfSidedAt(1, 4), ...rfOnArm(78) }],
+      [0.85, rfSidedAt(0, 8)],
+    ],
+    // One push, 38 cm: the whole forearm lies on the ground and carries, the upper foot pushes, the hip comes off the ground, goes forward and is set down; then forearm and foot go after it
+    sidle: (S) => {
+      const h = S[rfIx.hz]; rfComes.sidle = h; const foot = (o, from, u, up) => { for (const c of ["rx", "ry", "rz"]) o[c] = knMix(from[c], o[c], u); o.ry += up; return o; };
+      return [[0.02, rfOnArm(h + 70)], [0.26, rfSidedAt(1, h + 18)], [0.52, rfSidedAt(2, h + 38)], [0.64, { ...rfSidedAt(2, h + 38), ...rfOnArm(h + 70) }], [0.84, { ...foot(rfSidedAt(0, h + 38), rfSidedAt(2, h + 38), 0.55, 5), ...rfOnArm(h + 91, 0.72) }], [1.06, { ...rfSidedAt(0, h + 38), ...rfOnArm(h + 108) }]];
+    },
     // Out of the run, over the left foot: a push, a short flight, belly and forearms take the ground, and he slides
     dive: (S, v) => {
-      const I = rfIx, h = S[I.hz], l = S[I.lz], x = S[I.lx], at = (t) => h + v * t; rfComes.dive = 27; const e = at(0.60) + 26;
+      const I = rfIx, h = S[I.hz], l = S[I.lz], x = S[I.lx]; v = rfLands(v, 0.60, h - 1); const at = (t) => h + v * t; rfComes.dive = 27; const e = at(0.60) + 26;
       return [
         [0.10, { hy: 78, hz: at(0.10), hp: 0.42, hw: 0, hr: 0, sp: 0.42, sw: 0, sr: 0, lx: x, ly: 1, lz: l, lp: 0.02, lkx: 0.2, lky: 0, lkz: 1, rx: -12, ry: 26, rz: at(0.10) - 30, rp: 1.0, rw: 0, rkx: -0.15, rky: 0, rkz: 1 }],
         [0.22, { hy: 72, hz: at(0.22), hp: 0.88, sp: 0.30, ly: 4, lz: l + 4, lp: 0.95, ry: 32, rz: at(0.22) - 48, rp: 1.35 }],
-        [0.36, { hy: 54, hz: at(0.35), hp: 1.26, sp: 0.02, lx: 15, ly: 32, lz: at(0.35) - 84, lp: 1.6, lkx: 0.5, lky: -0.8, lkz: 0.2, rx: -17, ry: 38, rz: at(0.35) - 86, rp: 1.7, rkx: -0.5, rky: -0.8, rkz: 0.2 }],
-        [0.48, { hy: 29, hz: at(0.46), hp: 1.50, sp: -0.22, lx: 22, ly: 20, lz: at(0.46) - 87, lp: 1.75, lo: 0.4, rx: -21, ry: 25, rz: at(0.46) - 88, rp: 1.8, ro: -0.4 }],
-        [0.60, { hy: 14.6, hz: at(0.55), hp: 1.56, sp: -0.38, lx: 29, ly: 9, lz: at(0.55) - 85, lp: 1.75, lo: 0.8, lkx: 0.9, lky: -0.5, lkz: 0, rx: -26, ry: 10, rz: at(0.55) - 87, rp: 1.78, ro: -0.8, rkx: -0.9, rky: -0.5, rkz: 0 }],
-        [0.98, { ...rfLain, hy: 14, hz: e, lx: 38, lz: e - 84, rx: -33, rz: e - 87 }],
-        [1.25, { ...rfLain, hz: e, lz: e - 84, rz: e - 87 }],
+        [0.36, { ...rfRow({ hy: 54, hz: at(0.35), hp: 1.26 }, [-8, 8, 5, 25, 40], [-12, 8, 5, 30, 40]), sp: 0.02 }],
+        [0.48, { ...rfRow({ hy: 29, hz: at(0.46), hp: 1.50 }, [-4, 14, 10, 14, 45], [-6, 14, 10, 18, 45]), sp: -0.22 }],
+        [0.60, { ...rfRow({ hy: 14.8, hz: at(0.55), hp: 1.56 }, [6, 20, 20, 6, 49], [6, 20, 20, 6, 49]), sp: -0.38 }],
+        [0.98, rfLainAt(e)],
+        [1.25, rfLainAt(e)],
       ];
     },
     // Straight down from standing or kneeling: the feet shoot out behind him, the left hand takes the fall
@@ -36,15 +115,15 @@
       const up = S[rfIx.hy] > 65, a = up ? 0.10 : 0; rfComes.drop = null;
       return [
         ...(up ? [[0.12, { hy: 68, hz: 2, hp: 0.62, hw: -0.05, sp: 0.50, sw: 0, ly: 4, lp: 0.3, ry: 5, rp: 0.5 }]] : []),
-        [0.16 + a, { hy: up ? 50 : 44, hz: 5, hp: 1.12, hw: 0, sp: 0.30, sw: 0, lx: 19, ly: 9, lz: -14, lp: 1.1, lkx: 1, lky: 0, lkz: 0.5, rx: -16, ry: 10, rz: -46, rp: 1.35, rkx: -0.5, rky: -0.7, rkz: 0.4 }],
-        [0.30 + a, { hy: 29, hz: 18, hp: 1.42, sp: -0.08, lx: 25, ly: 13, lz: -58, lp: 1.6, lo: 0.4, lkx: 0.9, lky: -0.5, lkz: 0.1, rx: -22, ry: 12, rz: -64, rp: 1.65, rw: 0, ro: -0.4, rkx: -0.8, rky: -0.6, rkz: 0 }],
-        [0.44 + a, { hy: 14.8, hz: 26, hp: 1.56, sp: -0.38, lx: 32, ly: 7, lz: -60, lp: 1.72, lo: 0.8, rx: -28, ry: 7, rz: -63, rp: 1.75, ro: -0.8 }],
-        [0.80 + a, { ...rfLain, hz: 27, lz: -57, rz: -60 }],
+        [0.17 + a, { ...rfRow({ hy: 50, hz: 5, hp: 1.05 }, [62, 22, 5, 98, 25], [48, 12, 0, 92, 25]), sp: 0.30, sw: 0 }],
+        [0.31 + a, { ...rfRow({ hy: 30, hz: 18, hp: 1.40 }, [22, 18, 10, 36, 42], [20, 16, 10, 34, 42]), sp: -0.08 }],
+        [0.45 + a, { ...rfRow({ hy: 14.8, hz: 26, hp: 1.56 }, [7, 22, 22, 6, 49], [7, 22, 22, 6, 49]), sp: -0.38 }],
+        [0.80 + a, rfLainAt(27)],
       ];
     },
     // Out of the run on hip and shin behind a low wall; the left foot stops him
     slide: (S, v) => {
-      const I = rfIx, h = S[I.hz], l = S[I.lz], x = S[I.lx], at = (t) => h + v * t, e = at(0.50); rfComes.slide = -26;
+      const I = rfIx, h = S[I.hz], l = S[I.lz], x = S[I.lx]; v = rfLands(v, 0.50, h + 26); const at = (t) => h + v * t, e = at(0.50); rfComes.slide = -26;
       return [
         [0.13, { hy: 70, hz: at(0.13), hp: -0.20, hw: -0.20, hr: 0, sp: 0.24, sw: 0, sr: 0, lx: x, ly: 1, lz: l + 10, lp: -0.05, lkx: 0.2, lky: 0, lkz: 1, rx: -14, ry: 14, rz: at(0.13) - 36, rp: 0.9, rw: -0.2, rkx: -0.2, rky: 0, rkz: 1 }],
         [0.29, { hy: 38, hz: at(0.28), hp: -0.62, hw: -0.32, sp: 0.20, lx: 10, ly: 10, lz: at(0.28) + 70, lp: -0.40, lw: 0.05, rx: -16, ry: 7.5, rz: at(0.28) - 25, rp: 1.15, rkx: -0.45, rky: -0.4, rkz: 0.9 }],
@@ -56,6 +135,8 @@
     // Behind the wall: down till nothing shows, and up again to shoot over it
     hide: () => [[0.16, { hy: 41, hz: -24, hp: 0.40, sp: 0.52 }], [0.30, { ...rfHid, lx: 11 }]],
     over: () => [[0.16, { hy: 45, hz: -23, hp: 0.24, sp: 0.34 }], [0.40, { ...rfHid, lx: 11, hy: 52, hz: -14, hp: 0.06, hw: -0.40, sp: 0.15, sw: -0.10 }]],
+    // Behind the wall, his gun on it: lower than `over`, he leans in till the barrel lies on the edge
+rest: () => rfLeans(46), restLow: () => rfLeans(40.5), // (sandbags 87 cm high; a barrier of concrete, 82)
     // The throw, on his feet: weight back, the left foot goes forward, hips before chest, the right heel comes up
     toss: (S) => [
       [0.95, { hy: 86, hz: -3, hp: 0.04, hw: -0.55, sp: 0.14, sw: -0.20 }],
@@ -69,8 +150,8 @@
     // The same behind a wall, from the knee: he comes up only for the throw
     lob: () => [
       [0.80, { ...rfHid, lx: 11, hy: 39, hw: -0.50, sw: -0.12 }],
-      [1.28, { hy: 49, hz: -21, hp: 0.02, hw: -0.85, sp: 0.06, sw: -0.45, sr: -0.10 }],
-      [1.50, { hy: 52, hz: -18, hp: -0.02, hw: -0.80, sp: -0.06, sw: -0.58 }],
+      [1.28, { hy: 49, hz: -21, hp: 0.02, hw: -0.55, sp: 0.06, sw: -0.75, sr: -0.10 }],
+      [1.50, { hy: 52, hz: -18, hp: -0.02, hw: -0.50, sp: -0.06, sw: -0.88 }],
       [1.68, { hy: 53, hz: -11, hp: 0.10, hw: -0.18, sp: 0.18, sw: 0.18, sr: 0.08 }],
       [1.86, { hy: 50, hz: -11, hp: 0.22, hw: -0.05, sp: 0.44, sw: 0.36, sr: 0 }],
       [2.15, { ...rfHid, lx: 11 }],
@@ -112,7 +193,7 @@
     const r = d.rf, M = rfMoves[r.alt?.[name] || name] || rfMoves[name]; r.pure && r.S.set(r.pure); if (!(r.S[rfIx.hy] > 1)) r.S.set(rfHome), r.home = Float32Array.from(rfHome); /* a plan that begins with a movement: he has not stood yet, and a knee without a direction shrinks thigh and shin to nothing */
     if (name === "stop") return r.post = rfStop(r.S, r.pace), r.at = 0, r.name = name, void 0;
     if (!r.home || name === "kneel" || name === "aid") r.home = r.name === "stance" || name === "kneel" || name === "aid" ? Float32Array.from(r.S) : rfHome;
-    const rows = typeof M === "function" ? M(r.S, r.pace) : M; r.post = rfKeys(r.S, rows, r.home), r.at = 0, r.name = name;
+    rfAimedAt = r.reach ?? null, r.reach = null; const rows = typeof M === "function" ? M(r.S, r.pace) : M; r.post = rfKeys(r.S, rows, r.home), r.at = 0, r.name = name;
     r.comes = typeof M === "function" ? rfComes[name] : null;
     if (r.comes != null) { const h = rfIx.hz, X = r.post; X.G[0][h] = Math.min(r.pace, 3 * (X.V[1][h] - X.V[0][h]) / X.T[1]); }
     if (name === "aid") r.hand = r.handR = "aid", r.handAt = r.handRAt = 0;
@@ -137,10 +218,10 @@
     (r.pure ??= new Float32Array(S.length)).set(S), r.pure[rfIx.hy] += r.sunk || 0 /* (his posture without what his knee took off it, or the next movement takes it off again) */; const a = r.jolt || 0, dt = r.dtNow || 0;
     // low: bent and with soft knees while they shoot at him. press: the breast flat on the ground
     r.low = (r.low || 0) + ((r.lowTo || 0) - (r.low || 0)) * (1 - Math.exp(-dt * 7)), r.press = (r.press || 0) + ((r.hold === "flat" ? 1 : 0) - (r.press || 0)) * (1 - Math.exp(-dt * 13));
-    { const l = r.low * (1 - prone) * knSmooth(56, 74, S[I.hy]); if (l > 0.004) S[I.hy] -= 10 * l, S[I.hp] += 0.17 * l, S[I.sp] += 0.27 * l, S[I.hz] -= 3 * l; if (r.press > 0.004) S[I.sp] += 0.13 * r.press * prone, S[I.hy] -= 0.6 * r.press * prone; }
+    { const l = r.low * (1 - prone) * knSmooth(56, 74, S[I.hy]); if (l > 0.004) { const b = Math.min(l, Math.max(0, 1.22 - S[I.hp] - S[I.sp]) / 0.44); /* (bent through a right angle he would no longer know which way his gun points) */ S[I.hy] -= 10 * l, S[I.hp] += 0.17 * b, S[I.sp] += 0.27 * b, S[I.hz] -= 3 * l; } if (r.press > 0.004) S[I.sp] += 0.13 * r.press * prone, S[I.hy] -= 0.6 * r.press * prone; }
     if (a < 0.004) return; // (pure: how he stands without the start; every new movement begins from there)
     const f = 1 - prone, low = knSmooth(36, 60, S[I.hy]);
-    S[I.hy] -= 10 * a * f * low, S[I.hp] += 0.09 * a * f * (0.4 + 0.6 * low), S[I.sp] += 0.34 * a * f * (0.4 + 0.6 * low) + 0.12 * a * prone * (1 - 0.6 * (r.press || 0)), S[I.hy] += 1.2 * a * prone, S[I.lz] += 7 * a * prone, S[I.lx] += 3 * a * prone, S[I.rz] += 4 * a * prone, S[I.sw] += 0.10 * a * f * (r.side || 1), S[I.sr] += 0.05 * a * (r.side || 1);
+    S[I.hy] -= 10 * a * f * low, S[I.hp] += 0.09 * a * f * (0.4 + 0.6 * low), S[I.sp] += 0.34 * a * f * (0.4 + 0.6 * low) + 0.12 * a * prone * (1 - 0.6 * (r.press || 0)), S[I.hy] += 1.2 * a * prone, S[I.lz] += a * prone, S[I.rz] += 0.6 * a * prone, S[I.sw] += 0.10 * a * f * (r.side || 1), S[I.sr] += 0.05 * a * (r.side || 1);
   }
   // Where a row of a table is just now, and which way thumb and knuckles look
   function rfSpot(k, c) {
@@ -239,7 +320,9 @@
   // The cover a man lies or kneels behind, for the case that he falls against it. m: { cover, at: second at which he is there, ahead }, way: his places so far. Film and checks ask here:
   // they once had their own answers, and the check looked at other dead than the film showed. [half its breadth, near side, far side, height] without the loose stones
   var rfCoverSize = { rfBags: [86, -2, 37, 82], rfWall: [96, -2, 36, 88], rfLog: [108, 0, 50, 54] };
-  function rfCoverOf(P, m, way) { const w = m.cover && way[Math.round(m.at * 60)]; if (!w) return null; const o = m.ahead ?? 44, q = P.man([w[0] + Math.sin(w[2]) * o, 0, w[1] + Math.cos(w[2]) * o]), [x, a, b, h] = rfCoverSize[m.cover]; return [{ x0: q[0] - x, x1: q[0] + x, z0: q[2] + a, z1: q[2] + b, h }]; }
+  function rfCoverOf(P, m, way) { if (m.walls) return m.walls.map(([x, z, turn, hw, hd, h]) => { const q = P.man([x, 0, z]); return { x: q[0], z: q[2], a: turn - P.yaw, hw, hd, h }; }); /* (what stands there already, each at its own angle; cm and turn from where he set out) */ const w = m.cover && way[Math.round(m.at * 60)]; if (!w) return null; const o = m.ahead ?? 44, q = P.man([w[0] + Math.sin(w[2]) * o, 0, w[1] + Math.cos(w[2]) * o]), [x, a, b, h] = rfCoverSize[m.cover]; return [{ x0: q[0] - x, x1: q[0] + x, z0: q[2] + a, z1: q[2] + b, h }]; }
+  // Out of a thing that stands at an angle: the nearest way, to a side or up. X: his points, at k, `share` of the push
+  function rfOutOf(w, x, y, z, R) { const s = Math.sin(w.a), c = Math.cos(w.a), u = (x - w.x) * c - (z - w.z) * s, v = (x - w.x) * s + (z - w.z) * c, eu = w.hw + R - Math.abs(u), ev = w.hd + R - Math.abs(v), up = w.h + R - y; if (eu <= 0 || ev <= 0 || up <= 0) return null; if (up < eu && up < ev) return [0, up, 0]; const p = eu < ev ? eu * Math.sign(u || 1) : 0, q = eu < ev ? 0 : ev * Math.sign(v || 1); return [p * c + q * s, 0, q * c - p * s]; }
   function rfDie(d, kind, was, dt, speed, walls) {
     const r = d.rf, B = d.B, D = rfDeaths[kind] || rfDeaths.back, n = rfPts.length, X = new Float64Array(n * 3), V = new Float64Array(n * 3), dice = (k) => rsDice(d.seed, 40 + k) / 4294967296 - 0.5;
     const side = r.mirror ? -1 : 1; for (let i = 0; i < n; i++) { const [name, b, q, , m] = rfPts[i], p = rfMatV(B, b, q), o = was ? rfMatV(was, b, q) : p; for (let c = 0; c < 3; c++) { let v = was ? knClamp((p[c] - o[c]) / dt, -700, 700) : 0; if (c === 2) v += speed; X[i * 3 + c] = p[c], V[i * 3 + c] = v; }
@@ -283,14 +366,19 @@
       if (n_ % 3 === 1) rfSolid(Q, h);
       for (const [a, b, l] of Q.bones) pull(a, b, l, 1);
       for (let i = 0; i < n; i++) { const y = rfPts[i][3], k = i * 3; X[k + 1] < y && (X[k + 1] += (y - X[k + 1]) * 0.9);
-        if (Q.walls) for (const w of Q.walls) { const R = y * 0.9; if (X[k] > w.x0 - R && X[k] < w.x1 + R && X[k + 2] > w.z0 - R && X[k + 2] < w.z1 + R && X[k + 1] < w.h + R) { const up = w.h + R - X[k + 1], near = X[k + 2] - (w.z0 - R), far = w.z1 + R - X[k + 2]; up < near && up < far ? X[k + 1] += up * 0.7 : near < far ? X[k + 2] -= near * 0.7 : X[k + 2] += far * 0.7; } } }
+        if (Q.walls) for (const w of Q.walls) { const R = y * 0.9; if (w.a != null) { const e = rfOutOf(w, X[k], X[k + 1], X[k + 2], y + 1); if (e) for (let c = 0; c < 3; c++) X[k + c] += e[c] * 0.7; } else if (X[k] > w.x0 - R && X[k] < w.x1 + R && X[k + 2] > w.z0 - R && X[k + 2] < w.z1 + R && X[k + 1] < w.h + R) { const up = w.h + R - X[k + 1], near = X[k + 2] - (w.z0 - R), far = w.z1 + R - X[k + 2]; up < near && up < far ? X[k + 1] += up * 0.7 : near < far ? X[k + 2] -= near * 0.7 : X[k + 2] += far * 0.7; } } }
       // Nor a shin, a thigh or a forearm: the middle of each bone and what lies between
       if (Q.walls) for (const w of Q.walls) for (const [a, b, m] of Q.long ??= [["hipL", "knL", 8], ["hipR", "knR", 8], ["knL", "anL", 7], ["knR", "anR", 7], ["elL", "fiL", 5], ["elR", "fiR", 5]].map(([a, b, m]) => [rfPn[a] * 3, rfPn[b] * 3, m])) for (const s of [0.3, 0.6, 0.85]) {
-        const x = X[a] + (X[b] - X[a]) * s, y = X[a + 1] + (X[b + 1] - X[a + 1]) * s, z = X[a + 2] + (X[b + 2] - X[a + 2]) * s; if (x < w.x0 - m || x > w.x1 + m || y > w.h + m || z < w.z0 - m || z > w.z1 + m) continue; const up = w.h + m - y, near = z - (w.z0 - m), far = w.z1 + m - z, c = up < near && up < far ? 1 : 2, e = (c === 1 ? up : near < far ? -near : far) * 0.6; X[a + c] += e * (1 - s), X[b + c] += e * s;
+        const x = X[a] + (X[b] - X[a]) * s, y = X[a + 1] + (X[b + 1] - X[a + 1]) * s, z = X[a + 2] + (X[b + 2] - X[a + 2]) * s; if (w.a != null) { const e = rfOutOf(w, x, y, z, m + 1); if (e) for (let c = 0; c < 3; c++) X[a + c] += e[c] * 0.6 * (1 - s), X[b + c] += e[c] * 0.6 * s; continue; } if (x < w.x0 - m || x > w.x1 + m || y > w.h + m || z < w.z0 - m || z > w.z1 + m) continue; const up = w.h + m - y, near = z - (w.z0 - m), far = w.z1 + m - z, c = up < near && up < far ? 1 : 2, e = (c === 1 ? up : near < far ? -near : far) * 0.6; X[a + c] += e * (1 - s), X[b + c] += e * s;
       }
       // The gun: in his hand till the hand opens, then a thing that falls
       const gx = Q.GX; for (let a = 0; a < 5; a++) for (let b = a + 1; b < 5; b++) { const i = a * 3, j = b * 3, x = gx[i] - gx[j], y = gx[i + 1] - gx[j + 1], z = gx[i + 2] - gx[j + 2], d = Math.hypot(x, y, z) || 1e-6, k = (d - Q.gl[a][b]) / d / 2; gx[i] -= x * k, gx[i + 1] -= y * k, gx[i + 2] -= z * k, gx[j] += x * k, gx[j + 1] += y * k, gx[j + 2] += z * k; }
       for (let i = 0; i < 5; i++) { const y = i > 2 ? 2.4 : 2.0; gx[i * 3 + 1] < y && (gx[i * 3 + 1] = y); }
+      // Nor does it fall into a wall. A gun that lay on the edge would hang through it, the butt here and the muzzle there: all of it slides to the side on which its grip is
+      if (Q.walls) for (const w of Q.walls) {
+        const v = w.a != null ? w : { x: (w.x0 + w.x1) / 2, z: (w.z0 + w.z1) / 2, a: 0, hw: (w.x1 - w.x0) / 2, hd: (w.z1 - w.z0) / 2, h: w.h }, sn = Math.sin(v.a), cs = Math.cos(v.a), R = 8, across = (x, z) => (x - v.x) * sn + (z - v.z) * cs, along = (x, z) => (x - v.x) * cs - (z - v.z) * sn, side = across(gx[6], gx[8]) < 0 ? -1 : 1;
+        for (const s of [0, 0.25, 0.5, 0.75, 1]) { const p = [0, 1, 2].map((c) => gx[c] + (gx[3 + c] - gx[c]) * s), q = side * across(p[0], p[2]), out = v.hd + R - q, up = v.h + 4 - p[1], end = v.hw + R - Math.abs(along(p[0], p[2])); if (out <= 0 || up <= 0 || end <= 0 || q < -v.hd - 90) continue; if (up < 9 && up < out) { gx[1] += up * 0.6 * (1 - s) * 1.5, gx[4] += up * 0.6 * s * 1.5, gx[7] += up * 0.5, gx[10] += up * 0.5, gx[13] += up * 0.5; continue; } const e = end < out && q > -v.hd ? [cs * Math.sign(along(p[0], p[2]) || 1) * Math.min(end, 7), -sn * Math.sign(along(p[0], p[2]) || 1) * Math.min(end, 7)] : [sn * side * Math.min(out, 7), cs * side * Math.min(out, 7)]; for (const [c, k] of [[0, 0], [2, 1]]) { const m = e[k] * 0.6; gx[c] += m * (1 - s) * 1.5, gx[3 + c] += m * s * 1.5, gx[6 + c] += m * 0.8, gx[9 + c] += m * 0.8, gx[12 + c] += m * 0.8; } }
+      }
       if (!Q.gunHeld) for (const [k, R] of [[2, 15], [6, 16], [7, 13], [9, 14], [14, 9], [15, 9], [0, 14], [1, 14]]) { // not into him
         const p = [X[k * 3], X[k * 3 + 1], X[k * 3 + 2]], a = [gx[0], gx[1], gx[2]], b = [gx[3], gx[4], gx[5]], u = rfAdd(b, a, -1), s = knClamp(rfDot(rfAdd(p, a, -1), u) / rfDot(u, u)), q = rfAdd(rfMix(a, b, s), p, -1), l = rfLen(q) || 1; if (l < R) { const e = (R - l) / l * 0.35; for (let c = 0; c < 3; c++) gx[c] += q[c] * e * (1 - s) * 1.6, gx[3 + c] += q[c] * e * s * 1.6, gx[6 + c] += q[c] * e * 0.6, gx[9 + c] += q[c] * e * 0.6, gx[12 + c] += q[c] * e * 0.8; } }
       // It hangs on its sling: farther than that from his shoulder it never gets
