@@ -2,7 +2,7 @@
 // Vienna, September 1683, out of the game's own pieces: the winged hussars of the King of Poland, the camp of the besiegers, the colours of the three armies
 const P=knPot,xx=[-1,1];
 // The dyes of the armies: rome rides as Poland (crimson), spain stands for the men of Vienna (blue), dune for the Ottomans (green)
-clTints[8].set(0xa81222);clTints[7].set(0x2f4f92);clTints[3].set(0x2c7a3e);
+clTints[8].set(0xa81222);clTints[7].set(0x2f4f92);clTints[3].set(0x3f6b45);
 // Two wooden wings behind the shoulders, bent forward over the head, a comb of eagle feathers along each
 const arc=(t)=>{const y=106+134*Math.pow(t,.86),z=-19-13*Math.sin(Math.PI*Math.min(1,t*.92))+34*Math.pow(t,3.2);return[y,z]};
 const wings=(p)=>{for(const k of xx){const n=p.far?5:11,at=(t)=>{const [y,z]=arc(t);return[k*(7.5+15*Math.pow(t,1.15)),y,z]};
@@ -39,4 +39,7 @@ const heap=(()=>{let geo;return()=>{if(geo)return geo;const pos=[],nor=[],col=[]
     for(const f of[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]]){const A=V[f[0]],B=V[f[1]],K=V[f[2]],e=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],g=[K[0]-A[0],K[1]-A[1],K[2]-A[2]],n=[e[1]*g[2]-e[2]*g[1],e[2]*g[0]-e[0]*g[2],e[0]*g[1]-e[1]*g[0]],L=Math.hypot(...n)||1;for(const t of[0,1,2,0,2,3]){pos.push(...V[f[t]]);nor.push(n[0]/L,n[1]/L,n[2]/L);col.push(...c)}}}
   geo=new li();geo.setAttribute("position",new qt(new Float32Array(pos),3));geo.setAttribute("normal",new qt(new Float32Array(nor),3));geo.setAttribute("color",new qt(new Float32Array(col),3));return geo}})();
 window.filmRubble=(b)=>{const v=lab.view,m=new ci(heap(),new Ms({vertexColors:true}));m.position.set(b.x,0,b.z);m.rotation.y=(b.id%2)*Math.PI+(b.id%5)*.1;m.castShadow=m.receiveShadow=true;v.scene.add(m);return m};
+// Stones and beams that fly, each on its own arc; they turn, fall and lie
+window.filmStones=(walls)=>{const v=lab.view,g=new Js(1,1,1),L=[],now=window.clock||0;let q=11;const R=()=>(q=q*16807%2147483647)/2147483647;for(const b of walls)for(let i=0;i<10;i++){const wood=i===9&&b.id%2===0,k=.07+.24*R()*R(),m=new ci(g,new Ms({color:wood?0x5a4029:[0xb09a74,0x9a8562,0x8a5a42,0x7d7260][i%4]}));m.scale.set(wood?.09:k,wood?.75:k*(.6+.6*R()),wood?.09:k*(.8+.5*R()));m.castShadow=true;v.scene.add(m);const a=R()*6.283,o=1+R()*3.4;L.push({m,x:b.x+(R()-.5),y:.4+R()*1.3,z:b.z+(R()-.5)*.6,vx:Math.sin(a)*o,vy:3.4+R()*6.2,vz:Math.cos(a)*o,w:[R()*9-4.5,R()*9-4.5,R()*9-4.5],h:k*.4})}
+  window.filmTick=(t)=>{const s=Math.max(0,t-now);for(const o of L){const end=(o.vy+Math.sqrt(o.vy*o.vy+2*9.2*(o.y-o.h)))/9.2,u=Math.min(s,end);o.m.position.set(o.x+o.vx*u,Math.max(o.h,o.y+o.vy*u-4.6*u*u),o.z+o.vz*u);o.m.rotation.set(o.w[0]*u,o.w[1]*u,o.w[2]*u)}};return L};
 return Object.keys(twBooks).join()+' '+typeof knSuit.harness})()
