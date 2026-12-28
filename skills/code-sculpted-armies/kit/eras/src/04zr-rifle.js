@@ -208,7 +208,7 @@
       r.sunk = 0; if (r.keep) rfKeep(r, S, d.dt || 0);
     } else {
       rfRead(r.post, r.at, S);
-      if ((r.name === "rise" || r.name === "spring" || r.name === "burst") && r.at >= r.post.end) r.post = null, r.home = null, r.from = Float32Array.from(S), r.leave = 0, r.sown = false;
+      if ((r.name === "rise" || r.name === "spring" || r.name === "riseBack" || r.name === "burst") && r.at >= r.post.end) r.post = null, r.home = null, r.from = Float32Array.from(S), r.leave = 0, r.sown = false;
       const t = (d.last || 0) + d.seed; S[I.sp] += 0.007 * Math.sin(t * 1.9), S[I.hx] += 0.35 * Math.sin(t * 0.83), S[I.sw] += 0.006 * Math.sin(t * 0.61); // (he breathes)
       // If the knee he kneels on cannot reach the ground, his hips come down till it does
       r.sunk = 0; for (const [k, i, p] of [[1, 11, "l"], [-1, 14, "r"]]) { const w = rfKneels(S, p), q = w > 0 ? rfKneeShort(S, i, p) : null; (r.kneels ??= {})[p] = q ? w * q[1] : 0; if (q) r.sunk += w * q[1] * q[0], S[I.hy] -= w * q[1] * q[0]; }

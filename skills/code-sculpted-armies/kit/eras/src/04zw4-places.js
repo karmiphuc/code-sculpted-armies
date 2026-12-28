@@ -1,7 +1,7 @@
   // ===== Eras: a trench line and a street =====
   // Both are things with contracts: who stands where, how high, and what he looks at is said here, and scenes only name them.
   // ----- The trench. Cut through the land (rfDig opens it), 142 deep, in bays that are set off against each other, so that nobody can shoot along it. A step in every bay lifts who fires; +z is the enemy -----
-  var rfTrenchWay = { P: [[-1500, -112], [-700, -112], [-620, -34], [-228, -34], [-150, 44], [212, 44], [290, -26], [640, -26], [718, -104], [1520, -104]] /* it runs on to both sides, empty, so that no picture shows where it stops */, w: 62, deep: 142, step: 102, bays: [2, 4, 6], from: 50 /* how far before the front wall a man stands: his left foot and his knee need it */, men: [[2, 0.30], [2, 0.72], [4, 0.24], [4, 0.70], [6, 0.40], [6, 0.78]] };
+  var rfTrenchWay = { P: [[-1500, -112], [-700, -112], [-620, -34], [-228, -34], [-150, 44], [212, 44], [290, -26], [640, -26], [718, -104], [1520, -104]] /* it runs on to both sides, empty, so that no picture shows where it stops */, w: 70, deep: 142, step: 102, bays: [2, 4, 6], from: 48 /* how far before the front wall a man stands: his left foot and his knee need it */, men: [[2, 0.30], [2, 0.72], [4, 0.24], [4, 0.70], [6, 0.40], [6, 0.78]] };
   // The line of it, s cm to the enemy's side of the middle, bends mitred
   function rfBeside(P, s) { return P.map((p, i) => { const a = P[i - 1] || p, b = P[i + 1] || p, d0 = rfNorm([(i ? p : b)[0] - (i ? a : p)[0], 0, (i ? p : b)[1] - (i ? a : p)[1]]), d1 = rfNorm([(b === p ? p : b)[0] - (b === p ? a : p)[0], 0, (b === p ? p : b)[1] - (b === p ? a : p)[1]]), n0 = [-d0[2], d0[0]], n1 = [-d1[2], d1[0]], m = [n0[0] + n1[0], n0[1] + n1[1]], l = Math.hypot(...m), k = s / Math.max(0.5, (m[0] * n0[0] + m[1] * n0[1]) / l); return [p[0] + m[0] / l * k, p[1] + m[1] / l * k]; }); }
   function rfTrench(p) {
@@ -22,7 +22,7 @@
     // Floor of earth, boards on it, the step to fire from; ends closed with boards
     for (let i = 0; i < P.length - 1; i++) seg(P, i, (l) => {
       p.use("wool", 0x54432e), p.box(0, -deep - 3, 0, l + 70, 6, 2 * w); const n = Math.floor(l / (near ? 15 : 45)); for (let j = 0; j < n; j++) p.use("wood", plank[R() * 4 | 0]), p.box(-l / 2 + (j + 0.5) * l / n, -deep + 2.4, -39, near ? 10 : 34, 2.2, 42 + 3 * R()); p.use("wood", 0x5f4c34); for (const z of [-54, -25]) p.box(0, -deep + 0.6, z, l, 2.4, 5);
-      if (bays.includes(i)) { const m = l - 46, top = -step; p.use("wood", 0x776143); for (let j = 0; j < 9; j++) p.box(0, top - 1.4, -23 + j * 9.6, m, 2.8, 8.9); p.use("wood", 0x5f4c34); for (let j = 0; j < 4; j++) p.box(-m / 2 + 8 + j * (m - 16) / 3, (top - 2.8 - deep) / 2, 15, 7, deep - step - 2.8, 82); }
+      if (bays.includes(i)) { const m = l - 46, top = -step; p.use("wood", 0x776143); for (let j = 0; j < 10; j++) p.box(0, top - 1.4, -29.4 + j * 9.6, m, 2.8, 8.9); /* deep enough for the shin of who kneels on it */ p.use("wood", 0x5f4c34); for (let j = 0; j < 4; j++) p.box(-m / 2 + 8 + j * (m - 16) / 3, (top - 2.8 - deep) / 2, 13.5, 7, deep - step - 2.8, 92); }
     });
     for (const [i, k] of [[0, -1], [P.length - 1, 1]]) for (let j = 0; j < 8; j++) p.use("wood", plank[R() * 4 | 0]), p.box(P[i][0] + k * 3, -deep + (j + 0.5) * deep / 8, P[i][1], 3, deep / 8 - 1, 2 * w + 8);
     // Sandbags: a row along the front of each bay, two courses at its ends

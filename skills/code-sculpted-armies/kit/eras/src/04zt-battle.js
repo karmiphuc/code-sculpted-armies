@@ -68,6 +68,13 @@
       [0.30, { hy: 71, hz: 4, hp: 0.36, sp: 0.32, rky: 0, rkz: 1, rx: -16, ry: 9, rz: -28, rp: 0.55, rw: -0.4 }],
       [0.50, { home: [...rfBody, ...rfLeftLeg, ...rfRightLeg] }],
     ],
+    // Up from the knee with a wall before his breast: straight, his weight over the hind foot, and only then forward
+    riseBack: [
+      [0.26, { hy: 55, hz: -17, hp: 0.12, sp: 0.16 }],
+      [0.52, { hy: 72, hz: -14, hp: 0.08, sp: 0.12, rky: 0, rkz: 1 }],
+      [0.76, { hy: 83, hz: -9, hp: 0.06, sp: 0.12, rx: -16, ry: 8, rz: -26, rp: 0.5, rw: -0.4 }],
+      [1.05, { home: [...rfBody, ...rfLeftLeg, ...rfRightLeg] }],
+    ],
     // The same from the belly: hands push, the right knee comes under him, and he is off
     burst: [
       ...rfGetsUp([0.17, 0.32, 0.43, 0.54], 10),
