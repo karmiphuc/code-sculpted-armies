@@ -62,6 +62,10 @@ The squad of 3.3.0 is on the left, 3.6.0 on the right. Compare the cloth, the ma
 
 Watch [a round nobody wrote](film/modern-match.mp4), in which every soldier decides alone and the camera finds its own way, the [crews at work](film/modern-crews.mp4), [arms and hands near](film/modern-arms.mp4), the [east against irregulars](film/modern-armies.mp4), a [medic at work](film/modern-aid.mp4), the [new fight with sound](film/modern-fight.mp4) or the [longer film of the first build](film/modern-squad.mp4), or read [how they are built](skills/code-sculpted-armies/kit/eras/README.md).
 
+## Crownvale on film
+
+The folder [`trailer/`](trailer/README.md) films the historic armies through a cinema camera. It holds the scripts for a game trailer and for a short film about the relief of Vienna in 1683, in which winged hussars charge through a gap in the line and down to the besieged city.
+
 ## The skill
 
 To build on the kit and judge new work at game distance, use the [skill for Claude Code and Codex](skills/code-sculpted-armies/SKILL.md). Version 3.0.0 keeps weapons out of bodies, clothes and horses, and has a new samurai with two swords and a richer elite. Version 3.1.0 straps a rider's shield to his shoulder, clears the faces of halberdiers and tidies the falls. Version 3.2.0 gives them a second hold for when their back is seen, stands swords clear of the cuff and cuts what was left of the clipping by four tenths. Version 2.0.0 revised how soldiers hold their weapons, move, strike, shoot and fall, and added poses for a charge.

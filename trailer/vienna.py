@@ -9,7 +9,7 @@ import json,math
 
 import json
 F=["swordsman","manatarms","swordsman","halberdier"];OF=["swordsman","manatarms","spearman","halberdier"]
-base=json.load(open(os.path.join(HERE,'shots.json')))['look']
+base={"fov":28,"reach":17,"sun":-62,"up":13,"dof":[14,5,6],"vol":0.5,"dust":0.45,"shaft":0.25,"exposure":0.9,"grain":0.013,"bloom":0.8,"key":3,"fill":0.5,"back":0.3,"curve":0.75,"black":0.008,"sat":1.18} # the light and the lens every shot starts from
 B=-12 # the blue front
 def grp(kind,files,ranks,r,d,turn,path=None,realm=None,gap=.86,row=.95,**k):
     g={"kind":kind,"files":files,"ranks":ranks,"gap":gap,"row":row,"loose":.12,"at":[r,d],"turn":turn,"path":path or [[0,r,d]],**k}
@@ -51,7 +51,7 @@ horn=lambda r,d,path=None,**k: G("hussar",1,1,r,d,0,"rome",path,**{"hp":9,**k})
 go=lambda r,d,v,t0=0,T=30: ([[0,r,d]] if t0 else [])+[[t0,r,d],[t0+1.4,r,d+.5*v*1.4],[t0+1.4+T,r,d+.5*v*1.4+v*T]]
 def shot(name,secs,men,eye,to,look=None,**k):
     f=k.pop("fort",None); city_=k.pop("city",True)
-    S[name]={"secs":secs,"rules":1,"ages":1,"realm":"spain","pre":k.pop("pre",1.0),"land":"grand","field":FIELD,"raze":[-75,-235,75,40],"clear":[0,26,0,-225 if k.pop("trees",0) else -225,62],"stumps":0,"anchor":[-28,24],"town":city if city_ else [],
+    S[name]={"secs":secs,"rules":1,"ages":1,"realm":"spain","pre":k.pop("pre",1.0),"land":"grand","field":FIELD,"raze":[-75,-235,75,40],"clear":[0,26,0,-225,62],"stumps":0,"anchor":[-28,24],"town":city if city_ else [],
       "walls":k.pop("walls",walls()),"fort":(towers+(burning if city_ else []) if f is None else f)+k.pop("tents",[]),"men":men,"eye":eye,"to":to,
       "look":{"sun":18,"up":10,"fov":36,"reach":28,"dof":[8,9,3],"exposure":.85,"vol":.25,"dust":.35,"haze":.7,**(look or {})},**k}
 
@@ -127,11 +127,11 @@ city_("steady",4.1,regiment(17.5,(3.9,5.21,6.5),ranks=6)+wings(0,inner=6),E(1.6,
 # step by step: the pikes push, the horsemen give ground and keep them slow
 city_("push",4.1,regiment(17.5,(99,4.5),d=FD+.6,ranks=6,go=[[0,0],[1.5,0],[7.5,3.2],[60,3.2]])+wings(2.4,inner=6,near=-171.4),E(8.2,-180.6,2.5),E(19,-166,.9),{"up":15,"fov":40,"dof":[8,9,3.4],"reach":40,"exposure":.95,"dust":.5,"haze":.4},tents=tents(),pre=3.0,guns=15,clearlens=5,eye2=E(8.8,-178.8,2.4),to2=E(19.5,-164,.8),shake=.25)
 city_("falter",3.4,thin(t=7.0,a=1.2,hp=.25,doom=[[4,9.5,.14]])+[green(7.0,1.2,ranks=9,hp=.9)],[-2.6,6.4,1.1],[.2,-.6,1.05],{"fov":36,"dof":[10,6.5,4],"exposure":.85,"dust":.6},pre=6.4,eye2=[-2.3,6.1,1.0])
-WIDE=(-45.2,-33.9,-22.6,-11.3,0,11.3,22.6,33.9,45.2); R=-78; hill=dict(city=False,walls=[],fort=[],trees=-82)
+WIDE=(-45.2,-33.9,-22.6,-11.3,0,11.3,22.6,33.9,45.2); R=-78; hill=dict(city=False,walls=[],fort=[])
 up=lambda r,off=0:[[0,r,-96+off],[20,r,-96+off+2.3*20]]
 up=lambda r,off=0:[[0,r,-207+off],[1.2,r,-207+off],[4.4,r,-200.5+off],[60,r,-200.5+off]]
 lean=horde
-city_("ridge",2.8,lean+far+[king(0,-204,up(0,3)),horn(1.75,-204.5,up(1.75,2.5))]+[hus(r,-207,8,2,up(r)) for r in WIDE],E(-3.0,-219,8.8),E(.6,-181,0),{**toCity,"fov":32,"dof":[6,40,1.6],"reach":60,"haze":.2,"exposure":1.02,"warm":.45},tents=tents(),trees=-96,pre=2.6,eye2=E(-2.4,-217,9.4),to2=E(.6,-179,0))
+city_("ridge",2.8,lean+far+[king(0,-204,up(0,3)),horn(1.75,-204.5,up(1.75,2.5))]+[hus(r,-207,8,2,up(r)) for r in WIDE],E(-3.0,-219,8.8),E(.6,-181,0),{**toCity,"fov":32,"dof":[6,40,1.6],"reach":60,"haze":.2,"exposure":1.02,"warm":.45},tents=tents(),pre=2.6,eye2=E(-2.4,-217,9.4),to2=E(.6,-179,0))
 line3=lambda ranks,**k:[king(0,R+3.2,**k),horn(1.75,R+2.7,**k)]+[hus(r,R,8,ranks,**k) for r in(-11.3,0,11.3)]
 shot("horn",2.8,[king(-.95,R+1.75),horn(1.0,R+4.15,horn=[1.75,9]),*line3(2)[2:]],[-4.7,R+5.3,1.5],[-.9,R+3.55,1.9],{"fov":30,"dof":[14,3.4,6],"exposure":.92,"up":9,"fill":1.0},**hill,eye2=[-4.25,R+5.35,1.55],to2=[-.95,R+3.75,1.95])
 still=[king(0,-197.5),horn(1.75,-198)]+[hus(r,-200.5,8,2) for r in WIDE]
@@ -141,7 +141,7 @@ def lp(r,o): return [[0,r,R+o],[1.2,r,R+o],[2.2,r,R+o+3.0],[3.1,r,R+o+9.4],[20,r
 shot("lances",3.0,[king(0,R+3.2,lp(0,3.2)),horn(1.75,R+2.7,lp(1.75,2.7))]+[hus(r,R,8,3,lp(r,0)) for r in(-11.3,0,11.3)],[-6.9,R+6.4,1.0],[-1,R+1.6,1.8],{"fov":38,"dof":[10,7,4],"exposure":.85,"rush":1},**hill,eye2=[-7.4,R+9.6,.85],to2=[-1.4,R+5.2,1.7])
 city_("turn",2.2,[turk(-6.2,-42,13,6,faces=[[.75,180]]),turk(6.2,-42,13,6,faces=[[.9,180]])],[-1.4,-51.4,1.35],[.5,-46.4,1.35],{**toCity,"reach":50,"fov":34,"dof":[11,5,4]},pre=.7,eye2=[-1.1,-50.9,1.35])
 v=8.8; run=lambda r,d,v=v:[[0,r,d],[30,r,d+v*30]]
-shot("gallop",4.1,[king(0,-61,run(0,-61)),horn(1.75,-61.6,run(1.75,-61.6)),hus(0,-64,8,4,run(0,-64)),hus(11.3,-64,8,4,run(11.3,-64))],[-7.4,-64+v+2.6,1.0],[-1.0,-64+v-.6,1.45],{"fov":36,"dof":[11,6.5,4],"rush":1,"exposure":.95},trees=-88,city=False,walls=[],fort=[],eye2=[-7.4,-64+v*5.1+2.6,1.0],to2=[-1.0,-64+v*5.1-.6,1.45],shake=.6)
+shot("gallop",4.1,[king(0,-61,run(0,-61)),horn(1.75,-61.6,run(1.75,-61.6)),hus(0,-64,8,4,run(0,-64)),hus(11.3,-64,8,4,run(11.3,-64))],[-7.4,-64+v+2.6,1.0],[-1.0,-64+v-.6,1.45],{"fov":36,"dof":[11,6.5,4],"rush":1,"exposure":.95},city=False,walls=[],fort=[],eye2=[-7.4,-64+v*5.1+2.6,1.0],to2=[-1.0,-64+v*5.1-.6,1.45],shake=.6)
 wave=lambda d,ranks=4,**k:[hus(r,d,8,ranks+1,run(r,d),**k) for r in(-22.6,-11.3,0,11.3,22.6)]+[king(0,d+4.2,run(0,d+4.2),**k),horn(1.75,d+3.6,run(1.75,d+3.6),**k)]
 import random
 rg=random.Random(7); guards=[]
@@ -177,7 +177,7 @@ city_("wings",2.8,storm(1.35,a=3.4,v_=3.1)+wings(5,near=-169.0,rear=-164.2,fell=
 pl=-163.4
 city_("plain",2.0,lean+foot2(d=-164)+skein(pl+4,1)+[hus(r,pl-9,8,3,run(r,pl-9)) for r in(-22.6,-11.3,0,11.3,22.6)],E(-27,pl-21,9.5),E(5,pl+27,0),{**toCity,"up":15,"fov":40,"dof":[3,50,1.2],"reach":60,"haze":.18,"rush":1,"exposure":.92,"dust":.6},tents=tents(),pre=1.4,eye2=E(-24,pl-12,8.8),to2=E(6,pl+36,0),shake=.2)
 city_("camp",3.2,guards+wave(cw,4,ram=list(range(len(guards))),reach=1.7),[-9.4,-33.4+CAMP,1.9],[-1.5,-43.5+CAMP,1.2],{"fov":42,"dof":[8,11,3],"rush":1,"exposure":1.05},fallen=False,tents=tents(),pre=2.3,eye2=[-9.0,-31.4+CAMP,1.9],to2=[0,-39+CAMP,1.0],shake=.4,cues=[{"at":round((t[2]-cw)/v+.15,2),"fall":t[3]["tag"]} for t in tents()])
-shot("front",2.4,wave(-88.6,5),[2.6,-46.5,.6],[0,-60,1.6],{"fov":32,"dof":[7,14,3],"rush":1,"exposure":.8,"vol":.35,"reach":36},trees=-88,city=False,walls=[],fort=[],pre=2.5,to2=[0,-54,1.6])
+shot("front",2.4,wave(-88.6,5),[2.6,-46.5,.6],[0,-60,1.6],{"fov":32,"dof":[7,14,3],"rush":1,"exposure":.8,"vol":.35,"reach":36},city=False,walls=[],fort=[],pre=2.5,to2=[0,-54,1.6])
 sw=-80.5
 city_("strike",3.5,[turk(-13,-39,14,6,faces=[[1,180]]),turk(0,-39,12,6,faces=[[1.2,180]]),turk(13,-39,14,6,faces=[[1.1,180]]),turk(-6.5,-31.5,14,4),turk(6.5,-31.5,14,4)]+wave(sw,4,ram=[0,1,2,3,4],reach=1.7),[-10.8,-35.2,2.0],[0,-43.5,1.0],{"fov":42,"dof":[9,10.5,4],"rush":1,"exposure":.92,"dust":.8},pre=2.9,eye2=[-9.8,-33.0,2.4],to2=[1,-38.5,.7],shake=.4)
 few=lambda path=None,doom=None:[foot(-3.4,D0+1.2,4,1,[[p[0],-3.4,p[1]] for p in path] if path else None,hp=9),pike(0,D0+1.2,5,1,[[p[0],0,p[1]] for p in path] if path else None,hp=9),foot(3.4,D0+1.2,4,1,[[p[0],3.4,p[1]] for p in path] if path else None,hp=9)]

@@ -10,14 +10,15 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..'), FPS = 24
 const [mode, tag, ...rest] = process.argv.slice(2), o = Object.fromEntries(rest.map((a) => a.split('=')))
-const book = JSON.parse(fs.readFileSync(o.book || path.join(here, 'shots.json'), 'utf8')), names = o.shots ? o.shots.split(',') : Object.keys(book.shots).filter((n) => !book.shots[n].card)
+const book = JSON.parse(fs.readFileSync(path.resolve(here, o.book || 'shots.json'), 'utf8')), names = o.shots ? o.shots.split(',') : Object.keys(book.shots).filter((n) => !book.shots[n].card)
 for (const [n, q] of Object.entries(book.shots)) if (q.like) book.shots[n] = { ...book.shots[q.like], ...q, look: { ...book.shots[q.like].look, ...q.look } }
-if (!['still', 'film', 'check'].includes(mode) || !tag || names.some((n) => !book.shots[n])) { console.error(`node trailer/shoot.mjs still|film|check TAG [shots=${Object.keys(book.shots)}]`); process.exit(1) }
+if (!['still', 'film', 'check'].includes(mode) || !/^[\w-][\w.-]*$/.test(tag || '') || names.some((n) => !book.shots[n])) { console.error(`node trailer/shoot.mjs still|film|check TAG [shots=${Object.keys(book.shots)}]`); process.exit(1) }
 const W = +(o.w || 1280), H = Math.round(W / 2.353 / 2) * 2, out = path.join(root, 'out/trailer', tag), t0 = Date.now(), say = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(0) + 's', ...a)
 fs.mkdirSync(out, { recursive: true })
 
 // A copy of the kit, for this run alone. Near the lens the small flowers of the lawn are plain cones, so they stay away
 const kit = path.join(root, 'out/trailer', 'kit' + process.pid)
+process.on('exit', () => fs.rmSync(kit, { recursive: true, force: true })); for (const end of ['SIGINT', 'SIGTERM']) process.on(end, () => process.exit(1)) // the copy goes, however the run ends
 fs.cpSync(path.join(root, 'skills/code-sculpted-armies/kit'), kit, { recursive: true, filter: (f) => !/[\\/](out|shots|node_modules|eras)$/.test(f) })
 { const f = path.join(kit, 'src/08q-rideland.js'), s = fs.readFileSync(f, 'utf8'), a = 'bool flower=kind>.968&&rideDry.z<.6'; if (!s.includes(a)) throw new Error('the lawn has changed: ' + a); fs.writeFileSync(f, s.replace(a, 'bool flower=false')) }
 // The Skeld sail under a longship here: far off, the rune of the game could be taken for something it is not
@@ -239,6 +240,7 @@ for (const name of names) {
       save(`${name}-${t}.png`, await frame(shot, t)); say(name, t)
     } else {
       const all = Math.round(shot.secs * FPS), from = +(o.from || 0), to = Math.min(all, +(o.to || all)), dir = path.join(out, name); fs.mkdirSync(dir, { recursive: true })
+      for (const f of fs.readdirSync(dir)) if (/^\d+\.jpg$/.test(f) && parseInt(f) >= all) fs.rmSync(path.join(dir, f)) // left from a longer take
       if ((shot.rules || shot.game) && from) throw new Error('a shot by the rules is played from its beginning')
       if (!shot.game) for (let i = 0; i < 6; i++) { await frame(shot, 0); await s.page.waitForTimeout(60) } // the clouds are painted while the first pictures are drawn; nobody shall see them appear
       const slip = [[], []]
@@ -247,10 +249,10 @@ for (const name of names) {
         if (!shot.rules && !shot.game) { const l = JSON.parse(await X('filmLegs()')); if (f > from) l.forEach((v, i) => slip[i].push(...v.map(Math.abs))) }
       }
       for (const [i, who] of ['horses', 'men on foot'].entries()) if (slip[i].length) { const v = slip[i].sort((a, b) => a - b), q = (k) => v[Math.floor((v.length - 1) * k)]; say(name, `${who}: legs and ground differ by ${q(0.5).toFixed(2)} cm a picture, ${q(0.99).toFixed(2)} at the 99th of 100, ${q(1).toFixed(2)} at most`); if (q(0.99) > 3) throw new Error('they slide') }
-      if (fs.readdirSync(dir).filter((f) => /^\d+\.jpg$/.test(f)).length === all) { const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(dir, '%04d.jpg'), '-c:v', 'libx264', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(out, name + '.mp4')], { encoding: 'utf8' }); if (r.status) throw new Error(r.stderr || 'ffmpeg failed') }
+      if (fs.readdirSync(dir).filter((f) => /^\d+\.jpg$/.test(f)).length === all) { const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(dir, '%04d.jpg'), '-c:v', 'libx264', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(out, name + '.mp4')], { encoding: 'utf8' }); if (r.status !== 0) throw new Error(r.stderr || r.error?.message || 'ffmpeg failed') }
       say(name, `${to - from} frames of ${all}`)
     }
   } catch (e) { bad = 1; say(name, 'FAILED', e.message.slice(0, 900)) }
 }
 const errors = [...new Set(s.errors)]; say(errors.length + ' page errors', errors.slice(0, 3).join('\n').slice(0, 1500))
-await s.close(); fs.rmSync(kit, { recursive: true, force: true }); process.exit(bad || errors.length ? 1 : 0)
+await s.close(); process.exit(bad || errors.length ? 1 : 0)

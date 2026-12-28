@@ -1,5 +1,5 @@
 (()=>{
-// The film look on top of the kit's wide lens. Adapted from threejs-cinematic-scenes by Michael Heina (MIT, LICENSE-cinematic-skill); the unit here is a tile, not a metre
+// The film look on top of the kit's wide lens. Adapted from threejs-cinematic-skill-for-agents by Michael Heina (MIT, LICENSE-cinematic-skill); the unit here is a tile, not a metre
 const F=window.cine={on:true,fov:27,eye:[0,1,0],look:[0,1,0],sunYaw:0,sunUp:12.5*Math.PI/180,exposure:1.0,vol:1.0,shaft:1.0,dof:[30,7,9],bloom:1,haze:1,grain:.05,frame:0,dusk:.8,f24:0,key:2,fill:.7,back:.5,dust:1,curve:.6,sat:1.15,black:.004,rush:0,blur:.5,cut:true};
 const oldCam=rideCamera;rideCamera=function(v,a,d){oldCam(v,a,d);const c=ride.camera;
   c.fov=F.fov;c.aspect=v.width/v.height;c.near=.12;c.far=560;c.position.set(...F.eye);c.up.set(0,1,0);c.lookAt(...F.look);c.updateProjectionMatrix();c.updateMatrixWorld(true);
