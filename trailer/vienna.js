@@ -5,11 +5,12 @@ const P=knPot,xx=[-1,1];
 clTints[8].set(0xa81222);clTints[7].set(0x2f4f92);clTints[3].set(0x2c7a3e);
 // Two wooden wings behind the shoulders, bent forward over the head, a comb of eagle feathers along each
 const arc=(t)=>{const y=106+134*Math.pow(t,.86),z=-19-13*Math.sin(Math.PI*Math.min(1,t*.92))+34*Math.pow(t,3.2);return[y,z]};
-const wings=(p)=>{for(const k of xx){const n=p.far?5:11,at=(t)=>{const [y,z]=arc(t);return[k*(8.5+6.5*t),y,z]};
+const wings=(p)=>{for(const k of xx){const n=p.far?5:11,at=(t)=>{const [y,z]=arc(t);return[k*(7.5+15*Math.pow(t,1.15)),y,z]};
   p.on(knB.chest).use("wool",0xa81222,0),p.tube(Array.from({length:n+1},(_,i)=>at(i/n)),1.7,{seg:p.far?4:6});
   p.use("gild",P.gold);for(const t of[.02,.34,.68,1])p.ball(...at(t),2.3,2.3,2.3,6,4);
-  const m=p.far?9:19;for(let i=0;i<m;i++){const t=.10+.90*i/(m-1),[y,z]=arc(t),[y2,z2]=arc(Math.min(1,t+.02)),[y1,z1]=arc(Math.max(0,t-.02)),dir=Math.atan2(z2-z1,y2-y1),lean=dir-1.18+.22*t,L=(25+5*Math.sin(t*3))*(p.far?1.05:1),w=p.far?8:4.9,q=at(t);
-    p.use("plume",i%5===4?0xb9b2a4:0xf3efe4),p.at(q[0],q[1],q[2],lean,0,-k*.10,()=>p.slab([[-.35,0],[-.45,L*.62],[0,L],[.45,L*.62],[.35,0]],0,w));}
+  const m=p.far?11:24;for(let i=0;i<m;i++){const t=.10+.90*i/(m-1),[y,z]=arc(t),[y2,z2]=arc(Math.min(1,t+.02)),[y1,z1]=arc(Math.max(0,t-.02)),dir=Math.atan2(z2-z1,y2-y1),lean=dir-1.18+.22*t,L=(29+5*Math.sin(t*3))*(p.far?1.05:1),w=p.far?9.5:4.6,q=at(t);
+    const a=k*(.85+.25*t),D=[k*.46,Math.cos(lean)*.888,Math.sin(lean)*.888],U=[Math.cos(a),0,-Math.sin(a)],h=(f,b=0)=>[q[0]+D[0]*L*f,q[1]+D[1]*L*f+b,q[2]+D[2]*L*f];
+    p.use("plume",i%4===3?0xc9c2b4:0xf6f2e8),p.tube([h(-.02),h(.35),h(.78),h(1)],[[w*.30,.45],[w*.52,.40],[w*.46,.32],[w*.10,.15]],{seg:4,up:U,cap:""});}
 }};
 // The skin of a leopard over the shoulder
 const skin=(p)=>knCape(p,{hem:88,wide:17,hex:0xb98a45,dye:0,fur:0});
@@ -19,9 +20,10 @@ const kopia=(p,c)=>{p.on(knB.main),knHaft(p,-64,300,1.5,0xb7502f,4);p.use("gild"
 const horse={cloth:1,long:1,tassels:1,seat:2},plate=(o={})=>()=>["harness",{school:"france",trim:P.gold,coat:0,hex:P.bright,skirt:["damask",1,1],hem:74,s:1.02,...o}];
 const pot=()=>knHat((p)=>{knNasal(p,{hex:P.bright,trim:P.gold,tall:1.05});},"rim",{plume:1}),plumed=()=>knHat((p)=>{knNasal(p,{hex:P.bright,trim:P.gold,tall:1.1});knPlume(p,183,-4,{len:24,tip:P.white});},"rim",{plume:1});
 const hussar={looks:2,suit:plate(),over:(p)=>{knSash(p,{mat:"damask",off:5.6,wide:4});knScabbard(p,64)},back:(p)=>{wings(p);skin(p)},hats:[pot(),plumed()],weapon:kopia,shield:()=>{},horse};
-for(const k of["lancer","knight"])knBooks.rome.kit[k]=hussar;
-// The king: gilded, with the same wings, a sabre in his hand
-knBooks.rome.kit.cataphract={...hussar,suit:plate({hex:P.gold,trim:P.bright}),hats:[plumed()],weapon:undefined,horse:{...horse,bard:2}};
+knBooks.rome.kit.lancer=hussar;
+// The king: gilded, a tall plume of white and crimson, the same wings, a drawn sabre and no lance
+const royal=()=>knHat((p)=>{knNasal(p,{hex:P.gold,trim:P.bright,tall:1.15});p.use("plume",0xf3efe4),p.on(knB.head);for(let i=0;i<(p.far?3:6);i++)p.tube([[0,184,-2],[(i-2.5)*1.6,200-i*.6,-5],[(i-2.5)*3,204-i,-16],[(i-2.5)*3.4,194,-26]],[[1.6,.8],[2.6,.9],[2.4,.7],[.6,.2]],{seg:4});},"rim",{plume:1});
+knBooks.rome.kit.knight={...hussar,suit:plate({hex:P.gold,trim:P.bright}),hats:[royal()],weapon:undefined,horse:{...horse,long:1}};
 // Janissaries: the tall white cap of felt that falls down the back
 const bork=()=>knHat((p)=>{p.on(4).use("wool",0xf0eadc,0);p.loft([[169,11.2,12.1,13,0],[176,10.6,11.4,12.2,0],[188,9.4,9.4,9.8,-1],[197,8.6,7.2,8.2,-4],[199.5,3,2.4,3,-6]],{seg:14,smooth:2,cap:"t"});p.grid(p.seg(6,3),p.far?3:6,(u,v,o)=>{o.x=(u-.5)*17*(1-.12*v),o.y=197-v*45,o.z=-9.5-7.5*Math.sin(Math.min(1,v*1.5)*1.4)+Math.abs(u-.5)*3},{thick:1});p.use("gild",P.gold);p.loft([[168.6,11.4,12.4,13.3,0],[172.2,11.2,12.1,13,0]],{seg:14,thick:.5});p.at(0,172,12.6,0,0,0,()=>p.slab([[-1,0],[-.8,9],[0,11],[.8,9],[1,0]],0,1));},"rim",{plume:1});
 for(const k of["handgunner","swordsman","manatarms"]){const e=knEntry("dune",k);knBooks.dune.kit[k]={...e,hats:k==="handgunner"?[bork()]:[bork(),...(e.hats||[])]}}
@@ -30,4 +32,11 @@ const tug=(p,x,z,h)=>p.at(x,0,z,()=>{p.use("oak",0x7a2c20);p.beam([0,0,0],[0,h,0
 const cols=[[1,0xe6dcc2],[1,0xc9a040],[0,0xe2d6ba],[1,0xb8281f]];
 twBooks.dune.house=(p,o)=>{const v=(o.v??o.seed??0)%4,[dye,pale]=cols[v],r=[1.25,1.45,1.15,1.35][v];p.at(0,0,0,(v*1.3)%.6-.3,()=>twTent(p,r,r*1.55,{dye,pale,door:1,wall:.42}));p.at(1.45,0,1.3,()=>p.crate(.4));if(v%2)p.at(-1.45,0,1.2,()=>p.sack());tug(p,-1.5,1.5,1.9);p.height=r*1.6};
 twBooks.dune.barracks=(p,o)=>{twTent(p,2.05,3.5,{dye:1,pale:0xc9a040,door:1,wall:.40});for(const s of[-1,1]){tug(p,s*1.75,1.9,3.0);p.at(s*2.0,0,-.6,()=>twTent(p,.62,1.25,{dye:0,pale:0xb8281f,wall:.45}))}p.at(0,0,2.2,()=>p.carpet?.());p.height=3.6};
+// Stone and brick of a wall that has been blown up: a low heap, deeper at its ends
+const heap=(()=>{let geo;return()=>{if(geo)return geo;const pos=[],nor=[],col=[];let q=7;const R=()=>(q=q*16807%2147483647)/2147483647;
+  for(let i=0;i<46;i++){const x=(R()-.5)*1.5,z=(R()-.5)*3.4*(.5+R()*.5),k=.05+.17*R()*R()+.03,h=k*(.6+R()*.7),y=.02+Math.max(0,.13-Math.abs(z)*.06)*R(),a=R()*6.28,b=(R()-.5)*.9,c=[[.62,.55,.43],[.70,.62,.48],[.55,.36,.27],[.47,.43,.37]][i%4],C=Math.cos(a),S=Math.sin(a),D=Math.cos(b),E=Math.sin(b);
+    const V=[];for(const sx of[-1,1])for(const sy of[-1,1])for(const sz of[-1,1]){const u=sx*k,v=sy*h*.5,w=sz*k*.8,u2=u*D-v*E,v2=u*E+v*D;V.push([x+u2*C+w*S,Math.max(-.02,y+h*.4+v2),z-u2*S+w*C])}
+    for(const f of[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]]){const A=V[f[0]],B=V[f[1]],K=V[f[2]],e=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],g=[K[0]-A[0],K[1]-A[1],K[2]-A[2]],n=[e[1]*g[2]-e[2]*g[1],e[2]*g[0]-e[0]*g[2],e[0]*g[1]-e[1]*g[0]],L=Math.hypot(...n)||1;for(const t of[0,1,2,0,2,3]){pos.push(...V[f[t]]);nor.push(n[0]/L,n[1]/L,n[2]/L);col.push(...c)}}}
+  geo=new li();geo.setAttribute("position",new qt(new Float32Array(pos),3));geo.setAttribute("normal",new qt(new Float32Array(nor),3));geo.setAttribute("color",new qt(new Float32Array(col),3));return geo}})();
+window.filmRubble=(b)=>{const v=lab.view,m=new ci(heap(),new Ms({vertexColors:true}));m.position.set(b.x,0,b.z);m.rotation.y=(b.id%2)*Math.PI+(b.id%5)*.1;m.castShadow=m.receiveShadow=true;v.scene.add(m);return m};
 return Object.keys(twBooks).join()+' '+typeof knSuit.harness})()
