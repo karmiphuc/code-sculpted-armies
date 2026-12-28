@@ -25,7 +25,7 @@ const hussar={looks:2,suit:plate(),over:(p)=>{knSash(p,{mat:"damask",off:5.6,wid
 knBooks.rome.kit.lancer=hussar;
 // The leader, an elite of the game: gilded from helmet to spur, a tall plume, the same wings, a gilded lance, his horse in gilded plate
 const royal=()=>knHat((p)=>{knNasal(p,{hex:P.gold,trim:P.bright,tall:1.15});p.use("plume",0xf3efe4),p.on(knB.head);for(let i=0;i<(p.far?3:6);i++)p.tube([[0,184,-2],[(i-2.5)*1.6,200-i*.6,-5],[(i-2.5)*3,204-i,-16],[(i-2.5)*3.4,194,-26]],[[1.6,.8],[2.6,.9],[2.4,.7],[.6,.2]],{seg:4});},"rim",{plume:1});
-knBooks.rome.kit.gendarme=knBooks.rome.kit.knight={...hussar,suit:plate({hex:P.gold,trim:P.bright}),hats:[royal()],weapon:kopiaOf({gold:1}),horse:{...horse,long:1,bard:2}};
+knBooks.rome.kit.gendarme=knBooks.rome.kit.knight={...hussar,suit:plate({hex:P.gold,trim:P.bright}),hats:[royal()],weapon:kopiaOf({gold:1}),horse:{...horse,long:1,bard:2,bardHex:0xd0a23e}};
 // His lieutenant with the war horn: an ox horn as long as an arm, bound with gold
 const warHorn=(p)=>{p.on(knB.main);const c=[[0,-17,0],[0,-6,0],[0,8,-.6],[0,21,-3.4],[0,33,-9],[0,43,-17.5],[0,49,-27]],r=[1.0,1.5,2.3,3.4,4.7,6.2,7.8];p.use("wood",0x3b2415),p.tube(c,r,{seg:p.far?6:12});p.use("gild",P.gold);for(const [i,w] of[[1,2.1],[3,4.0],[5,6.8]]){const a=c[i],b=[(c[i][0]+c[i+1][0])/2,a[1]+(c[i+1][1]-a[1])*.22,a[2]+(c[i+1][2]-a[2])*.22];p.tube([a,b],w,{seg:p.far?6:12})}
   p.tube([[0,-19,0],[0,-16,0]],[1.7,1.3],{seg:8});p.tube([c[6],[0,50.5,-29.5]],[8.4,8.9],{seg:p.far?7:14});p.use("wool",0xa81222,0);p.tube([[0,6,1.5],[-3,-6,9],[-2,-22,12],[0,-34,6]],.9,{seg:4});};

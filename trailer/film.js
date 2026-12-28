@@ -13,7 +13,7 @@ const oldLight=rideLight;rideLight=function(view,time){oldLight(view,time);view.
 const oldBegin=trBegin;trBegin=function(...a){const r=oldBegin(...a);knSeldom=false;knCoarse=false;knSharp=true;return r};
 // Buildings come one by one in the game, so that no picture is late. Here none may be missing
 tfLater=()=>false;
-const oldMove=knMove;knMove=function(d,action,t,dist,q,brace,charge,...more){if(d.level)brace=true;if(d.quiet){brace=false;d.alert=0;if(action!=="walk")action="idle"}return oldMove(d,action,t,dist,q,brace,F.rush&&action==="walk"?true:charge,...more)};
+const oldMove=knMove;knMove=function(d,action,t,dist,q,brace,charge,...more){if(d.pikesDown)brace=true;if(d.quiet){brace=false;d.alert=0;if(action!=="walk")action="idle"}return oldMove(d,action,t,dist,q,brace,F.rush&&action==="walk"?true:charge,...more)};
 const vs="varying vec2 uvS;void main(){uvS=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}";
 const geo=new li();geo.setAttribute("position",new qt([-1,-1,0,3,-1,0,-1,3,0],3));
 const pass=(fs,un)=>{const m=new ci(geo,new Qn({uniforms:un,depthTest:false,depthWrite:false,toneMapped:false,vertexShader:vs,fragmentShader:"varying vec2 uvS;\n"+fs}));m.frustumCulled=false;return m};
