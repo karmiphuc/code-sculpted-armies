@@ -126,11 +126,11 @@ for (const name of names) {
       save(`${name}-${t}.png`, await frame(shot, t)); say(name, t)
     } else {
       const all = Math.round(shot.secs * FPS), from = +(o.from || 0), to = Math.min(all, +(o.to || all)), dir = path.join(out, name); fs.mkdirSync(dir, { recursive: true })
-      if (shot.rules && from) throw new Error('a shot by the rules is played from its beginning')
+      if ((shot.rules || shot.game) && from) throw new Error('a shot by the rules is played from its beginning')
       const slip = [[], []]
-      for (let f = shot.rules ? 0 : from - 24; f < to; f++) { // a second before the first picture brings legs and cloth into their stride
+      for (let f = shot.rules || shot.game ? 0 : from - 24; f < to; f++) { // a second before the first picture brings legs and cloth into their stride
         const u = await frame(shot, f / FPS, 'image/jpeg'); if (f >= from) save(`${name}/${String(f).padStart(4, '0')}.jpg`, u)
-        if (!shot.rules) { const l = JSON.parse(await X('filmLegs()')); if (f > from) l.forEach((v, i) => slip[i].push(...v.map(Math.abs))) }
+        if (!shot.rules && !shot.game) { const l = JSON.parse(await X('filmLegs()')); if (f > from) l.forEach((v, i) => slip[i].push(...v.map(Math.abs))) }
       }
       for (const [i, who] of ['horses', 'men on foot'].entries()) if (slip[i].length) { const v = slip[i].sort((a, b) => a - b), q = (k) => v[Math.floor((v.length - 1) * k)]; say(name, `${who}: legs and ground differ by ${q(0.5).toFixed(2)} cm a picture, ${q(0.99).toFixed(2)} at the 99th of 100, ${q(1).toFixed(2)} at most`); if (q(0.99) > 3) throw new Error('they slide') }
       if (fs.readdirSync(dir).filter((f) => /^\d+\.jpg$/.test(f)).length === all) { const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(dir, '%04d.jpg'), '-c:v', 'libx264', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(out, name + '.mp4')], { encoding: 'utf8' }); if (r.status) throw new Error(r.stderr || 'ffmpeg failed') }
