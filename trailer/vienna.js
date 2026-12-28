@@ -30,7 +30,10 @@ const warHorn=(p)=>{p.on(knB.main);const c=[[0,-17,0],[0,-6,0],[0,8,-.6],[0,21,-
 knBooks.rome.kit.hussar={...hussar,suit:plate({trim:P.gold}),hats:[plumed()],weapon:warHorn};
 // Janissaries: the tall white cap of felt that falls down the back
 const bork=()=>knHat((p)=>{p.on(4).use("wool",0xf0eadc,0);p.loft([[169,11.2,12.1,13,0],[176,10.6,11.4,12.2,0],[188,9.4,9.4,9.8,-1],[197,8.6,7.2,8.2,-4],[199.5,3,2.4,3,-6]],{seg:14,smooth:2,cap:"t"});p.grid(p.seg(6,3),p.far?3:6,(u,v,o)=>{o.x=(u-.5)*17*(1-.12*v),o.y=197-v*45,o.z=-9.5-7.5*Math.sin(Math.min(1,v*1.5)*1.4)+Math.abs(u-.5)*3},{thick:1});p.use("gild",P.gold);p.loft([[168.6,11.4,12.4,13.3,0],[172.2,11.2,12.1,13,0]],{seg:14,thick:.5});p.at(0,172,12.6,0,0,0,()=>p.slab([[-1,0],[-.8,9],[0,11],[.8,9],[1,0]],0,1));},"rim",{plume:1});
-for(const k of["handgunner","swordsman","manatarms"]){const e=knEntry("dune",k);knBooks.dune.kit[k]={...e,hats:k==="handgunner"?[bork()]:[bork(),...(e.hats||[])]}}
+// The game has no Ottoman man-at-arms and would dress him as a man of the north, horns and all: here he is a janissary in a quilted coat
+knBooks.dune.kit.manatarms={...knBooks.dune.kit.spearman,weapon:knBooks.dune.kit.swordsman.weapon};
+for(const k of["handgunner","swordsman"]){const e=knEntry("dune",k);knBooks.dune.kit[k]={...e,hats:k==="handgunner"?[bork()]:[bork(),...(e.hats||[])]}}
+knBooks.dune.kit.manatarms.hats=[bork()];
 // The camp: round tents of striped cloth, great ones for the pashas, a pole with horse tails before them
 const tug=(p,x,z,h)=>p.at(x,0,z,()=>{p.use("oak",0x7a2c20);p.beam([0,0,0],[0,h,0],.06,.05);p.use("gilt",0xc9a040);p.at(0,h,0,()=>p.turn([[.06,-.06],[.09,.04],[0,.16]],8,{cap:false}));p.use("cloth",0xb8281f,{vary:0});for(const s of[-1,0,1])p.beam([s*.05,h-.08,.04],[s*.12,h-.72,.08],.07,.03)});
 const cols=[[1,0xe6dcc2],[1,0xc9a040],[0,0xe2d6ba],[1,0xb8281f]];
