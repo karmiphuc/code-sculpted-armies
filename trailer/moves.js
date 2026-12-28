@@ -22,9 +22,9 @@ window.moves=(g,A)=>{
         const s=place(q,l,T,0),e=place(q,l,T+.1,0),h=q.horse,dt=.1;let tx=(e[0]-s[0])/dt,tz=(e[1]-s[1])/dt;
         // In the press he picks a foe before him, steps in, strikes and steps back again. No two do it at the same moment
         if(!h&&!G.shoots&&te[u.kind].range<2.2&&G.fights!==0){const w=.50+.12*Math.min(3,te[u.kind].range);if(T>=(q.look||0)){q.look=T+.4+.3*hash(u.id,T);let best=null,least=1.9+w*.5;if(!(Math.hypot(tx,tz)>.8))for(const e2 of troops)if(e2.u.hp>0&&e2.u.team!==u.team&&g.hostile(e2.u.team,u.team)){const y=Math.hypot(e2.u.x-s[0],e2.u.z-s[1]);if(y<least)least=y,best=e2.u}q.foe=best;q.beat??=T+hash(u.id,5)*1.6}
-          if(q.foe&&q.foe.hp>0){if(T>=q.beat){q.beat=T+1.5+1.3*hash(u.id,T+1);q.inTill=T+1.05}q.inn=T<q.inTill;const x=s[0]-q.foe.x,z=s[1]-q.foe.z,y=Math.hypot(x,z)||1;if(q.inn){const k=Math.max(0,Math.min(.55,y-w));s[0]-=x/y*k;s[1]-=z/y*k}else if(!u.swing){s[0]+=x/y*.12;s[1]+=z/y*.12}}else q.inn=false}
+          if(q.foe&&q.foe.hp>0){if(T>=q.beat){q.beat=T+1.5+1.3*hash(u.id,T+1);q.inTill=T+1.05}q.inn=T<q.inTill;const x=s[0]-q.foe.x,z=s[1]-q.foe.z,y=Math.hypot(x,z)||1;if(G.holds){/* he keeps his ground: he strikes at whoever comes, and does not take a step */}else if(q.inn){const k=Math.max(0,Math.min(.55,y-w));s[0]-=x/y*k;s[1]-=z/y*k}else if(!u.swing){s[0]+=x/y*.12;s[1]+=z/y*.12}}else q.inn=false}
         const strike=u.swing&&!q.fast,kp=h?3.2:5,kd=h?3.6:4.4;let ax=kp*(s[0]-q.X)+kd*(tx-q.vx),az=kp*(s[1]-q.Z)+kd*(tz-q.vz);
-        const most=h?6:7,m=Math.hypot(ax,az);if(m>most)ax*=most/m,az*=most/m;q.vx+=ax*dt;q.vz+=az*dt;if(strike&&!h)q.vx*=.3,q.vz*=.3;
+        const most=h?(G.top?15:6):7,m=Math.hypot(ax,az);if(m>most)ax*=most/m,az*=most/m;q.vx+=ax*dt;q.vz+=az*dt;if(strike&&!h)q.vx*=.3,q.vz*=.3;
         let v=Math.hypot(q.vx,q.vz);const top=G.top||(h?7.2:3.1);if(v>top)q.vx*=top/v,q.vz*=top/v,v=top;
         const near=Math.hypot(s[0]-q.X,s[1]-q.Z),wants=Math.hypot(tx,tz);
         // He does not shuffle: a small difference is left alone until it is worth a step
@@ -36,7 +36,7 @@ window.moves=(g,A)=>{
         if(go&&(!u.swing||G.shoots||h)){if(u.swing&&!G.shoots&&v>1.2)u.swing=null;u.action='walk'}else if(!u.swing)u.action='idle';
         u.walk=(q.walk0??=u.walk||0)+(q.way=(q.way||0)+v*dt);
         // Riders at speed ride down whoever stands before them; each costs time
-        if(G.ram&&v>(h?2:.9))for(const e of troops)if(G.ram.includes(e.o)&&e.u.hp>0){const x=e.u.x-u.x,z=e.u.z-u.z,S=Math.sin(q.a),K=Math.cos(q.a),f=x*S+z*K,w=x*K-z*S;if(f>-.2&&f<(G.reach||1)&&Math.abs(w)<(G.reach?.62:.46)){g.hurt(e.u,999,u.team,u);q.off+=.07;q.vx*=.93;q.vz*=.93}}
+        if(G.ram&&v>(h?2:.9))for(const e of troops)if(G.ram.includes(e.o)&&e.u.hp>0){const x=e.u.x-u.x,z=e.u.z-u.z,S=Math.sin(q.a),K=Math.cos(q.a),f=x*S+z*K,w=x*K-z*S;if(f>-.2&&f<(G.reach||1)&&Math.abs(w)<(G.reach?.62:.46)){g.hurt(e.u,999,u.team,u);if(h){const c9=g.fallen?.find(c=>c.id===e.u.id);if(c9){const r9=hash(e.u.id,8);c9.above=.35+.55*r9;c9.fly=[c9.x,c9.z,Math.sin(q.a+(r9-.5)*1.3)*v*(.16+.14*r9),Math.cos(q.a+(r9-.5)*1.3)*v*(.16+.14*r9)]}}/* a horse at full speed throws him */q.off+=G.top?.02:.07;q.vx*=G.top?.98:.93;q.vz*=G.top?.98:.93}}
       }}
   };
   window.moveStep(-1,true);
