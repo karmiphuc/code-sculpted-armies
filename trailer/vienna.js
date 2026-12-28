@@ -16,16 +16,16 @@ const wings=(p)=>{for(const k of xx){const n=p.far?5:11,at=(t)=>{const [y,z]=arc
 }};
 // The skin of a leopard over the shoulder
 const skin=(p)=>knCape(p,{hem:88,wide:17,hex:0xb98a45,dye:0,fur:0});
-// The kopia: twice as long as a common lance, hollow and light, a long pennon of red and white
-const kopia=(p,c)=>{p.on(knB.main),knHaft(p,-64,300,1.5,0xb7502f,4);p.use("gild",P.gold),p.ball(0,9,0,6.2,6.2,6.2,10,6);p.use("leather",P.dark),p.tube([[0,-14,0],[0,6,0]],1.9,{seg:6});knSocket(p,296,306,1.9);p.use("steel",P.edge),p.blade([[305,1.3,1],[311,2.6,.9],[328,.1,.1]]);
-  for(const [h,hex] of[[0,0xece6d8],[1,0xa81222]])p.use("wool",hex,0),p.on(knB.flag),p.with({flutter:.25,bone:[knB.flag,knB.flag,0]},()=>p.grid(p.far?5:10,1,(s,t,o)=>{const Lg=118*(1-.12*h),H=10.5*(1-.55*s);o.x=Math.sin(s*7+h)*2.2*s,o.y=290-h*H-t*H+0*s,o.z=-1.5-s*Lg},{thick:.5}));};
+// The kopia: twice as long as a common lance, hollow and light, a long pennon of plain crimson (no colours of any country)
+const kopiaOf=(o={})=>(p,c)=>{p.on(knB.main),knHaft(p,-64,300,o.gold?1.9:1.5,o.gold?0xd8ac45:0xb7502f,4);p.use("gild",P.gold),p.ball(0,9,0,6.2,6.2,6.2,10,6);o.gold&&[40,95,150,205,260].forEach(y=>p.ball(0,y,0,3.1,2.2,3.1,8,5)),p.use("leather",P.dark),p.tube([[0,-14,0],[0,6,0]],1.9,{seg:6});knSocket(p,296,306,1.9);p.use("steel",P.edge),p.blade([[305,1.3,1],[311,2.6,.9],[328,.1,.1]]);
+  for(const [h,hex] of o.gold?[[0,0xd8ac45],[1,0xa81222]]:[[0,0xa81222],[1,0x7d0e1a]])p.use("wool",hex,0),p.on(knB.flag),p.with({flutter:.25,bone:[knB.flag,knB.flag,0]},()=>p.grid(p.far?5:10,1,(s,t,o)=>{const Lg=118*(1-.12*h),H=10.5*(1-.55*s);o.x=Math.sin(s*7+h)*2.2*s,o.y=290-h*H-t*H+0*s,o.z=-1.5-s*Lg},{thick:.5}));},kopia=kopiaOf();
 const horse={cloth:1,long:1,tassels:1,seat:2},plate=(o={})=>()=>["harness",{school:"france",trim:P.gold,coat:0,hex:P.bright,skirt:["damask",1,1],hem:74,s:1.02,...o}];
 const pot=()=>knHat((p)=>{knNasal(p,{hex:P.bright,trim:P.gold,tall:1.05});},"rim",{plume:1}),plumed=()=>knHat((p)=>{knNasal(p,{hex:P.bright,trim:P.gold,tall:1.1});knPlume(p,183,-4,{len:24,tip:P.white});},"rim",{plume:1});
 const hussar={looks:2,suit:plate(),over:(p)=>{knSash(p,{mat:"damask",off:5.6,wide:4});knScabbard(p,64)},back:(p)=>{wings(p);skin(p)},hats:[pot(),plumed()],weapon:kopia,shield:()=>{},horse};
 knBooks.rome.kit.lancer=hussar;
-// The king: gilded, a tall plume of white and crimson, the same wings, a drawn sabre and no lance
+// The leader, an elite of the game: gilded from helmet to spur, a tall plume, the same wings, a gilded lance, his horse in gilded plate
 const royal=()=>knHat((p)=>{knNasal(p,{hex:P.gold,trim:P.bright,tall:1.15});p.use("plume",0xf3efe4),p.on(knB.head);for(let i=0;i<(p.far?3:6);i++)p.tube([[0,184,-2],[(i-2.5)*1.6,200-i*.6,-5],[(i-2.5)*3,204-i,-16],[(i-2.5)*3.4,194,-26]],[[1.6,.8],[2.6,.9],[2.4,.7],[.6,.2]],{seg:4});},"rim",{plume:1});
-knBooks.rome.kit.knight={...hussar,suit:plate({hex:P.gold,trim:P.bright}),hats:[royal()],weapon:undefined,horse:{...horse,long:1}};
+knBooks.rome.kit.gendarme=knBooks.rome.kit.knight={...hussar,suit:plate({hex:P.gold,trim:P.bright}),hats:[royal()],weapon:kopiaOf({gold:1}),horse:{...horse,long:1,bard:2}};
 // His lieutenant with the war horn: an ox horn as long as an arm, bound with gold
 const warHorn=(p)=>{p.on(knB.main);const c=[[0,-17,0],[0,-6,0],[0,8,-.6],[0,21,-3.4],[0,33,-9],[0,43,-17.5],[0,49,-27]],r=[1.0,1.5,2.3,3.4,4.7,6.2,7.8];p.use("wood",0x3b2415),p.tube(c,r,{seg:p.far?6:12});p.use("gild",P.gold);for(const [i,w] of[[1,2.1],[3,4.0],[5,6.8]]){const a=c[i],b=[(c[i][0]+c[i+1][0])/2,a[1]+(c[i+1][1]-a[1])*.22,a[2]+(c[i+1][2]-a[2])*.22];p.tube([a,b],w,{seg:p.far?6:12})}
   p.tube([[0,-19,0],[0,-16,0]],[1.7,1.3],{seg:8});p.tube([c[6],[0,50.5,-29.5]],[8.4,8.9],{seg:p.far?7:14});p.use("wool",0xa81222,0);p.tube([[0,6,1.5],[-3,-6,9],[-2,-22,12],[0,-34,6]],.9,{seg:4});};

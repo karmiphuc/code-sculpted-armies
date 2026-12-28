@@ -7,7 +7,8 @@ import numpy as np
 SR = 44100; rng = np.random.default_rng(1683); book = json.load(open(sys.argv[1])); at, t = {}, 0.0
 for n in book['cut']: at[n] = t; u = book['shots'][n]['use']; t += u[1] - u[0]
 raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', sys.argv[2], '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
-song = np.frombuffer(raw, '<f4').reshape(-1, 2).astype(float); N = len(song); fx = np.zeros((N, 2)); far = np.zeros((N, 2))
+song = np.frombuffer(raw, '<f4').reshape(-1, 2).astype(float); q = round(book.get('before', 0) * SR); song = np.concatenate([np.zeros((q, 2)), song]) # "before": seconds of quiet ahead of the song
+N = len(song); fx = np.zeros((N, 2)); far = np.zeros((N, 2))
 def put(sig, sec, g, pan=0.0, room=.3):
     i = int(sec * SR); sig = sig[max(0, -i):]; i = max(0, i); s = sig[:max(0, N - i)]; a = (pan + 1) * np.pi / 4
     for c, k in ((0, np.cos(a)), (1, np.sin(a))): fx[i:i + len(s), c] += s * g * k * 1.414; far[i:i + len(s), c] += s * g * room
@@ -32,10 +33,14 @@ def gallop(sec, dens):
             for o in (0, .09, .19): h = HOOF[rng.integers(12)]; i = int((k + o) * SR); s[i:i + len(h)] += h * g
             k += per
     return s[:int(sec * SR)] / np.sqrt(dens)
+def drum(): x = T(1.6); ph = 2 * np.pi * np.cumsum(58 * (1 + .9 * np.exp(-x * 26))) / SR; return np.tanh(1.8 * (np.sin(ph) * np.exp(-x * 5) + band(noise(1.6), 60, 500) * np.exp(-x * 30) * .8)) # a great kettledrum, far away
+def wind(sec): x = T(sec); return band(noise(sec), 110, 520) * (.55 + .3 * np.sin(x * .9) + .15 * np.sin(x * 2.3 + 1)) * 1.2
 def swell(s, a, b): n = len(s); x = np.arange(n) / SR; return s * np.minimum(1, x / a) * np.minimum(1, (n / SR - x) / b)
 for n, sec, what, g, *more in book['heard']:
     w = at[n] + sec
     if what == 'cannon': put(cannon(*more[:1]), w, g, more[1] if len(more) > 1 else 0, .5)
+    elif what == 'drum': put(drum(), w, g, 0, .8)
+    elif what == 'wind': put(swell(wind(more[0]), 1.5, 1.0), w, g, -.2, .2), put(swell(wind(more[0]), 1.5, 1.0), w, g, .2, .2)
     elif what == 'volley':
         for _ in range(more[0]): put(shot(), w + abs(rng.normal(0, .035)), g * rng.uniform(.4, 1), rng.uniform(-.7, .7))
     elif what == 'fight':
