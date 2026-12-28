@@ -53,6 +53,8 @@ swap('04z-troops.js', 'knBolden.value = 16 * knGrown(span)', '(window.wasBold = 
 swap('05n-shots.js', '(mzFlat ? 0.36 : 0.70) * k', '(window.filmLob ? (mzFlat ? 0.55 : 1.45) * L / 6 : (mzFlat ? 0.36 : 0.70) * k)')
 swap('02-sim.js', 'e.big ? 9.8 : 15.5) / n)', 'e.big ? 9.8 : window.filmLob || 15.5) / n)')
 swap('05l-land.js', 'mix(vec3(.50,.56,.70),sunTint*1.12,lit)', 'mix(vec3(.64,.61,.60),sunTint*1.12,lit)') // the shaded side of smoke, in the evening
+// "land": "grand" on a shot: the widest map of the game, for armies that stand far apart
+{ const f = path.join(kit, 'tools/units/studio.mjs'), t = fs.readFileSync(f, 'utf8'), a = "new Bs({players:8,"; if (t.split(a).length !== 2) throw new Error('studio.mjs has changed'); fs.writeFileSync(f, t.replace(a, a + 'worldSize:window.filmLand||undefined,')) }
 const { studio } = await import(pathToFileURL(path.join(kit, 'tools/units/studio.mjs')).href), { given } = await import(pathToFileURL(path.join(kit, 'tools/look/clash.mjs')).href)
 const s = await studio({ out: path.join(kit, 'out/film.html'), width: W, height: H }), X = s.X
 const REALMS = ['vale', 'fjord', 'dune', 'jade', 'japan', 'france', 'spain', 'rome'], TURN = 0.53
@@ -67,6 +69,7 @@ async function stage(shot) {
   if (shot.game) return game(shot)
   await s.page.setViewportSize({ width: W, height: H }); await s.page.evaluate(() => { document.body.classList.add('plain'); window.copy?.remove(); window.copy = null })
   await X(`ride.phase&&rideStop(),1`); await X(`delete lab.loop,1`)
+  await X(`window.filmLand=${JSON.stringify(shot.land || null)},1`)
   await s.scene({ map: shot.map || 'river', realms: REALMS, time: 20, ...(Array.isArray(shot.field) ? { x: shot.field[0], z: shot.field[1] } : {}) }); if (Array.isArray(shot.field)) await X(`lab.view.view.angle=${A},1`); await s.put([]); await s.time(20) // the clock and the steps of the game agree, or nothing falls down in its own time
   // Trees in the way of the riders or the camera
   if (shot.clear) await X(`(()=>{const g=lab.game,[r0,d0,r1,d1,wide]=${JSON.stringify(shot.clear)},p=[${at('r0', 'd0')}],q=[${at('r1', 'd1')}],x=q[0]-p[0],z=q[1]-p[1],l=x*x+z*z;for(const o of [...g.nodes]){const k=Math.min(1,Math.max(0,((o.x-p[0])*x+(o.z-p[1])*z)/l));if(Math.hypot(o.x-p[0]-k*x,o.z-p[1]-k*z)<wide)g.nav.mark(o,true),o.amount=0,g.objects.delete(o.id)}g.nodes=g.nodes.filter(o=>o.amount>0);g.version++;lab.view.land.cameraChanged=true;return 1})()`)
@@ -99,7 +102,7 @@ async function stage(shot) {
     const N=90,M=70,g=new li(),pos=[],col=[],idx=[],R0=-wide*1.5,R1=wide*1.5,D0=d1+1,D1=d0-34;for(let j=0;j<=M;j++)for(let i=0;i<=N;i++){const r=R0+(R1-R0)*i/N,d=D0+(D1-D0)*j/M,x=C.x+r*c+d*n,z=C.z-r*n+d*c,k=.5+.5*Math.sin(r*.7+Math.sin(d*.5)*2)*Math.sin(d*.9+Math.cos(r*.4)*2),h=at(r,d);pos.push(x,h-.02-(h<.03?.1:0),z);col.push(.105+.05*k,.17+.045*k,.045+.015*k)}
     for(let j=0;j<M;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+1,e=a+N+1,f=e+1;idx.push(a,b,e,b,f,e)}g.setAttribute('position',new qt(new Float32Array(pos),3));g.setAttribute('color',new qt(new Float32Array(col),3));g.setIndex(idx);g.computeVertexNormals();const m=new Ms({vertexColors:true});m.side=2;const q=new ci(g,m);q.receiveShadow=true;q.frustumCulled=false;lab.view.scene.add(q);window.hillMesh=q; // (it throws no shadow: the evening sun would leave the whole camp in the dark)
     // Woods on the slope, a bare crest, and the way down in the middle left open
-    {let h=77;const R=()=>(h=h*16807%2147483647)/2147483647,L=[];for(let i=0;i<1500&&L.length<430;i++){const r=(R()-.5)*2*wide*1.25,d=d1-3-(d1-3-d0-9)*R(),lane=Math.abs(r+3*Math.sin(d*.2))<9+R()*5,clump=Math.sin(r*.33+1)*Math.sin(d*.4+r*.12)>-.25;if(lane||!clump)continue;L.push([r,d,.8+R()*.75,R()*6.28,R()])}
+    {let h=77;const R=()=>(h=h*16807%2147483647)/2147483647,L=[];const many=wide>60?1700:430;for(let i=0;i<many*3.5&&L.length<many;i++){const r=(R()-.5)*2*wide*1.25,d=d1-3-(d1-3-d0-9)*R(),lane=Math.abs(r+3*Math.sin(d*.2))<9+R()*5,clump=Math.sin(r*.33+1)*Math.sin(d*.4+r*.12)>-.25;if(lane||!clump)continue;L.push([r,d,.8+R()*.75,R()*6.28,R()])}
      const crown=new jc(1,1),pine=new li(),pp=[];for(const [y0,y1,w] of[[.25,1.15,.62],[.75,1.65,.48],[1.25,2.2,.32]])for(let i=0;i<7;i++){const a=i/7*6.283,b=(i+1)/7*6.283;pp.push(Math.sin(a)*w,y0,Math.cos(a)*w,Math.sin(b)*w,y0,Math.cos(b)*w,0,y1,0)}pine.setAttribute('position',new qt(new Float32Array(pp),3));pine.computeVertexNormals();
      for(const [geo,pick,cols] of[[crown,(e)=>e<.55,[0x4c6a2c,0x5d7a33,0x6f7f34,0x86803a]],[pine,(e)=>e>=.55,[0x27432a,0x2f4e2f,0x385532]]]){const T=L.filter(t=>pick(t[4])),I=new Ki(geo,new Ms({color:0xffffff}),T.length),mt=new St(),cl=new et();T.forEach(([r,d,k,a],i)=>{const x=C.x+r*c+d*n,z=C.z-r*n+d*c,y=at(r,d);geo===crown?mt.makeScale(k*.85,k*.95,k*.85).setPosition(x,y+k*.95,z):mt.makeScale(k*1.15,k*1.25,k*1.15).setPosition(x,y-.1,z);I.setMatrixAt(i,mt);I.setColorAt(i,cl.setHex(cols[i%cols.length]))});I.castShadow=true;I.receiveShadow=true;I.frustumCulled=false;q.add(I)}}
     return 1})()`)

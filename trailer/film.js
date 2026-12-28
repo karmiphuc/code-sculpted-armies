@@ -5,6 +5,8 @@ const oldCam=rideCamera;rideCamera=function(v,a,d){oldCam(v,a,d);const c=ride.ca
   c.fov=F.fov;c.aspect=v.width/v.height;c.near=.12;c.far=560;c.position.set(...F.eye);c.up.set(0,1,0);c.lookAt(...F.look);c.updateProjectionMatrix();c.updateMatrixWorld(true);
   ride.tan=Math.tan(F.fov*Math.PI/360);ride.e=1;ride.k=1;const dx=F.look[0]-F.eye[0],dz=F.look[2]-F.eye[2],l=Math.hypot(dx,dz)||1,reach=F.reach||17;
   ride.shade=reach;v.view.x=F.eye[0]+dx/l*reach*.72;v.view.z=F.eye[2]+dz/l*reach*.72;return c};
+// The game draws only what stands near the middle of the player's view. Here everybody is drawn whom the lens can see, however far away
+const seenBy=lab.view.inFrame.bind(lab.view);lab.view.inFrame=function(e,t=2){if(!F.on||!F.eye)return seenBy(e,t);const x=F.look[0]-F.eye[0],z=F.look[2]-F.eye[2],l=Math.hypot(x,z)||1,a=e.x-F.eye[0],b=e.z-F.eye[2],f=(a*x+b*z)/l,s=Math.abs(a*z-b*x)/l;return f>-t-14&&s<Math.max(0,f)*Math.tan(F.fov*Math.PI/360)*2.6+t+9};
 const oldHour=rideHour;rideHour=function(view,time,e){oldHour(view,time,e);const u=rideU(),c=Math.cos(F.sunUp);
   rideA.set(Math.sin(F.sunYaw)*c,Math.sin(F.sunUp),Math.cos(F.sunYaw)*c).normalize();u.rideSun.value.copy(rideA);
   u.rideSunTint.value.setRGB(1.0,.70,.40);u.rideDusk.value=F.dusk;u.rideDawn.value=0;u.rideHaze.value*=F.haze;return F.dusk};
