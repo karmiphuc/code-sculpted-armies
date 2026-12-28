@@ -232,6 +232,7 @@ for (const name of names) {
     } else {
       const all = Math.round(shot.secs * FPS), from = +(o.from || 0), to = Math.min(all, +(o.to || all)), dir = path.join(out, name); fs.mkdirSync(dir, { recursive: true })
       if ((shot.rules || shot.game) && from) throw new Error('a shot by the rules is played from its beginning')
+      if (!shot.game) for (let i = 0; i < 6; i++) { await frame(shot, 0); await s.page.waitForTimeout(60) } // the clouds are painted while the first pictures are drawn; nobody shall see them appear
       const slip = [[], []]
       for (let f = shot.rules || shot.game ? 0 : from - 24; f < to; f++) { // a second before the first picture brings legs and cloth into their stride
         const u = await frame(shot, f / FPS, 'image/jpeg'); if (f >= from) save(`${name}/${String(f).padStart(4, '0')}.jpg`, u)
