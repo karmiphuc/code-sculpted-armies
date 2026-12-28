@@ -27,6 +27,9 @@ swap('04-models.js', 'rT = [[0, 13], [8, 5], [4, 1], [11, -6], [8, -9], [0, -1],
 swap('05q-standard.js', `const art = nr(name).split('stroke-width=".45">')[1] || "";`, `const art = name === "fjord" ? '<path d="M4 25C5 36 13 42 25 42C37 42 45 36 46 25L42 21C42 31 36 34.500 25 34.500C14 34.500 8 31 8 21ZM24 7h2v28h-2zM11 10h6v18h-6zM19 10h4v18h-4zM27 10h4v18h-4zM33 10h6v18h-6z"/>' : nr(name).split('stroke-width=".45">')[1] || "";`) // flags
 // In the game men near the lens fade away, to clear the view of the rider
 swap('08qb-ridemen.js', 'float rideSee=rideShown*mix(1.,smoothstep(.36,.82,distance(rideSpot,rideEye)),rideK);', 'float rideSee=smoothstep(.10,.25,distance(rideSpot,rideEye));')
+// Smoke and fire are drawn into the scene before the lens (film.js), so in plain light and not in the light of a screen; and a flame has no height above its tip
+swap('05l-land.js', 'pow(1.-q.y,.72)', 'pow(clamp(1.-q.y,0.,1.),.72)')
+swap('08q-rideland.js', '.replace("gl_FragColor*=dim;", `', '.replace("gl_FragColor=sRGBTransferOETF(vec4(gl_FragColor.rgb/max(k,1e-4),k));", "").replace("gl_FragColor.rgb*=k;", "gl_FragColor=k>=0.&&k<=1.5&&dot(gl_FragColor.rgb,vec3(1.))<1e3?gl_FragColor:vec4(0.);").replace("gl_FragColor*=dim;", `')
 const { studio } = await import(pathToFileURL(path.join(kit, 'tools/units/studio.mjs')).href), { given } = await import(pathToFileURL(path.join(kit, 'tools/look/clash.mjs')).href)
 const s = await studio({ out: path.join(kit, 'out/film.html'), width: W, height: H }), X = s.X
 const REALMS = ['vale', 'fjord', 'dune', 'jade', 'japan', 'france', 'spain', 'rome'], TURN = 0.53

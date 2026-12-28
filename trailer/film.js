@@ -69,6 +69,8 @@ F.render=function(view){
   if(!F.on)return rideRender(view);
   const eye=view.pipeline.camera,go=(m,t,un)=>{for(const k in un)m.material.uniforms[k].value=un[k];gl.setRenderTarget(t);gl.render(m,eye)},was=gl.getRenderTarget(),au=gl.info.autoReset;gl.info.autoReset=false;
   gl.setRenderTarget(R.a);rideRender(view);
+  // The game lays smoke and fire over the finished picture. Here they belong to the scene, or they would stand beside what hides them
+  const air=view.ln?.air;if(air){if(!air.over){air.over=air.draw;air.draw=(v,t)=>{ride.phase&&F.on||air.over(v,t)}}gl.setRenderTarget(R.a);air.over(view,air.now)}
   const dt=T.depthTexture,sun=view.sun;
   go(R.pv,R.vol,{dt,sh:sun.shadow.map.depthTexture,shM:sun.shadow.matrix,amount:F.vol,dust:F.dust,seed:view.time||0});
   go(R.pvb,R.vol2,{im:R.vol.texture,dt,dir:new Pt(2/w,0)});go(R.pvb,R.vol,{im:R.vol2.texture,dir:new Pt(0,2/h)});
