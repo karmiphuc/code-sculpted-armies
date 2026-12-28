@@ -66,6 +66,17 @@ The song is not in the project; a public film needs the right to use it.
 - In the book `cut` is the order, `use` the seconds of a shot that are kept, `heard` the sounds, `before` the quiet seconds ahead of the song, `rise` the seconds in which it swells in, `noflag` the realms that show no arms.
 - `shoot.mjs check TAG` plays a fight without pictures, quickly.
 
+## Before a film is called finished
+
+Learned the slow way on Vienna 1683:
+
+- Draw every scene as a wireframe and agree on who stands where, how far apart, and who knows what, before anything is filmed.
+- Lay the scenes on the beats of the song first, then stage them to fit.
+- Look at each scene as a row of large frames, not one good still. Men who float, slip between the riders or stand untouched show only there.
+- `ram` must name every group the riders may hit. In the camp it named 3 of 46, and men stood unharmed in the charge.
+- A reference film shows a mood. It is not a source for history, and not a plan to copy.
+- After a repair, film the scene again and look at the same spot.
+
 ## Still weak
 
 - Banners and cloth have jagged edges near the lens. Only the camera's movement is blurred, not that of arms and horses.
