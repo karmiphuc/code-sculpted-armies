@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """What is heard under the song: python3 trailer/sound.py BOOK.json SONG.mp3 OUT.wav
-   The song runs untouched from its first to its last sample; cannon, the mine, volleys, steel, hooves and the war horn are made here and laid under it.
+   The song runs from its first to its last sample, and swells in at the beginning if the book asks for it ("rise"); cannon, the mine, volleys, steel, hooves and the war horn are made here and laid under it.
    "heard" in the book: [shot, seconds into the shot as cut, what, how loud, ...]"""
 import json, subprocess, sys, wave
 import numpy as np
 SR = 44100; rng = np.random.default_rng(1683); book = json.load(open(sys.argv[1])); at, t = {}, 0.0
 for n in book['cut']: at[n] = t; u = book['shots'][n]['use']; t += u[1] - u[0]
 raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', sys.argv[2], '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
-song = np.frombuffer(raw, '<f4').reshape(-1, 2).astype(float); q = round(book.get('before', 0) * SR); song = np.concatenate([np.zeros((q, 2)), song]) # "before": seconds of quiet ahead of the song
+song = np.frombuffer(raw, '<f4').reshape(-1, 2).astype(float); rise = int(book.get('rise', 0) * SR) # "rise": seconds in which the song swells from almost nothing to its full strength
+if rise: x = np.arange(rise) / rise; song = song.copy(); song[:rise] *= (10 ** (-30 * (1 - x) ** 1.6 / 20))[:, None]
+q = round(book.get('before', 0) * SR); song = np.concatenate([np.zeros((q, 2)), song]) # "before": seconds of quiet ahead of the song
 N = len(song); fx = np.zeros((N, 2)); far = np.zeros((N, 2))
 def put(sig, sec, g, pan=0.0, room=.3):
     i = int(sec * SR); sig = sig[max(0, -i):]; i = max(0, i); s = sig[:max(0, N - i)]; a = (pan + 1) * np.pi / 4
@@ -41,6 +43,8 @@ for n, sec, what, g, *more in book['heard']:
     if what == 'cannon': put(cannon(*more[:1]), w, g, more[1] if len(more) > 1 else 0, .5)
     elif what == 'drum': put(drum(), w, g, 0, .8)
     elif what == 'wind': put(swell(wind(more[0]), 1.5, 1.0), w, g, -.2, .2), put(swell(wind(more[0]), 1.5, 1.0), w, g, .2, .2)
+    elif what == 'crackle': # muskets, each man for himself: for so long, so many shots, from which side
+        for _ in range(more[1]): put(shot(), w + rng.uniform(0, more[0]), g * rng.uniform(.25, 1), (more[2] if len(more) > 2 else 0) + rng.uniform(-.4, .4), .5)
     elif what == 'volley':
         for _ in range(more[0]): put(shot(), w + abs(rng.normal(0, .035)), g * rng.uniform(.4, 1), rng.uniform(-.7, .7))
     elif what == 'fight':

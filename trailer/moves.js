@@ -13,7 +13,8 @@ window.moves=(g,A)=>{
   function place(q,l,t,back){const G=q.g,m=q.back*G.row+back,s=(q.file-(G.files-1)/2)*G.gap+q.loose[0],lag=q.late+(G.snake?m/G.snake:q.back*(q.horse?.05:.07)),[r,d,w]=along(l.P,Math.max(0,t-lag-q.off)),y=(G.snake?0:-m)+q.loose[1]-(G.skein?Math.abs(s)*G.skein:0)/* like geese: the middle ahead, the arms trailing back */,a=w*Math.PI/180;return[...W(r+s*Math.cos(a)+y*Math.sin(a),d-s*Math.sin(a)+y*Math.cos(a)),w]}
   const doomed=[];for(const [o,l] of groups)for(const D of l[0].g.doom||[])for(const q of l)if(hash(q.u.id,7+D[0])<D[2]&&(D[3]==null||q.rank<=D[3]))doomed.push([D[0]+hash(q.u.id,9)*(D[1]-D[0]),q]);
   window.moveStep=(T,before)=>{
-    if(before){for(const q of men){const u=q.u;if(!(u.hp>0))continue;u.steady=10;if(q.foe&&q.foe.hp>0&&q.inn){if(!u.swing&&u.cd<.05&&(u.order!=='attack'||u.target!==q.foe.id))g.command(u,'attack',q.foe)}else if(u.order!=='hold'&&!u.swing)g.command(u,'hold');if(q.g.wait!=null&&T<q.g.wait||q.fast){u.cd=Math.max(u.cd,.12)}}return}
+    if(before){for(const q of men){const u=q.u;if(!(u.hp>0))continue;u.steady=10;if(q.foe&&q.foe.hp>0&&q.inn){if(!u.swing&&u.cd<.05&&(u.order!=='attack'||u.target!==q.foe.id))g.command(u,'attack',q.foe)}else if(u.order!=='hold'&&!u.swing)g.command(u,'hold');if(q.g.pokes){/* he rides up, cuts at whoever stands nearest and is gone again */let b=null,l=2.5;for(const e of troops)if(e.u.hp>0&&g.hostile(e.u.team,u.team)){const y=Math.hypot(e.u.x-u.x,e.u.z-u.z);if(y<l)l=y,b=e.u}if(b){if(!u.swing&&u.cd<.05)g.command(u,'attack',b)}else if(!u.swing&&u.order!=='hold')g.command(u,'hold');continue}
+      if(q.g.wait!=null&&T<q.g.wait||q.fast){u.cd=Math.max(u.cd,.12)}}return}
     for(const d of doomed)if(d&&!d.done&&T>=d[0]){d.done=1;const q=d[1];if(q.u.hp>0){const by=troops.find(e=>e.u.hp>0&&e.u.team!==q.u.team&&g.hostile(e.u.team,q.u.team));by&&g.hurt(q.u,999,by.u.team,by.u)}}
     for(const [o,l] of groups){const G=l[0].g;
       // When a man falls, the one behind him steps up into his place
@@ -33,7 +34,7 @@ window.moves=(g,A)=>{
         const go=v>(q.went?.08:.2);q.went=go;let fd=s[2];if(G.faces)for(const [t9,w9] of G.faces)if(T>=t9+hash(u.id,6)*.7)fd=w9;let face=A+fd*Math.PI/180;if(q.foe&&q.foe.hp>0&&!h&&wants<.8)face=Math.atan2(q.foe.x-u.x,q.foe.z-u.z);else if(v>(G.backs?99:.45))face=Math.atan2(q.vx,q.vz);if(strike){const foe=g.get(u.swing.to);if(foe&&!(h&&go))face=Math.atan2(foe.x-u.x,foe.z-u.z)}
         q.a=turnTo(q.a,face,(h?2.8:5)*dt);u.angle=u.front=q.a;
         if(G.shoots&&u.swing)u.swing.mobile=true;
-        if(go&&(!u.swing||G.shoots||h)){if(u.swing&&!G.shoots&&v>1.2)u.swing=null;u.action='walk'}else if(!u.swing)u.action='idle';
+        if(go&&(!u.swing||G.shoots||h)){if(u.swing&&!G.shoots&&!G.pokes&&v>1.2)u.swing=null;else if(u.swing&&G.pokes)u.swing.mobile=true;u.action='walk'}else if(!u.swing)u.action='idle';
         u.walk=(q.walk0??=u.walk||0)+(q.way=(q.way||0)+v*dt);
         // Riders at speed ride down whoever stands before them; each costs time
         if(G.ram&&v>(h?2:.9))for(const e of troops)if(G.ram.includes(e.o)&&e.u.hp>0){const x=e.u.x-u.x,z=e.u.z-u.z,S=Math.sin(q.a),K=Math.cos(q.a),f=x*S+z*K,w=x*K-z*S;if(f>-.2&&f<(G.reach||1)&&Math.abs(w)<(G.reach?.62:.46)){g.hurt(e.u,999,u.team,u);if(h){const c9=g.fallen?.find(c=>c.id===e.u.id);if(c9){const r9=hash(e.u.id,8);c9.above=.35+.55*r9;c9.fly=[c9.x,c9.z,Math.sin(q.a+(r9-.5)*1.3)*v*(.16+.14*r9),Math.cos(q.a+(r9-.5)*1.3)*v*(.16+.14*r9)]}}/* a horse at full speed throws him */q.off+=G.top?.02:.07;q.vx*=G.top?.98:.93;q.vz*=G.top?.98:.93}}
