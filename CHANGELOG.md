@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The kit can be filmed.** The new folder `trailer/` puts a cinema camera among the soldiers and saves their battles as video. It contains the shots for two films, a game trailer and the relief of Vienna in 1683, together with the scripts for sound and editing. The kit itself is unchanged, because every run works on a temporary copy. `trailer/README.md` explains how to use it.
 - **Legs bend as legs do.** Whoever lay on his belly lay like a frog, thighs out to the sides, and going down and getting up one thigh was bent up to 175 degrees; the owner saw it, no check did. Lying, going down, getting up, dive, drop and both crawls now tell their legs by the joints (`rfLimb`: thigh forward, out, turned; knee; sole) and no longer by where the foot goes.
 - **`body.mjs` asks for hip, knee and ankle** (`joints.mjs`). The limits are what people do in the 46 movements of the Universal Animation Library by Quaternius (CC0), read with the same sums, and a little more. Three planted faults go with it.
 - **Two crawls.** `creep`, on forearms and knees: one thigh comes up while the other pushes, arm and leg go crosswise, 42 cm a pull; after the last one he lies down by himself (`lie`). `sideOn` and `sidle`, on the left hip: the whole forearm lies on the ground and carries (`le`, `lex`, `ley`, `lez`), the upper foot pushes, the hip lifts, goes 38 cm forward and is set down. A new number `hl` rolls the hips round his own length.
