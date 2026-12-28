@@ -31,6 +31,9 @@ swap('08qb-ridemen.js', 'float rideSee=rideShown*mix(1.,smoothstep(.36,.82,dista
 swap('05l-land.js', 'pow(1.-q.y,.72)', 'pow(clamp(1.-q.y,0.,1.),.72)')
 swap('08q-rideland.js', '.replace("gl_FragColor*=dim;", `', '.replace("gl_FragColor.rgb*=k;", "gl_FragColor.rgb*=k;gl_FragColor=k>=0.&&k<=1.5&&dot(gl_FragColor.rgb,vec3(1.))<1e3?gl_FragColor:vec4(0.);").replace("gl_FragColor*=dim;", `')
 swap('05l-land.js', 'float age=look.x,seed=look.y,kind=look.z,', 'float age=look.x,seed=look.y,kind=floor(look.z+.5),') // the kind of a puff comes a hair beside its number, and squares of flame were painted as smoke
+// Who stands on the hill is looked for up there, not on the flat land below, when the game decides whom the lens can see
+swap('08r-ride.js', 'deep = -(e.x * s[2] + e.z * s[10] + s[14]), tan', 'up = window.filmHill ? filmHill(e.x, e.z) : 0, deep = -(e.x * s[2] + up * s[6] + e.z * s[10] + s[14]), tan')
+swap('08r-ride.js', 'y = e.x * s[1] + e.z * s[9] + s[13], d = Math.max(0, deep)', 'y = e.x * s[1] + up * s[5] + e.z * s[9] + s[13], d = Math.max(0, deep)')
 // The great guns: in the game they toss a stone one can follow with the eye. Here no ball of lead or iron is seen, they are too fast, and the powder makes the cloud of a siege gun
 swap('02-sim.js', 'e.volley ? 31 : e.big', "e.volley ? 31 : i.get(e.from)?.kind === 'bombard' ? 34 : e.big")
 swap('05n-shots.js', '"organCart" ? 1.6 : 2.6 : 1', '"organCart" ? 1.6 : 5.2 : 1')
