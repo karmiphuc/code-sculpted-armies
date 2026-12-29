@@ -297,7 +297,7 @@
     if (r.litter) knPut(B, 24, rfRot(0, 0, 0), [0, 0, 0], [0, 0, 0]);
     if (r.set) knPut(B, 24, r.set === "strap" ? R2 : (() => { const y = rfNorm(a), z = rfNorm(rfAdd(e, y, -rfDot(e, y))), x = rfX(y, z); return Float32Array.from([...x, ...y, ...z]); })(), r.set === "strap" ? inChest(rfClip) : O.left, rfClip); // (made where it hangs, so its cord may belong to both)
     if (rfGun.pod) { // the legs swing down as he lies, till they stand on the grass
-      const P = place(rfGun.pod), down = knSmooth(0.80, 1, prone) * ((r.name === "down" || r.name === "drop" || r.name === "dive") ? knSmooth(0.65, 1, r.at / r.post.end) : r.name === "up" ? knSmooth(0.35, 0.05, r.at) : 0), most = Math.acos(knClamp((P[1] - 0.6) / rfGun.leg, 0, 1)), q = (Math.PI / 2 - 0.04) * (1 - down) + Math.min(most, 0.9) * down;
+      const P = place(rfGun.pod), down = knSmooth(0.80, 1, prone) * ((r.name === "down" || r.name === "drop" || r.name === "dive") ? knSmooth(0.65, 1, r.at / r.post.end) : r.name === "up" ? knSmooth(0.35, 0.05, r.at) : 0), most = Math.acos(knClamp((P[1] - 0.6) / rfGun.leg, 0, 1)), q = r.legs > 0.01 ? knMix(Math.PI / 2 - 0.04, Math.acos(knClamp((P[1] - r.legsOn - 0.2) / rfGun.leg, 0.3, 1)), r.legs) /* (they stand on what is before him: 04zw8-rest.js) */ : (Math.PI / 2 - 0.04) * (1 - down) + Math.min(most, 0.9) * down;
       const z = rfAdd([W[6] * Math.cos(q), W[7] * Math.cos(q), W[8] * Math.cos(q)], [W[3], W[4], W[5]], -Math.sin(q)); knPut(B, 24, rfBasis(rfX(z, [W[0], W[1], W[2]]), z), P, J[24]);
     }
     O.W = W, O.G = G, O.butt = place(rfGun.butt), O.pocket = inChest(rfAdd(SRl, [rfPocket[0], rfPocket[1] - rfLie[0] * prone, rfPocket[2] + (r.pad || 0) + rfLie[1] * prone])), O.hips = p0, O.muzzle = place(rfGun.muzzle), O.dir = [W[3], W[4], W[5]];

@@ -22,11 +22,11 @@
     const play = (m, i, beds, look) => {
       const q = m[4] || {}, d = dressed[i], r = d.rf; r.S.fill(0), r.home = r.pure = null; // (his first plan finds a man who has never stood)
       if (q.ride?.hands) r.restAt = q.ride.hands; const P = rfPlayer(d, rfPlanFor(d, q)); if (q.ride?.hands) r.hand = r.handR = "rest", r.handAt = r.handRAt = 1; /* (who sits in a hatch has had his hands on its rim all along) */ if (q.far) P.throwTo = q.far;
-      const M = { i, q, d, P, lag: m[0], at: [m[1] / rfCM, 0, m[2] / rfCM], a: m[3] * Math.PI / 180, B: [], way: [], raw: [], gun: [], beds: beds || [] }; P.walls = () => rfCoverOf(P, q, M.way);
+      const M = { i, q, d, P, lag: m[0], at: [m[1] / rfCM, 0, m[2] / rfCM], a: m[3] * Math.PI / 180, B: [], way: [], raw: [], gun: [], aims: [], beds: beds || [] }; P.walls = () => rfCoverOf(P, q, M.way);
       const end = Math.min(P.end, until - M.lag);
       while (P.t < end) {
-        if (beds) { const f = M.B.length, on = beds.find((b) => f >= b[0] - 14 && f < b[1] - 17 /* (he lifts it off before he ducks) */); r.bedTo = on ? rfBedAt(on, f) : null, r.bowTo = on ? on[4] : 0, r.fwdTo = on ? on[5] : 0; }
-        P.tick(1 / 60); const B = Float32Array.from(d.B); let w = [P.x, P.z, P.yaw]; M.raw.push(w), M.gun.push(rfAimsNow(d));
+        if (beds) { const f = M.B.length, on = beds.find((b) => f >= b[0] - 14 && f < b[1] - 17 /* (he lifts it off before he ducks) */); r.bedTo = on ? rfBedAt(on, f) : null, r.bowTo = on ? on[4] : 0, r.fwdTo = on ? on[5] : 0, r.legsTo = on ? on[6] : null; }
+        P.tick(1 / 60); const B = Float32Array.from(d.B); let w = [P.x, P.z, P.yaw]; M.raw.push(w), M.gun.push(rfAimsNow(d)), M.aims.push(rfHolds1(r));
         if (r.dead) { const x = B[1] * 94 + B[3], z = B[9] * 94 + B[11], g = P.world([x, 0, z]); w = [g[0], g[2], P.yaw]; for (let b = 0; b < 26; b++) B[b * 12 + 3] -= x, B[b * 12 + 11] -= z; } // (a fallen man's place goes with his body, or his shadow stays where he was hit)
         M.B.push(B), M.way.push(w), look && look(M, M.B.length - 1);
       }
