@@ -102,7 +102,7 @@
               vec2 q=mapXZ/.00655;float px=max(length(dFdx(q)),length(dFdy(q))),dry;
               if(rfMeadow>0.){ // the painted meadow was felt: near, it is short grass, green and straw, thin in places, bare in some
                 float thin=rfSoft(q/150.+1.7)*.62+rfSoft(q/47.+3.1)*.38,bare=smoothstep(.33,.22,thin+.10*(rfSoft(q/9.)-.5)),far_=smoothstep(1.6,4.,px),clump=rfSoft(q/23.+6.);vec4 tr=rfTrackAt(q);bare=max(bare,clamp(-tr.x*.30-.25,0.,.9));
-                vec2 a_=rfBlades(q,9.),b_=rfBlades(q+4.7,5.6);if(b_.x>a_.x)a_=b_;float hi=mix(a_.x,.42,far_),straw=clamp(rfSoft(q/95.+7.)*.9-.12+.55*(a_.y-.5)*(1.-far_)+.25*(clump-.5),0.,1.);
+                vec2 a_=rfBlades(q,9.),b_=rfBlades(q+4.7,5.6);if(b_.x>a_.x)a_=b_;float hi=mix(mix(.40+.30*(rfSoft(q/3.3)-.5),a_.x,.28),.42,far_),straw=clamp(rfSoft(q/95.+7.)*.9-.12+.55*(a_.y-.5)*(1.-far_)+.25*(clump-.5),0.,1.);
                 vec3 grass=mix(vec3(.118,.150,.044),vec3(.34,.285,.140),straw)*(.55+1.30*hi)*(.80+.40*clump),earth=vec3(.27,.195,.122)*(.75+.5*rfSoft(q/6.));
                 soil=mix(soil,mix(grass,earth,bare*(1.-.55*step(.5,a_.x))),rfMeadow*sod);slope*=.35;sod*=1.-bare*.9;
               }
