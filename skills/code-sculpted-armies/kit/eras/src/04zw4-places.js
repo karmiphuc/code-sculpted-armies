@@ -123,6 +123,7 @@
       if (near) for (let i = 0; i < 7; i++) rfClod(p, x0 + 8 + R() * (w - 16), top(0.5) + 1.5 - low * 0.4, mid + (R() - 0.5) * 40, 2 + 2.6 * R(), 0x70614a, R);
       // The mesh: wires every eleven centimetres, bulged as the cloth is; a coil joins one basket to the next
       if (near) { p.use("steel", 0x7f8078); for (const k of xe) { const at = (u, v) => [x0 + u * w, v * top(u), mid + k * (D + bulge(u, v) + 0.7)]; for (let i = 0; i <= 6; i++) p.tube(Array.from({ length: 7 }, (_, j) => at(i / 6, j / 6)), 0.42, { seg: 4 }); for (let j = 0; j <= 7; j++) p.tube(Array.from({ length: 8 }, (_, i) => at(i / 7, j / 7)), 0.42, { seg: 4 }); }
+        for (const [x, e] of [[x0, 0], [x1, 1]]) if (c === (e ? 2 : 0)) { const o_ = e ? 0.7 : -0.7; for (let i = 1; i < 5; i++) p.tube([[x + o_, 0, mid - D + i * D * 0.4], [x + o_, top(e), mid - D + i * D * 0.4]], 0.42, { seg: 4 }); for (let j = 0; j <= 7; j++) p.tube([[x + o_, top(e) * j / 7, mid - D], [x + o_, top(e) * j / 7, mid + D]], 0.42, { seg: 4 }); } // (the ends too)
         for (const x of c ? [x1] : [x0, x1]) for (const k of xe) p.tube(Array.from({ length: 40 }, (_, i) => [x + 1.5 * Math.cos(i * 1.6), i * 1.9, mid + k * (D + 0.6) + 1.5 * Math.sin(i * 1.6)]), 0.34, { seg: 4 }); }
     });
     // Out of the torn one a tongue of earth has run

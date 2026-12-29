@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Rubble is brick and not cloth:** the larger lumps in every heap had the stuff of the walls, which on a small thing shows as a pattern of squares, like camouflage. A blind judge saw it. Heaps are made of whole bricks and halves now, lumps that hold together by their mortar, slabs of plaster and grit in many sizes, with a ragged foot.
 - **Three more covers, each with an outline of its own:** baskets of wire mesh filled with earth (`rfGabion`), stacks of worn tyres (`rfTyres`), boxes the rounds came in (`rfBoxes`), all with a contract. The walls of a field were of one length and one height and looked like one wall ten times; `battle.mjs` now takes the kind that stands there least, and joins walls of different kinds. `dune1` and `open1` are fought anew.
 - **They do crawl now.** In `battle.mjs` 13 of 423 tries to crawl came to something: who lay beside a wall had no room for his knee, and on the side he could go only out of the knee. From the belly he rolls on his hip now (`sideOver`), and the lower leg trails 27 cm beside him, not 52. In the same fights 47 ways are crawled where there were 14. The camera goes near who crawls. The round on sand (`sand1`) and both in the trench are fought anew.
 - **The marksman's dive** no longer crosses his arms.
