@@ -135,7 +135,7 @@
       ];
     },
     // Behind the wall: down till nothing shows, and up again to shoot over it
-    hide: () => [[0.16, { hy: 41, hz: -24, hp: 0.40, sp: 0.52 }], [0.30, { ...rfHid, lx: 11 }]],
+    hide: (S) => [[0.22, { hy: Math.min(44.5, S[1] + 1.5), hz: -28, hp: 0.36, sp: 0.50 }], [0.42, { ...rfHid, lx: 11 }]],
     over: () => [[0.16, { hy: 45, hz: -23, hp: 0.24, sp: 0.34 }], [0.40, { ...rfHid, lx: 11, hy: 52, hz: -14, hp: 0.06, hw: -0.40, sp: 0.15, sw: -0.10 }]],
     // Behind the wall, his gun on it: lower than `over`, he leans in till the barrel lies on the edge
 rest: () => rfLeans(46), restLow: () => rfLeans(40.5), // (sandbags 87 cm high; a barrier of concrete, 82)
@@ -221,9 +221,10 @@ rest: () => rfLeans(46), restLow: () => rfLeans(40.5), // (sandbags 87 cm high; 
     // low: bent and with soft knees while they shoot at him. press: the breast flat on the ground
     r.low = (r.low || 0) + ((r.lowTo || 0) - (r.low || 0)) * (1 - Math.exp(-dt * 7)), r.press = (r.press || 0) + ((r.hold === "flat" ? 1 : 0) - (r.press || 0)) * (1 - Math.exp(-dt * 13));
     { const l = r.low * (1 - prone) * knSmooth(56, 74, S[I.hy]); if (l > 0.004) { const b = Math.min(l, Math.max(0, 1.22 - S[I.hp] - S[I.sp]) / 0.44); /* (bent through a right angle he would no longer know which way his gun points) */ S[I.hy] -= 10 * l, S[I.hp] += 0.17 * b, S[I.sp] += 0.27 * b, S[I.hz] -= 3 * l; } if (r.press > 0.004) S[I.sp] += 0.13 * r.press * prone, S[I.hy] -= 0.6 * r.press * prone; }
+    rfBedDown(r, S, I, dt);
     if (a < 0.004) return; // (pure: how he stands without the start; every new movement begins from there)
-    const f = 1 - prone, low = knSmooth(36, 60, S[I.hy]);
-    S[I.hy] -= 10 * a * f * low, S[I.hp] += 0.09 * a * f * (0.4 + 0.6 * low), S[I.sp] += 0.34 * a * f * (0.4 + 0.6 * low) + 0.12 * a * prone * (1 - 0.6 * (r.press || 0)), S[I.hy] += 1.2 * a * prone, S[I.lz] += a * prone, S[I.rz] += 0.6 * a * prone, S[I.sw] += 0.10 * a * f * (r.side || 1), S[I.sr] += 0.05 * a * (r.side || 1);
+    const f = 1 - prone, low = knSmooth(36, 60, S[I.hy]), up = 1 - 0.7 * (r.leans || 0); /* (who has his arms on an edge starts with head and shoulders: his knees would drag the arms down over it) */
+    S[I.hy] -= 10 * a * f * low * up, S[I.hz] -= 9 * a * f * (r.leans || 0) /* (and back from it) */, S[I.hp] += 0.09 * a * f * (0.4 + 0.6 * low), S[I.sp] += 0.34 * a * f * (0.4 + 0.6 * low) + 0.12 * a * prone * (1 - 0.6 * (r.press || 0)), S[I.hy] += 1.2 * a * prone, S[I.lz] += a * prone, S[I.rz] += 0.6 * a * prone, S[I.sw] += 0.10 * a * f * (r.side || 1), S[I.sr] += 0.05 * a * (r.side || 1);
   }
   // Where a row of a table is just now, and which way thumb and knuckles look
   function rfSpot(k, c) {

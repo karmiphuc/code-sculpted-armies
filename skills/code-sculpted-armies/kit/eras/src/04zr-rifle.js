@@ -182,7 +182,7 @@
     const r = d.rf; if (name === "stop") return r.post = rfStop(r.S, r.pace), r.at = 0, r.name = name, void 0; if (!r.home || name === "kneel") r.home = Float32Array.from(r.S);
     r.post = rfKeys(r.S, rfMoves[r.alt?.[name] || name], r.home), r.at = 0, r.name = name, (name === "down" || name === "up") && (r.hand = name, r.handAt = 0);
   };
-  var rfShoot = (d) => { d.rf.kicked = d.rf.gun === rfMG || d.rf.gun.heavy ? 0.8 : 1.35; };
+  var rfShoot = (d) => { d.rf.kicked = (d.rf.gun === rfMG || d.rf.gun.heavy ? 0.8 : 1.35) * (d.rf.lies ? 0.5 : 1); }; // (a gun that lies jumps half as much)
   // ----- From the numbers to the bones -----
   var rfKneeOn = 9.9; // how high the joint of a knee is when its pad lies on the ground
   // How much he kneels on this knee, 0 to 1: his hips are low and the knee looks down
@@ -258,7 +258,7 @@
     };
     const SRl = rfAdd(rfAdd(S0, rfTo(R2, slide), aim), rfTo(R2, back)), SR = inChest(SRl), eR = S[I.re] > 0.02 ? [S[I.rex], S[I.rey], S[I.rez]] : null, lies = knSmooth(0, 1, S[I.le]);
     let planted = 0; const elbow = (k, s, g) => { // lying, his elbows stand on the grass; else they hang beside him
-      const l = k > 0 ? 8 : -20, m = rfMix(s, g, 0.5), low = [m[0] + l, -30, m[2] + (k > 0 ? 6 : 0)], free = rfAdd(m, rfV(R2, ...(k > 0 ? rfElbowL(rfTo(R2, rfAdd(g, s, -1))) : rfMix(rfElbows[1], rfElbows[2], H[10])))); const o = rfMix(free, low, prone); return Float32Array.from(k > 0 && planted ? rfMix(o, [m[0] + 24, m[1] - 3, m[2] - 9], planted) : o); // (a hand that carries him has its elbow outside, not under his chest)
+      const l = k > 0 ? 8 : -20, m = rfMix(s, g, 0.5), low = [m[0] + l, -30, m[2] + (k > 0 ? 6 : 0)], free = rfAdd(m, rfV(R2, ...(k > 0 ? rfMix(rfElbowL(rfTo(R2, rfAdd(g, s, -1))), [30, 7, 0], r.leans || 0) : rfMix(rfElbows[1], rfElbows[2], H[10])))); const o = rfMix(free, low, prone); return Float32Array.from(k > 0 && planted ? rfMix(o, [m[0] + 24, m[1] - 3, m[2] - 9], planted) : o); // (a hand that carries him has its elbow outside, not under his chest)
     };
     const at_ = (q) => q === "fore" ? rfMix(rfGun.fore, rfGun.back, Math.max(H[11], prone)) : q === "foreWay" ? rfGun.foreWay || [0, 1, 0] : typeof q === "string" ? rfGun[q] : q, C = { r, B, R2, N, R4, O, place, way, inChest, at: at_, aR: way(rfGun.tilt), eR: way([0, 1, 0]) }; rfSecond(d, C);
     if (!r.handR) O.right = arm(-1, SR, place(rfGun.grip), C.aR, C.eR, elbow(-1, SR, G)); else rfRightArm(d, C, { arm, elbow, SR, SRl, G, prone });
