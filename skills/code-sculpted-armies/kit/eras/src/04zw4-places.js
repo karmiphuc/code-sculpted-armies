@@ -108,7 +108,50 @@
     rfBareEarth(p, 0, -30, 190, 95, 7); const rag = rfRag_(11, 84, 9), top = (x) => rag(x) + 3 - 78 * knSmooth(44, 0, x) - 84 * knSmooth(176, 236, x); rfWallOf(p, { long: 236, thick: 24, top, hex: 0xe6d3ac, seed: 23 }, (x, y, z) => [-118 + x, y, 14 + z]);
     rfHeap(p, 84, 14, 74, 50, 24, p.far ? 10 : 26, 31, 0xe6d3ac), rfHeap(p, -100, 14, 44, 48, 16, p.far ? 6 : 14, 32, 0xe6d3ac);
   }
-  for (const [n, build, digs] of [["rfNest", rfNest, 2], ["rfNestOld", rfNestOld, 2], ["rfStub", rfStub, 14]]) rfObject(n, { build, touch: "solid", digs, grips: "none", stands: "none", openings: "none", moves: "none" }); rfCoverSize.rfNest = rfCoverSize.rfNestOld = [138, 0, 46, 90], rfCoverSize.rfStub = [122, -12, 40, 88];
+  // ----- Three more covers, of what lies about where an army sits. Each has an outline of its own; all are as high as a man can fire over from his knee -----
+  // Baskets of wire mesh, lined with cloth, filled with earth: two and a half of them in a row, bulged, one torn open so that it runs out
+  function rfGabion(p) {
+    rfBareEarth(p, 0, -36, 175, 95, 8), rfBareEarth(p, 14, 74, 150, 62, 9, 0x8a7650, 0.5); const near = !p.far, R = knRand(613), D = 27, H = 78, cells = [[-104, -38], [-37, 31], [32, 104]], mid = 26, n = near ? 12 : 4;
+    cells.forEach(([x0, x1], c) => {
+      const w = x1 - x0, cx = (x0 + x1) / 2, low = c === 2 ? 13 : c * 2, bulge = (u, v) => 3.4 * Math.sin(Math.PI * u) * Math.sin(Math.PI * Math.min(1, v * 1.15)) + 0.7 * Math.sin(u * 9 + c * 2) * Math.sin(v * 7 + c), top = (u) => H - low * knSmooth(0.25, 0.95, u) + 1.2 * Math.sin(u * 8 + c);
+      const from = p.P.length / 3; p.use("linen", [0x9b9273, 0x8f8869, 0xa39a7c][c]);
+      for (const k of xe) p.grid(n, n, (s, t, o) => { const u = k > 0 ? s : 1 - s; o.x = x0 + u * w, o.y = t * top(u), o.z = mid + k * (D + bulge(u, t)); }, { flip: k < 0 });
+      for (const k of xe) p.grid(near ? 6 : 2, n, (s, t, o) => { const e = k > 0 ? 1 : 0; o.x = k > 0 ? x1 : x0, o.y = t * top(e), o.z = mid + (0.5 - s) * 2 * D * k; });
+      rsPaint(p, from, (x, y, z) => { const q = Math.sin(x * 0.11 + c) + Math.sin(y * 0.09 + x * 0.04) * 0.8, l = knSmooth(40, 3, y + 7 * q); return l > 0.1 ? [0.75 * l, 0x5e4c35, 1] : q > 1 ? [0.35, 0x73654a, 1] : null; });
+      // The earth in it, heaped a little; clods on the edge
+      p.use("wool", 0x6f6048), p.grid(near ? 14 : 4, near ? 10 : 3, (s, t, o) => { const e = Math.min(1, Math.sin(Math.PI * s) * 2.2) * Math.min(1, Math.sin(Math.PI * t) * 2.2); o.x = x0 + 1 + s * (w - 2), o.z = mid + (0.5 - t) * 2 * (D - 1), o.y = top(s) - 3 + 6.5 * e + (near ? 1.3 * Math.sin(s * 17 + t * 5) * Math.sin(t * 13 + c) : 0); });
+      if (near) for (let i = 0; i < 7; i++) rfClod(p, x0 + 8 + R() * (w - 16), top(0.5) + 1.5 - low * 0.4, mid + (R() - 0.5) * 40, 2 + 2.6 * R(), 0x70614a, R);
+      // The mesh: wires every eleven centimetres, bulged as the cloth is; a coil joins one basket to the next
+      if (near) { p.use("steel", 0x7f8078); for (const k of xe) { const at = (u, v) => [x0 + u * w, v * top(u), mid + k * (D + bulge(u, v) + 0.7)]; for (let i = 0; i <= 6; i++) p.tube(Array.from({ length: 7 }, (_, j) => at(i / 6, j / 6)), 0.42, { seg: 4 }); for (let j = 0; j <= 7; j++) p.tube(Array.from({ length: 8 }, (_, i) => at(i / 7, j / 7)), 0.42, { seg: 4 }); }
+        for (const x of c ? [x1] : [x0, x1]) for (const k of xe) p.tube(Array.from({ length: 40 }, (_, i) => [x + 1.5 * Math.cos(i * 1.6), i * 1.9, mid + k * (D + 0.6) + 1.5 * Math.sin(i * 1.6)]), 0.34, { seg: 4 }); }
+    });
+    // Out of the torn one a tongue of earth has run
+    p.use("wool", 0x6a5b43), p.grid(near ? 14 : 5, near ? 8 : 3, (s, t, o) => { const a = (s - 0.5) * Math.PI, l = t * (30 + 5 * Math.sin(s * 9)); o.x = 78 + Math.sin(a) * l, o.z = mid + D - 2 + Math.cos(a) * l * 0.62, o.y = 20 * (1 - t) ** 1.6 + (near ? 0.8 * Math.sin(s * 19 + t * 8) : 0) * (1 - t); }, { flip: true });
+    if (near) for (let i = 0; i < 16; i++) rfClod(p, 78 + (R() - 0.5) * 62, 0.4, mid + D + 6 + R() * 20, 1.2 + 2.6 * R() ** 2, 0x7d6a4a, R);
+  }
+  // Worn tyres in stacks, filled with earth: they lean and no stack is as high as the next
+  function rfTyres(p) {
+    rfBareEarth(p, 0, -34, 165, 95, 11); const near = !p.far, R = knRand(877), ring = (x, y, z, r, h, tilt, hex) => p.at(x, y, z, tilt * (R() - 0.5), R() * 6, tilt * (R() - 0.5), () => {
+      const N = near ? 26 : 10, i = r * 0.56, from = p.P.length / 3; p.use("bone", hex); rfTurnedY(p, 0, 0, [[h * 0.16, i], [0, i + 3], [0, r * 0.84], [h * 0.14, r * 0.97], [h * 0.3, r], [h * 0.7, r], [h * 0.86, r * 0.97], [h, r * 0.84], [h, i + 3], [h * 0.84, i]], N);
+      if (near) { for (let k = 0; k < 26; k++) { const a = k * knTau / 26; p.at(Math.sin(a) * r, h / 2, Math.cos(a) * r, 0, a + (k % 2 ? 0.25 : -0.25), 0, () => p.box(0, 0, 0.1, 3.6, h * 0.62, 1.5)); } }
+      rsPaint(p, from, (u, v, w) => { const q = Math.sin(u * 0.23 + v * 0.3) + Math.sin(w * 0.19 - v * 0.2); return q > 0.7 ? [0.42, 0x8a7a5a, 1] : [0.16, 0x7d705a, 1]; });
+    });
+    for (const [x, z, n, r] of [[-67, 27, 4, 31], [-3, 25, 4, 32], [62, 29, 3, 31]]) { let y = 0, sx = 0, sz = 0; for (let i = 0; i < n; i++) { const h = 19 + 1.6 * R(); ring(x + sx, y, z + sz, r - 1.2 * R(), h, i ? 0.05 : 0, [0x2a2a28, 0x252524, 0x302f2b][i % 3]), y += h, sx += (R() - 0.5) * 3.4, sz += (R() - 0.5) * 3.4; }
+      p.use("wool", 0x6f6048), p.grid(near ? 16 : 6, near ? 4 : 1, (s, t, o) => { const a = s * knTau; o.x = x + sx * 0.7 + Math.sin(a) * t * 20, o.z = z + sz * 0.7 + Math.cos(a) * t * 20, o.y = y - 2 - 3.4 * t * t + (near ? 0.8 * Math.sin(s * 25 + t * 9) : 0); }, { flip: true }); }
+    if (near) for (let i = 0; i < 18; i++) rfClod(p, (R() - 0.5) * 190, 0.4, 26 + (R() < 0.5 ? -1 : 1) * (33 + 10 * R()), 1.2 + 2.4 * R() ** 2, 0x7d6a4a, R);
+  }
+  // Boxes the rounds came in, filled with earth and laid like bricks; one has burst, on top a few bags
+  function rfBoxes(p) {
+    rfBareEarth(p, 0, -34, 165, 95, 14); const near = !p.far, R = knRand(1201), one = (x, y, z, l, turn, hex, burst) => p.at(x, y, z, (R() - 0.5) * 0.02, turn, (R() - 0.5) * 0.025, () => {
+      const h = 21.4, d = 36, from = p.P.length / 3; p.use("paint", hex), p.box(0, h / 2, 0, l, h, d); if (!near) return; p.use("paint", rsShadeOf(hex, 0.84)); for (const k of xe) p.box(k * (l / 2 - 5), h / 2, 0, 5.4, h + 1.2, d + 2.4); p.use("bone", 0x2c2a24); for (const k of xe) p.box(0, h * 0.5, k * (d / 2 + 0.15), l - 14, 0.5, 0.3), p.box(0, h * 0.72, k * (d / 2 + 0.2), l * 0.3, 2.4, 0.3), p.box(l * 0.1, h * 0.3, k * (d / 2 + 0.2), l * 0.16, 2, 0.3);
+      p.use("linen", 0xa08d63); for (const k of xe) p.tube([[k * (l / 2 + 0.4), h * 0.66, -7], [k * (l / 2 + 3), h * 0.5, -4], [k * (l / 2 + 3.4), h * 0.44, 0], [k * (l / 2 + 3), h * 0.5, 4], [k * (l / 2 + 0.4), h * 0.66, 7]], 0.9, { seg: 6, smooth: 2 }); p.use("steel", 0x77786c); for (const k of xe) p.box(k * l * 0.24, h - 2, d / 2 + 0.6, 4, 5, 1.2);
+      rsPaint(p, from, (u, v, w) => { const q = Math.sin(u * 0.19 + w * 0.2) + Math.sin(v * 0.4 + u * 0.07); return y < 3 && v < 9 ? [0.5, 0x5e4c35, 1] : q > 0.9 ? [0.32, 0x8a7a5a, 1] : null; });
+      if (burst) p.use("wool", 0x6a5b43), p.grid(10, 6, (s, t, o) => { const a = (s - 0.5) * Math.PI, r = t * (17 + 3 * Math.sin(s * 8)); o.x = 10 + Math.sin(a) * r * 1.3, o.z = d / 2 - 1 + Math.cos(a) * r * 0.7, o.y = 14 * (1 - t) ** 1.5 - 0.2; }, { flip: true }); });
+    const G = [0x6c6b46, 0x767250, 0x625f3d, 0x7d7350]; [[-55, 0, 0], [28, 1, 0]].forEach(([x, i]) => one(x, 0, 21, 82, (R() - 0.5) * 0.05, G[i], i === 1)); one(84.5, 0, 22, 30, 0.04, G[2]);
+    one(-78, 21.6, 20, 36, -0.03, G[3]), one(-17, 21.6, 22, 82, 0.03, G[2]), one(65, 21.6, 20, 78, -0.04, G[0]); one(-52, 43.2, 21, 82, 0.05, G[1]), one(33, 43.2, 22, 82, -0.03, G[0]);
+    for (const [x, t] of [[-70, 0.1], [-27, -0.06], [15, 0.05], [54, -0.12]]) p.at(x, 72.4, 21, 0, t, 0, () => rfBag(p, R, { L: 43 + 2 * R(), D: 32, H: 16.5, hex: [0x9c8e66, 0x77704f, 0xa99b72][Math.floor(R() * 3)], sag: 1.4, torn: 0 }));
+  }
+  for (const [n, build, digs] of [["rfNest", rfNest, 2], ["rfNestOld", rfNestOld, 2], ["rfStub", rfStub, 14], ["rfGabion", rfGabion, 2], ["rfTyres", rfTyres, 2], ["rfBoxes", rfBoxes, 2]]) rfObject(n, { build, touch: "solid", digs, grips: "none", stands: "none", openings: "none", moves: "none" }); rfCoverSize.rfNest = rfCoverSize.rfNestOld = [138, 0, 46, 90], rfCoverSize.rfStub = [122, -12, 40, 88], rfCoverSize.rfGabion = [106, -6, 58, 84], rfCoverSize.rfTyres = [99, -8, 61, 80], rfCoverSize.rfBoxes = [101, 0, 42, 84];
   // ----- What they do there. Each his own times, or a row of men moves like one -----
   { const shots = (...t) => t.map((x) => [x, "fire"]), duck = (t, s = 1) => [[t - 0.15, "snap"], [t - 0.1, "jolt", s * 0.45], [t, "hold", "port"]], up = (t) => [[t + 0.2, "hold", "aim"]], begin = [[0, "war", 1], [0, "hold", "aim"]], sort = (L) => L.sort((a, b) => a[0] - b[0]);
     Object.assign(rfPlans, {
