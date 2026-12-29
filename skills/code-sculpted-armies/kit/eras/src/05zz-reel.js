@@ -17,7 +17,7 @@
     const atLand = (r, p) => land(rfPlaced(p, r.M.a, r.M.at));
     const field = S.things.map((g, i) => {
       const { u, T } = units[c.men.length + i], o = land(g.at); knRig(T, l0.get(T).c, 901 + i); const d = l0.get(T); d.B.fill(0); for (let b = 0; b < 26; b++) for (const e of [0, 5, 10]) d.B[b * 12 + e] = 1;
-      d.pieces = [{ piece: { key: "cover/" + g.n, build: rfSnowed(rfBuilderOf(g.n)), body: 3 }, shot: false, hand: false }], d.gaFixed = true; for (const q of d.pieces) knCut(q.piece, near); u.x = u.px = o[0], u.z = u.pz = o[2], u.angle = T.rotation.y = A + g.a; return { g, u, T, d, a: A + g.a, moves: !!rfPropMoves[g.n] };
+      const wiped = rfLand === "fjord" ? rfWiped(S, g) : []; d.pieces = [{ piece: { key: "cover/" + g.n + (wiped.length ? "/" + i : ""), build: rfSnowed(rfBuilderOf(g.n), wiped), body: 3 }, shot: false, hand: false }], d.gaFixed = true; for (const q of d.pieces) knCut(q.piece, near); u.x = u.px = o[0], u.z = u.pz = o[2], u.angle = T.rotation.y = A + g.a; return { g, u, T, d, a: A + g.a, moves: !!rfPropMoves[g.n] };
     });
     // No tuft stands in a crater: what grows there goes under the ground (each scene has a land of its own)
     rfDig(field.map((q) => [q.g.n, q.u.x, q.u.z, q.u.angle]), k);

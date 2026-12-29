@@ -94,7 +94,7 @@ function contact(u, now, solids, T, shotsOf, note, place) {
 }
 // How deep thing p at `at` stands in thing q (cm of its edges behind the faces of the other, 0: free)
 function meets(p, at, q) {
-  const reach = (t) => (t.reach ??= PIT[t.n] || Math.max(0, ...[...t.mesh].flatMap(([, m]) => m.tris.flat().map((v) => Math.hypot(v[0], v[2]))))), far = Math.hypot(p.at === at ? p.at[0] - q.at[0] : at[0] - q.at[0], at[2] - q.at[2]); if (far > reach(p) + reach(q)) return 0
+  const reach = (t) => (t.reach ??= PIT[t.n] || [...t.mesh].reduce((l, [, m]) => m.tris.reduce((q, f) => f.reduce((r, v) => Math.max(r, Math.hypot(v[0], v[2])), q), l), 0)), far = Math.hypot(p.at === at ? p.at[0] - q.at[0] : at[0] - q.at[0], at[2] - q.at[2]); if (far > reach(p) + reach(q)) return 0
   const to = (v, a, w) => turned(sub(v, w), -a, [0, 0, 0]), low = (t) => (LIES.has(t.n) ? 12 : 3)
   if (PIT[q.n]) { let n = 0; for (const [, m] of p.mesh) for (const t of m.tris) for (const v of t) if (v[1] < 12) { const w = to(turned(v, p.a, at), q.a, q.at); if (Math.hypot(w[0], w[2]) < PIT[q.n]) n++ } return n > 6 ? 99 : 0 }
   if (PIT[p.n]) return meets(q, q.at, { ...p, at })

@@ -2,8 +2,9 @@
   // The pattern is computed for every pixel, in centimetres of cloth, so its edges stay sharp however near one looks and it costs no triangle.
   // It lies in the texture coordinates of each sheet: sleeve, pouch and flap are cut from different places of the bolt, as in real kit.
   // MultiCam: the seven colours and the order of the layers as published (see docs/RESEARCH-MODERN.md).
-  Object.assign(knMat, { camo: 24, gear: 25, suede: 26, tape: 27, knit: 28, soil: 29, paint: 30, wall: 31 });
-  knTable[24] = [0, 13, 0.90, 0, 0.55, 0.06, 0.32], knTable[25] = [0, 8, 0.78, 0, 0.85, 0.03, 0.26], knTable[26] = [1, 9, 0.97, 0, 0.45, 0.20, 0.32], knTable[27] = [0, 21, 0.46, 0, 0.14, 0.02, 0.24], knTable[28] = [0, 9, 0.95, 0, 0.12, 0.14, 0.36], knTable[31] = [1, 40, 0.96, 0, 0.30, 0.02, 0.30], knTable[30] = [0, 30, 0.80, 0, 0.30, 0.03, 0.10], knTable[29] = [1, 26, 0.98, 0, 1.1, 0.02, 0.22];
+  var rfGrit = { value: [0.43, 0.31, 0.15] }; // what the wind blows over a road: the colour of the land (linear)
+  Object.assign(knMat, { tar: 15, camo: 24, gear: 25, suede: 26, tape: 27, knit: 28, soil: 29, paint: 30, wall: 31 });
+  knTable[15] = [0, 9, 0.98, 0, 0, 0.02, 0.20], knTable[24] = [0, 13, 0.90, 0, 0.55, 0.06, 0.32], knTable[25] = [0, 8, 0.78, 0, 0.85, 0.03, 0.26], knTable[26] = [1, 9, 0.97, 0, 0.45, 0.20, 0.32], knTable[27] = [0, 21, 0.46, 0, 0.14, 0.02, 0.24], knTable[28] = [0, 9, 0.95, 0, 0.12, 0.14, 0.36], knTable[31] = [1, 40, 0.96, 0, 0.30, 0.02, 0.30], knTable[30] = [0, 30, 0.80, 0, 0.30, 0.03, 0.10], knTable[29] = [1, 26, 0.98, 0, 1.1, 0.02, 0.22];
   // Which pattern an army wears: 0 MultiCam, 1 the digital flora of the east, 2 arid, 3 snow, 4 plain green, 5 old woodland
   var rfLand = ""; // the land the scene lies on ("oasis", "caldera", "fjord"): bare earth takes its colour, in "fjord" snow lies on everything
   var rsSoilPaint, rsSoiled = false; // is there bare earth in the scene at all
@@ -17,17 +18,17 @@
     const use = KnPen.prototype.use;
     KnPen.prototype.use = function (mat, hex, dye = 0) {
       if (typeof hex === "number" && hex >= 0x1000000) return hex < 0x2000000 ? use.call(this, mat === "bone" ? "gear" === mat ? 25 : 24 : 24, [1, 1, 1].map(() => (hex & 255) / 100), 0) : use.call(this, "gear", hex - 0x2000000, dye);
-      if (mat === "soil") rsSoiled = true;
+      if (mat === "soil") rsSoiled = true; if (mat === "tar") rfGrit.value = knCol({ oasis: 0xb0976c, caldera: 0x86735a, fjord: 0x6b6156 }[rfLand] || 0x8a7a5c);
       if (mat === "soil" && rfLand && typeof hex === "number") { const a = knCol(hex), b = knCol({ oasis: 0xb0976c, caldera: 0x86735a, fjord: 0x6b6156 }[rfLand] || hex), l = (a[0] + a[1] + a[2]) / 0.55; return use.call(this, mat, b.map((v, i) => knMix(a[i], v * (0.55 + 0.45 * Math.min(1.6, l)), 0.8)), dye); }
       return use.call(this, mat, hex, dye);
     };
     const lin = (h) => `vec3(${knCol(h).map((v) => v.toFixed(4)).join(",")})`, before = Y4.onBeforeCompile;
     Y4.onBeforeCompile = (s) => {
-      before(s); s.uniforms.rsField = rsField, s.uniforms.rfNearNow = rfNearNow;
+      before(s); s.uniforms.rsField = rsField, s.uniforms.rfGrit = rfGrit, s.uniforms.rfNearNow = rfNearNow;
       const table = (at) => Array.from({ length: 8 }, (_, i) => { const r = knTable[24 + i], q = at ? [r[4], r[5], r[6], 0] : [r[0], 1 / r[1], r[2], r[3]]; return `vec4(${q.map((v) => v.toFixed(5)).join(",")})`; }).join(","), must = (a, b) => { if (s.fragmentShader.split(a).length !== 2) throw Error("the paint of the men has changed: " + a.slice(0, 40)); s.fragmentShader = s.fragmentShader.replace(a, () => b); };
       for (const [n, at] of [["knA", 0], ["knB", 1]]) s.fragmentShader = s.fragmentShader.replace(new RegExp(`const vec4 ${n}\\[24\\]=vec4\\[24\\]\\(([^;]*)\\);`), (_, q) => `const vec4 ${n}[32]=vec4[32](${q},${table(at)});`);
       must("float knHang(vec3 o,float s,int k){", `
-      uniform float rsField[9],rfNearNow;float rsThick=1.;
+      uniform float rsField[9],rfNearNow;uniform vec3 rfGrit;float rsThick=1.;
       #ifndef RS_EDGE
         #define RS_EDGE false
       #endif
@@ -75,7 +76,7 @@
       }
       float knHang(vec3 o,float s,int k){`);
       must("vec4 kA=knA[kM],kB=knB[kM];", "vec4 kA=knA[kM],kB=knB[kM];bool rsCloth=kM==24||kM==28||kM==27;if(rsCloth)kFold=rsCrease(vKn.xy,vKi.z)*(kM==27?.40:1.);");
-      must("if(kM<2||kM==12||kM==18){", "if(kM<2||kM==12||kM==18||kM>23&&kM!=27){");
+      must("if(kM<2||kM==12||kM==18){", "if(kM<2||kM==12||kM==18||kM>23&&kM!=27||kM==15){if(kM==15)kT=vec4(.5,.5,1.,.5);");
       // The dye value of camouflage is the earth on it: mud covers a print, it does not tint it
       must("if(kM==10){vec3 lace", `
         if(kM==29){ // bare earth: it frays out into the grass, clod by clod
@@ -84,6 +85,26 @@
           vec2 eg=vObj.xz,eh=mat2(.79,.61,-.61,.79)*eg,ei=mat2(.41,-.91,.91,.41)*eg;float e0=rsNoise(eh*.0063+.21).x,e1=rsNoise(ei*.0140+.43+e0*.05).y;
           float keep=vColor.a,n=e0*.40+e1*.32+rsNoise(eh*.047+.6+e1*.06).y*.28,e=clamp((n-.5)*2.0+.42,.02,.94);rsThick=max(smoothstep(.0,.46,keep-e),step(.97,keep));
           if(rsThick<=0.||(rsThick<1.)!=RS_EDGE)discard;kDyed=0.;kC=kTint*(.72+.62*rsNoise(vObj.xz*.021).x)*(.90+.20*rsNoise(vObj.xz*.19).y);kC=max(vec3(0.),mix(vec3(dot(kC,vec3(.3,.59,.11))),kC,1.55))*vec3(1.10,1.,.84); // (the ground is toned cooler and paler than men are, lnCalm)
+          {float nr=1.-smoothstep(.45,1.5,knPix);vec2 g1=eh+.6*vObj.y,g2=ei-.5*vObj.y;float a=rsNoise(g1*.021+.3).y,b=rsNoise(g2*.047+.7).y,c=rsNoise(g1*.130+.1).y,clod=smoothstep(.36,.70,a*.6+b*.4);kFold=nr*(.62*clod+.15*b);kC*=1.+nr*(.26*(clod-.5)+.20*(b-.5)+.22*(c-.5));} // clods, crumbs, grains
+        }
+        if(kM==15){kFold=0.; // asphalt: broken stone in tar, worn pale where wheels run; patches with a seam of fresh tar round them, cracks, and the land blown over it. In cm of the road, which lies along z
+          vec2 q=vObj.xz;float big=rsNoise(q*.0013+.31).x,mid=rsNoise(q*.0083+.1).x,fine=rsNoise(q*.041+.6).y,near=1.-smoothstep(.35,1.1,knPix);
+          kDyed=0.;kC=kTint*(.84+.34*mid)*(.93+.14*fine);kC*=1.+.26*smoothstep(38.,8.,abs(abs(abs(q.x)-85.)-38.))*(.5+mid);kC*=1.-.34*smoothstep(.55,.80,rsNoise(q*vec2(.021,.006)+.7).x)*smoothstep(34.,10.,abs(abs(q.x)-85.)); // (oil drips between the wheels)
+          // patches: squares cut out and filled, no two alike
+          vec2 pw=vec2(q.x+170.,q.y)/vec2(170.,310.),pg=floor(pw),ph=fract(sin(vec2(dot(pg,vec2(127.1,311.7)),dot(pg,vec2(269.5,183.3))))*43758.5453),pc=(fract(pw)-.5-.22*(ph-.5))*vec2(170.,310.),pe=vec2(24.+44.*ph.y,30.+80.*fract(ph.x*7.3));float pd=max(abs(pc.x)-pe.x,abs(pc.y)-pe.y)+4.*(rsNoise(q*.017).x-.5),has=step(.56,fract(ph.x*3.7+ph.y*5.1)),in_=has*smoothstep(.8,-.8,pd),seal=has*smoothstep(3.2,1.8,abs(pd)+1.5*(fine-.5));
+          kC=mix(kC,kTint*(ph.y>.5?.62:1.24)*(.90+.20*fine),in_*.85);
+          // broken stone, each a little otherwise; it fades before it would flicker
+          vec2 q1=mat2(.83,.56,-.56,.83)*q,q2=mat2(.34,-.94,.94,.34)*q;float s1=rsNoise(q1*.137+.3).y,s2=rsNoise(q2*.211+.7).y,stone=smoothstep(.50,.66,s1*.55+s2*.45),pit=smoothstep(.44,.32,s1*.4+s2*.6);kC*=1.+near*(.55*stone-.38*pit);kFold+=near*(.30*stone-.25*pit);
+          kC=mix(kC,vec3(.017,.016,.016)*(.8+.6*fine),seal*.88);
+          // cracks: long ones that meet, and a close net of them where the bed has given way
+          float line=0.,torn=0.;for(int n=0;n<2;n++){float c=n<1?118.:15.;vec2 w=q/c+(n<1?.16:.10)*vec2(rsNoise(q*(n<1?.0095:.040)).x-.5,rsNoise(q*(n<1?.0095:.040)+.5).x-.5)*2.,g=floor(w);float f1=9.,f2=9.;for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){vec2 o=g+vec2(i,j),r=o+fract(sin(vec2(dot(o,vec2(127.1,311.7)),dot(o,vec2(269.5,183.3))))*43758.5453)-w;float d=length(r);if(d<f1)f2=f1,f1=d;else f2=min(f2,d);}
+            float here=n<1?smoothstep(.36,.50,rsNoise(q*.0047+.2).x):smoothstep(.58,.70,rsNoise(q*.0052+.75).x)*(1.-in_);line=max(line,smoothstep((n<1?1.5:.75)+knPix*.8,.2,(f2-f1)*c)*here);if(n>0)torn=here;}
+          kC=mix(kC,vec3(.020,.018,.016),line*.80*(1.-smoothstep(1.2,3.6,knPix)*.6));kC*=1.-.12*torn;kFold-=line*.8;
+          // the line in the middle, most of it worn off
+          float dash=step(abs(q.x-4.),5.5)*step(fract((q.y+1605.)/230.),.478)*step(.5,abs(mod(floor((q.y+1605.)/230.),3.)-1.));kC=mix(kC,vec3(.46,.44,.37)*(.8+.3*fine),dash*(1.-line)*(1.-in_)*smoothstep(.40,.56,rsNoise(q*.026+.3).x*.6+fine*.4)*.8);
+          // sand: thin veils everywhere, thick by the kerbs and in cracks
+          float edge_=smoothstep(105.,172.,abs(q.x)+44.*(rsNoise(q*.0060+.4).x-.5)),veil=clamp((big+.35*(mid-.5)+.22*(fine-.5)-.53)*2.4,0.,.50),sand=clamp(max(veil,edge_*(.55+.8*fine))+.30*line*edge_,0.,.96);vec3 grit=max(vec3(0.),mix(vec3(dot(rfGrit,vec3(.3,.59,.11))),rfGrit,1.45))*vec3(1.08,1.,.86);kC=mix(kC,grit*(.80+.34*mid)*(.92+.16*fine),sand);kFold=mix(kFold,.5*fine,sand);
+          kFold*=near;if(rsNoise(q*.0088+.57).x+.10*(fine-.5)>.815)discard; // holes, down to the bed
         }
         if(kM==24){
           float soil=vColor.a;kDyed=0.;kC=rsCamoAt(vKn.xy+kSeed*vec2(311.,173.),rsField[int(vKi.y+.5)]);
@@ -121,15 +142,15 @@
       must("float top=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));", "if(rsCloth||kM==25||kM==26||kM==30||kM==31)outgoingLight=min(outgoingLight,kC*2.8+.10);float top=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)),rsFar=rsCloth?1.9:mix(1.9,6.5,rfNearNow*smoothstep(.22,.60,knPix));");
       must("(.50+(top-.50)/(1.+(top-.50)*1.9))", "(.50+(top-.50)/(1.+(top-.50)*rsFar))");
       must(`if(kHang>0&&kHang!=4){
-          vec3 pu`, `if(kHang>0&&kHang!=4||rsCloth||kM==31){
+          vec3 pu`, `if(kHang>0&&kHang!=4||rsCloth||kM==31||kM==15||kM==29){
           vec3 pu`);
     };
-    const must0 = Y4.onBeforeCompile; Y4.onBeforeCompile = (s) => { must0(s), rfDeepText(s); const a = "gl_FragColor.a=24.+floor(vKi.y+.5)+.125*step(.5,vKi.w);"; if (s.fragmentShader.split(a).length !== 2) throw Error("the paint of the men has changed: alpha"); s.fragmentShader = s.fragmentShader.replace(a, a + "if(kM==29)gl_FragColor.a=1.;"); }; // earth is ground, not a man: it takes the light of the ground
+    const must0 = Y4.onBeforeCompile; Y4.onBeforeCompile = (s) => { must0(s), rfDeepText(s); const a = "gl_FragColor.a=24.+floor(vKi.y+.5)+.125*step(.5,vKi.w);"; if (s.fragmentShader.split(a).length !== 2) throw Error("the paint of the men has changed: alpha"); s.fragmentShader = s.fragmentShader.replace(a, a + "if(kM==29||kM==15)gl_FragColor.a=1.;"); }; // earth is ground, not a man: it takes the light of the ground
     // The edge of the earth: the same pages once more, only their soil, blended
     const edge = rsSoilPaint = new fa({ vertexColors: true, specular: 0, shininess: 1, side: 2, transparent: true });
-    edge.onBeforeCompile = (s) => { Y4.onBeforeCompile(s); s.fragmentShader = "#define RS_EDGE true\nflat varying float rsDeep;\n" + s.fragmentShader.replace("if(kM==29)gl_FragColor.a=1.;", "gl_FragColor.a=1.-pow(1.-rsThick,2.4);gl_FragDepth=gl_FragCoord.z+rsDeep*(1.-rsThick)*(.0015+.95*clamp(vObj.y,0.,4.)*.00655)/max(.2,abs(viewMatrix[1][2]));"), s.vertexShader = "flat varying float rsDeep;\n" + s.vertexShader.replace("#include <project_vertex>", "rsDeep=-.5*projectionMatrix[2][2];if(abs(mod(skin.w,32.)-29.)>.5)transformed=vec3(0.,-4000.,0.);\n#include <project_vertex>"); }; // (the thin layer sinks to the ground as it fades, or the shade of the screen pass draws its edge as a step)
+    edge.onBeforeCompile = (s) => { Y4.onBeforeCompile(s); s.fragmentShader = "#define RS_EDGE true\nflat varying float rsDeep;\n" + s.fragmentShader.replace("if(kM==29||kM==15)gl_FragColor.a=1.;", "gl_FragColor.a=1.-pow(1.-rsThick,2.4);gl_FragDepth=gl_FragCoord.z+rsDeep*(1.-rsThick)*(.0015+.95*clamp(vObj.y,0.,4.)*.00655)/max(.2,abs(viewMatrix[1][2]));"), s.vertexShader = "flat varying float rsDeep;\n" + s.vertexShader.replace("#include <project_vertex>", "rsDeep=-.5*projectionMatrix[2][2];if(abs(mod(skin.w,32.)-29.)>.5)transformed=vec3(0.,-4000.,0.);\n#include <project_vertex>"); }; // (the thin layer sinks to the ground as it fades, or the shade of the screen pass draws its edge as a step)
     edge.customProgramCacheKey = () => Y4.customProgramCacheKey() + "-edge";
     // Bare earth throws no shadow on the grass that shows between its clods
     const shade = knShadowPaint; knShadowPaint = () => { const m = shade(); if (!m.rsSoil) { m.rsSoil = true; const first = m.onBeforeCompile, name = m.customProgramCacheKey; m.onBeforeCompile = (s, r) => { first(s, r), rfDeepText(s); s.vertexShader = s.vertexShader.replace("#include <project_vertex>", "if(abs(mod(skin.w,32.)-29.)<.5)transformed=vec3(0.,-4000.,0.);\n#include <project_vertex>"); }; m.customProgramCacheKey = () => name() + "-soil-3"; } return m; };
-    const key = Y4.customProgramCacheKey; Y4.customProgramCacheKey = () => key() + "-field-9";
+    const key = Y4.customProgramCacheKey; Y4.customProgramCacheKey = () => key() + "-field-13";
   }
