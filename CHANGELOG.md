@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The camera goes round who crawls:** a man who crawled towards it hid his legs behind himself, and a blind judge took them for broken. A cut may have a sixth number now, the degrees the camera has gone round; `battle.mjs` takes the angle from which he is seen from the side and nothing stands between, 70 degrees at most.
+- **The round in the street** (`lane1`) is fought anew, among the new covers.
 - **The meadow is grass that stands** (`04zw7-turf.js`): in films blades grow on it, a few to a clump, some sixty thousand clumps to a picture, green and straw as the ground beneath, none on bare earth, pressed flat where many have walked. It was a pattern on the ground, "squiggles" to a blind judge. The kit's fern, a flat card, no longer lies there like an open book.
 - **Rubble is brick and not cloth:** the larger lumps in every heap had the stuff of the walls, which on a small thing shows as a pattern of squares, like camouflage. A blind judge saw it. Heaps are made of whole bricks and halves now, lumps that hold together by their mortar, slabs of plaster and grit in many sizes, with a ragged foot.
 - **Three more covers, each with an outline of its own:** baskets of wire mesh filled with earth (`rfGabion`), stacks of worn tyres (`rfTyres`), boxes the rounds came in (`rfBoxes`), all with a contract. The walls of a field were of one length and one height and looked like one wall ten times; `battle.mjs` now takes the kind that stands there least, and joins walls of different kinds. `dune1` and `open1` are fought anew.
