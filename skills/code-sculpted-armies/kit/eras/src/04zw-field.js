@@ -13,16 +13,22 @@
   // ----- Sandbags -----
   // One bag, its long side along x, middle at zero. o: long, deep, high, torn, tone
   function rfBag(p, R, { L = 45, D = 34, H = 19, hex = 0xa89a72, torn = 0, sag = 1.4 } = {}) {
-    const q = R() * 9, q2 = R() * 9, fat = 0.94 + 0.12 * R(), lean = (R() - 0.5) * 2.2, pw = 2 / 2.7, S = (v) => Math.sign(v) * Math.pow(Math.abs(v), pw), nu = p.far ? 7 : 14, nv = p.far ? 4 : 8;
+    const q = R() * 9, q2 = R() * 9, fat = 0.92 + 0.11 * R(), lean = (R() - 0.5) * 2.2, pw = 2 / 2.7, S = (v) => Math.sign(v) * Math.pow(Math.abs(v), pw), nu = p.far ? 7 : 22, nv = p.far ? 4 : 16, q3 = R() * 9, press = 0.7 + 0.8 * R();
     const at = (a, u, o, more = 0) => { // a: round it, 0 is the top; u: -1..1 along it
-      const e = Math.abs(u), h = (H / 2 * Math.pow(Math.max(0, 1 - e ** 4.4), 0.55) + 1.0) * fat, d = D / 2 * (1 - 0.17 * e ** 5), c = S(Math.cos(a)), s = S(Math.sin(a)), lump = 1 + 0.045 * Math.sin(u * 5 + q + a) + 0.035 * Math.sin(a * 3 + q2 + u * 3);
+      const e = Math.abs(u), h = (H / 2 * Math.pow(Math.max(0, 1 - e ** 4.4), 0.55) + 1.0) * fat, d = D / 2 * 0.97 * (1 - 0.17 * e ** 5), c = S(Math.cos(a)), s = S(Math.sin(a)), lump = 1 + 0.045 * Math.sin(u * 5 + q + a) + 0.035 * Math.sin(a * 3 + q2 + u * 3);
       // the cloth is drawn together before the seam at each end
-      const pull = p.far ? 0 : 0.055 * knSmooth(0.55, 0.93, e) * Math.sin(a * 7 + q);
-      o.x = u * L / 2 * (1 - 0.03 * c * c), o.y = c * (h * (lump + pull) + more) - sag * u * u * 1.6 + lean * u, o.z = s * (d * (lump + pull * 0.6) + more) + 0.8 * Math.sin(u * 2 + q2);
-      o.shade = (1 - 0.30 * knSmooth(0.80, 1, e)) * (1 + 0.10 * Math.sin(u * 4 + q2) * Math.sin(a * 2 + q)) * (1 + pull * 2.4) * (0.88 + 0.12 * knSmooth(-1, 0.2, c)); return o;
+      const fold = (v) => 1 - 2 * Math.sqrt(Math.abs(Math.sin(v))); /* (a crease is narrow, what lies between two is wide) */ const pull = p.far ? 0 : -0.03 - 0.03 * knSmooth(0.42, 0.92, e) /* (creases go in, nothing stands out further than a full bag) */ - 0.075 * knSmooth(0.42, 0.92, e) * fold(a * 2.5 + q + 0.6 * Math.sin(u * 3 + q3)) * (0.6 + 0.4 * Math.sin(a * 2 + q2)) - 0.022 * press * fold(u * 3.1 + 0.9 * Math.sin(a * 1.5 + q3) + q2) * (1 - 0.6 * e);
+      // earth inside is no air: it has slid, there is a hollow where somebody stood or an elbow lay
+      const hollow = p.far ? 0 : 0.17 * press * Math.exp(-(((u - 0.35 * Math.sin(q3)) / 0.42) ** 2)) * Math.max(0, c) ** 2 * (0.6 + 0.4 * Math.sin(s * 3 + q));
+      o.x = u * L / 2 * (1 - 0.03 * c * c), o.y = c * (h * (lump + pull - hollow) + more) - sag * u * u * 1.6 + lean * u, o.z = s * (d * (lump + pull * 0.6) + more) + 0.8 * Math.sin(u * 2 + q2);
+      o.shade = (1 - 0.30 * knSmooth(0.80, 1, e)) * (1 + 0.10 * Math.sin(u * 4 + q2) * Math.sin(a * 2 + q)) * (1 + pull * 4.2) * (1 - 0.5 * hollow) * (0.70 + 0.30 * knSmooth(-0.9, 0.35, c)); return o;
     };
-    p.use("linen", hex), p.grid(nu, nv, (s, t, o) => { const u = t * 2 - 1; at(s * knTau, Math.sign(u) * Math.pow(Math.abs(u), 0.72), o); });
+    const from = p.P.length / 3; p.use("linen", hex), p.grid(nu, nv, (s, t, o) => { const u = t * 2 - 1; at(s * knTau, Math.sign(u) * Math.pow(Math.abs(u), 0.72), o); });
+    // Dust lies on what looks up, rain has run down and left its edge; no two are equally old
+    if (!p.far) { const old = R(); rsPaint(p, from, (x, y, z) => { const n = Math.sin(x * 0.19 + q * 3) + Math.sin(z * 0.23 + x * 0.07 + q2 * 2) + 0.7 * Math.sin((x - z) * 0.41 + y * 0.3 + q3); return n > 0.95 ? [0.20 + 0.25 * old, 0xc4b48c, 1] : n < -1.0 ? [0.26 + 0.24 * (1 - old), 0x5f5338, 1] : null; }); }
     if (p.far) return;
+    // The long seam on its side, sewn with a coarse thread
+    { const d = Math.PI / 2 + 0.25 * Math.sin(q), k = q2 > 4.5 ? 1 : -1, o = {}; p.use("linen", rsShadeOf(hex, 0.80)), p.tube(Array.from({ length: 13 }, (_, i) => { at(k * d, -0.86 + 1.72 * i / 12, o, -0.15); return [o.x, o.y, o.z]; }), 0.42, { seg: 4 }); }
     // The seam at the end stands off as a flat ear
     for (const k of xe) p.grid(3, 1, (s, t, o) => { const z = (s - 0.5) * D * 0.72; o.x = k * (L / 2 - 0.8 + t * 3.0), o.y = 0.9 * Math.sin(z * 0.5 + q) * t - sag * 1.6 + lean * k - t * 0.9, o.z = z * (1 + 0.05 * t), o.shade = 0.9 - 0.16 * t; }, { thick: 0.7, flip: k > 0 });
     // A tear: its lips turned out, earth in it and below it
