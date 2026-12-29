@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Seen from the distance of the game:** a blind judge, shown crops of equal size, put our rounds behind Defilade. Since then the ground has worn and dark patches and stones when seen from far (it was one even sheet), the sun is stronger and the shadows cooler, the wreck of a fought round burns and its smoke drifts over the field, and every fought round has seven shell holes where nobody walks.
+- **Everybody lies in his own way,** also who has dived or crawled there: all of them ended in the widest of the three, and from above a field was full of starfish. The wide one is narrower too.
 - **The road is asphalt** (`tar` in `04zp-cloth.js`): broken stone in tar, patches with their seams, cracks, wheel lanes, a worn line, sand by the kerbs. It was made of the stuff for bare earth, had the mud of boots on it, and its bed showed through: "blotches" to a blind judge.
 - **Snow is a blanket:** up to nine centimetres, round and blue at its edge; from what is steep it has slid off. Where somebody lays his gun it is brushed away (`rfWiped`), or he fired through it.
 - **Tracks without holes.** Where a man was going to step, fall or crawl later in the scene, older marks were missing until that second, and tyre tracks looked torn. The map of the ground now keeps what was there before. Wind drifts against walls are drawn; the map had skipped them.

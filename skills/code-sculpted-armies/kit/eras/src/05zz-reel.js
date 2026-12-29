@@ -67,6 +67,13 @@
         }
       }
     }
+    // What still burns: the wreck in a round that is fought. Its smoke has risen long before the film begins, so the first picture finds it up there: each puff is born so much earlier
+    const smokes = c.battle ? field.filter((q) => q.g.n === "rfWreck") : [], WIND = [1.05, 0.55], LIFE = 9, RATE = 9 /* puffs a second */; let smoked = null;
+    function smoke(t0, t1) {
+      const air = V.ln.air, puff = (q, n) => { const h = (e) => (Math.sin(n * 57.3 + e * 12.9) * 43758.5453 % 1 + 1) % 1; air.puff(0, q.u.x + (h(1) - 0.5) * 0.5, V.elevation(q.u) + 0.50, q.u.z + (h(3) - 0.5) * 0.5, WIND[0] * (0.8 + 0.5 * h(2)), 1.45 + 0.35 * h(6), WIND[1] * (0.7 + 0.7 * h(4)), LIFE, 0.42, 2.9 + 1.2 * h(5), n % 3 ? 0x1c1b1a : 0x383431, 0.86, 20 + n / RATE - air.now); }; /* (the clock of the pictures is 20 + t; that of the pool still stands at the first one) */
+      if (smoked == null || t0 < smoked - 0.5) smoked = t1 - LIFE, air.clear(), air.now = 20 + t0; // (or the pool, which sees its clock jump, empties itself)
+      for (const q of smokes) for (let n = Math.ceil(Math.max(smoked, t1 - LIFE) * RATE); n / RATE < t1; n++) puff(q, n); smoked = Math.max(smoked, t1); // (from the last picture on, however long ago that was)
+    }
     // One picture at second t of the scene; dt: how long it lasts (0 for a still). It comes back as a jpeg in base64
     let eye = null, both = null; const [W, H] = size, jpeg = (e) => e.toDataURL("image/jpeg", 0.96).slice(23);
     // close: { on: a thing by its name, or a man by role and number ("mortar2"), turn: degrees round it, span: tiles across, up, pitch }: a look at it from one side, without the grass, and without the houses of the land that stand before it
@@ -78,7 +85,7 @@
       const v = V, follow = c.follow; if (follow) for (const o of v.land.grass) for (const m of [o.material].flat()) m && (m.visible = false); stand(t); for (const r of reel) pose(r, t), dt && flash(r, t, t + dt); let x = 0, z = 0, n = 0; for (const r of reel) x += r.u.x, z += r.u.z, n++; x /= n, z /= n;
       if (follow) { const r = reel[0]; eye = { x: x + Math.sin(r.a) * 0.19, z: z + Math.cos(r.a) * 0.19 }; }
       const cut = c.cuts?.findLast((q) => q[0] <= t), s = cut ? [cut[1], cut[2]] : c.still; /* (cuts: [from second, x, z, how much is seen, how steep, degrees the camera has gone round]: the film goes near where something happens, and creeps nearer while it looks) */ if (s) eye = { x: origin.x + s[0] * cA + s[1] * sA, z: origin.z - s[0] * sA + s[1] * cA }; const y = s ? v.elevation(eye) : v.elevation({ x, z }); eye ??= { x, z }; if (!follow && !s) { const e = 1 - Math.exp(-(dt || 9) * (c.quick || 1.6)); eye.x += (x - eye.x) * e, eye.z += (z - eye.z) * e; }
-      Object.assign(v.view, { x: eye.x, z: eye.z, lift: c.up + y, span: cut ? cut[3] * (1 - 0.012 * Math.min(6, t - cut[0])) : c.span, pitch: cut?.[4] || c.pitch, angle: A + (cut?.[5] || 0) * Math.PI / 180 }), v.syncCamera(), rfTracksNow.value = t, gunfire(t, dt || 1 / 30, !!dt), v.draw(20 + t, 1, dt || 1 / 60, app); if (!follow) return jpeg(v.gl.domElement);
+      Object.assign(v.view, { x: eye.x, z: eye.z, lift: c.up + y, span: cut ? cut[3] * (1 - 0.012 * Math.min(6, t - cut[0])) : c.span, pitch: cut?.[4] || c.pitch, angle: A + (cut?.[5] || 0) * Math.PI / 180 }), v.syncCamera(), rfTracksNow.value = t, smokes.length && smoke(t, t + dt), gunfire(t, dt || 1 / 30, !!dt), v.draw(20 + t, 1, dt || 1 / 60, app); if (!follow) return jpeg(v.gl.domElement);
       // The same moment from both sides
       both ??= Object.assign(document.createElement("canvas"), { width: W, height: H }); const X = both.getContext("2d"), G = v.gl.domElement, gw = G.width, gh = G.height; X.imageSmoothingQuality = "high", X.drawImage(G, gw / 4, 0, gw / 2, gh, 0, 0, W / 2, H), v.view.angle = A + (c.other || 2.1), v.syncCamera(), v.draw(20 + t, 1, 0, app), X.drawImage(G, gw / 4, 0, gw / 2, gh, W / 2, 0, W / 2, H), X.fillStyle = "#111", X.fillRect(W / 2 - 3, 0, 6, H); return jpeg(both);
     }

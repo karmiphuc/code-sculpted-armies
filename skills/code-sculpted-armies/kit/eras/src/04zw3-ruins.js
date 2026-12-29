@@ -88,6 +88,8 @@
       if(rfClods>0.){float t0=0.,c=rfStone(q+31.7,27.,2.2,7.5,rfClods*.55,t0)*(1.-smoothstep(3.,6.,px));if(c>.02){h+=c*(.75+.45*rfSoft(q*.9));tone+=t0*.5-.05;}c=rfStone(q+3.1,13.,1.2,3.6,rfClods*.8,t0)*big;if(c>.02)h+=c*(.8+.4*rfSoft(q*1.7)),tone+=t0*.4;}
       float t=0.,s=rfStone(q,11.,.9,3.1,rfGrain.x*.42,t);if(s*big>.02)h+=s*big,tone+=t*big;
       t=0.;s=rfStone(q+5.3,4.1,.35,1.15,rfGrain.x*.8,t);if(s*small_>.02)h+=s*small_,tone+=t*small_;
+      // From far the grains are gone and the land was one even sheet: there it is worn, damp and trodden in wide patches, with stones as big as a head
+      float far=smoothstep(1.1,2.6,px);if(far>0.){float a=rfSoft(q/430.+1.3)*.58+rfSoft(q/140.+4.)*.42,b=rfSoft(q/37.+9.),c=rfSoft(q/11.+2.);tone-=far*.42*smoothstep(.42,.72,a+.34*(b-.5)+.16*(c-.5));tone+=far*(.20*(b-.5)+.24*(c-.5));t=0.;s=rfStone(q+77.,58.,3.5,12.,.42*smoothstep(.35,.65,a),t);if(s>.02)h+=s*far,tone+=t*.9*far;}
       return h;
     }
 `;
@@ -229,8 +231,8 @@
   function rfPole(p) { p.on(0).use("wood", 0x6b5a47), p.tube([[0, -10, 0], [8, 300, 4], [18, 620, 8]], [13, 11, 8], { seg: p.far ? 6 : 10 }), p.at(17, 578, 8, 0, 0.3, 0.05, () => { p.box(0, 0, 0, 150, 9, 9), p.use("bone", 0xc9c4b4), [-64, -30, 30, 64].forEach((x) => p.tube([[x, 4, 0], [x, 16, 0]], 4, { seg: 7, cap: "t" })); }); p.use("bone", 0x1f1f1f); for (const [x, e] of [[-46, 0], [78, 1]]) p.tube(Array.from({ length: p.far ? 7 : 30 }, (_, i, L) => { const t = i / (p.far ? 6 : 29), u = Math.min(1, t / 0.55), r = Math.max(0, t - 0.55) / 0.45; return [x + 74 * u + 90 * r + 26 * Math.sin(r * 7 + e) * r, Math.max(1.4, 592 * (1 - u) ** 1.5), 8 + e * 10 + 60 * u ** 2 + 110 * Math.sin(r * 4.4 + e * 2) * r]; }), 1.3, { seg: 4 }); }
   // ----- The light and the ground of a war: sand without gold in it, burnt steppe, a hard winter sun. Only this layer changes them -----
   function rfWarLight() { // (called before the land is made: its table of lights is read later than this file)
-    Object.assign(lnLooks.oasis, { ground: [0.80, 0.60, 0.40], key: [0xffe6c2, 4.5], sky: [0xa9c0e6, 1.28], bounce: 0xb59d7c, warm: [1.02, 1.0, 0.95], dust: 0xcdb48c, mud: 0x7a5f40 });
-    Object.assign(lnLooks.caldera, { ground: [0.88, 0.62, 0.20], key: [0xffe0b4, 6.6], sky: [0x9fb8ea, 1.45], bounce: 0x9a8468, dust: 0xb8a586, mud: 0x5a4a38 });
+    Object.assign(lnLooks.oasis, { ground: [0.80, 0.60, 0.40], key: [0xffe2b8, 5.3], sky: [0x9ab8ea, 1.00], bounce: 0xb59d7c, warm: [1.02, 1.0, 0.95], dust: 0xcdb48c, mud: 0x7a5f40 });
+    Object.assign(lnLooks.caldera, { ground: [0.88, 0.62, 0.20], key: [0xffdcaa, 7.6], sky: [0x92b0ec, 1.12], bounce: 0x9a8468, dust: 0xb8a586, mud: 0x5a4a38 });
     Object.assign(lnLooks.river, { ground: [0.86, 0.60, 0.20], key: [0xffdcaa, 5.0], sky: [0xb4c0dc, 1.30], bounce: 0x8c8062, cool: [1.02, 0.98, 0.96], warm: [1.08, 1.0, 0.86], dust: 0xb5a588, mud: 0x57483a });
-    Object.assign(lnLooks.fjord, { key: [0xfff0da, 2.9], ground: [0.92, 0.55, 0.40] });
+    Object.assign(lnLooks.fjord, { key: [0xffeccf, 3.5], sky: [0xa4c4ff, 1.28], ground: [0.92, 0.55, 0.40] });
   }
