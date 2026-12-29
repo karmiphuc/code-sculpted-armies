@@ -25,7 +25,7 @@
       const M = { i, q, d, P, lag: m[0], at: [m[1] / rfCM, 0, m[2] / rfCM], a: m[3] * Math.PI / 180, B: [], way: [], raw: [], gun: [], beds: beds || [] }; P.walls = () => rfCoverOf(P, q, M.way);
       const end = Math.min(P.end, until - M.lag);
       while (P.t < end) {
-        if (beds) { const f = M.B.length, on = beds.find((b) => f >= b[0] - 14 && f < b[1] - 17 /* (he lifts it off before he ducks) */); r.bedTo = on ? rfBedAt(on, f) : null; }
+        if (beds) { const f = M.B.length, on = beds.find((b) => f >= b[0] - 14 && f < b[1] - 17 /* (he lifts it off before he ducks) */); r.bedTo = on ? rfBedAt(on, f) : null, r.bowTo = on ? on[4] : 0, r.fwdTo = on ? on[5] : 0; }
         P.tick(1 / 60); const B = Float32Array.from(d.B); let w = [P.x, P.z, P.yaw]; M.raw.push(w), M.gun.push(rfAimsNow(d));
         if (r.dead) { const x = B[1] * 94 + B[3], z = B[9] * 94 + B[11], g = P.world([x, 0, z]); w = [g[0], g[2], P.yaw]; for (let b = 0; b < 26; b++) B[b * 12 + 3] -= x, B[b * 12 + 11] -= z; } // (a fallen man's place goes with his body, or his shadow stays where he was hit)
         M.B.push(B), M.way.push(w), look && look(M, M.B.length - 1);
@@ -43,7 +43,7 @@
       else { const h = men[q.on]; M.at = h.at, M.a = h.a, M.lag = h.lag, M.lift = q.y || 0, M.B = h.B.map((_, i) => { const B = Float32Array.from(M.B[Math.min(i, M.B.length - 1)]); for (let b = 0; b < 26; b++) B[b * 12 + 7] += M.lift; return B; }), M.way = h.way.map((w) => [w[0] + Math.sin(w[2]) * q.ahead, w[1] + Math.cos(w[2]) * q.ahead, w[2]]), M.raw = M.way; } }
     // A cover stands before the man who uses it, where he is at that second
     for (const M of men) if (M.q.cover) { const w = at(M, M.q.at), o = M.q.ahead ?? 44; things.push({ n: M.q.cover, at: rfPlaced([w[0] + Math.sin(w[2]) * o, 0, w[1] + Math.cos(w[2]) * o], M.a, M.at), a: M.a + w[2], by: null, own: M.i }); }
-    for (const M of men) if (twice[M.i]) { const beds = rfBeds(M, things); if (!beds.length && !seen) continue; again[M.i](); const N = play(c.men[M.i], M.i, beds, seen); for (const k in N) /^(at|a|lift|lag|way|raw)$/.test(k) || (M[k] = N[k]); /* (what the checks have written down of him too) */ if (M.lift) for (const B of M.B) for (let b = 0; b < 26; b++) B[b * 12 + 7] += M.lift; }
+    for (const M of men) if (twice[M.i]) { let beds = rfBeds(M, things); if (!beds.length && !seen) continue; if (beds.some((b) => b[4] || b[5])) { again[M.i](); const T = play(c.men[M.i], M.i, beds, null); T.at = M.at, T.a = M.a, T.lift = M.lift, beds = rfBedsAgain(T, things); } again[M.i](); const N = play(c.men[M.i], M.i, beds, seen); for (const k in N) /^(at|a|lift|lag|way|raw)$/.test(k) || (M[k] = N[k]); /* (what the checks have written down of him too) */ if (M.lift) for (const B of M.B) for (let b = 0; b < 26; b++) B[b * 12 + 7] += M.lift; }
     return { men, things };
   }
   // Which pose man M shows at second T of the scene. Before his plan begins it is his first, after its end his last
