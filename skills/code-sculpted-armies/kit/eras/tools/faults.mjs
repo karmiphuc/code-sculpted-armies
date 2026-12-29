@@ -16,6 +16,7 @@ const swap = [['grips: { barL: { hand: "L" }, barR: { hand: "R" } }', 'grips: { 
 const free = (x) => `[0.5, 2, [${x}, 78, 30], [${-Math.sign(x)}, 0, 0], [0, 0.3, 1]], [6, 2, [${x}, 78, 30], [${-Math.sign(x)}, 0, 0], [0, 0.3, 1]]`
 const BAGS = ['rfBags', -170 * CM, 64 * CM, 0], RESTS = '[0,"hold","hug"],[0.05,"post","hide"],[0.9,"hold","aim"],[0.9,"post","rest"],[20,"end"]'
 const ROOM = ['rfGabion', -170 * CM, 70 * CM, 0]
+const RIM = ['rfGabion', -132 * CM, 124 * CM, 180], SHOTS = RESTS.replace('[20,', '[2.4,"fire"],[3.2,"fire"],[4,"fire"],[20,')
 const LIE = '[0,"hold","low"],[0.1,"post","kneel"],[1.1,"hold","crawl"],[1.2,"post","down"],[20,"end"]', lies = (leg) => ({ js: `for (const n of ["down", "downDrawn", "downClose"]) rfMoves[n] = [...rfGoesDown, [1.36, { ...rfLainAt(27), ...rfLimb("r", { hy: 13.8, hz: 27, hp: 1.55, hw: -0.12 }, ${leg}) }]]`, men: [man(-170, 40, 0, LIE)] })
 // name: [what a person sees, changes in the object [[from, to]...], { props, men, js }]. seen: false = it looks right, or nearly: it may pass
 const FAULTS = {
@@ -74,6 +75,8 @@ const FAULTS = {
   'his free hand is held out in the air': [[['[0.02, "right", "cellBring"],', '[0.02, "right", "cellBring"], [0.02, "hand", "hoverL"],'], ['rfStays.add("cellBring");', 'rfStays.add("cellBring"); L.hoverL = [rfFrom(0), [0.8, 2, [20, 118, 38], [0, 1, 0], [-0.5, 0, 0.8]], [T.end, 2, [20, 118, 38], [0, 1, 0], [-0.5, 0, 0.8]]]; rfStays.add("hoverL");']], { scene: 'dynamo' }],
   'the slung rifle goes through his pack': [[], { js: 'rfStowPack.mortar=-16' }],
   'a gun that hovers over the sandbags it should lie on': [[], { js: '{const at=rfBedAt;rfBedAt=(b,f)=>at(b,f)-4}', props: [BAGS], men: [man(-170, 0, 0, RESTS)] }],
+  'his forearm goes through the gabion he leans over': [[], { js: 'rfArmIn=()=>-9', props: [ROOM], men: [man(-170, 0, 0, RESTS)] }],
+  'he fires into the far rim of what his gun lies on': [[], { js: '{const c=rfClears;for(const n of ["rfBeds","rfBedsAgain"]){const old=eval(n);const f=(...q)=>{rfClears=()=>[0,99];try{return old(...q)}finally{rfClears=c}};n==="rfBeds"?rfBeds=f:rfBedsAgain=f}}', props: [RIM], men: [man(-170, 0, 0, SHOTS)] }],
   'a machine gun whose legs stand on air': [[], { js: '{const at=rfFeetAt;rfFeetAt=(...q)=>{const e=at(...q);return e&&[e[0],e[1]+5]}}', props: [ROOM], men: [[...man(-170, 0, 0, RESTS).slice(0, 4), { plan: RESTS, role: 'gunner' }]] }],
   'a man who leans on sandbags out of his reach': [[], { props: [[BAGS[0], BAGS[1], 125 * CM, 0]], men: [man(-170, 0, 0, RESTS)] }],
   'another man 22 cm away': [[], { men: [man(30, -34, 0, KNEEL)] }],
