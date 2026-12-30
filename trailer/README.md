@@ -106,7 +106,7 @@ python3 trailer/terrain.py
 python3 trailer/battlefilm.py
 node trailer/shoot.mjs film vienna w=1920 book=battle.json
 python3 trailer/sound.py trailer/battle.json SONG.mp3 out/trailer/vienna.wav
-node trailer/cut.mjs vienna book=battle.json sound=out/trailer/vienna.wav size=1920:816 name=title-three.png title=1.96 rise=.3 end=.35 dim=.3
+node trailer/cut.mjs vienna book=battle.json sound=out/trailer/vienna.wav size=1920:816 name=title-three.png title=1.96 rise=.3 end=.35 dim=.45
 ```
 
 The song belongs to its owners. Showing the film in public needs their permission.
