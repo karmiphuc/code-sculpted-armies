@@ -125,7 +125,7 @@ window.filmCountry=(o)=>{
     {float t=pow(max(0.,dot(normalize(vAt-rideEye),rideSun)),3.);outgoingLight+=diffuseColor.rgb*rideSunTint*t*vLeafy.y*vLeafy.x*1.5;}
     #include <opaque_fragment>`));
   const near=[crown(5,620),crown(17,620),crown(29,360,true)],thin=[crown(7,104),crown(19,104),crown(31,80,true)];
-  const eyes=o.live?[[0,-110]]:[0,.5,1].map(k=>[0,1].map(i=>o.eye[i]+(o.eye2[i]-o.eye[i])*k)),look=[o.to[0]-o.eye[0],o.to[1]-o.eye[1]],ll=Math.hypot(...look)||1,fx=look[0]/ll,fy=look[1]/ll,cone=o.live?-1.1:Math.cos(Math.min(1.45,Math.atan(Math.tan(o.fov*Math.PI/360)*2.36)+.32));
+  const eyes=o.live?[[0,-215],[0,-120],[0,-20]]:[0,.5,1].map(k=>[0,1].map(i=>o.eye[i]+(o.eye2[i]-o.eye[i])*k)),look=[o.to[0]-o.eye[0],o.to[1]-o.eye[1]],ll=Math.hypot(...look)||1,fx=look[0]/ll,fy=look[1]/ll,cone=o.live?-1.1:Math.cos(Math.min(1.45,Math.atan(Math.tan(o.fov*Math.PI/360)*2.36)+.32));
   const seen=(r,d,m)=>eyes.some(([a,b])=>{const x=r-a,y=d-b,l=Math.hypot(x,y);return l<m||(x*fx+y*fy)/l>cone}),off=(r,d)=>Math.min(...eyes.map(([a,b])=>Math.hypot(r-a,d-b)));
   const trees=[[],[],[],[],[],[]],plant=(r,d,k,R)=>{const y=up(r,d);if(!seen(r,d,14))return;const q=off(r,d),pine=R()<.10?2:R()<.5?0:1;trees[(q<120?0:3)+pine].push([r,d,y,k,R(),R()])};
   {const R=rng(77);let tries=0,all=0;while(tries++<150000&&all<15000){const q=2+430*Math.pow(R(),.72),a=(R()-.5)*Math.PI*2,e=eyes[(R()*3)|0],r=e[0]+Math.cos(a)*q,d=e[1]+Math.sin(a)*q;if(Math.abs(r)>550||Math.abs(d)>610||q>300)continue;const w=wood(r,d);if(w<.5||R()>w)continue;if(off(r,d)<9)continue;all++;plant(r,d,2.0+1.5*R(),R)}

@@ -22,9 +22,9 @@ const KINDS = {
   foot: { reach: 1.25, every: 1.6, hit: 0.28, guard: 0.30, life: 1.6, walk: 1.3, run: 3.05, size: 0.30 },
   crew: { reach: 1.0, every: 2.4, hit: 0.15, guard: 0.15, life: 1.2, walk: 1.2, run: 3.1, size: 0.30 },
   janrider: { horse: 1, reach: 1.7, every: 1.6, hit: 0.26, guard: 0.30, life: 1.8, walk: 1.3, run: 8.0, size: 0.52 },
-  hussar: { horse: 1, reach: 2.0, every: 1.2, hit: 0.55, guard: 0.62, life: 4, walk: 1.3, run: 10.2, size: 0.52, lance: 1 },
-  knight: { horse: 1, reach: 2.0, every: 1.3, hit: 0.52, guard: 0.70, life: 5, walk: 1.3, run: 9.8, size: 0.54, lance: 1 },
-  sabre: { horse: 1, reach: 1.7, every: 1.0, hit: 0.58, guard: 0.60, life: 4, walk: 1.3, run: 10.2, size: 0.52, lance: 0.9 },
+  hussar: { horse: 1, reach: 2.0, every: 1.3, hit: 0.50, guard: 0.60, life: 2.8, walk: 1.3, run: 10.2, size: 0.52, lance: 1 },
+  knight: { horse: 1, reach: 2.0, every: 1.3, hit: 0.48, guard: 0.68, life: 3.6, walk: 1.3, run: 9.8, size: 0.54, lance: 1 },
+  sabre: { horse: 1, reach: 1.7, every: 1.1, hit: 0.54, guard: 0.60, life: 2.8, walk: 1.3, run: 10.2, size: 0.52, lance: 0.9 },
 }
 // middle and spread of a man's nerve, by army
 const NERVE = { vienna: [2.8, 0.4], relief: [1.9, 0.3], hussar: [4, 0.3], horse: [1.05, 0.34], foot: [0.80, 0.27], camp: [0.45, 0.15], guard: [0.95, 0.22] }
@@ -125,8 +125,9 @@ function create({ seed = 1683, player = false } = {}) {
 
   // What a player may order the hussars. ids: banners, 'h1' to 'h9' (the leader and the horn go with the fifth). type: move | charge | rally
   // Several banners ride side by side, in the order in which they stand
+  const CREST = B.crest = 72 // until then they are still on their way through the woods
   B.command = (ids, type, to) => {
-    const own = [].concat(ids).map((id) => B.bodies[id]).filter((b) => b && b.side === 'hussar' && b.n > 0 && b.banner !== undefined); if (!own.length || B.result === 'lost') return false
+    const own = [].concat(ids).map((id) => B.bodies[id]).filter((b) => b && b.side === 'hussar' && b.n > 0 && b.banner !== undefined); if (!own.length || B.result === 'lost' || B.t < CREST) return false
     B.orders.push({ t: B.t, ids: own.map((b) => b.id), type, to })
     const mid = (k) => own.reduce((a, b) => a + b.men.filter((u) => u.life > 0).reduce((s, u) => s + u[k], 0) / b.n, 0) / own.length, r = mid('r'), d = mid('d'), x = to[0] - r, y = to[1] - d, l = Math.hypot(x, y) || 1, dir = Math.atan2(x, y), S = Math.sin(dir), C = Math.cos(dir)
     // where a banner is now, seen across the way it shall ride
@@ -176,7 +177,7 @@ function create({ seed = 1683, player = false } = {}) {
     }
     u.hear = hear
     // rested men in closed ranks stand; after an hour's climb and fight, or a day in the trenches, they do not
-    const fresh = u.side !== 'otto' || b.camp ? 1 : lerp(0.22, 1, clamp((B.t - 42) / 48)) * (b.n < b.men.length * 0.6 ? 1.3 : 1)
+    const fresh = u.side !== 'otto' || b.camp ? 1 : lerp(0.10, 1, clamp((B.t - 74) / 26)) * (b.n < b.men.length * 0.6 ? 1.3 : 1)
     if (hear > 0.004) { const l = Math.hypot(tr, td) || 1; u.tr = tr / l; u.td = td / l; const back = angle(u.a, Math.atan2(-u.tr, -u.td)); gain += hear * clamp(hear / 0.6, 0.12, 1.4) * 0.52 * fresh * (back > 1.9 ? 1.25 : back > 1 ? 1.1 : 0.85) }
     for (const [, r, d, o] of deaths) if (o === (u.side === 'otto')) { const l = Math.hypot(u.r - r, u.d - d); if (l < 7) gain += 0.05 * storming * fresh * (1 - l / 7) }
     let run = 0, stay = 0, them = 0
@@ -306,10 +307,10 @@ function create({ seed = 1683, player = false } = {}) {
   function strike(u) {
     const K = u.K; if (u.cd > 0) u.cd -= DT
     // the blow falls a moment after he has begun it
-    if (u.blow && B.t >= u.blow.at + u.blow.delay) { const e = u.blow.to; if (e && e.life > 0 && (u.blow.shot || Math.hypot(e.r - u.r, e.d - u.d) < K.reach + 0.7)) { const hit = u.blow.shot ? u.blow.luck : K.hit * (1 + 0.3 * u.elite) * (1 - Math.min(0.93, (e.side === 'hussar' && Math.hypot(e.vr, e.vd) < 3.5 ? 0.45 : 1) * e.K.guard * (e.state === 'flee' ? 0 : 1 + 0.62 * e.elite) * 0.8)) * (u.side === 'otto' && e.elite ? lerp(0.62, 3.4, clamp((B.t - 128) / 55)) : 1) /* two minutes hand to hand, and the best arm grows heavy */ * (e.state === 'flee' ? 1.8 : 1); if (R() < hit) hurt(e, 1, u, u.blow.shot ? 'shot' : 'blow') } u.blow = null }
+    if (u.blow && B.t >= u.blow.at + u.blow.delay) { const e = u.blow.to; if (e && e.life > 0 && (u.blow.shot || Math.hypot(e.r - u.r, e.d - u.d) < K.reach + 0.7)) { const hit = u.blow.shot ? u.blow.luck : K.hit * (u.kind === 'janrider' && u.nerve * 1.0 > u.fear && B.t < 112 && B.chargeAt < 96 ? 2.4 : 1) * (u.side === 'hussar' && Math.hypot(u.vr, u.vd) < 3.5 ? 0.6 : 1) * (1 + 0.3 * u.elite) * (1 - Math.min(0.93, (e.side === 'hussar' && Math.hypot(e.vr, e.vd) < 3.5 ? 0.45 : 1) * e.K.guard * (e.state === 'flee' ? 0 : 1 + 0.62 * e.elite) * 0.8)) * (u.side === 'otto' && e.elite ? lerp(0.62, 3.4, clamp((B.t - 128) / 55)) : 1) /* two minutes hand to hand, and the best arm grows heavy */ * (e.state === 'flee' ? 1.8 : 1); if (R() < hit) hurt(e, 1, u, u.blow.shot ? 'shot' : 'blow') } u.blow = null }
     const v = Math.hypot(u.vr, u.vd)
     // Riders at speed: whoever is before the lance goes down
-    if (K.lance && v > 4.5) { const S = u.vr / v, C = u.vd / v; around(u.r + S * 0.8, u.d + C * 0.8, 1.9, (e) => { if (!foes(u, e) || e.life <= 0 || e.body.post) return; const x = e.r - u.r, y = e.d - u.d, f = x * S + y * C, q = Math.abs(x * C - y * S); if (f > -0.15 && f < K.reach && q < 0.62 && (u.rode || 0) < B.t) { u.rode = B.t + ((u.broken = u.broken || (u.thrusts = (u.thrusts || 0) + 1) > 2) ? 1.9 : 0.55); const force = u.broken ? 0.62 : 1; const steady = e.kind === 'pike' && e.state === 'rank' ? 0.5 : 0; if (R() < (e.K.horse ? 0.80 : 0.92) * K.lance * force * (B.t < 80 && e.state === 'rank' ? 0.62 : 1) - steady) { die(e, u, 'ridden'); u.vr *= 0.965; u.vd *= 0.965 } else { hurt(e, 0.8, u, 'ridden'); u.vr *= 0.90; u.vd *= 0.90; if (e.state !== 'flee' && R() < 0.30 + (B.t < 80 ? 0.25 : 0)) hurt(u, 3, e, 'blow') } } }); return }
+    if (K.lance && v > 4.5) { const S = u.vr / v, C = u.vd / v; around(u.r + S * 0.8, u.d + C * 0.8, 1.9, (e) => { if (!foes(u, e) || e.life <= 0 || e.body.post) return; const x = e.r - u.r, y = e.d - u.d, f = x * S + y * C, q = Math.abs(x * C - y * S); if (f > -0.15 && f < K.reach && q < 0.62 && (u.rode || 0) < B.t) { u.rode = B.t + ((u.broken = u.broken || (u.thrusts = (u.thrusts || 0) + 1) > 2) ? 1.9 : 0.55); const force = u.broken ? 0.62 : 1; const steady = e.kind === 'pike' && e.state === 'rank' ? 0.5 : 0; if (R() < (e.K.horse ? 0.80 : 0.92) * K.lance * force * (B.t < 96 && e.state !== 'flee' ? 0.45 : 1) - steady) { die(e, u, 'ridden'); u.vr *= 0.965; u.vd *= 0.965 } else { hurt(e, 0.8, u, 'ridden'); u.vr *= 0.90; u.vd *= 0.90; if (e.state !== 'flee' && R() < 0.30 + (B.t < 96 ? 0.3 : 0)) hurt(u, 3, e, 'blow') } } }); return }
     if (u.cd > 0 || u.blow || u.state === 'flee' || u.state === 'waver') return
     let foe = null, least = K.reach + 0.25; around(u.r, u.d, K.reach + 0.3, (e) => { if (!foes(u, e) || e.body.post) return; const l = Math.hypot(e.r - u.r, e.d - u.d); if (l < least && angle(u.a, Math.atan2(e.r - u.r, e.d - u.d)) < 1.5) least = l, foe = e })
     if (foe) { u.blow = { at: B.t, delay: 0.35, to: foe }; u.cd = K.every * (0.8 + 0.5 * R()); return }
@@ -329,7 +330,7 @@ function create({ seed = 1683, player = false } = {}) {
   // The storm on the breach: whenever too few are at it, the next body is sent in; a broken one gathers at the trenches and may be sent again
   const reserve = ['o-main2', 'o-main3', 'o-main5', 'o-main4', 'o-main6']
   function answer() {
-    if (!B.charged || B.t > 92) return
+    if (!B.charged || B.t > 98) return
     for (const b of bodies) if (b.wing && b.n && b.order.type !== 'melee') { const u = b.men.find((m) => m.life > 0); let close = 99; for (const h of bodies) if (h.banner !== undefined && h.n) { const m = h.men.find((x) => x.life > 0); close = Math.min(close, Math.hypot(m.r - u.r, m.d - u.d)) } if (close < 38) { b.order = { type: 'melee' }; b.since = B.t; if (!B.told) B.told = say('answer') } }
   }
   function waves() {
