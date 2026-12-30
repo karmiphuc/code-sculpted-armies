@@ -26,7 +26,8 @@
   function rfBelow(b, l, r) { const q = { hx: 0, hr: 0, hw: 0, hl: 0, ...b }; return { ...q, ...rfLimb("l", q, l), ...rfLimb("r", q, r) }; }
   var rfLimbs = (o) => Object.fromEntries(Object.entries(o).filter(([c]) => /^[lr]/.test(c)));
   // Lying: legs a little apart, together, or one thigh drawn up beside him; knees and toes on the ground
-  var rfLainLeg = { down: [[7, 24, 25, 5, 49], [7, 24, 25, 5, 49]], downClose: [[7, 9, 10, 5, 50], [7, 9, 10, 5, 50]], downDrawn: [[7, 18, 18, 5, 49], [84, 55, -4, 85, 20]] };
+  var rfLainHow = "down"; // how the man whose movement is just worked out lies: each has a way of his own (r.alt). All who dived lay with their legs wide, and seen from above a field was full of starfish
+  var rfLainLeg = { down: [[7, 17, 19, 5, 49], [7, 14, 16, 5, 49]], downClose: [[7, 9, 10, 5, 50], [7, 9, 10, 5, 50]], downDrawn: [[7, 18, 18, 5, 49], [84, 55, -4, 85, 20]] };
   var rfLainAt = (z, how = "down") => ({ ...rfBelow({ hx: 1, hy: how === "downDrawn" ? 15.5 : 13.8, hz: z, hp: 1.55, hw: -0.12, hl: how === "downDrawn" ? -0.30 : 0 }, ...rfLainLeg[how]), sp: rfLie[2], sw: how === "downDrawn" ? 0.14 : -0.16, sr: how === "downDrawn" ? 0.04 : 0 });
   // On his left hip and forearm, his breast to the right. The upper leg stands on its foot: gathered, then it pushes and the hip comes up, then it is nearly straight
   var rfSided = [[17.5, 1.30, [81, 39, -25, 132, -25], [-13, -5, 24, 15, 35], -0.45, 0], [25, 1.22, [55, 30, -34, 101, -18], [-4, -5, 14, 31, 39], -0.45, 0], [19, 1.32, [37, 21, -32, 69, -9], [-11, -3, 18, 16, 38], -0.60, 0.15]];
@@ -84,7 +85,7 @@
     // On forearms and knees, the belly just off the ground, 42 cm with every leg. One thigh is drawn up beside him while the other one, its knee on the ground, pushes till it is straight; the hips roll to the side of the straight one.
     creep: (S) => rfCreep(S, S[rfIx.rz] <= S[rfIx.lz] + 5 ? "r" : "l"), // (the leg that lies further back comes up)
     // The crawl is over: he lies and has his left hand free again
-    lie: () => { rfComes.lie = 27; return [[0.32, { ...rfLainAt(27), le: 0 }]]; },
+    lie: () => { rfComes.lie = 27; return [[0.32, { ...rfLainAt(27, rfLainHow), le: 0 }]]; },
     // On his side: hip, thigh and forearm of the left on the ground, the gun kept out of the dirt above them; the right foot pushes, 38 cm with every push. sideOn lays him down so, from the knee
     sideOn: [
       [0.02, rfOnArm(78, 0)],
@@ -108,8 +109,8 @@
         [0.36, { ...rfRow({ hy: 54, hz: at(0.35), hp: 1.26 }, [-8, 8, 5, 25, 40], [-12, 8, 5, 30, 40]), sp: 0.02 }],
         [0.48, { ...rfRow({ hy: 29, hz: at(0.46), hp: 1.50 }, [-4, 14, 10, 14, 45], [-6, 14, 10, 18, 45]), sp: -0.22 }],
         [0.60, { ...rfRow({ hy: 14.8, hz: at(0.55), hp: 1.56 }, [6, 20, 20, 6, 49], [6, 20, 20, 6, 49]), sp: -0.38 }],
-        [0.98, rfLainAt(e)],
-        [1.25, rfLainAt(e)],
+        [0.98, rfLainAt(e, rfLainHow)],
+        [1.25, rfLainAt(e, rfLainHow)],
       ];
     },
     // Straight down from standing or kneeling: the feet shoot out behind him, the left hand takes the fall
@@ -120,7 +121,7 @@
         [0.17 + a, { ...rfRow({ hy: 50, hz: 5, hp: 1.05 }, [62, 22, 5, 98, 25], [48, 12, 0, 92, 25]), sp: 0.30, sw: 0 }],
         [0.31 + a, { ...rfRow({ hy: 30, hz: 18, hp: 1.40 }, [22, 18, 10, 36, 42], [20, 16, 10, 34, 42]), sp: -0.08 }],
         [0.45 + a, { ...rfRow({ hy: 14.8, hz: 26, hp: 1.56 }, [7, 22, 22, 6, 49], [7, 22, 22, 6, 49]), sp: -0.38 }],
-        [0.80 + a, rfLainAt(27)],
+        [0.80 + a, rfLainAt(27, rfLainHow)],
       ];
     },
     // Out of the run on hip and shin behind a low wall; the left foot stops him
@@ -195,7 +196,7 @@ rest: () => rfLeans(46), restLow: () => rfLeans(40.5), // (sandbags 87 cm high; 
     const r = d.rf, M = rfMoves[r.alt?.[name] || name] || rfMoves[name]; r.pure && r.S.set(r.pure); if (!(r.S[rfIx.hy] > 1)) r.S.set(rfHome), r.home = Float32Array.from(rfHome); /* a plan that begins with a movement: he has not stood yet, and a knee without a direction shrinks thigh and shin to nothing */
     if (name === "stop") return r.post = rfStop(r.S, r.pace), r.at = 0, r.name = name, void 0;
     if (!r.home || name === "kneel" || name === "aid") r.home = r.name === "stance" || name === "kneel" || name === "aid" ? Float32Array.from(r.S) : rfHome;
-    rfAimedAt = r.reach ?? null, r.reach = null; const rows = typeof M === "function" ? M(r.S, r.pace) : M; r.post = rfKeys(r.S, rows, r.home), r.at = 0, r.name = name;
+    rfAimedAt = r.reach ?? null, r.reach = null; rfLainHow = r.alt?.down || "down"; const rows = typeof M === "function" ? M(r.S, r.pace) : M; r.post = rfKeys(r.S, rows, r.home), r.at = 0, r.name = name;
     r.comes = typeof M === "function" ? rfComes[name] : null;
     if (r.comes != null) { const h = rfIx.hz, X = r.post; X.G[0][h] = Math.min(r.pace, 3 * (X.V[1][h] - X.V[0][h]) / X.T[1]); }
     if (name === "aid") r.hand = r.handR = "aid", r.handAt = r.handRAt = 0;
