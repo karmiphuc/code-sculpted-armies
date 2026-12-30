@@ -22,7 +22,7 @@ let wetMap=null;const wetness=()=>{if(wetMap)return wetMap;const {w:W,h:H}=dem,h
   const d=new Uint8Array(W*H*4);for(let i=0;i<W*H;i++)d[i*4]=wet[i]*255,d[i*4+3]=255;const t=new ns(d,W,H,1023,1009);t.magFilter=t.minFilter=1006;t.needsUpdate=true;return wetMap={wet,t,w:W}};
 const wetAt=(r,d)=>{const {wet,w}=wetness(),x=clamp(Math.round((r+560)/2),0,w-1),y=clamp(Math.round((d+620)/2),0,dem.h-1);return wet[y*w+x]};
 // Pictures: photographs of the ground if there are any, each with its mean, so that the colour of the land stays ours and only the grain is theirs
-const tex=(data,w,h)=>{const t=new ns(data,w,h,1023,1009);t.wrapS=t.wrapT=1e3;t.magFilter=1006;t.minFilter=1008;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t};
+const tex=(data,w,h)=>{const t=new ns(data,w,h,1023,1009);t.wrapS=t.wrapT=1e3;t.magFilter=1006;t.minFilter=1008;t.generateMipmaps=true;t.anisotropy=2;t.needsUpdate=true;return t};
 window.filmScans=async(list)=>{scans={};for(const [name,url] of Object.entries(list)){const i=new Image;i.src=url;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0);const d=new Uint8Array(g.getImageData(0,0,i.width,i.height).data.buffer);let a=0,b=0,e=0;const lin=(v)=>Math.pow(v/255,2.2),n=d.length/4;for(let k=0;k<d.length;k+=4)a+=lin(d[k]),b+=lin(d[k+1]),e+=lin(d[k+2]);scans[name]={map:tex(d,i.width,i.height),mean:new ie(a/n,b/n,e/n)}}return Object.keys(scans).join()};
 // Without photographs: a grain made here
 const grain=(seed)=>{const n=512,d=new Uint8Array(n*n*4),R=rng(seed),f=new Float32Array(n*n);for(let i=0;i<26000;i++){let x=R()*n,y=R()*n,a=R()*6.283,v=R()*.9-.35;for(let s=0;s<14+R()*18;s++){f[((y|0)&511)*n+((x|0)&511)]+=v*.5;x+=Math.cos(a);y+=Math.sin(a);a+=(R()-.5)*.25}}for(let i=0;i<n*n;i++){const v=Math.max(0,Math.min(1,.5+.22*f[i]));d[i*4]=d[i*4+1]=d[i*4+2]=Math.round(255*Math.pow(v,.9));d[i*4+3]=255}return{map:tex(d,n,n),mean:new ie(.25,.25,.25)}};
@@ -45,21 +45,23 @@ float fH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p
 float fN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fH(i),fH(i+vec2(1.,0.)),f.x),mix(fH(i+vec2(0.,1.)),fH(i+1.),f.x),f.y);}
 float fF(vec2 p){return fN(p)*.52+fN(p*2.13+7.)*.28+fN(p*4.41+3.)*.14+fN(p*9.3+1.)*.06;}
 // one picture laid down in patches, each shifted by its own amount, with soft seams
-vec3 fT(sampler2D t,vec2 p,vec3 mean){float k=fN(p*.23+11.)*7.,i=floor(k),f=fract(k);vec2 a=sin(vec2(3.,7.)*i)*3.1,b=sin(vec2(3.,7.)*(i+1.))*3.1,dx=dFdx(p),dy=dFdy(p);vec3 u=textureGrad(t,p+a,dx,dy).rgb,v=textureGrad(t,p+b,dx,dy).rgb;return pow(mix(u,v,smoothstep(.25,.75,f)),vec3(2.2))/mean;}
+vec2 fDx,fDy;
+vec3 fT(sampler2D t,vec2 p,float size,vec3 mean){float k=fN(p*.23+11.)*7.,i=floor(k),f=fract(k);vec2 a=sin(vec2(3.,7.)*i)*3.1,b=sin(vec2(3.,7.)*(i+1.))*3.1,dx=fDx*size,dy=fDy*size;vec3 u=textureGrad(t,p+a,dx,dy).rgb,v=textureGrad(t,p+b,dx,dy).rgb;return pow(mix(u,v,smoothstep(.25,.75,f)),vec3(2.2))/mean;}
 float fGust(vec2 p){vec2 q=p*.055-vec2(fWind*.16,fWind*.05);return smoothstep(.35,.75,fN(q)*.65+fN(q*2.7+4.)*.35);}
 // c: the colour of the place. wild: how much meadow, bare: how much earth, wood: forest floor. far: how far off
 vec3 fGround(vec2 p,vec3 c,float own,float wild,float bare,float wood,float far,out float bump){
-  float n3=fF(p*.41+5.);vec4 t=fGrass(p);
+  fDx=dFdx(p);fDy=dFdy(p);float n3=fF(p*.41+5.);vec4 t=fGrass(p);
   float fine=1.-smoothstep(14.,60.,far),mid=1.-smoothstep(60.,240.,far);
-  vec3 g=fT(f_grass,p*.33,m_grass)*.55+fT(f_grass,p.yx*.071+.3,m_grass)*.45,y=fT(f_dry,p*.27+.5,m_dry);
+  // a photograph is only looked at where it can be seen
+  float see=max(fine,mid*.5),green=mix(t.w,.7,own);vec3 g=vec3(1.),y=vec3(1.),e=vec3(1.);if(see>.02){if(green>.04)g=(fine>.02?fT(f_grass,p*.33,.33,m_grass)*.55:vec3(.55))+fT(f_grass,p.yx*.071+.3,.071,m_grass)*.45;if(green<.96)y=fT(f_dry,p*.27+.5,.27,m_dry);}
   // only the grain of the photographs counts, their colour is divided out
-  vec3 grass=mix(t.rgb,c,own)*mix(vec3(1.),clamp(mix(y,g,mix(t.w,.7,own)),.25,2.2),.35+.55*max(fine,mid*.5));
+  vec3 grass=mix(t.rgb,c,own)*mix(vec3(1.),clamp(mix(y,g,green),.25,2.2),.35+.55*see);
   grass*=(.78+.44*n3)*mix(.80,1.,smoothstep(20.,120.,far));
-  vec3 e=fT(f_soil,p*.29+.2,m_soil);
+  if(bare>.01&&see>.02)e=fT(f_soil,p*.29+.2,.29,m_soil);
   vec3 soil=vec3(.128,.088,.052)*mix(vec3(1.),e,.75)*(.75+.5*n3);
   float edge=smoothstep(.25,.75,bare+(dot(e,vec3(.33))-1.)*.25*fine+(n3-.5)*.5*bare);
   vec3 o=mix(grass,mix(soil,grass*1.05,.30),edge*step(.001,bare)); // nobody sweeps a field: stubble stays
-  o=mix(o,vec3(.040,.043,.018)*fT(f_leaf,p*.31,m_leaf)*(.7+.7*n3),wood);
+  if(wood>.01)o=mix(o,vec3(.040,.043,.018)*(see>.02?fT(f_leaf,p*.31,.31,m_leaf):vec3(1.))*(.7+.7*n3),wood);
   // the wind lays the grass over, and it shines where it bends
   o*=1.+.20*wild*(fGust(p)-.4)*(1.-edge);
   bump=dot(g,vec3(.33))*(1.-edge)+dot(e,vec3(.33))*edge;
@@ -100,6 +102,8 @@ window.filmCountry=(o)=>{
     diffuseColor.rgb=land_;`).replace('#include <normal_fragment_maps>',`
     {float near_=1.-smoothstep(10.,70.,far),amp=.55*near_+.5*vKind.x*smoothstep(120.,240.,far);float a=vKind.x>.4?fN(p*.9)*2.:bump;vec3 dx=dFdx(vAt),dy=dFdy(vAt);float ax=dFdx(a),ay=dFdy(a);vec3 N_=normalize(cross(dx,dy));if(N_.y<0.)N_=-N_;vec3 r1=cross(dy,N_),r2=cross(N_,dx);float det=dot(dx,r1);vec3 gr=sign(det)*(ax*r1+ay*r2)/max(abs(det),1e-6);gr*=.055*amp;gr*=min(1.,1.2/max(length(gr),1e-4));normal=normalize(normal-(viewMatrix*vec4(gr,0.)).xyz+(viewMatrix*vec4(rideSun.x,0.,rideSun.z,0.)).xyz*FSTAND*(1.-.5*own));}`));
   const ground=new ci(geo,soilPaint);ground.receiveShadow=true;ground.frustumCulled=false;group.add(ground);
+  // the ground comes last: what men, blades and trees hide is then never painted. The flat field of the game lies under the hill and comes after that
+  ground.renderOrder=3;v.land.ground.renderOrder=4;
   // ----- The woods -----
   const leafMap=window.filmLeaf??=(()=>{const q=256,k=document.createElement('canvas');k.width=k.height=q;const g=k.getContext('2d'),R=rng(91);for(let i=0;i<84;i++){const a=R()*6.283,e=(1-i/84)**.55*100,x=128+Math.cos(a)*e,y=128+Math.sin(a)*e,l=15+R()*12,t=a+(R()-.5)*1.9,s=70+150*(i/84)+R()*35|0;/* the inner ones lie on top and catch the light */g.save();g.translate(x,y);g.rotate(t);g.fillStyle=`rgb(${s},${s},${s})`;g.beginPath();g.ellipse(0,0,l,l*.46,0,0,6.283);g.fill();g.restore()}const d=new Uint8Array(g.getImageData(0,0,q,q).data.buffer);for(let i=0;i<d.length;i+=4)if(d[i+3]<8)d[i]=d[i+1]=d[i+2]=190;return tex(d,q,q)})();
   const crown=(seed,cards,pine)=>{const R=rng(seed),p=[],nn=[],uv=[],sh=[],ix=[];const lumps=[];if(pine)for(let i=0;i<7;i++)lumps.push([0,.62+i*.26,0,.60*(1-i/7.6)+.07,.17]);else{lumps.push([0,1.35,0,.62,.60]);for(let i=0;i<7;i++){const a=i/7*6.283+R()*.7,e=.30+.24*R();lumps.push([Math.cos(a)*e,1.02+R()*.72,Math.sin(a)*e,.34+.16*R(),.32+.12*R()])}}
@@ -164,7 +168,7 @@ window.filmCountry=(o)=>{
       s.push(X(r,d),h>.03?h:0,Z(r,d),Math.floor(R()*255)+Math.min(.95,tall))}
     const n=s.length/4,rows=Math.max(1,Math.ceil(n/1024)),f=new Float32Array(1024*rows*4);f.set(s);const spots=new ns(f,1024,rows,1023,1015);spots.needsUpdate=true;
     const v1=parts*2+1,all=v1*blades,per=(parts*2-1)*3,ix=new Uint32Array(n*blades*per);for(let i=0,k=0;i<n;i++)for(let b=0;b<blades;b++){const o=i*all+b*v1;for(let j=0;j<parts;j++){const u=o+j*2;if(j<parts-1){ix[k++]=u;ix[k++]=u+1;ix[k++]=u+2;ix[k++]=u+1;ix[k++]=u+3;ix[k++]=u+2}else{ix[k++]=u;ix[k++]=u+1;ix[k++]=u+2}}}
-    const g=new li();g.setIndex(new un(ix,1));const m=new ci(g,bladePaint(key,blades,parts,seed,spread,spots));m.frustumCulled=false;m.receiveShadow=true;m.userData.spots=spots;group.add(m);return n};
+    const g=new li();g.setIndex(new un(ix,1));const m=new ci(g,bladePaint(key,blades,parts,seed,spread,spots));m.frustumCulled=false;m.receiveShadow=true;m.renderOrder=1;m.userData.spots=spots;group.add(m);return n};
   const many=o.blades??1,sown=[field(Math.round(42000*many),[.3,.5,6,20],.62,[8,4,31,'.10'],'a',1),field(Math.round(44000*many),[3,16,28,70],.66,[6,2,47,'.20'],'b',1.05),field(Math.round(32000*many),[24,64,100,175],.72,[5,1,59,'.42'],'c',1.15)];
   v.scene.add(group);window.filmLandOn=true;
   // the made-up country of the game stays away
