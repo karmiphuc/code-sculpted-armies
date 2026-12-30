@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Two men pull the wounded man** (`towR`, `towL`, `towed`; scene `tow`, in the snow): bent forward side by side, the inner hand behind them on a shoulder strap, as on a photograph of a real drag. `ride` knows `with`, `aside` and `turn`; `touch.mjs` asks each of the two for his hand, and a fault is planted for it.
+- **The sand a bullet throws up is one jet** and no longer beads on a string.
 - **The enemy fires back at the rescue.** Bullets strike round him who pulls; he ducks and points out where they come from. The legs of the wounded man trail straight, as on photographs of real drags.
 - **A bullet in dry sand throws up a stalk of it** half a metre to a metre high (`rfSandJet`), a shaded core in paler dust. It was a small grey puff.
 - **The rescue has an end.** He sinks on one knee with the wounded man, lets his shoulders down and only then lets go of the straps (`letDown`, `laid`, `till` in `ride`: from that second on he lies where he was laid). The medic comes running, bent low, kneels beside him and presses on the wound, while the others go on firing.
