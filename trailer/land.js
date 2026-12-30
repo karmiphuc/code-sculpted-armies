@@ -106,7 +106,7 @@ window.filmCountry=(o)=>{
     const total=lumps.reduce((s,l)=>s+l[3]*l[3],0);for(const [lx,ly,lz,lr,lh] of lumps){const m=Math.max(4,Math.round(cards*lr*lr/total));for(let i=0;i<m;i++){const u=R()*2-.85,a=R()*6.283,w=Math.sqrt(Math.max(0,1-Math.min(1,u)*Math.min(1,u))),dx=w*Math.cos(a),dy=Math.min(1,u),dz=w*Math.sin(a),f=.80+.26*R(),x=lx+dx*lr*f,y=ly+dy*lh*f,z=lz+dz*lr*f,s=(pine?.17:.235)*(.8+.5*R())*Math.min(1.25,Math.pow(230/cards,.42));
       // a card that faces outward, tipped at random
       const nx=dx+(R()-.5)*1.1,ny=dy+(R()-.5)*1.1+.25,nz=dz+(R()-.5)*1.1,l=Math.hypot(nx,ny,nz)||1,ax=[nx/l,ny/l,nz/l],tt=Math.abs(ax[1])<.9?[0,1,0]:[1,0,0];let b1=[tt[1]*ax[2]-tt[2]*ax[1],tt[2]*ax[0]-tt[0]*ax[2],tt[0]*ax[1]-tt[1]*ax[0]];const bl=Math.hypot(...b1);b1=b1.map(q=>q/bl);const b2=[ax[1]*b1[2]-ax[2]*b1[1],ax[2]*b1[0]-ax[0]*b1[2],ax[0]*b1[1]-ax[1]*b1[0]],k=p.length/3;
-      const ox=x,oy=y-1.25,oz=z,ol=Math.hypot(ox,oy*1.1,oz)||1,shade=Math.max(.16,Math.min(1,.25+.55*Math.min(1,ol/.95)+.28*(y-1.0)));
+      const ox=x,oy=y-1.25,oz=z,ol=Math.hypot(ox,oy*1.1,oz)||1,shade=Math.max(.12,Math.min(1.25,(.25+.55*Math.min(1,ol/.95)+.28*(y-1.0))*(.62+.66*R())));
       for(const [e,q] of[[-1,-1],[1,-1],[1,1],[-1,1]]){p.push(x+(b1[0]*e+b2[0]*q)*s,y+(b1[1]*e+b2[1]*q)*s,z+(b1[2]*e+b2[2]*q)*s);nn.push(ox/ol*.8+dx*.4,oy/ol*.8+dy*.4+.25,oz/ol*.8+dz*.4);uv.push(e*.5+.5,q*.5+.5);sh.push(shade,1)}ix.push(k,k+1,k+2,k,k+2,k+3)}}
     // the trunk
     const k=p.length/3;for(let j=0;j<2;j++)for(let i=0;i<6;i++){const a=i/6*6.283,w=j?.035:.075;p.push(Math.cos(a)*w,j?1.25:-.1,Math.sin(a)*w);nn.push(Math.cos(a),.1,Math.sin(a));uv.push(.5,.5);sh.push(.5,0)}for(let i=0;i<6;i++){const a=k+i,b=k+(i+1)%6;ix.push(a,b,a+6,b,b+6,a+6)}
