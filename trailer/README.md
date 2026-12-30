@@ -45,6 +45,9 @@ Filming is slow. Without a graphics card, a shot of a few seconds at 1280 pixels
 | `shots.json` | Describes the shots of the game trailer. |
 | `vienna.py` | Describes the shots of the Vienna film and writes them to `vienna.json`. |
 | `vienna.js` | Provides the costumes and props for Vienna, such as the hussars' wings, the war horn and the tents. |
+| `terrain.py` | Fetches the true heights around Vienna and the photographs of the ground. |
+| `land.js` | Builds the land of the Vienna film: hills, meadow, vineyards and woods. |
+| `endcard.py` | Draws the last frame, which thanks three.js. |
 | `sound.py` | Creates cannon, muskets, hooves, steel and the horn, and mixes them under a song. |
 | `cut.mjs` | Joins the filmed shots, adds the title and lays the sound underneath. |
 | `check.py` | Reports men who slide, jump, spin or stand inside each other. |
@@ -92,10 +95,11 @@ Older shots use a few more staged movements. `keep` holds men near their place i
 The film is written in `vienna.py`. After every change, run the script again, because the other tools read the `vienna.json` it writes. You supply the song yourself.
 
 ```
+python3 trailer/terrain.py
 python3 trailer/vienna.py
-node trailer/shoot.mjs film vienna w=1280 book=vienna.json
+node trailer/shoot.mjs film vienna w=1920 book=vienna.json
 python3 trailer/sound.py trailer/vienna.json SONG.mp3 out/trailer/vienna.wav
-node trailer/cut.mjs vienna book=vienna.json sound=out/trailer/vienna.wav title=1.96 rise=.3 end=.35 dim=.3
+node trailer/cut.mjs vienna book=vienna.json sound=out/trailer/vienna.wav size=1920:816 name=title-three.png title=1.96 rise=.3 end=.35 dim=.3
 ```
 
 The song belongs to its owners. Showing the film in public needs their permission.
@@ -117,6 +121,16 @@ A unit on a path can be given a character. `holds` keeps defenders on their grou
 `ram` lists the units that riders can knock down, and `reach` is the distance in tiles at which they hit. Units that are not in the list stand unharmed in the middle of a charge, so the list has to be complete.
 
 `doom` is a list of `[from, to, share]` and lets that share of a unit fall between two seconds. It is meant for musket fire and for men who should already lie on the ground, not for hand-to-hand combat, where every fall should have a visible cause.
+
+### The true land
+
+The battlefield lies in the real landscape around Vienna. The axis of the film, from the crest of the hill to the city, is the line from the Kahlenberg to St Stephen's Cathedral, and one tile stands for about 38 metres of land. `terrain.py` reads the heights from open elevation data and writes two small pictures: `terrain.png` holds the hills around the field, and `skyline.png` holds the outline of the mountains farther away, including the Alps.
+
+Two liberties are taken. The hills stand a third higher than in truth and the distant skyline about three times higher, because a wide lens flattens them. The slope on which the armies fight also keeps the shape it was staged on, so that nobody hangs in the air. Only the heights are real: the roads, houses and river banks of today are not shown.
+
+The rules for the ground cover come from the skill `living-terrain` in the repository [webgamedev-bootstrap](https://github.com/karmiphuc/webgamedev-bootstrap). Water decides where the land is green: the script lets rain run down the true heights, so hollows are lush and dry backs turn to straw. The ground and every blade of grass ask one function for their colour, which hides the place where the last blade stands. No blade is drawn thinner than a dot of the picture, because it would glitter.
+
+`terrain` in the shot list switches this land on. The game trailer does not use it and keeps the land of the game.
 
 ### The battlefield
 
@@ -154,6 +168,10 @@ In these films the realm of Skeld sails under a longship instead of the rune it 
 
 The scripts adapt their copy of the kit by replacing exact lines of its code. If one of those lines changes in the kit, filming stops with a message that names the file, and the replacement in `shoot.mjs` has to be updated.
 
+The land of the Vienna film is built for filming, not for playing. Without a graphics card a single picture takes several seconds.
+
 ## Credits
 
 The film look in `film.js` is adapted from [threejs-cinematic-skill-for-agents](https://github.com/michaelheina/threejs-cinematic-skill-for-agents) by Michael Heina. It is used under the MIT licence, which is included as `LICENSE-cinematic-skill`. The typeface Cinzel is published under the SIL Open Font License.
+
+The heights come from [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/) by Mapzen, which combine several open sources. For Austria the source is the digital terrain model of [data.gv.at](https://www.data.gv.at/). The photographs of the ground are published by [Poly Haven](https://polyhaven.com/) under CC0. The mark on the end frame belongs to [three.js](https://threejs.org/).
