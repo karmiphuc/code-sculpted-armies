@@ -16,7 +16,8 @@ const oldBegin=trBegin;trBegin=function(...a){const r=oldBegin(...a);if(!F.live)
 tfLater=()=>false;
 const oldMove=knMove;knMove=function(d,action,t,dist,q,brace,charge,...more){if(d.pikesDown)brace=true;if(d.quiet){brace=false;d.alert=0;if(action!=="walk")action="idle"}return oldMove(d,action,t,dist,q,brace,(F.rush||d.charging)&&action==="walk"?true:charge,...more)};
 // The game paints its clouds strip by strip over many pictures. Here the whole sky is painted at once, when a shot begins and when the light changes: no picture shows half a sky
-rideSkyStep=function(view,maker){const sun=rideU().rideSun.value,gl=view.gl;if(maker.mark&&maker.mark.dot(sun)>.99999&&Math.abs(view.time-maker.time)<(F.live?20:60))return true;
+// look.sky: another set of clouds; the number says how far the pattern is shifted
+rideSkyStep=function(view,maker){if((maker.sky||0)!==(F.sky||0)){maker.uniforms.rideWhere.value.x+=(F.sky||0)-(maker.sky||0);maker.sky=F.sky||0;maker.mark=null}const sun=rideU().rideSun.value,gl=view.gl;if(maker.mark&&maker.mark.dot(sun)>.99999&&Math.abs(view.time-maker.time)<(F.live?20:60))return true;
   maker.mark=(maker.mark||new ie()).copy(sun);maker.uniforms.rideWhere.value.z=maker.time=view.time;const was=gl.getRenderTarget(),reset=gl.info.autoReset;
   try{gl.info.autoReset=false;maker.back.scissorTest=false;gl.setRenderTarget(maker.back);gl.render(maker.mesh,maker.eye)}finally{gl.info.autoReset=reset;gl.setRenderTarget(was)}
   [maker.front,maker.back]=[maker.back,maker.front];rideU().rideCloudMap.value=maker.front.texture;maker.at=0;maker.warm=0;return maker.whole=true};

@@ -12,6 +12,7 @@ def cam(name,at,secs,eye,to,look=None,**k):
     else: fall={'blow':round(MINE-at+pre,2)}
     city_(name,secs,[],eye,to,look,**fall,**k)
 
+base["sky"]=22.2 # this set of clouds stands well on every side; another had a wall of cloud with a dead straight edge
 P=226/24; B=lambda k:.23+.65220*k # the song begins after P seconds; its beats
 LIVE=lambda k:round(MINE-12*.6522+k*.6522,2) # the second of the battle on beat k while film and battle run together
 F_=lambda b:0 if b is None else 226+b if isinstance(b,str) else 226 if b==0 else 226+round(B(b)*24)
