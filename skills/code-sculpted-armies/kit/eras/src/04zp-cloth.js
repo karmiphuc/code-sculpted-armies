@@ -84,7 +84,7 @@
           // (each layer of it turned another way and pushed about by the one before: on one grid they showed as squares from a high camera)
           vec2 eg=vObj.xz,eh=mat2(.79,.61,-.61,.79)*eg,ei=mat2(.41,-.91,.91,.41)*eg;float e0=rsNoise(eh*.0063+.21).x,e1=rsNoise(ei*.0140+.43+e0*.05).y;
           float keep=vColor.a,n=e0*.40+e1*.32+rsNoise(eh*.047+.6+e1*.06).y*.28,e=clamp((n-.5)*2.0+.42,.02,.94);rsThick=max(smoothstep(.0,.46,keep-e),step(.97,keep));
-          if(rsThick<=0.||(rsThick<1.)!=RS_EDGE)discard;kDyed=0.;kC=kTint*(.72+.62*rsNoise(vObj.xz*.021).x)*(.90+.20*rsNoise(vObj.xz*.19).y);kC=max(vec3(0.),mix(vec3(dot(kC,vec3(.3,.59,.11))),kC,1.55))*vec3(1.10,1.,.84); // (the ground is toned cooler and paler than men are, lnCalm)
+          if(rsThick<=0.||(rsThick<1.)!=RS_EDGE)discard;kDyed=0.;kC=kTint*(.72+.62*rsNoise(vObj.xz*.021).x)*(.90+.20*rsNoise(vObj.xz*.19).y);kC=max(vec3(0.),mix(vec3(dot(kC,vec3(.3,.59,.11))),kC,1.55))*vec3(1.10,1.,.84);kC.gb=max(kC.gb,kC.r*vec2(.60,.15)); /* (never yellower than sand: the colours of light sand lost all their blue, and it lay there like yolk) */ // (the ground is toned cooler and paler than men are, lnCalm)
           {float nr=1.-smoothstep(.45,1.5,knPix);vec2 g1=eh+.6*vObj.y,g2=ei-.5*vObj.y;float a=rsNoise(g1*.021+.3).y,b=rsNoise(g2*.047+.7).y,c=rsNoise(g1*.130+.1).y,clod=smoothstep(.36,.70,a*.6+b*.4);kFold=nr*(.62*clod+.15*b);kC*=1.+nr*(.26*(clod-.5)+.20*(b-.5)+.22*(c-.5));} // clods, crumbs, grains
         }
         if(kM==15){kFold=0.; // asphalt: broken stone in tar, worn pale where wheels run; patches with a seam of fresh tar round them, cracks, and the land blown over it. In cm of the road, which lies along z
@@ -152,5 +152,5 @@
     edge.customProgramCacheKey = () => Y4.customProgramCacheKey() + "-edge";
     // Bare earth throws no shadow on the grass that shows between its clods
     const shade = knShadowPaint; knShadowPaint = () => { const m = shade(); if (!m.rsSoil) { m.rsSoil = true; const first = m.onBeforeCompile, name = m.customProgramCacheKey; m.onBeforeCompile = (s, r) => { first(s, r), rfDeepText(s); s.vertexShader = s.vertexShader.replace("#include <project_vertex>", "if(abs(mod(skin.w,32.)-29.)<.5)transformed=vec3(0.,-4000.,0.);\n#include <project_vertex>"); }; m.customProgramCacheKey = () => name() + "-soil-3"; } return m; };
-    const key = Y4.customProgramCacheKey; Y4.customProgramCacheKey = () => key() + "-field-13";
+    const key = Y4.customProgramCacheKey; Y4.customProgramCacheKey = () => key() + "-field-16";
   }
