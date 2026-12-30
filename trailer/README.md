@@ -157,7 +157,7 @@ Some realms of the game stand in for others in this film. `noflag` lists the rea
 
 ## The battle of Vienna
 
-`battle.js` plays the whole battle, about two and a half minutes long, with 1,931 men. It knows nothing about pictures and also runs in Node. The same `seed` always gives the same battle.
+`battle.js` plays the whole battle, about two and a half minutes long, with 1,981 men. It knows nothing about pictures and also runs in Node. The same `seed` always gives the same battle.
 
 ### What happens
 
@@ -166,9 +166,10 @@ Some realms of the game stand in for others in this film. `noflag` lists the rea
 | 0 | Six bombards fire at the wall in turn. The relief is on its way to the hill. |
 | 19 | The besiegers see the relief. Four hundred mounted Janissaries ride up against it. |
 | 30 | A mine opens the wall, and the storm begins. |
-| 70 | The hussars ride up to the crest. |
-| 100 | The horn is blown, and three seconds later the hussars charge. |
-| 122 | The besiegers run, and Vienna is saved. |
+| 76 | The hussars and the allied knights ride up the back of the hill. |
+| 98 | They come over the crest at a trot. |
+| 100 | The horn is blown, and the trot becomes a gallop. The lances come down. |
+| 121 | The besiegers run, and Vienna is saved. |
 
 Only the opening follows the clock. After that, orders and events depend on what has happened.
 
@@ -193,7 +194,7 @@ node trailer/shoot.mjs page demo book=battle.json shots=battle
 This writes `out/trailer/demo/battle.html`, a single file of about 12 MB that needs no server and no internet connection. It offers two ways to take part:
 
 - **Watch.** The battle plays by itself. Drag to look around, use W, A, S and D to fly, Q and E to change height, and Shift to go faster. Buttons lead to six places, and a slider leads to any second of the battle. Going back loads the page again, because the battle has to be played anew up to that point.
-- **Command the hussars.** Choose banners and an order, then click on the map or on the ground. The hussars reach the crest after 72 seconds. If they charge at once, the Janissaries are still rested and cost them dearly. If they wait too long, the defenders tire and Vienna falls. In the tests a charge at second 145 still saved the city, and one at second 160 came too late.
+- **Command the hussars.** Choose banners and an order, then click on the map or on the ground. The hussars can be commanded after 72 seconds, when they are near the crest. If they charge at once, the Janissaries are still rested and cost them dearly. If they wait too long, the defenders tire and Vienna falls. In the tests a charge at second 145 still saved the city, and one at second 160 came too late.
 
 The page shows how many pictures a second it reaches, and a button switches to a coarser and faster picture. It has not been measured on a computer with a graphics card yet.
 

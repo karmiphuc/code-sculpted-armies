@@ -2,7 +2,7 @@
 // Shows the battle of battle.js with the soldiers of the game. The rules of the game do not decide anything here: they are told where each man is, which way he looks, whether he walks, strikes, shoots or falls
 const LOOKS={vienna:{pike:['spain','pikeman'],shot:['spain','handgunner'],sword:['spain',['swordsman','halberdier','rodelero']]},relief:{pike:['france','pikeman'],shot:['france','handgunner']},
   otto:{shot:['dune','handgunner'],foot:['dune',['swordsman','manatarms','spearman','swordsman','raider']],sword:['dune','swordsman'],crew:['dune','swordsman'],janrider:['dune','rider']},hussar:{hussar:['rome','lancer'],knight:['france','gendarme'],sabre:['rome','rider']}};
-window.battleLook=(u)=>{if(u.body.leader)return['rome','gendarme'];if(u.body.horn)return['rome','hussar'];const [realm,k]=LOOKS[u.side][u.kind];return[realm,Array.isArray(k)?k[(u.dice*97|0)%k.length]:k]};
+window.battleLook=(u)=>{if(u.body.leader)return['rome','gendarme'];if(u.body.horn)return['rome','hussar'];if(u.look)return['france',u.look];const [realm,k]=LOOKS[u.side][u.kind];return[realm,Array.isArray(k)?k[(u.dice*97|0)%k.length]:k]};
 // turn: how the field lies on the map. from: the second of the battle at which the picture opens. realms: the teams in their order
 window.battleOpen=(o)=>{
   const g=lab.game,B=window.battle=Battle.create({seed:o.seed||1683,player:!!o.player}),A=o.turn,c=Math.cos(A),n=Math.sin(A),X=(r,d)=>C.x+r*c+d*n,Z=(r,d)=>C.z-r*n+d*c,men=[];
@@ -36,7 +36,7 @@ window.battleOpen=(o)=>{
       e.action=go?'walk':'idle';
       if(u.blow&&u.blow!==e.blow){e.blow=u.blow;const to=men[u.blow.to.id];e.swing={at:g.time,delay:u.blow.delay,to:to?.id||0,mobile:go||e.sim.K.horse,spent:false}}
       else if(e.swing){const s=e.swing;if(!s.spent&&g.time-s.at>=s.delay-.001){s.spent=true;if(e.blow?.shot){const to=g.get(s.to);if(to){g.strike(e,to,{...g.stats(e),range:60,interval:9});const p=g.projectiles[g.projectiles.length-1];if(p)p.damage=0}}}else if(s.spent&&g.time-s.at>s.delay/zi)e.swing=null;if(!go&&e.swing)e.action='attack'}
-      const d=pose(e),over=B.result==='saved'&&B.events.find(q=>q.type==='saved');if(d){if(over&&u.side==='vienna'&&B.t>over.t+6)d.quiet=true;/* or the game lowers the pikes of all who stand */d.charging=u.side==='hussar'&&u.body.order.type==='charge'&&v>2.5;d.pikesDown=u.kind==='pike'&&u.side!=='otto'&&(u.body.order.type==='press'||u.body.id==='v-pike'&&B.t>38&&!(over&&B.t>over.t+6));/* the friends who come are not met with lowered pikes */
+      const d=pose(e),over=B.result==='saved'&&B.events.find(q=>q.type==='saved');if(d){if(over&&u.side==='vienna'&&B.t>over.t+6)d.quiet=true;/* or the game lowers the pikes of all who stand *//* the lance comes down only at a full gallop, each man in his own moment, and stays down while he rides */if(u.side==='hussar'){const on=u.body.order.type==='charge';d.charging=on&&v>(d.charging?4.2:7.5+u.dice*1.2)}d.pikesDown=u.kind==='pike'&&u.side!=='otto'&&(u.body.order.type==='press'||u.body.id==='v-pike'&&B.t>38&&!(over&&B.t>over.t+6));/* the friends who come are not met with lowered pikes */
         if(u.kind==='sabre'){const w=.5+.5*Math.sin(B.t*3.1+u.id*1.7);d.cheer=(d.cheer||0)+((v>4&&B.charged?.35+.65*w:0)-(d.cheer||0))*.35}
         if(u.body.horn){const h=B.events.find(q=>q.type==='horn');d.horn=h?clamp01((B.t-h.t)/.7)*clamp01((h.t+3.2-B.t)/.5):0}
         if(B.result==='saved'&&(u.side==='vienna'||u.side==='hussar')&&u.kind!=='shot'){const s=over.t+8.6+(u.id%7)*.15;d.cheer=clamp01((B.t-s)/.35)}}}

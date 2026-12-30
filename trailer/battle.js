@@ -89,7 +89,19 @@ function create({ seed = 1683, player = false } = {}) {
   for (let i = 0; i < 9; i++) body('h' + (i + 1), 'hussar', lances, 9, 3, (i - 4) * 11.6, -247, { gap: 1.24, row: 2.3, loose: 0.2, banner: i })
   body('h-lead', 'hussar', 'hussar', 1, 1, 0, -243.2, { elite: 2, leader: 1 }); body('h-horn', 'hussar', 'hussar', 1, 1, -1.8, -243.8, { elite: 1, horn: 1 })
 
-  const all = B.men, bodies = Object.values(B.bodies), otto = all.filter((u) => u.side === 'otto'), ours = all.filter((u) => u.side !== 'otto')
+  // Fifty more knights and paladins of the allies, scattered at random through the nine banners. They have dice of their own, so that whatever happened before they came stays as it was
+  { const kept = s; s = (seed * 69621) % 2147483647 || 1
+    for (let i = 0; i < 50; i++) {
+      const b = B.bodies['h' + (1 + i % 9)], K = KINDS.knight, [m, w] = NERVE.hussar, free = [...Array(b.files).keys()].filter((f) => !b.men.some((u) => u.rank === 3 && u.file === f))
+      const u = { ...b.men[0], id: B.men.length, kind: 'knight', K, look: ['gendarme', 'knight', 'paladin'][(R() * 3) | 0], file: free[(R() * free.length) | 0], rank: 3, lr: (R() - 0.5) * 2 * b.loose, ld: (R() - 0.5) * 2 * b.loose, life: K.life, cd: R() * 2, nerve: m + w * G(), pace: 0.94 + 0.12 * R(), dice: R(), extra: true }
+      // he does not ride behind the others: he changes places with somebody in the ranks
+      const o = b.men[(R() * 27) | 0]; if (!o.extra) for (const k of ['file', 'rank', 'lr', 'ld']) [u[k], o[k]] = [o[k], u[k]]
+      b.men.push(u); B.men.push(u); for (const q of [u, o]) { const [x, y] = slot(b, q); q.r = x; q.d = y }
+    }
+    for (let i = 1; i <= 9; i++) B.bodies['h' + i].n = B.bodies['h' + i].men.length
+    s = kept }
+
+  const all = B.men, bodies = Object.values(B.bodies), otto = all.filter((u) => u.side === 'otto'), ours = all.filter((u) => u.side !== 'otto' && !u.extra)
   B.roster = Object.fromEntries(['vienna', 'relief', 'hussar', 'otto'].map((k) => [k, all.filter((u) => u.side === k).length])); B.roster.horse = all.filter((u) => u.kind === 'janrider').length
 
   // ----- orders -----
@@ -98,6 +110,7 @@ function create({ seed = 1683, player = false } = {}) {
   const give = (ids, o) => { for (const id of [].concat(ids)) { const b = B.bodies[id]; if (b) { b.order = { ...o, i: 0 }; b.since = B.t } } }
   const which = (f) => bodies.filter(f).map((b) => b.id)
   // What the armies mean to do. Everything after the first shots hangs on what happens, not on the clock, so that a player may change it
+  const TROT = 2.35
   const plan = [
     { when: () => B.t >= 4, do: () => { for (const w of [-1, 1]) for (const b of bodies.filter((b) => b.reg === w)) give(b.id, { type: 'way', points: [[b.r, -178, 1.3]] }) } },
     { when: () => B.t >= 30, do: () => { B.breach = true; say('mine'); for (const u of all) if (u.side === 'vienna' && u.body.post && Math.abs(u.r) < BREACH + 1) die(u, null, 'mine') } },
@@ -105,11 +118,11 @@ function create({ seed = 1683, player = false } = {}) {
     { when: () => B.t >= 32, do: () => { give('v-pike', { type: 'go', to: [0, -0.4], speed: 1.5 }); give('v-shotl', { type: 'go', to: [-4.1, -0.5], speed: 1.5 }); give('v-shotr', { type: 'go', to: [4.1, -0.5], speed: 1.5 }); give('v-sword', { type: 'go', to: [0, 4.6], speed: 1.4 }) } },
     // The relief is seen on the crest: the Ottoman horse goes up against it
     { when: () => B.bodies['r-pikel'].d > -212, do: () => { say('seen'); for (const b of bodies) if (b.wing) give(b.id, { type: 'way', points: [[b.wing * (b.troop !== undefined ? 11 + b.troop * 4.2 : 13.4 + b.col * 8.8), b.troop !== undefined ? -163.5 : -160.2 + b.line * 7.6, 6.2]], face: F, then: b.troop !== undefined ? 'harass' : 'stand' }) } },
-    { when: () => B.t >= 70, do: () => { for (const b of bodies.filter((b) => b.side === 'hussar')) give(b.id, { type: 'way', points: [[b.r, b.d + 40, 1.6]] }) } },
+    { when: () => B.t >= (player ? 70 : 76.5), do: () => { for (const b of bodies.filter((b) => b.side === 'hussar')) give(b.id, { type: 'way', points: player ? [[b.r, b.d + 40, 1.6]] : [[b.r, b.d + 33, 1.6], [b.r, b.d + 90, TROT]] }) } }, // up the back of the hill at a walk, and over the crest at a trot: they never stand still
   ]
   const attack = [ // the charge as it is told; a player gives these orders himself
     { when: () => B.t >= 99.6, do: () => say('horn') } /* he lifts it; it sounds at second 100 */,
-    { when: () => B.t >= 103, do: () => B.charge() },
+    { when: () => B.t >= 100.9, do: () => B.charge() }, // the horn has called, and the trot becomes a gallop
   ]
   // The great charge: the middle through the hole like geese, the others after it, the outermost round the ends. The foot goes in with them
   B.charge = () => {
