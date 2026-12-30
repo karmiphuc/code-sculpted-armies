@@ -36,10 +36,10 @@ window.battleOpen=(o)=>{
       e.action=go?'walk':'idle';
       if(u.blow&&u.blow!==e.blow){e.blow=u.blow;const to=men[u.blow.to.id];e.swing={at:g.time,delay:u.blow.delay,to:to?.id||0,mobile:go||e.sim.K.horse,spent:false}}
       else if(e.swing){const s=e.swing;if(!s.spent&&g.time-s.at>=s.delay-.001){s.spent=true;if(e.blow?.shot){const to=g.get(s.to);if(to){g.strike(e,to,{...g.stats(e),range:60,interval:9});const p=g.projectiles[g.projectiles.length-1];if(p)p.damage=0}}}else if(s.spent&&g.time-s.at>s.delay/zi)e.swing=null;if(!go&&e.swing)e.action='attack'}
-      const d=pose(e),over=B.result==='saved'&&B.events.find(q=>q.type==='saved');if(d){d.charging=u.side==='hussar'&&u.body.order.type==='charge'&&v>2.5;d.pikesDown=u.kind==='pike'&&u.side!=='otto'&&(u.body.order.type==='press'||u.body.id==='v-pike'&&B.t>38&&!(over&&B.t>over.t+6));/* the friends who come are not met with lowered pikes */
+      const d=pose(e),over=B.result==='saved'&&B.events.find(q=>q.type==='saved');if(d){if(over&&u.side==='vienna'&&B.t>over.t+6)d.quiet=true;/* or the game lowers the pikes of all who stand */d.charging=u.side==='hussar'&&u.body.order.type==='charge'&&v>2.5;d.pikesDown=u.kind==='pike'&&u.side!=='otto'&&(u.body.order.type==='press'||u.body.id==='v-pike'&&B.t>38&&!(over&&B.t>over.t+6));/* the friends who come are not met with lowered pikes */
         if(u.kind==='sabre'){const w=.5+.5*Math.sin(B.t*3.1+u.id*1.7);d.cheer=(d.cheer||0)+((v>4&&B.charged?.35+.65*w:0)-(d.cheer||0))*.35}
         if(u.body.horn){const h=B.events.find(q=>q.type==='horn');d.horn=h?clamp01((B.t-h.t)/.7)*clamp01((h.t+3.2-B.t)/.5):0}
-        if(B.result==='saved'&&(u.side==='vienna'||u.side==='hussar')&&u.kind!=='shot'){const s=over.t+10.2+(u.id%7)*.15;d.cheer=clamp01((B.t-s)/.35)}}}
+        if(B.result==='saved'&&(u.side==='vienna'||u.side==='hussar')&&u.kind!=='shot'){const s=over.t+8.6+(u.id%7)*.15;d.cheer=clamp01((B.t-s)/.35)}}}
     if(away)g.units=g.units.filter(e=>e.hp>0);
     // balls fly by themselves; they hit nobody, the battle has decided that already
     g.projectiles=g.projectiles.filter(p=>(p.left-=.1)>.03);
