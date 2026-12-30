@@ -29,6 +29,7 @@ swap('05q-standard.js', `const art = nr(name).split('stroke-width=".45">')[1] ||
 // In the game men near the lens fade away, to clear the view of the rider
 swap('08qb-ridemen.js', 'float rideSee=rideShown*mix(1.,smoothstep(.36,.82,distance(rideSpot,rideEye)),rideK);', 'float rideSee=smoothstep(.10,.25,distance(rideSpot,rideEye));')
 // Smoke and fire go through the lens too (film.js). A flame has no height above its tip, and what is no number is left out
+swap('05l-land.js', 'lnCap = 1500', `lnCap = ${mode === 'page' ? 4000 : 9000}`) // so many puffs of smoke and dust at once: four hundred horses at a gallop used them all up, and nothing was left for the mine
 swap('05l-land.js', 'pow(1.-q.y,.72)', 'pow(clamp(1.-q.y,0.,1.),.72)')
 swap('08q-rideland.js', '.replace("gl_FragColor*=dim;", `', '.replace("gl_FragColor.rgb*=k;", "gl_FragColor.rgb*=k;gl_FragColor=k>=0.&&k<=1.5&&dot(gl_FragColor.rgb,vec3(1.))<1e3?gl_FragColor:vec4(0.);").replace("gl_FragColor*=dim;", `')
 swap('05l-land.js', 'float age=look.x,seed=look.y,kind=look.z,', 'float age=look.x,seed=look.y,kind=floor(look.z+.5),') // the kind of a puff comes a hair beside its number, and squares of flame were painted as smoke
