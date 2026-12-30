@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The enemy fires back at the rescue.** Bullets strike round him who pulls; he ducks and points out where they come from. The legs of the wounded man trail straight, as on photographs of real drags.
+- **A bullet in dry sand throws up a stalk of it** half a metre to a metre high (`rfSandJet`), a shaded core in paler dust. It was a small grey puff.
 - **The rescue has an end.** He sinks on one knee with the wounded man, lets his shoulders down and only then lets go of the straps (`letDown`, `laid`, `till` in `ride`: from that second on he lies where he was laid). The medic comes running, bent low, kneels beside him and presses on the wound, while the others go on firing.
 - **A wounded man is pulled out of the fire** (`04zw9-rescue.js`, scene `rescue`). A comrade takes him by both shoulder straps and goes backwards, bent far over, arms before his knees; the head lies between his forearms, the heels trail and leave furrows. New role `wounded`. `touch.mjs` asks whether both fists are on the vest; two planted faults.
 - **The trench is manned.** Who had ducked in a trench stayed down until an enemy happened to be in sight: 60 % of their time the men sat at the bottom, afraid of nothing. They come up and look again (27 % in the same grounds), and turn a little further. `dig1` and `dig2` are fought anew, and their films begin in the trench.
