@@ -1,0 +1,40 @@
+(()=>{
+// Shows the battle of battle.js with the soldiers of the game. The rules of the game do not decide anything here: they are told where each man is, which way he looks, whether he walks, strikes, shoots or falls
+const LOOKS={vienna:{pike:['spain','pikeman'],shot:['spain','handgunner'],sword:['spain',['swordsman','halberdier','rodelero']]},relief:{pike:['france','pikeman'],shot:['france','handgunner']},
+  otto:{shot:['dune','handgunner'],foot:['dune',['swordsman','manatarms','spearman','swordsman','raider']],sword:['dune','swordsman'],crew:['dune','swordsman'],janrider:['dune','rider']},hussar:{hussar:['rome','lancer'],knight:['france','gendarme'],sabre:['rome','rider']}};
+window.battleLook=(u)=>{if(u.body.leader)return['rome','gendarme'];if(u.body.horn)return['rome','hussar'];const [realm,k]=LOOKS[u.side][u.kind];return[realm,Array.isArray(k)?k[(u.dice*97|0)%k.length]:k]};
+// turn: how the field lies on the map. from: the second of the battle at which the picture opens. realms: the teams in their order
+window.battleOpen=(o)=>{
+  const g=lab.game,B=window.battle=Battle.create({seed:o.seed||1683,player:!!o.player}),A=o.turn,c=Math.cos(A),n=Math.sin(A),X=(r,d)=>C.x+r*c+d*n,Z=(r,d)=>C.z-r*n+d*c,men=[];
+  while(B.t<o.from-.05)B.step();
+  Xu=4000;window.filmKeep=true;g.fallen.length=0;
+  // Spawn whoever lives. The game puts men where there is room; here they go exactly where the battle has them
+  const deck=(()=>{const w=g.buildings.find(b=>b.kind==='wall'&&b.team!==undefined);return w?mxDeck(w):2.2})();
+  for(const u of B.men){const [realm,kind]=battleLook(u),t=g.teams[o.realms.indexOf(realm)];
+    if(u.life<=0){g.fallen.push({id:900000+u.id,kind,team:t.id,x:X(u.r,u.d),z:Z(u.r,u.d),angle:A+u.a,variant:u.id%4,rank:u.elite,age:4,at:g.time-Math.max(1.2,B.t-u.diedAt),above:0});continue}
+    if(u.gone)continue;const e=g.spawn(t,kind,X(u.r,u.d),Z(u.r,u.d));if(!e)continue;Object.assign(e,{x:X(u.r,u.d),z:Z(u.r,u.d),angle:A+u.a,front:A+u.a,variant:u.id%4,vrk:u.elite,manual:true,order:'hold',sim:u,cd:1});e.px=e.x;e.pz=e.z;if(u.body.post)e.filmUp=deck;e.walk=u.dice*9;men[u.id]=e}
+  g.refresh();g.visible.fill(1);g.explored.fill(1);
+  window.troops=men.filter(Boolean).map(e=>({u:e,g:{horn:e.sim.body.horn?[(B.horn=(B.events.find(v=>v.type==='horn')?.t??1e9)),1e9]:undefined},o:0,x:e.x,z:e.z,sim:e.sim}));
+  const pose=(e)=>{const m=lab.view.models.get(e.id);return m&&l0.get(m)};
+  const seen=new Set(B.events);
+  window.battleTick=()=>{
+    B.step();g.ticks++;g.time=g.ticks*.1;let away=false;
+    for(const u of B.men){const e=men[u.id];if(!e)continue;
+      if(u.life<=0){men[u.id]=null;away=true;e.x=X(u.r,u.d);e.z=Z(u.r,u.d);g.casualty(e,0);const f=g.fallen[g.fallen.length-1];if(u.thrown){const [a,b,v]=u.thrown,k=v*(.12+.12*u.dice);f.fly=[f.x,f.z,(a*c+b*n)*k,(-a*n+b*c)*k,.10+.32*u.dice]}g.objects.delete(e.id);e.hp=0;continue}
+      if(u.gone){men[u.id]=null;away=true;g.objects.delete(e.id);e.hp=0;continue}
+      const x=X(u.r,u.d),z=Z(u.r,u.d),l=Math.hypot(x-e.x,z-e.z),v=l*10,go=v>(e.went?.10:.28)&&!u.body.post;e.went=go;e.px=e.x;e.pz=e.z;e.x=x;e.z=z;e.vx=x-e.px;e.vz=z-e.pz;e.angle=e.front=A+u.a;e.walk+=l;e.hp=e.max;e.steady=10;e.cd=1;
+      e.action=go?'walk':'idle';
+      if(u.blow&&u.blow!==e.blow){e.blow=u.blow;const to=men[u.blow.to.id];e.swing={at:g.time,delay:u.blow.delay,to:to?.id||0,mobile:go||e.sim.K.horse,spent:false}}
+      else if(e.swing){const s=e.swing;if(!s.spent&&g.time-s.at>=s.delay-.001){s.spent=true;if(e.blow?.shot){const to=g.get(s.to);if(to){g.strike(e,to,{...g.stats(e),range:60,interval:9});const p=g.projectiles[g.projectiles.length-1];if(p)p.damage=0}}}else if(s.spent&&g.time-s.at>s.delay/zi)e.swing=null;if(!go&&e.swing)e.action='attack'}
+      const d=pose(e);if(d){d.charging=u.side==='hussar'&&u.body.order.type==='charge'&&v>2.5;d.pikesDown=u.kind==='pike'&&u.side!=='otto'&&(u.body.order.type==='press'||u.body.id==='v-pike'&&B.t>38);
+        if(u.kind==='sabre'){const w=.5+.5*Math.sin(B.t*3.1+u.id*1.7);d.cheer=(d.cheer||0)+((v>4&&B.charged?.35+.65*w:0)-(d.cheer||0))*.35}
+        if(u.body.horn){const h=B.events.find(q=>q.type==='horn');d.horn=h?clamp01((B.t-h.t)/.6)*clamp01((h.t+3.2-B.t)/.5):0}
+        if(B.result==='saved'&&(u.side==='vienna'||u.side==='hussar')&&u.kind!=='shot'&&u.kind!=='pike'){const s=B.events.find(q=>q.type==='saved').t+9+(u.id%7)*.15;d.cheer=clamp01((B.t-s)/.35)}}}
+    if(away)g.units=g.units.filter(e=>e.hp>0);
+    // balls fly by themselves; they hit nobody, the battle has decided that already
+    g.projectiles=g.projectiles.filter(p=>(p.left-=.1)>.03);
+    for(const e of B.events)if(!seen.has(e)){seen.add(e);window.battleEvent?.(e)}
+    g.dirty=false;g.winner=null;g.events.length=0};
+  const clamp01=(x)=>Math.max(0,Math.min(1,x));
+  return JSON.stringify({t:B.t,alive:men.filter(Boolean).length,fallen:g.fallen.length,deck})};
+return 1})()
