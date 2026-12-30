@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Learned in Crownvale:** which level of detail may give way on a slow card and which may not (`WARDROBE.md`), a twin pair that catches a guessing critic (`judging.md`), two traps when the kit is used elsewhere (`reuse.md`). `kit/src` and the baseline are untouched.
 - **Milestones of the modern layer** in `docs/milestones-modern.md`: checkpoints, what was measured, what worked, what is open.
 - **A trench in which men have been for hours:** spent cases beside each of them, empty magazines, an open box of rounds, tins and cartons. Sand on its boards is sand; it looked like lichen, yellow at the rim and grey in the middle.
 - **They do not all begin alike:** in a trench one reloads, one is still down, the leader shows where to fire. `dig1` is fought anew, in the snow.
