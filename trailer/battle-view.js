@@ -7,6 +7,8 @@ window.battleLook=(u)=>{if(u.body.leader)return['rome','gendarme'];if(u.body.hor
 window.battleOpen=(o)=>{
   const g=lab.game,B=window.battle=Battle.create({seed:o.seed||1683,player:!!o.player}),A=o.turn,c=Math.cos(A),n=Math.sin(A),X=(r,d)=>C.x+r*c+d*n,Z=(r,d)=>C.z-r*n+d*c,men=[];
   while(B.t<o.from-.05)B.step();
+  // lens: [eye, eye at the end, how near, seconds]. The battle is played ahead once to learn who will come close to the lens in this shot: he carries no flag, or it would hang before the picture
+  const near=new Set;if(o.lens){const [a,b,far,secs]=o.lens,P=Battle.create({seed:o.seed||1683,player:false});while(P.t<o.from-.05)P.step();while(P.t<o.from+secs){P.step();const k=(P.t-o.from)/secs,r=a[0]+(b[0]-a[0])*k,d=a[1]+(b[1]-a[1])*k;for(const u of P.men)if(u.life>0&&Math.hypot(u.r-r,u.d-d)<far)near.add(u.id)}}
   // who flees farther than the map of the game reaches is still drawn, and the game does not look him up in its squares
   if(!g.battleWide){g.battleWide=1;/* men who flee leave the land of the game, and its register of who stands where has no page for them: they are left out while it is written */const near=g.nearby.bind(g),out=(u)=>!(u.x>=0&&u.z>=0&&u.x<roadW&&u.z<g.height);g.nearby=(e,...a)=>{if(g.nextSectors!==g.ticks){const away=g.units.filter(u=>!u.post&&out(u));for(const u of away)u.post=true;try{near({x:20,z:20},0,()=>{})}finally{for(const u of away)u.post=false}}return near(e,...a)};g.seen=()=>true}
   Xu=4000;window.filmKeep=true;g.fallen.length=0;
@@ -22,7 +24,7 @@ window.battleOpen=(o)=>{
   // where a ball strikes, dust and splinters of stone fly
   const strike=()=>{const air=lab.view.ln?.air;if(!air)return;const raw=air.raw||air.puff.bind(air);for(const s of shots){const t=g.time-s.at;if(t<0||t>1.1)continue;for(let i=0;i<(t<.35?12:3);i++){const a=any()*6.283,v=(any()+.6)*2.6;raw(0,s.x+any()*.5,s.y+any()*.4,s.z+any()*.5,Math.sin(a)*v,1.4+2.6*(any()+.5),Math.cos(a)*v,.9+(any()+.5)*1.2,.4,1.7,[0xcbb68c,0xa8926c,0x8d7656][i%3],t<.35?.62:.25)}}while(shots[0]&&g.time-shots[0].at>1.2)shots.shift()};
   g.refresh();g.visible.fill(1);g.explored.fill(1);
-  window.troops=men.filter(Boolean).map(e=>({u:e,g:{},o:0,x:e.x,z:e.z,sim:e.sim}));
+  window.troops=men.filter(Boolean).map(e=>({u:e,g:{},lens:near.has(e.sim.id),o:0,x:e.x,z:e.z,sim:e.sim}));
   const pose=(e)=>{const m=lab.view.models.get(e.id);return m&&l0.get(m)};
   const seen=new Set(B.events);
   window.battleTick=()=>{
