@@ -22,8 +22,8 @@ HILLSIDE={"up":15,"reach":50,"exposure":.95,"dust":.6}
 opening=round(LIVE(0)-P-.23,2)
 # ----- the siege
 go('siege',None,None,[-15,-117,8.2],[4,-20,1.5],{"sun":172,"up":9,"fov":27,"dof":[6,70,1.6],"reach":80,"haze":.07,"exposure":.98,"vol":.07,"dust":.2},eye2=[-11.5,-108,8.6],to2=[4,-16,1.0],blaze=12)
-go('wait',-8.49,None,[-3.4,-31.0,1.15],[1.2,-33.6,1.15],{"fov":32,"dof":[13,4.6,6],"exposure":.95,"warm":.15,"fill":.8},eye2=[-.4,-30.9,1.15],to2=[4.2,-33.7,1.15])
-go('guns',0,None,[-9.3,-32.6,1.05],[-5.4,-28.4,1.35],{**toCity,"dof":[10,5.5,4],"fov":38,"exposure":.8,"warm":.42,"reach":45},eye2=[-8.9,-31.9,1.15],blaze=10)
+go('wait',-8.49,None,[-4.2,-31.75,1.25],[.6,-33.9,1.2],{"fov":32,"dof":[13,4.6,6],"exposure":.95,"warm":.15,"fill":.8},eye2=[-1.2,-31.75,1.25],to2=[3.6,-33.9,1.2])
+go('guns',0,None,[-8.0,-32.2,1.4],[-6.0,-28.2,1.1],{**toCity,"dof":[9,3.6,5],"fov":42,"exposure":.8,"warm":.42,"reach":45},eye2=[-7.7,-31.6,1.5],blaze=10)
 go('rampart',4,None,[-3.6,4.2,4.1],[2.6,-4.5,2.5],{"fov":40,"dof":[9,6,3],"exposure":.85,"reach":70,"haze":.4},eye2=[-3.3,3.9,4.0])
 go('mine',9,None,[7.6,-31.6,2.3],[-.8,1.0,2.7],{**toCity,"fov":27,"dof":[7,30,2],"exposure":.8,"warm":.42,"reach":50},jolt=[round(3*.6522,2),1.1],eye2=[7.2,-30.9,2.2],blaze=6)
 go('rush',14,None,[-3.0,-31.6,2.6],[.2,-3,1.6],{**toCity,"fov":34,"dof":[8,12,2.4],"rush":1,"exposure":.8,"warm":.42,"reach":45},eye2=[-2.4,-25.6,2.3],shake=.5)
