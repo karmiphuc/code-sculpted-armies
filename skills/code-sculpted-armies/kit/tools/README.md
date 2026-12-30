@@ -9,7 +9,7 @@ Run them inside the kit folder: `node tools/look/man.mjs ...`. The first lines o
 | `build.py` | joins `src/` into one page; `--debug` opens `window.lab` and `window.X(code)` |
 | `lab.mjs` | starts Chrome with the page (`open`, `launch`, `build`); used by the other tools |
 | `gate.mjs` | lets one Chrome run at a time |
-| `core.mjs` | loads the simulation in Node, without a browser |
+| `core.mjs` | loads the simulation in Node, without a browser; `savePicture` writes a PNG |
 | `check.mjs` | plays a match without a browser, saves, loads, checks the rules |
 | `names.mjs` | finds a name that two files declare |
 

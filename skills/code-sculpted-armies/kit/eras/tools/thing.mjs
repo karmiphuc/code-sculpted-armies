@@ -4,10 +4,8 @@
 //   t, shots: its moving parts at that second. far=1: the coarse shape. from: only what lies in this box (its own cm)
 import { bundle } from './bundle.mjs'
 import { openGame } from '../../tools/look/gauge.mjs'
-import { spawnSync } from 'node:child_process'
-import fs from 'node:fs'
 import path from 'node:path'
-import { root } from '../../tools/core.mjs'
+import { savePicture } from '../../tools/core.mjs'
 const [said, name, ...rest] = process.argv.slice(2), out = path.basename(said).replace(/\.\w+$/, ''), o = Object.fromEntries(rest.map((a) => a.split('='))), g = openGame(process.env.SRC || bundle()), X = g.X, p = X(`new KnPen(${o.far ? 0.55 : 1})`); X(name)(p)
 const soil = X('knMat').soil, B = X('rfBonesOf')(name, +(o.t || 0), (o.shots || '').split(',').filter(Boolean).map(Number)), n = p.P.length / 3, V = new Float64Array(n * 3), box = o.from?.split(',').map(Number)
 for (let v = 0; v < n; v++) { const b = p.K[v * 4] * 12, q = [p.P[v * 3], p.P[v * 3 + 1], p.P[v * 3 + 2]]; for (let r = 0; r < 3; r++) V[v * 3 + r] = B[b + r * 4] * q[0] + B[b + r * 4 + 1] * q[1] + B[b + r * 4 + 2] * q[2] + B[b + r * 4 + 3] }
@@ -27,4 +25,4 @@ turns.forEach((turn, row) => {
     const grip = X('rfObjects')[name].grips?.[n]; if (grip && M.from) { const l = Math.hypot(...M.from); line(M.from.map((q) => q / l), 0, 16, 2, [0.05, 0.25, 1]) } if (grip) line(M.bar, -4.5, 4.5, 2, [1, 0.8, 0]), dot(at(M.at.map((q, c) => q + M.bar[c] * 4.5)), 6, [1, 0.8, 0]); else dot(at(M.at), 6, [1, 0.05, 0.02]) }
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let e = 0; e < 3; e++) { let s = 0; for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) s += C[((y * S + j) * w * S + x * S + i) * 3 + e]; img[((row * h + y) * W + x) * 3 + e] = Math.min(255, 255 * Math.pow(s / S / S, 1 / 2.2)) }
 })
-const dir = path.resolve(root, 'out/look/sketch'); fs.mkdirSync(dir, { recursive: true }); const f = path.join(dir, out + '.ppm'); fs.writeFileSync(f, Buffer.concat([Buffer.from(`P6\n${W} ${H}\n255\n`), img])), spawnSync('python3', ['-c', `from PIL import Image;Image.open('${f}').save('${f.replace('.ppm', '.png')}')`]), fs.rmSync(f), console.log(f.replace('.ppm', '.png'), tris.length, 'triangles')
+console.log(savePicture(out, W, H, img), tris.length, 'triangles')
