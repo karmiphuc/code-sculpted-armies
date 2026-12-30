@@ -74,7 +74,7 @@ if (book.terrain) {
   swap('08q-rideland.js', 'vec3 far_=mix(low,mix(rideHill*.76,low,.60),.9*smoothstep(10.,55.,past_));', 'vec3 far_=mix(low*vec3(1.12,1.0,.86),mix(rideHill,low,.80),.7*smoothstep(10.,55.,past_));')
   // A larger sky: heaped clouds, painted finer; gold along the horizon instead of violet
   swap('08qc-ridesky.js', 'river: { cover: 0.31, size: 1.00, deep: 0.62, firm: 7.0, soft: 0.20, long: 1.0, high: 0.22', 'river: { cover: 0.33, size: 1.10, deep: 0.95, firm: 7.5, soft: 0.17, long: 1.0, high: 0.30')
-  swap('08qc-ridesky.js', 'rideGlow*.30+rideTop*.40', 'rideGlow*.15+rideTop*.52+rideLow*.10')
+  swap('08qc-ridesky.js', 'rideGlow*.30+rideTop*.40', 'rideLow*vec3(.50,.47,.46)+rideTop*.10+rideGlow*.05')
   swap('08qc-ridesky.js', 'rideRing = { wide: 2048, high: 512, strips: 32 }', 'rideRing = { wide: 4096, high: 1024, strips: 32 }')
   swap('08q-rideland.js', 'mix(rideTop,rideTop*vec3(.62,.60,.80),rideDusk)', 'mix(rideTop,rideTop*vec3(.62,.74,.86),rideDusk)')
   swap('08q-rideland.js', 'vec3 low=mix(rideLow,mix(rideLow*vec3(.74,.72,.86),rideGlow,side*side*(3.-2.*side)),rideDusk*.85);', 'vec3 low=mix(rideLow,mix(rideLow*vec3(1.04,.87,.74),rideGlow*1.15,side*side*(3.-2.*side)),rideDusk*.85);')
