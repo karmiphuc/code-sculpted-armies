@@ -8,10 +8,7 @@
 import { bundle } from './bundle.mjs'
 import { openGame, fit, skin } from '../../tools/look/gauge.mjs'
 import { isMainThread } from 'node:worker_threads'
-import fs from 'node:fs'
-import { spawnSync } from 'node:child_process'
-import path from 'node:path'
-import { root } from '../../tools/core.mjs'
+import { savePicture } from '../../tools/core.mjs'
 import { dress, over, placed, played } from './stage.mjs'
 const [what, out, ...rest] = process.argv.slice(2), o = Object.fromEntries(rest.filter((a) => /^\w+=/.test(a)).map((a) => [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)])), men = rest.filter((a) => a.includes('|')), main = process.argv[1]?.endsWith('hands.mjs') && isMainThread, g = main ? openGame(process.env.SRC || bundle()) : null
 // One man by himself. For men in a scene use played() of stage.mjs
@@ -37,7 +34,7 @@ if (main && what === 'look') {
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let e = 0; e < 3; e++) { let s = 0; for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) s += B[((y * S + j) * w * S + x * S + i) * 3 + e]; img[((row * h + y) * W + col * w + x) * 3 + e] = x === 0 || y === 0 ? 255 : Math.min(255, 255 * Math.pow(s / S / S, 1 / 2.2)) }
     })
   })
-  const dir = path.resolve(root, 'out/look/sketch'); fs.mkdirSync(dir, { recursive: true }); const f = path.join(dir, out + '.ppm'); fs.writeFileSync(f, Buffer.concat([Buffer.from(`P6\n${W} ${H}\n255\n`), img])), spawnSync('python3', ['-c', `from PIL import Image;Image.open('${f}').save('${f.replace('.ppm', '.png')}')`]), fs.rmSync(f), console.log(f.replace('.ppm', '.png'))
+  console.log(savePicture(out, W, H, img))
 }
 
 // Who plays what

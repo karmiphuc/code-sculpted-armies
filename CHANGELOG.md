@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **`hands.mjs look`, `thing.mjs` and `part.mjs` save their pictures without Python.** On Windows the first two named a picture that was never written. All four drawing tools now share the writer of `sketch.mjs` (`savePicture` in `tools/core.mjs`), and `npm run validate` refuses a tool that calls Python by name.
 - **Faster pictures of the modern soldiers**, an optional recipe in `docs/faster-pictures.md`: Chrome keeps its finished shaders from one still to the next, 14 s in place of 23. The medieval tools gain too little and stay as they are. The skill and the kit are untouched.
 - **Learned in Crownvale:** which level of detail may give way on a slow card and which may not (`WARDROBE.md`), a twin pair that catches a guessing critic (`judging.md`), two traps when the kit is used elsewhere (`reuse.md`). `kit/src` and the baseline are untouched.
 - **Milestones of the modern layer** in `docs/milestones-modern.md`: checkpoints, what was measured, what worked, what is open.
