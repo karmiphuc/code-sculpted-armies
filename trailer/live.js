@@ -16,10 +16,17 @@ const X=window.X,B=window.battle;X('cine.live=true,cine.blur=.35,1');X(`Object.a
 // ----- the camera -----
 const cam={r:-9,d:-221,h:0,y:9,yaw:.12,pitch:-.12},keys=new Set,up=(r,d)=>X(`filmUp(${r},${d})`)||0,go=(v)=>{Object.assign(cam,{r:v[0],d:v[1],yaw:v[3],pitch:v[4]});cam.h=up(v[0],v[1])+v[2];cam.y=cam.h;ease=null};let ease=null;
 const VIEWS={'From the hill':[-3,-224,9,.02,-.16],'The relief':[-46,-193,7,.95,-.13],'The gap':[-8,-150,5,2.75,-.1],'The camp':[-9,-86,4,2.9,-.05],'The breach':[-7,3.4,5,2.65,-.33],'City wall':[-13,3,6,2.9,-.18]};
-let follow=false,drag=null,moved=0;const canvas=document.getElementById('world');
-addEventListener('keydown',e=>{keys.add(e.code);if(e.code==='Space'){e.preventDefault();pause()}if(/^Digit[1-6]$/.test(e.code)&&pick==='watch')go(Object.values(VIEWS)[e.code.slice(5)-1])});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
-canvas.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];moved=0;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!drag)return;const x=e.clientX-drag[0],y=e.clientY-drag[1];moved+=Math.abs(x)+Math.abs(y);cam.yaw+=x*.0032;cam.pitch=Math.max(-1.35,Math.min(.6,cam.pitch+y*.0028));drag=[e.clientX,e.clientY]});canvas.addEventListener('pointerup',e=>{if(drag&&moved<6)click(e);drag=null});
-canvas.addEventListener('wheel',e=>{e.preventDefault();const k=-e.deltaY*.02*(1+(cam.h-up(cam.r,cam.d))*.05);cam.r+=Math.sin(cam.yaw)*k;cam.d+=Math.cos(cam.yaw)*k;cam.h+=Math.sin(cam.pitch)*k},{passive:false});canvas.addEventListener('contextmenu',e=>e.preventDefault());
+let follow=false,drag=null,moved=0;
+// The page hears keys and mouse before the game does (the first line of the page sees to that): the game has its own meaning for Escape, R and the wheel
+window.liveInput=(e)=>{const ours=e.target.closest?.('.bv');
+  if(e.type==='keydown'){if(ours&&e.target.tagName==='INPUT')return;keys.add(e.code);if(e.code==='Space'){e.preventDefault();e.repeat||pause()}if(/^Arrow|^Page/.test(e.code))e.preventDefault();if(/^Digit[1-6]$/.test(e.code)&&pick==='watch'){follow=false;go(Object.values(VIEWS)[e.code.slice(5)-1])}}
+  else if(e.type==='keyup')keys.delete(e.code);
+  else if(e.type==='pointermove'){if(!drag)return;const x=e.clientX-drag[0],y=e.clientY-drag[1];moved+=Math.abs(x)+Math.abs(y);cam.yaw+=x*.0032;cam.pitch=Math.max(-1.35,Math.min(.6,cam.pitch+y*.0028));drag=[e.clientX,e.clientY]}
+  else if(e.type==='pointerup'||e.type==='pointercancel'){if(drag&&moved<6&&e.type==='pointerup')click(e);drag=null}
+  else if(ours)return;
+  else if(e.type==='pointerdown'){drag=[e.clientX,e.clientY];moved=0}
+  else if(e.type==='wheel'){e.preventDefault();const k=-e.deltaY*.02*(1+(cam.h-up(cam.r,cam.d))*.05);cam.r+=Math.sin(cam.yaw)*k;cam.d+=Math.cos(cam.yaw)*k;cam.h+=Math.sin(cam.pitch)*k}
+  else if(e.type==='contextmenu')e.preventDefault()};addEventListener('blur',()=>{keys.clear();drag=null});
 const fly=(dt)=>{const g=up(cam.r,cam.d),above=cam.h-g,v=(keys.has('ShiftLeft')||keys.has('ShiftRight')?46:15)*(0.6+Math.min(2,above*.05))*dt,f=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0),s=(keys.has('KeyA')||keys.has('ArrowLeft')?1:0)-(keys.has('KeyD')||keys.has('ArrowRight')?1:0),z=(keys.has('KeyE')||keys.has('PageUp')?1:0)-(keys.has('KeyQ')||keys.has('PageDown')?1:0);
   if(f||s||z)follow=false;cam.r+=(Math.sin(cam.yaw)*f+Math.cos(cam.yaw)*s)*v;cam.d+=(Math.cos(cam.yaw)*f-Math.sin(cam.yaw)*s)*v;cam.h+=z*v*.7;
   if(follow){const u=B.bodies['h-lead'].men[0];if(u.life>0){const a=u.a,k=1-Math.exp(-dt*2.2);cam.r+=(u.r-Math.sin(a)*6.5+Math.cos(a)*2-cam.r)*k;cam.d+=(u.d-Math.cos(a)*6.5-Math.sin(a)*2-cam.d)*k;cam.h+=(up(u.r,u.d)+2.9-cam.h)*k;const t=Math.atan2(u.r-cam.r,u.d-cam.d)+.12;cam.yaw+=Math.atan2(Math.sin(t-cam.yaw),Math.cos(t-cam.yaw))*k;cam.pitch+=(-.10-cam.pitch)*k}}
@@ -49,6 +56,6 @@ const at=+want.get('at')||0;go(pick==='play'?[0,-256,11,0,-.17]:VIEWS['From the 
 const draw=(now)=>{requestAnimationFrame(draw);const dt=Math.min(.1,(now-last)/1000);last=now;fly(dt);frames++;if(now-since>1000){fps=Math.round(frames*1000/(now-since));frames=0;since=now;count()}
   const cp=Math.cos(cam.pitch),fr=Math.sin(cam.yaw)*cp,fd=Math.cos(cam.yaw)*cp;X(`(()=>{const F=cine,c=Math.cos(${TURN}),n=Math.sin(${TURN}),W=(r,d)=>[C.x+r*c+d*n,C.z-r*n+d*c],e=W(${cam.r},${cam.d}),l=W(${cam.r+fr*10},${cam.d+fd*10});F.eye=[e[0],${cam.y},e[1]];F.look=[l[0],${cam.y+Math.sin(cam.pitch)*10},l[1]];F.sunYaw=${TURN}+Math.PI+(${LOOK.sun})*Math.PI/180;F.sunUp=${LOOK.up}*Math.PI/180;F.f24=${(now/42)|0};
     filmMeadow(${cam.r},${cam.d},${Math.sin(cam.yaw)},${Math.cos(cam.yaw)},Math.cos(Math.min(1.5,Math.atan(Math.tan(F.fov*Math.PI/360)*innerWidth/innerHeight)+.12)));
-    ride.dt=0;lab.paused=${held};lab.speed=${held?0:speed};lab.game.winner=null;real.call(lab,${now});return 1})()`)};
+    ride.dt=0;lab.paused=${held};lab.speed=${held?0:speed};lab.game.winner=null;real.call(lab,${now});return 1})()`);if(!X('ride.phase')&&!broken){broken=true;held=true;tell('The picture was lost. Please load the page again',3600)}};let broken=false;
 X('lab.last=performance.now(),lab.acc=0,1');requestAnimationFrame(draw);window.battleReady=true;
 })();

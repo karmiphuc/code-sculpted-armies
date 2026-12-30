@@ -254,7 +254,7 @@ for (const name of names) {
     await stage(shot)
     if (mode === 'page') {
       const look = { ...book.look, ...shot.look }, safe = (t) => t.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--'), html = fs.readFileSync(path.join(kit, 'out/film.html'), 'utf8'), f = path.join(out, name + '.html')
-      fs.writeFileSync(f, html.replace(/<head[^>]*>/i, (h) => h + '<script>if(!/notitle/.test(location.hash))location.hash="notitle"</script>').replace(/<\/body>\s*<\/html>\s*$/i, '') + `\n<script>const LOOK=${JSON.stringify(look)},TAPE=${safe(JSON.stringify(tape))};\n${safe(fs.readFileSync(path.join(here, 'live.js'), 'utf8'))}</script></body></html>`); say(name, tape.length + ' steps', (fs.statSync(f).size / 1e6).toFixed(1) + ' MB'); continue
+      fs.writeFileSync(f, html.replace(/<head[^>]*>/i, (h) => h + '<script>if(!/notitle/.test(location.hash))location.hash="notitle";for(const t of ["keydown","keyup","pointerdown","pointermove","pointerup","pointercancel","wheel","contextmenu"])window.addEventListener(t,e=>{e.stopImmediatePropagation();window.liveInput?.(e)},{capture:true,passive:false})</script>').replace(/<\/body>\s*<\/html>\s*$/i, '') + `\n<script>const LOOK=${JSON.stringify(look)},TAPE=${safe(JSON.stringify(tape))};\n${safe(fs.readFileSync(path.join(here, 'live.js'), 'utf8'))}</script></body></html>`); say(name, tape.length + ' steps', (fs.statSync(f).size / 1e6).toFixed(1) + ' MB'); continue
     }
     // How does everybody move? The fight without pictures: out/trailer/TAG/SHOT.json for check.py
     if (mode === 'check') {
