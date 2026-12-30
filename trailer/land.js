@@ -68,7 +68,7 @@ window.filmTurfCode='#define FILMLAND\n'+TONE+TURF;window.filmLandU=U;
 const wear=(paint,key,vert,frag)=>{paint.onBeforeCompile=(s)=>{Object.assign(s.uniforms,rideU(),lnU(),U());vert&&(s.vertexShader=vert(s.vertexShader));s.fragmentShader=frag(s.fragmentShader)};paint.customProgramCacheKey=()=>'film-'+key;return paint};
 let group=null;
 window.filmCountry=(o)=>{
-  group?.removeFromParent();group?.traverse(m=>{m.geometry?.dispose();m.isInstancedMesh&&m.dispose()});group=new zn();
+  group?.removeFromParent();group?.traverse(m=>{m.geometry?.dispose();m.userData.spots?.dispose();m.isInstancedMesh&&m.dispose()});group=new zn();
   const v=lab.view,g=lab.game,A=o.turn,c=Math.cos(A),n=Math.sin(A),W=roadW,H=g.height,X=(r,d)=>C.x+r*c+d*n,Z=(r,d)=>C.z-r*n+d*c,Rr=(x,z)=>(x-C.x)*c-(z-C.z)*n,Dd=(x,z)=>(x-C.x)*n+(z-C.z)*c;
   const past=(r,d)=>{const x=X(r,d),z=Z(r,d);return Math.max(-x,x-W,-z,z-H)};
   const hill=o.hill,[d0,high,d1,wide]=hill||[-1e4,0,-1e4,1];
@@ -101,7 +101,7 @@ window.filmCountry=(o)=>{
     {float near_=1.-smoothstep(10.,70.,far),amp=.55*near_+.5*vKind.x*smoothstep(120.,240.,far);float a=vKind.x>.4?fN(p*.9)*2.:bump;vec3 dx=dFdx(vAt),dy=dFdy(vAt);float ax=dFdx(a),ay=dFdy(a);vec3 N_=normalize(cross(dx,dy));if(N_.y<0.)N_=-N_;vec3 r1=cross(dy,N_),r2=cross(N_,dx);float det=dot(dx,r1);vec3 gr=sign(det)*(ax*r1+ay*r2)/max(abs(det),1e-6);gr*=.055*amp;gr*=min(1.,1.2/max(length(gr),1e-4));normal=normalize(normal-(viewMatrix*vec4(gr,0.)).xyz+(viewMatrix*vec4(rideSun.x,0.,rideSun.z,0.)).xyz*FSTAND*(1.-.5*own));}`));
   const ground=new ci(geo,soilPaint);ground.receiveShadow=true;ground.frustumCulled=false;group.add(ground);
   // ----- The woods -----
-  const leafMap=window.filmLeaf??=(()=>{const q=256,k=document.createElement('canvas');k.width=k.height=q;const g=k.getContext('2d'),R=rng(91);for(let i=0;i<120;i++){const a=R()*6.283,e=Math.pow(R(),.6)*104,x=128+Math.cos(a)*e,y=128+Math.sin(a)*e,l=9+R()*9,t=a+(R()-.5)*1.9,s=150+R()*105|0;g.save();g.translate(x,y);g.rotate(t);g.fillStyle=`rgb(${s},${s},${s})`;g.beginPath();g.ellipse(0,0,l,l*.46,0,0,6.283);g.fill();g.restore()}const d=new Uint8Array(g.getImageData(0,0,q,q).data.buffer);for(let i=0;i<d.length;i+=4)if(d[i+3]<8)d[i]=d[i+1]=d[i+2]=190;return tex(d,q,q)})();
+  const leafMap=window.filmLeaf??=(()=>{const q=256,k=document.createElement('canvas');k.width=k.height=q;const g=k.getContext('2d'),R=rng(91);for(let i=0;i<84;i++){const a=R()*6.283,e=(1-i/84)**.55*100,x=128+Math.cos(a)*e,y=128+Math.sin(a)*e,l=15+R()*12,t=a+(R()-.5)*1.9,s=70+150*(i/84)+R()*35|0;/* the inner ones lie on top and catch the light */g.save();g.translate(x,y);g.rotate(t);g.fillStyle=`rgb(${s},${s},${s})`;g.beginPath();g.ellipse(0,0,l,l*.46,0,0,6.283);g.fill();g.restore()}const d=new Uint8Array(g.getImageData(0,0,q,q).data.buffer);for(let i=0;i<d.length;i+=4)if(d[i+3]<8)d[i]=d[i+1]=d[i+2]=190;return tex(d,q,q)})();
   const crown=(seed,cards,pine)=>{const R=rng(seed),p=[],nn=[],uv=[],sh=[],ix=[];const lumps=[];if(pine)for(let i=0;i<7;i++)lumps.push([0,.62+i*.26,0,.60*(1-i/7.6)+.07,.17]);else{lumps.push([0,1.35,0,.62,.60]);for(let i=0;i<7;i++){const a=i/7*6.283+R()*.7,e=.30+.24*R();lumps.push([Math.cos(a)*e,1.02+R()*.72,Math.sin(a)*e,.34+.16*R(),.32+.12*R()])}}
     const total=lumps.reduce((s,l)=>s+l[3]*l[3],0);for(const [lx,ly,lz,lr,lh] of lumps){const m=Math.max(4,Math.round(cards*lr*lr/total));for(let i=0;i<m;i++){const u=R()*2-.85,a=R()*6.283,w=Math.sqrt(Math.max(0,1-Math.min(1,u)*Math.min(1,u))),dx=w*Math.cos(a),dy=Math.min(1,u),dz=w*Math.sin(a),f=.80+.26*R(),x=lx+dx*lr*f,y=ly+dy*lh*f,z=lz+dz*lr*f,s=(pine?.17:.235)*(.8+.5*R())*Math.min(1.25,Math.pow(230/cards,.42));
       // a card that faces outward, tipped at random
@@ -114,7 +114,7 @@ window.filmCountry=(o)=>{
   const leafPaint=wear(new Ms({map:leafMap,alphaTest:.42,side:2}),'leaf',(s)=>'attribute vec2 leafy;varying vec2 vLeafy;varying vec3 vAt;uniform float fWind;\n'+s.replace('#include <begin_vertex>',`#include <begin_vertex>
     vLeafy=leafy;vec3 root=(instanceMatrix*vec4(0.,0.,0.,1.)).xyz;float gust=.5+.5*sin(fWind*1.1+root.x*.07+root.z*.05);transformed.x+=leafy.y*(.018*sin(fWind*2.3+position.y*3.+root.x)+.03*gust)*position.y;transformed.z+=leafy.y*.012*sin(fWind*3.1+position.x*5.+root.z);
     vAt=(instanceMatrix*vec4(transformed,1.)).xyz;`),(s)=>'varying vec2 vLeafy;varying vec3 vAt;uniform vec3 rideEye,rideSun,rideSunTint;\n'+s.replace('#include <map_fragment>',`
-    vec4 leaf=texture2D(map,vMapUv);if(vLeafy.y<.5){diffuseColor.rgb=vec3(.065,.048,.032);}else{diffuseColor.a=leaf.a*(1.+.35*max(0.,textureQueryLodFilm(vMapUv)));diffuseColor.rgb*=mix(1.,clamp((leaf.r-.33)*1.75,.25,1.45),clamp(1.3-.35*max(0.,textureQueryLodFilm(vMapUv)),0.,1.));}`).replace('#include <color_fragment>',`if(vLeafy.y>.5){diffuseColor.rgb*=vColor.rgb*mix(.34,1.12,vLeafy.x);}`).replace('void main() {','float textureQueryLodFilm(vec2 u){vec2 a=dFdx(u)*256.,b=dFdy(u)*256.;return .5*log2(max(max(dot(a,a),dot(b,b)),1e-6));}\nvoid main() {').replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);').replace('#include <opaque_fragment>',`
+    vec4 leaf=texture2D(map,vMapUv);if(vLeafy.y<.5){diffuseColor.rgb=vec3(.065,.048,.032);}else{diffuseColor.a=leaf.a*(1.+.35*max(0.,textureQueryLodFilm(vMapUv)));diffuseColor.rgb*=mix(1.,clamp((leaf.r-.12)*1.65,.22,1.5),clamp(1.3-.35*max(0.,textureQueryLodFilm(vMapUv)),0.,1.));}`).replace('#include <color_fragment>',`if(vLeafy.y>.5){diffuseColor.rgb*=vColor.rgb*mix(.34,1.12,vLeafy.x);}`).replace('void main() {','float textureQueryLodFilm(vec2 u){vec2 a=dFdx(u)*256.,b=dFdy(u)*256.;return .5*log2(max(max(dot(a,a),dot(b,b)),1e-6));}\nvoid main() {').replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);').replace('#include <opaque_fragment>',`
     // light that comes through the leaves when the sun stands behind them
     {float t=pow(max(0.,dot(normalize(vAt-rideEye),rideSun)),3.);outgoingLight+=diffuseColor.rgb*rideSunTint*t*vLeafy.y*vLeafy.x*1.5;}
     #include <opaque_fragment>`));
@@ -130,15 +130,18 @@ window.filmCountry=(o)=>{
   const mt=new St(),mr=new St(),cl=new et(),tones=[[.105,.150,.036],[.082,.128,.034],[.138,.158,.040],[.165,.150,.042],[.178,.122,.036]],pines=[[.036,.066,.030],[.046,.076,.034]];
   trees.forEach((l,i)=>{if(!l.length)return;const m=new Ki((i<3?near:thin)[i%3],leafPaint,l.length);l.forEach(([r,d,y,k,a,b],j)=>{mr.makeRotationY(a*6.283);mt.makeScale(k*(.88+.24*b),k*(.90+.3*a),k*(.88+.24*b));mr.multiply(mt);mr.setPosition(X(r,d),y-.05,Z(r,d));m.setMatrixAt(j,mr);const t=i%3===2?pines[b>.5?1:0]:tones[b<.36?0:b<.70?1:b<.93?2:b<.985?3:4];m.setColorAt(j,cl.setRGB(...t.map(q=>q*(.8+.45*a))))});m.frustumCulled=false;m.castShadow=i<3;m.receiveShadow=i<3;group.add(m)});
   // ----- The meadow: tufts of bent blades, thick before the lens, fewer and broader farther off -----
-  const tuft=(blades,parts,seed,spread)=>{const R=rng(seed),p=[],q=[],ix=[];for(let b=0;b<blades;b++){const a=b*2.399963+R(),k=p.length/3,e=spread*Math.sqrt((b+.5)/blades),l=.62+.38*R(),head=R();for(let j=0;j<=parts;j++)for(const s of j===parts?[0]:[-1,1]){p.push(s,j/parts,b);q.push(Math.cos(a)*e,Math.sin(a)*e,a+(R()-.5)*.2*0,l+head*.0)}for(let j=0;j<parts;j++){const u=k+j*2;if(j<parts-1)ix.push(u,u+1,u+2,u+1,u+3,u+2);else ix.push(u,u+1,u+2)}}const g=new li();g.setAttribute('position',new qt(new Float32Array(p),3));g.setAttribute('normal',new qt(new Float32Array(p.length).map((_,i)=>i%3===1?1:0),3));g.setAttribute('blade',new qt(new Float32Array(q),4));g.setIndex(ix);return g};
-  const bladePaint=(key)=>wear(new Ms({side:2}),'blade'+key,(s)=>`attribute vec4 blade,spot,tone;uniform float fWind,ridePixel;uniform vec3 rideEye;uniform sampler2D rideSoil,rideLawn;uniform vec2 rideLand;varying vec3 vTone,vAt;varying vec3 vBlade;${TONE}
+  // The blades are no instances: a renderer without a graphics card takes those one after another. Each point finds its tuft, its blade and its place on the blade from its own number, and the tufts lie in a picture
+  const bladePaint=(key,blades,parts,seed,spread,spots)=>{const m=wear(new Ms({side:2}),'blade'+key,(s)=>`uniform highp sampler2D fSpots;uniform float fWind,ridePixel;uniform vec3 rideEye;uniform sampler2D rideSoil,rideLawn;uniform vec2 rideLand;varying vec3 vTone,vAt;varying vec3 vBlade;${TONE}
     float bH(float n){return fract(sin(n*12.9898)*43758.5453);}
     float bN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=bH(dot(i,vec2(1.,57.))),b=bH(dot(i+vec2(1.,0.),vec2(1.,57.))),c=bH(dot(i+vec2(0.,1.),vec2(1.,57.))),d=bH(dot(i+1.,vec2(1.,57.)));return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
-    `+s.replace('#include <begin_vertex>',`
-    float s_=bH(spot.x*3.17+spot.z*7.31+position.z*1.7),turn=blade.z+spot.w*6.283,t=position.y,grow=1.;vec4 own_=fGrass(spot.xz);vec3 tint=own_.rgb*1.12;vec2 uv_=spot.xz/rideLand;
+    `+s.replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);').replace('#include <begin_vertex>',`
+    int id=gl_VertexID,one_=${parts*2+1},all_=one_*${blades},n_=id/all_,k_=id-n_*all_,b_=k_/one_,j_=k_-b_*one_;
+    vec4 spot=texelFetch(fSpots,ivec2(n_%1024,n_/1024),0);float height=fract(spot.w),bi=float(b_);spot.w=floor(spot.w)/255.;
+    vec3 place=vec3(j_==one_-1?0.:float(j_&1)*2.-1.,float(j_>>1)/${parts}.,bi);float ba=bi*2.399963+bH(bi*3.1+${seed}.)*.9,be=${spread}*sqrt((bi+.5)/${blades}.);vec4 blade=vec4(cos(ba)*be,sin(ba)*be,ba,.62+.38*bH(bi*7.7+${seed}.));
+    float s_=bH(spot.x*3.17+spot.z*7.31+place.z*1.7),turn=blade.z+spot.w*6.283,t=place.y,grow=1.;vec4 own_=fGrass(spot.xz);vec3 tint=own_.rgb*1.12;vec2 uv_=spot.xz/rideLand;
     if(spot.y<.02&&uv_.x>0.&&uv_.x<1.&&uv_.y>0.&&uv_.y<1.){vec3 soil=textureLod(rideSoil,vec2(uv_.x,1.-uv_.y),1.).rgb;grow=smoothstep(.55,.95,textureLod(rideLawn,uv_,0.).r)*smoothstep(-.006,.026,soil.g-soil.r);}
     vec2 foot=spot.xz+mat2(cos(spot.w),sin(spot.w),-sin(spot.w),cos(spot.w))*blade.xy;
-    float gap=distance(vec3(foot.x,spot.y,foot.y),rideEye),tall=tone.a*blade.w*(.72+.56*s_)*grow;
+    float gap=distance(vec3(foot.x,spot.y,foot.y),rideEye),tall=height*blade.w*(.72+.56*s_)*grow;
     float head=step(.955,bH(s_*91.7));tall*=1.+.45*head; // some stand out with a seed head
     vec2 q=foot*.055-vec2(fWind*.16,fWind*.05);float gust=smoothstep(.35,.75,bN(q)*.65+bN(q*2.7+4.)*.35);
     float sway=(.10+.42*gust)+(.05+.10*gust)*sin(fWind*(2.6+s_)+foot.x*1.3+foot.y*.9+s_*6.)+.03*sin(fWind*7.1+s_*40.);
@@ -148,19 +151,21 @@ window.filmCountry=(o)=>{
     // never thinner than a dot, or the meadow glitters
     float thin=max((.0052+.0042*s_)*(1.-head*.5),gap*ridePixel*.95)*(1.-pow(t,2.6)*(1.-head*1.4)*.92);
     vec3 way=normalize(vec3(foot.x,spot.y,foot.y)-rideEye);vec2 face=normalize(mix(vec2(-out_.y,out_.x),vec2(-way.z,way.x),.55+.4*smoothstep(4.,20.,gap)));
-    if(dot(face,vec2(-way.z,way.x))<0.)face=-face;transformed.xz+=face*position.x*thin;
+    if(dot(face,vec2(-way.z,way.x))<0.)face=-face;transformed.xz+=face*place.x*thin;
     if(tall<.02||gap<.35)transformed=vec3(0.,-9.,0.);
     float dry=smoothstep(.72,.98,bH(s_*17.3))*(1.-.5*own_.w);tint=mix(tint,tint*vec3(1.45,1.18,.80),dry*.7+head*.3);
     vTone=tint*mix(.36,1.34,pow(t,.75))*(.76+.46*bH(s_*5.1));vTone=mix(vTone,vec3(.27,.20,.095),head*smoothstep(.72,.86,t));
     vBlade=vec3(t,gust,s_);vAt=transformed;`),(s)=>'varying vec3 vTone,vAt;varying vec3 vBlade;uniform vec3 rideEye,rideSun,rideSunTint;\n'+s.replace('#include <color_fragment>','diffuseColor.rgb=vTone;').replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(vec3(.18*vBlade.y,1.,.07)+vec3(rideSun.x,0.,rideSun.z)*mix(.34,.62,vBlade.x),0.)).xyz+normal*.25);').replace('#include <opaque_fragment>',`
     {vec3 w=normalize(vAt-rideEye);float t=pow(max(0.,dot(w,rideSun)),2.5),lit=clamp(dot(outgoingLight,vec3(1.))*2.6,0.,1.);outgoingLight+=vTone*vec3(1.15,1.05,.45)*rideSunTint*t*vBlade.x*1.35*lit;
      vec3 h=normalize(rideSun-w);outgoingLight+=rideSunTint*.050*pow(max(0.,h.y),24.)*vBlade.x*lit*(.5+vBlade.y);}
-    #include <opaque_fragment>`));
-  const meadow=o.meadow??1,R=rng(1234+Math.round((o.eye[0]+o.eye[1])*10&1023)),field=(count,[lo,full,thin_,hi],pw,geo,key,size)=>{/* a ring of grass begins and ends blade by blade, or a line stands in the meadow */const s=[],t=[];for(let i=0;i<count*6&&s.length<count*4;i++){const e=eyes[(R()*3)|0],q=lo+(hi-lo)*Math.pow(R(),pw);if(R()>st(lo,full,q+.01)*(1-st(thin_,hi,q)))continue;const half=Math.acos(cone),a=Math.atan2(fy,fx)+(R()*2-1)*half,r=e[0]+Math.cos(a)*q,d=e[1]+Math.sin(a)*q,p=past(r,d),h=up(r,d);if(p<0&&h<.03&&d>d1+1){/* the flat field of the game: the shader looks where grass may stand */}else if(wood(r,d)>.5||vine(r,d)>.4&&p>4||p>14&&metres(r,d)<205)continue;
+    #include <opaque_fragment>`)),old=m.onBeforeCompile;m.onBeforeCompile=(q)=>{old(q);q.uniforms.fSpots={value:spots}};return m};
+  const meadow=o.meadow??1,R=rng(1234+Math.round((o.eye[0]+o.eye[1])*10&1023)),field=(count,[lo,full,thin_,hi],pw,[blades,parts,seed,spread],key,size)=>{/* a ring of grass begins and ends blade by blade, or a line stands in the meadow */const s=[];for(let i=0;i<count*6&&s.length<count*4;i++){const e=eyes[(R()*3)|0],q=lo+(hi-lo)*Math.pow(R(),pw);if(R()>st(lo,full,q+.01)*(1-st(thin_,hi,q)))continue;const half=Math.acos(cone),a=Math.atan2(fy,fx)+(R()*2-1)*half,r=e[0]+Math.cos(a)*q,d=e[1]+Math.sin(a)*q,p=past(r,d),h=up(r,d);if(p<0&&h<.03&&d>d1+1){/* the flat field of the game: the shader looks where grass may stand */}else if(wood(r,d)>.5||vine(r,d)>.4&&p>4||p>14&&metres(r,d)<205)continue;
       const k=fbm(r*.083+19,d*.083),m=fbm(r*.41,d*.41+5),dry=st(.42,.66,fbm(r*.021,d*.021)*.55+k*.45),lush=.8+.5*fbm(r*.05,d*.05),wet=wetAt(r,d),tall=(.105+.15*st(.30,.72,k)+.05*m+.07*wet)*size*meadow;
-      s.push(X(r,d),h>.03?h:0,Z(r,d),R());t.push((.112*lush+.02)*(1+.42*dry),.166*lush*(1+.14*dry),.046*lush*(1-.18*dry),tall)}
-    const g=geo;g.setAttribute('spot',new Cl(new Float32Array(s),4));g.setAttribute('tone',new Cl(new Float32Array(t),4));g.isInstancedBufferGeometry=true;g.instanceCount=s.length/4;const m=new ci(g,bladePaint(key));m.frustumCulled=false;m.receiveShadow=true;group.add(m);return s.length/4};
-  const many=o.blades??1,sown=[field(Math.round(42000*many),[.3,.5,6,20],.62,tuft(8,4,31,.10),'a',1),field(Math.round(44000*many),[3,16,28,70],.66,tuft(6,2,47,.20),'b',1.05),field(Math.round(32000*many),[24,64,100,175],.72,tuft(5,1,59,.42),'c',1.15)];
+      s.push(X(r,d),h>.03?h:0,Z(r,d),Math.floor(R()*255)+Math.min(.95,tall))}
+    const n=s.length/4,rows=Math.max(1,Math.ceil(n/1024)),f=new Float32Array(1024*rows*4);f.set(s);const spots=new ns(f,1024,rows,1023,1015);spots.needsUpdate=true;
+    const v1=parts*2+1,all=v1*blades,per=(parts*2-1)*3,ix=new Uint32Array(n*blades*per);for(let i=0,k=0;i<n;i++)for(let b=0;b<blades;b++){const o=i*all+b*v1;for(let j=0;j<parts;j++){const u=o+j*2;if(j<parts-1){ix[k++]=u;ix[k++]=u+1;ix[k++]=u+2;ix[k++]=u+1;ix[k++]=u+3;ix[k++]=u+2}else{ix[k++]=u;ix[k++]=u+1;ix[k++]=u+2}}}
+    const g=new li();g.setIndex(new un(ix,1));const m=new ci(g,bladePaint(key,blades,parts,seed,spread,spots));m.frustumCulled=false;m.receiveShadow=true;m.userData.spots=spots;group.add(m);return n};
+  const many=o.blades??1,sown=[field(Math.round(42000*many),[.3,.5,6,20],.62,[8,4,31,'.10'],'a',1),field(Math.round(44000*many),[3,16,28,70],.66,[6,2,47,'.20'],'b',1.05),field(Math.round(32000*many),[24,64,100,175],.72,[5,1,59,'.42'],'c',1.15)];
   v.scene.add(group);window.filmLandOn=true;
   // the made-up country of the game stays away
   return JSON.stringify({ground:[N,M,idx.length/3],trees:trees.map(l=>l.length),grass:sown,map:[W,H],crest:+up(0,d0).toFixed(1),west:+up(-120,d0).toFixed(1)})};
