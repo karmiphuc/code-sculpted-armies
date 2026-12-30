@@ -166,7 +166,7 @@ A sheet of cloth has two faces only in a close-up. In the coarse levels the pen 
 | 2 close | span below 9.8 | 13258 | 25003 | 13000 / 26000 |
 
 - The middle level has number 3 because it came last; `p.level` never is 3, a builder is asked for the close shape and `knPare` drops hidden linings and every detail below half a pixel.
-- All men together may draw 1.2, 2.6 or 5 million triangles (low, middle, high quality: `knBudget`). When a crowd wants more, the close level begins nearer to the lens (`knPress`), one man after the other.
+- All men together may draw 1.2, 2.6 or 5 million triangles (low, middle, high quality: `knBudget`). When a crowd wants more, the close level begins nearer to the lens (`knPress`), one man after the other. Only the close level gives way. On a slow card the middle one can, too: `knNearAt` from 72 to 104 saved about 20 % of a picture with 48 riders and 240 men at span 15, and a blind judge did not see it. The far level must stay beyond span 36: at 24 the same judge missed the lilies on the horse cloths.
 - Cutting is paced. A shape that is not there yet is lent from another level, and the shapes that most men ask for are cut first, 4 to 7 ms in each picture. So a picture never waits, and after a sudden zoom the men sharpen within a few seconds. In calm moments the next level is cut ahead.
 - **A picture tool must switch the pacing off** (`knShape.budget = Infinity`, `studio.mjs` does it), or it photographs lent shapes and proves nothing.
 - A close piece should take less than 10 ms to cut.

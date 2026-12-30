@@ -21,4 +21,6 @@ The files in `kit/src` share one scope and load in the order of their names. The
 
 **Another Three.js project:** move the pen and the parts you need as modules, in the order of the table, and give the short Three.js names their real ones again. Take the materials and the light too: without them the same shapes look like plastic. Before you go on, put one soldier next to his baseline picture. There is no exporter to GLB yet.
 
+**Two traps outside the kit's own stage:** some points of helmets come out below zero, and the last step of the picture (`04-models.js`, where it reads `image`) takes a power of them. One software renderer turned that into white dots; read with `max(..., 0.)`. And three.js drops a shader program with its last material, so a game that changes worlds builds every program again unless it keeps them.
+
 **Another engine:** the method carries over, the code does not. Keep the pen's idea (rings, sheets, material, dye, bones for each point), the books, the levels of detail and this bench.

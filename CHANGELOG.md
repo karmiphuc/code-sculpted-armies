@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Learned in Crownvale:** which level of detail may give way on a slow card and which may not (`WARDROBE.md`), a twin pair that catches a guessing critic (`judging.md`), two traps when the kit is used elsewhere (`reuse.md`). `kit/src` and the baseline are untouched.
 - **Of the two who drag him one has his rifle in the outer hand** (`towArmedL`), as on the photograph, and they no longer march in step. The film cuts to a slanted view from near, in which all three are seen.
 - **Two men pull the wounded man** (`towR`, `towL`, `towed`; scene `tow`, in the snow): bent forward side by side, the inner hand behind them on a shoulder strap, as on a photograph of a real drag. `ride` knows `with`, `aside` and `turn`; `touch.mjs` asks each of the two for his hand, and a fault is planted for it.
 - **The sand a bullet throws up is one jet** and no longer beads on a string.
