@@ -93,9 +93,11 @@ const FAULTS = {
   'he lies, and his thigh is folded up behind his back': [[], lies('[-65, 15, 0, 40, 20]')],
   'a crate in the thing': [[], { props: [['rfCrates', 18 * CM, 8 * CM, 30]] }],
 }
+// Windows gives links only to an administrator or in developer mode: there it is a copy
+const give = (from, to) => { try { fs.symlinkSync(from, to) } catch (e) { if (e.code !== 'EPERM') throw e; fs.copyFileSync(from, to) } }
 const lay = (name, changes, js, from = 'exploder') => {
   let t = objects[from] || objects.exploder; for (const [a, b] of changes) { if (!t.includes(a)) throw Error(`${name}: the object has no "${a.slice(0, 60)}"`); t = t.replace(a, () => b) } if (js) t += `\n  ${js};\n`
-  const dir = fs.mkdtempSync(path.join(work, 'src-')); for (const f of fs.readdirSync(src)) fs.symlinkSync(path.join(src, f), path.join(dir, f)); fs.writeFileSync(path.join(dir, '04zw9-exploder.js'), t); return dir
+  const dir = fs.mkdtempSync(path.join(work, 'src-')); for (const f of fs.readdirSync(src)) give(path.join(src, f), path.join(dir, f)); fs.writeFileSync(path.join(dir, '04zw9-exploder.js'), t); return dir
 }
 const ask = (dir, scenes, name) => new Promise((ok) => { let t = ''; const p = spawn(process.execPath, [path.resolve(root, 'eras/tools/ready.mjs'), name, ...(o.show ? [] : ['first=1'])], { cwd: root, env: { ...process.env, SRC: dir, SCENES: JSON.stringify(scenes) } }); p.stdout.on('data', (d) => (t += d)), p.stderr.on('data', (d) => (t += d)), p.on('close', (code) => ok({ code, t: t.trim() })) })
 const only = o.only?.split(','), jobs = [['the good scene', [], { good: true }], ['the good scene with a man who lies down', [], { good: true, men: [man(-170, 40, 0, LIE)] }], ['the good scene with a gun laid on sandbags', [], { good: true, props: [BAGS], men: [man(-170, 0, 0, RESTS)] }], ['the good scene with a machine gun on its legs', [], { good: true, props: [ROOM], men: [[...man(-170, 0, 0, RESTS).slice(0, 4), { plan: RESTS, role: 'gunner' }]] }], ['the good scene with a wounded man who is pulled out', [], { good: true, view: PULL(112) }], ['the good scene with a wounded man whom two pull', [], { good: true, view: PAIR(-58.5) }], ['the good scene with the pump', [], { good: true, scene: 'pump' }], ['the good scene with the battery', [], { good: true, scene: 'dynamo' }], ...Object.entries(FAULTS).map(([n, [c, q = {}]]) => [n, c, q])].filter(([n]) => !only || only.some((k) => n.includes(k))), out = []
