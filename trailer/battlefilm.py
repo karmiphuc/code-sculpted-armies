@@ -40,8 +40,8 @@ go('stand',56,74,[-6.6,2.3,4.2],[-.6,-.2,.5],{"fov":40,"dof":[9,7.6,4],"dust":.6
 go('falter',63,82,[-2.9,6.8,2.25],[.3,-1.2,.9],{"fov":36,"dof":[10,6.5,4],"exposure":.85,"dust":.6},eye2=[-2.6,6.3,2.15])
 # ----- the hussars. The horn is blown on beat 74, at second 100 of the battle
 HORN=lambda k:round(100+(k-74)*.6522,2)
-up=lambda r,d,h,back=10.4: [r,round(d-back,2),round(ground(r,d)+h,2)] # they are still on the back of the hill: the same view as from the crest, only farther back
-go('ridge',68,92.5,up(-3.0,-226,10.6),up(.6,-190,2.0),{**toCity,"fov":36,"dof":[6,40,1.6],"reach":60,"haze":.2,"exposure":1.12,"warm":.45},eye2=up(-2.4,-222,10.8),to2=up(.6,-186,2.2))
+# they are still on the back of the hill: from high behind them one looks over their heads and over the crest into the plain (heights here are measured from the plain)
+go('ridge',68,92.5,[-3.0,-250,25],[.6,-200,14.2],{**toCity,"fov":36,"dof":[6,46,1.6],"reach":60,"haze":.2,"exposure":1.12,"warm":.45},eye2=[-2.4,-245.5,25],to2=[.6,-195.5,13.8])
 # from here on they never stand still: at a trot over the crest, the horn, and into the gallop. The camera rides beside them
 go('horn',72,HORN(72),E(-5.2,-204.9,1.6),E(-1.2,-206.8,1.6),{"fov":30,"dof":[14,4.0,6],"exposure":.92,"up":9,"fill":1.0},eye2=E(-4.9,-198.6,1.65),to2=E(-1.3,-200.4,1.65),shake=.35)
 go('full',76,HORN(76),EY["eye"],EY["to"],EL,eye2=[-.5,7.25,1.62])
