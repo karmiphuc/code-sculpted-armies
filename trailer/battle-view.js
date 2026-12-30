@@ -22,7 +22,7 @@ window.battleOpen=(o)=>{
   // where a ball strikes, dust and splinters of stone fly
   const strike=()=>{const air=lab.view.ln?.air;if(!air)return;const raw=air.raw||air.puff.bind(air);for(const s of shots){const t=g.time-s.at;if(t<0||t>1.1)continue;for(let i=0;i<(t<.35?12:3);i++){const a=any()*6.283,v=(any()+.6)*2.6;raw(0,s.x+any()*.5,s.y+any()*.4,s.z+any()*.5,Math.sin(a)*v,1.4+2.6*(any()+.5),Math.cos(a)*v,.9+(any()+.5)*1.2,.4,1.7,[0xcbb68c,0xa8926c,0x8d7656][i%3],t<.35?.62:.25)}}while(shots[0]&&g.time-shots[0].at>1.2)shots.shift()};
   g.refresh();g.visible.fill(1);g.explored.fill(1);
-  window.troops=men.filter(Boolean).map(e=>({u:e,g:{horn:e.sim.body.horn?[(B.horn=(B.events.find(v=>v.type==='horn')?.t??1e9)),1e9]:undefined},o:0,x:e.x,z:e.z,sim:e.sim}));
+  window.troops=men.filter(Boolean).map(e=>({u:e,g:{},o:0,x:e.x,z:e.z,sim:e.sim}));
   const pose=(e)=>{const m=lab.view.models.get(e.id);return m&&l0.get(m)};
   const seen=new Set(B.events);
   window.battleTick=()=>{
@@ -36,7 +36,7 @@ window.battleOpen=(o)=>{
       else if(e.swing){const s=e.swing;if(!s.spent&&g.time-s.at>=s.delay-.001){s.spent=true;if(e.blow?.shot){const to=g.get(s.to);if(to){g.strike(e,to,{...g.stats(e),range:60,interval:9});const p=g.projectiles[g.projectiles.length-1];if(p)p.damage=0}}}else if(s.spent&&g.time-s.at>s.delay/zi)e.swing=null;if(!go&&e.swing)e.action='attack'}
       const d=pose(e);if(d){d.charging=u.side==='hussar'&&u.body.order.type==='charge'&&v>2.5;d.pikesDown=u.kind==='pike'&&u.side!=='otto'&&(u.body.order.type==='press'||u.body.id==='v-pike'&&B.t>38);
         if(u.kind==='sabre'){const w=.5+.5*Math.sin(B.t*3.1+u.id*1.7);d.cheer=(d.cheer||0)+((v>4&&B.charged?.35+.65*w:0)-(d.cheer||0))*.35}
-        if(u.body.horn){const h=B.events.find(q=>q.type==='horn');d.horn=h?clamp01((B.t-h.t)/.6)*clamp01((h.t+3.2-B.t)/.5):0}
+        if(u.body.horn){const h=B.events.find(q=>q.type==='horn');d.horn=h?clamp01((B.t-h.t)/.7)*clamp01((h.t+3.2-B.t)/.5):0}
         if(B.result==='saved'&&(u.side==='vienna'||u.side==='hussar')&&u.kind!=='shot'&&u.kind!=='pike'){const s=B.events.find(q=>q.type==='saved').t+9+(u.id%7)*.15;d.cheer=clamp01((B.t-s)/.35)}}}
     if(away)g.units=g.units.filter(e=>e.hp>0);
     // balls fly by themselves; they hit nobody, the battle has decided that already

@@ -108,7 +108,7 @@ function create({ seed = 1683, player = false } = {}) {
     { when: () => B.t >= 70, do: () => { for (const b of bodies.filter((b) => b.side === 'hussar')) give(b.id, { type: 'way', points: [[b.r, b.d + 40, 1.6]] }) } },
   ]
   const attack = [ // the charge as it is told; a player gives these orders himself
-    { when: () => B.t >= 100, do: () => say('horn') },
+    { when: () => B.t >= 99.6, do: () => say('horn') } /* he lifts it; it sounds at second 100 */,
     { when: () => B.t >= 103, do: () => B.charge() },
   ]
   // The great charge: the middle through the hole like geese, the others after it, the outermost round the ends. The foot goes in with them
