@@ -94,7 +94,7 @@ def blue(k,t=99,a=.9,f=(4,5,4),n=4,hp=.6,doom=None): # what is left of the line:
     x={"doom":doom} if doom else {}
     return [foot(-3.1,D0,f[0],n,back(-3.1,t,a),hp=hp*6,holds=1,**x),pike(0,D0,f[1],n,back(0,t,a),hp=hp*6,holds=1,**x),foot(3.1,D0,f[2],n,back(3.1,t,a),hp=hp*6,holds=1,**x)]
 green=lambda t=99,a=.9,ranks=8,hp=.6:turk(0,-3,11,ranks,[[0,0,-3],[.6,0,D0-.86],[60,0,D0-.86]],hp=hp)
-city_("press",2.8,blue(0)[:0]+blue(4)+[turk(0,-9,11,8,rp(0,-9,D0-.86,2.7,0),hp=.6),turk(9.8,-8,8,6)],[-6.6,-2.1,1.05],[.4,-1.0,.95],{"fov":34,"dof":[12,5.2,5],"dust":.7,"exposure":.9},clearlens=5.5,pre=2.6,eye2=[-6.0,-1.9,1.1])
+city_("press",2.8,blue(0)[:0]+blue(4)+[turk(0,-9,11,8,rp(0,-9,D0-.86,2.7,0),hp=.6),turk(9.8,-8,8,6)],[-6.6,-2.1,1.05],[.4,-1.0,.95],{"fov":34,"dof":[12,5.2,5],"dust":.7,"exposure":.9},clearlens=8,pre=2.6,eye2=[-6.0,-1.9,1.1])
 city_("stand",4.7,blue(4,t=6.6,doom=[[5,9.5,.06]])+[green(6.6,ranks=9),turk(-9.5,-7,8,6),turk(9.5,-6,8,6),turk(0,-13,14,4)],[-6.6,2.3,4.4],[.4,-1.9,.3],{"fov":40,"dof":[9,7.6,4],"dust":.6,"exposure":.9},pre=5,eye2=[-6.2,2.0,4.0])
 rows=[turk(r,d,14,5) for r,d in((-19,-10),(19,-10),(-12.8,-21),(0,-21),(12.8,-21),(-27,-34),(-9,-34),(9,-34),(27,-34))]
 thin=lambda **k:blue(4,n=3,**k)
