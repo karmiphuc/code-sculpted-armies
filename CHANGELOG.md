@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Faster pictures of the modern soldiers**, an optional recipe in `docs/faster-pictures.md`: Chrome keeps its finished shaders from one still to the next, 14 s in place of 23. The medieval tools gain too little and stay as they are. The skill and the kit are untouched.
 - **Learned in Crownvale:** which level of detail may give way on a slow card and which may not (`WARDROBE.md`), a twin pair that catches a guessing critic (`judging.md`), two traps when the kit is used elsewhere (`reuse.md`). `kit/src` and the baseline are untouched.
 - **Milestones of the modern layer** in `docs/milestones-modern.md`: checkpoints, what was measured, what worked, what is open.
 - **A trench in which men have been for hours:** spent cases beside each of them, empty magazines, an open box of rounds, tins and cartons. Sand on its boards is sand; it looked like lichen, yellow at the rim and grey in the middle.
