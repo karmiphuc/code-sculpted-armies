@@ -107,17 +107,16 @@ def regiment(r,w=(99,99),d=FD,ranks=5,go=None): # go: [[second, how far they hav
     for x in(r-7.6,r+7.6): L+=[G("handgunner",9,1,x,d,0,"france",p(x,d),gap=.82,wait=w[0],hp=9,**k),G("handgunner",9,1,x+.4,d-.62,0,"france",p(x+.4,d-.62),gap=.82,wait=w[1],hp=9),G("handgunner",9,2,x,d-1.7,0,"france",p(x,d-1.7),gap=.82,wait=w[2] if len(w)>2 else 99,hp=9)]
     return L
 foot2=lambda *w,**k: regiment(-24,*w,**k)+regiment(24,*w,**k)
-def wings(t0=0,inner=9,die=None,near=-174.6,rear=-160.8,fell=0,last=None,n1=16,n2=4): # fell: this many of each wing, from the middle, lie already dead
-    # # the Ottoman horse: two wings, three rows deep, nobody in the middle. The first row rides at the pikes, wheels away and comes again; two rows stand behind it. die: when the wing begins to fall, from the middle outwards
-    q=random.Random(5); L=[]; D=lambda k:{"doom":[[.1,.9,1]]} if k<fell else {"doom":[[die,die+.5,1]]} if die else {}
+def wings(t0=0,inner=9,near=-174.6,rear=-160.8,fell=0,last=None,n1=8,n2=4): # fell: this many troops of each wing, from the middle, lie already dead
+    # The Ottoman horse, mounted Janissaries all of them: two wings, nobody in the middle. Troops of four ride at the pikes, cut, and race back, again and again; behind them stand three closed rows
+    q=random.Random(5); L=[]; D=lambda k:{"doom":[[.1,.9,1]]} if k<fell else {}
     for side in(-1,1):
         for i in range(n1):
-            x=side*(inner+i*2.1+q.uniform(-.5,.5)); f=q.uniform(0,1.5); w=side*q.choice((-1,1)); n=near+q.uniform(-.5,.5)
-            f=q.uniform(0,3.6); P=[]; t=-f; far_=-162.5
-            while t<21: P+=[[t,x,far_],[t+.25,x,far_],[t+1.95,x+w*.5,n],[t+2.2,x+w*1.2,n+.4],[t+3.55,x+w*1.6,far_+.4]]; t+=3.75; w=-w
-            L.append(G(["rider"],1,1,round(x,2),-149,180,"dune",[[round(a-t0+4,2),round(b,2),round(c,2)] for a,b,c in P],loose=0,hp=.6,pokes=1,**D(i)))
+            x=side*(inner+1.6+i*4.3+q.uniform(-.5,.5)); w=side*q.choice((-1,1)); n=near+q.uniform(-.5,.5); P=[]; t=-(i*1.55%3.75)-q.uniform(0,.5); far_=-163.2
+            while t<21: P+=[[t,x,far_],[t+.25,x,far_],[t+1.95,x+w*.5,n],[t+2.2,x+w*1.1,n+.4],[t+3.55,x+w*1.4,far_+.4]]; t+=3.75; w=-w
+            L.append(G(["rider"],4,1,round(x,2),-149,180,"dune",[[round(a-t0+4,2),round(b,2),round(c,2)] for a,b,c in P],gap=1.15,loose=.55,hp=.6,pokes=1,**D(i)))
         for c in range(n2):
-            x=side*(inner+3.4+c*8.4); L.append(G(["lancer","outrider"],4,2,x,-160.5,180,"dune",[[0,x,rear],[2,x,rear-.6],[4,x,rear+.1],[6,x,rear-.5],[60,x,rear-.5]] if last is None else [[0,x,rear],[last,x,rear],[last+2.4,x,rear-5],[60,x,rear-5]],gap=2.1,row=2.6,loose=.7,hp=.3,**D(c*4+2)))
+            x=side*(inner+4.2+c*8.7); L.append(G(["rider"],7,3,x,-160.5,180,"dune",[[0,x,rear],[2,x,rear-.6],[4,x,rear+.1],[6,x,rear-.5],[60,x,rear-.5]] if last is None else [[0,x,rear],[last,x,rear],[last+2.4,x,rear-5],[60,x,rear-5]],gap=1.22,row=2.05,loose=.4,hp=.3,**(D(0) if c==0 else {})))
     return L
 E=lambda r,d,h:[r,d,round(ground(r,d)+h,2)]
 far=foot2(ranks=4)+wings(4)
@@ -173,7 +172,7 @@ def storm(t0,ranks=5,a=2.0,v_=2.7,to=14):
 city_("gap",2.6,storm(1.7)+wings(5)+skein(-194,2)+branch(-211),E(-10,-155.5,8.4),E(1.2,-179,.4),{"up":15,"fov":42,"dof":[6,22,2.4],"reach":45,"exposure":.95,"rush":1,"haze":.45,"dust":.5},pre=1.5,eye2=E(-9,-155,7.2),to2=E(1.2,-174,.4),shake=.6)
 city_("crush",2.6,storm(.1,a=2.4)+wings(5,inner=6,rear=-162)+skein(-179.4,2,ram=hs,reach=1.7)+branch(-189.5),E(-3.6,-150.5,4.2),E(6.5,-168,.6),{"up":15,"fov":42,"dof":[9,14,3],"reach":36,"exposure":.95,"rush":1,"dust":.9},pre=1.1,eye2=E(-3.0,-149.6,3.6),to2=E(8.5,-165,.5),shake=.75)
 # from below, looking up: both wings at once. The hussars break out of the hole to either side, the foot comes on from the front, and nothing is left of the horsemen
-city_("wings",2.8,storm(1.35,a=3.4,v_=3.1)+wings(5,near=-169.0,rear=-164.2,fell=5,last=1.5,n1=11,n2=3)+skein(-166.4,3,ram=hs,reach=1.7)+branch(-171,out=((22,-164.6),(52,-164)),out2=((17,-168),(52,-167)),turn_at=-167.5,x1=11,xs=(8,5.5)),E(-5,-134.5,11.5),E(0,-167,0),{"up":15,"fov":46,"dof":[3,32,1.4],"reach":50,"exposure":.88,"rush":1,"haze":.25,"vol":.12,"dust":.9},pre=1.4,eye2=E(-3.5,-137.5,10.2),to2=E(0,-166,0),shake=.45)
+city_("wings",2.8,storm(1.35,a=3.4,v_=3.1)+wings(5,near=-169.0,rear=-164.2,fell=1,last=1.5,n1=7,n2=4)+skein(-166.4,3,ram=hs,reach=1.7)+branch(-171,out=((22,-164.6),(52,-164)),out2=((17,-168),(52,-167)),turn_at=-167.5,x1=11,xs=(8,5.5)),E(-5,-134.5,11.5),E(0,-167,0),{"up":15,"fov":46,"dof":[3,32,1.4],"reach":50,"exposure":.88,"rush":1,"haze":.25,"vol":.12,"dust":.9},pre=1.4,eye2=E(-3.5,-137.5,10.2),to2=E(0,-166,0),shake=.45)
 # and on down the hill: before them the empty slope, the camp, the army, the city, and nobody looks round
 pl=-163.4
 city_("plain",2.0,lean+foot2(d=-164)+skein(pl+4,1)+[hus(r,pl-9,8,3,run(r,pl-9)) for r in(-22.6,-11.3,0,11.3,22.6)],E(27,pl-21,9.5),E(-5,pl+27,4.0),{**toCity,"up":15,"fov":40,"dof":[3,50,1.2],"reach":60,"haze":.18,"rush":1,"exposure":1.04,"dust":.6},tents=tents(),pre=1.4,eye2=E(24,pl-12,8.8),to2=E(-6,pl+36,4.0),shake=.2)
