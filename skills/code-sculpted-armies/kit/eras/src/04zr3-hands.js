@@ -24,7 +24,7 @@
     });
   }
   // Which shape each hand has: by his trade, and by what stands under the fore-end of his gun
-  var rsHandsNow = ["grip", "trigger"], rsHandsOf = (role, gun) => ({ officer: ["loose", "loose"], tanker: ["loose", "loose"], pilot: ["loose", "loose"], flyer: ["loose", "loose"], loader: ["loose", "loose"], mortar: ["loose", "loose"], casualty: ["loose", "loose"], drone: ["loose", "loose"], bearer: ["grip", "grip"], sapper: ["loose", "grip"], medic: [gun?.cup ? "cup" : "grip", "trigger"] })[role] || [gun?.cup ? "cup" : "grip", "trigger"];
+  var rsHandsNow = ["grip", "trigger"], rsHandsOf = (role, gun) => ({ officer: ["loose", "loose"], tanker: ["loose", "loose"], pilot: ["loose", "loose"], flyer: ["loose", "loose"], loader: ["loose", "loose"], mortar: ["loose", "loose"], casualty: ["loose", "loose"], wounded: ["loose", "loose"], drone: ["loose", "loose"], bearer: ["grip", "grip"], sapper: ["loose", "grip"], medic: [gun?.cup ? "cup" : "grip", "trigger"] })[role] || [gun?.cup ? "cup" : "grip", "trigger"];
   // Gloves: a light back, a hard guard over the knuckles, dark palms; the band at the wrist lies close, under the sleeve
   function rsGloves(p) {
     const from = p.P.length / 3, near = !p.far, [sl, sr] = rsHandsNow; rsHand(p, 1, sl, ["suede", rsPot.glove], 1.05), rsHand(p, -1, sr, ["suede", rsPot.glove], 1.05);
