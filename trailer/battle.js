@@ -30,6 +30,8 @@ const KINDS = {
 const NERVE = { vienna: [2.8, 0.4], relief: [1.9, 0.3], hussar: [4, 0.3], horse: [1.05, 0.34], foot: [0.80, 0.27], camp: [0.45, 0.15], guard: [0.95, 0.22] }
 
 const WALL = 1.5, BREACH = 5.6 // the wall runs along d = 1.5; the mine opens it from r = -5.6 to 5.6
+// Six great guns, each served by one of the four crews: [where, crew, where on the wall its balls strike]
+const GUNS = [[-23.3, 0, -1.5], [-20.7, 0, 0.5], [-6.1, 1, -4], [6.1, 2, 5], [20.7, 3, -0.5], [23.3, 3, 3.2]], GUNLINE = -29.2
 const TENTS = [[-13, -91], [-7.5, -97], [-2, -91.5], [4.5, -96], [10, -90.5], [15.5, -96.5], [-18.5, -98], [21, -91], [0.5, -102], [-10.5, -103.5], [12, -103], [-24, -92.5], [27, -98]]
 
 function create({ seed = 1683, player = false } = {}) {
@@ -333,6 +335,14 @@ function create({ seed = 1683, player = false } = {}) {
     if (!B.charged || B.t > 98) return
     for (const b of bodies) if (b.wing && b.n && b.order.type !== 'melee') { const u = b.men.find((m) => m.life > 0); let close = 99; for (const h of bodies) if (h.banner !== undefined && h.n) { const m = h.men.find((x) => x.life > 0); close = Math.min(close, Math.hypot(m.r - u.r, m.d - u.d)) } if (close < 38) { b.order = { type: 'melee' }; b.since = B.t; if (!B.told) B.told = say('answer') } }
   }
+  // The guns fire one after the other, a shot every 1.3 s, each gun every eighth second. They fall silent when their own men storm, or when nobody serves them any more
+  const ORDER = [0, 5, 1, 4, 2, 3]
+  function guns() {
+    const k = Math.round((B.t - 1.306) / 1.304), at = +(1.306 + k * 1.304).toFixed(1)
+    if (k < 0 || Math.abs(B.t - at) > 0.04 || B.t > 28.9) return
+    const i = ORDER[k % 6], crew = B.bodies['o-gun' + GUNS[i][1]]
+    if (crew.men.some((u) => u.life > 0 && u.state !== 'flee')) say('gun', { gun: i, from: [GUNS[i][0], GUNLINE], to: [GUNS[i][2] + (R() - 0.5) * 3, WALL, 1 + 1.6 * R()] })
+  }
   function waves() {
     if (!B.breach || B.charged && B.t > B.chargeAt + 9) return
     let at = 0; for (const u of otto) if (u.life > 0 && !u.gone && !u.K.horse && u.d > -14 && u.state !== 'flee' && Math.abs(u.r) < 16) at++
@@ -353,7 +363,7 @@ function create({ seed = 1683, player = false } = {}) {
     for (const u of all) { const x = u.r - u.r0, y = u.d - u.d0, l = Math.hypot(x, y); if (l > 0.22) { u.r = u.r0 + x / l * 0.22; u.d = u.d0 + y / l * 0.22 } }
     for (const u of all) if (u.life > 0 && !u.gone) { bounds(u); strike(u) }
     if (tick % 7 === 0) for (const b of bodies) close(b)
-    if (tick % 10 === 0) { waves(); answer(); if (!B.result) judge() }
+    guns(); if (tick % 10 === 0) { waves(); answer(); if (!B.result) judge() }
   }
   function judge() {
     let hold = 0, inCity = 0, foot = 0, run = 0
@@ -368,5 +378,5 @@ function create({ seed = 1683, player = false } = {}) {
   }
   return B
 }
-root.Battle = { create, KINDS, TENTS, WALL, BREACH, DT }
+root.Battle = { create, KINDS, GUNS, GUNLINE, TENTS, WALL, BREACH, DT }
 })(typeof window !== 'undefined' ? window : globalThis)

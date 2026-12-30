@@ -15,6 +15,12 @@ window.battleOpen=(o)=>{
   for(const u of B.men){const [realm,kind]=battleLook(u),t=g.teams[o.realms.indexOf(realm)];
     if(u.life<=0){g.fallen.push({id:900000+u.id,kind,team:t.id,x:X(u.r,u.d),z:Z(u.r,u.d),angle:A+u.a,variant:u.id%4,rank:u.elite,age:4,at:g.time-Math.max(1.2,B.t-u.diedAt),above:0});continue}
     if(u.gone)continue;const e=g.spawn(t,kind,X(u.r,u.d),Z(u.r,u.d));if(!e)continue;Object.assign(e,{x:X(u.r,u.d),z:Z(u.r,u.d),angle:A+u.a,front:A+u.a,variant:u.id%4,vrk:u.elite,manual:true,order:'hold',sim:u,cd:1});e.px=e.x;e.pz=e.z;if(u.body.post)e.filmUp=deck;e.walk=u.dice*9;men[u.id]=e}
+  // the great guns. They are things, not men: nobody counts them, and they stay where they are
+  const guns=B.guns=Battle.GUNS.map(([r])=>{const t=g.teams[o.realms.indexOf('dune')],e=g.spawn(t,'bombard',X(r,Battle.GUNLINE),Z(r,Battle.GUNLINE));if(e){Object.assign(e,{x:X(r,Battle.GUNLINE),z:Z(r,Battle.GUNLINE),angle:A,front:A,manual:true,order:'hold',cd:1});e.px=e.x;e.pz=e.z}return e}),shots=[];let grit=77;const any=()=>(grit=grit*16807%2147483647)/2147483647-.5;
+  const fire=(v)=>{const e=guns[v.gun];if(!e)return;const [r,d,h]=v.to,tx=X(r,d),tz=Z(r,d),wall=g.buildings.filter(b=>b.hp>0&&/wall|tower|gate/i.test(b.kind)).sort((a,b)=>Math.hypot(a.x-tx,a.z-tz)-Math.hypot(b.x-tx,b.z-tz))[0];e.angle=e.front=Math.atan2(tx-e.x,tz-e.z);if(!wall)return;e.swing={at:g.time-.4,delay:.4,to:wall.id,mobile:false,spent:true};
+    g.strike(e,wall,{...g.stats(e),range:90,interval:9});const p=g.projectiles[g.projectiles.length-1];if(p){p.damage=0;p.splash=0}shots.push({at:g.time+(p?.duration||1),x:tx,y:h,z:tz})};
+  // where a ball strikes, dust and splinters of stone fly
+  const strike=()=>{const air=lab.view.ln?.air;if(!air)return;const raw=air.raw||air.puff.bind(air);for(const s of shots){const t=g.time-s.at;if(t<0||t>1.1)continue;for(let i=0;i<(t<.35?12:3);i++){const a=any()*6.283,v=(any()+.6)*2.6;raw(0,s.x+any()*.5,s.y+any()*.4,s.z+any()*.5,Math.sin(a)*v,1.4+2.6*(any()+.5),Math.cos(a)*v,.9+(any()+.5)*1.2,.4,1.7,[0xcbb68c,0xa8926c,0x8d7656][i%3],t<.35?.62:.25)}}while(shots[0]&&g.time-shots[0].at>1.2)shots.shift()};
   g.refresh();g.visible.fill(1);g.explored.fill(1);
   window.troops=men.filter(Boolean).map(e=>({u:e,g:{horn:e.sim.body.horn?[(B.horn=(B.events.find(v=>v.type==='horn')?.t??1e9)),1e9]:undefined},o:0,x:e.x,z:e.z,sim:e.sim}));
   const pose=(e)=>{const m=lab.view.models.get(e.id);return m&&l0.get(m)};
@@ -35,7 +41,8 @@ window.battleOpen=(o)=>{
     if(away)g.units=g.units.filter(e=>e.hp>0);
     // balls fly by themselves; they hit nobody, the battle has decided that already
     g.projectiles=g.projectiles.filter(p=>(p.left-=.1)>.03);
-    for(const e of B.events)if(!seen.has(e)){seen.add(e);window.battleEvent?.(e)}
+    for(const e of B.events)if(!seen.has(e)){seen.add(e);if(e.type==='gun')fire(e);window.battleEvent?.(e)}
+    for(const e of guns)if(e){e.hp=e.max;e.cd=1;e.steady=10;e.action=e.swing?'attack':'idle';if(e.swing&&g.time-e.swing.at>1.3)e.swing=null}strike()
     g.dirty=false;g.winner=null;g.events.length=0};
   const clamp01=(x)=>Math.max(0,Math.min(1,x));
   return JSON.stringify({t:B.t,alive:men.filter(Boolean).length,fallen:g.fallen.length,deck})};
