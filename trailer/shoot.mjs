@@ -12,7 +12,7 @@ const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here
 const [mode, tag, ...rest] = process.argv.slice(2), o = Object.fromEntries(rest.map((a) => a.split('=')))
 const book = JSON.parse(fs.readFileSync(path.resolve(here, o.book || 'shots.json'), 'utf8')), names = o.shots ? o.shots.split(',') : Object.keys(book.shots).filter((n) => !book.shots[n].card)
 for (const [n, q] of Object.entries(book.shots)) if (q.like) book.shots[n] = { ...book.shots[q.like], ...q, look: { ...book.shots[q.like].look, ...q.look } }
-if (!['still', 'film', 'check'].includes(mode) || !/^[\w-][\w.-]*$/.test(tag || '') || names.some((n) => !book.shots[n])) { console.error(`node trailer/shoot.mjs still|film|check TAG [shots=${Object.keys(book.shots)}]`); process.exit(1) }
+if (!['still', 'film', 'check', 'page'].includes(mode) || !/^[\w-][\w.-]*$/.test(tag || '') || names.some((n) => !book.shots[n])) { console.error(`node trailer/shoot.mjs still|film|check TAG [shots=${Object.keys(book.shots)}]`); process.exit(1) }
 const W = +(o.w || 1280), H = Math.round(W / 2.353 / 2) * 2, out = path.join(root, 'out/trailer', tag), t0 = Date.now(), say = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(0) + 's', ...a)
 fs.mkdirSync(out, { recursive: true })
 
@@ -86,6 +86,8 @@ if (book.terrain) {
 { const f = path.join(kit, 'tools/units/studio.mjs'), t = fs.readFileSync(f, 'utf8'), a = "new Bs({players:8,"; if (t.split(a).length !== 2) throw new Error('studio.mjs has changed'); fs.writeFileSync(f, t.replace(a, a + 'worldSize:window.filmLand||undefined,')) }
 const { studio } = await import(pathToFileURL(path.join(kit, 'tools/units/studio.mjs')).href), { given } = await import(pathToFileURL(path.join(kit, 'tools/look/clash.mjs')).href)
 const s = await studio({ out: path.join(kit, 'out/film.html'), width: W, height: H }), X = s.X
+// "page": the stage of one shot, written down step by step, so that a page can set it up again by itself: out/trailer/TAG/SHOT.html, the battle to watch and to play (live.js)
+const tape = []; if (mode === 'page') { const run = s.page.evaluate.bind(s.page), pause = s.page.waitForFunction.bind(s.page); s.page.evaluate = (f, a) => { if (typeof a === 'string') tape.push(a); return run(f, a) }; s.page.waitForFunction = (...a) => { tape.push('@ride'); return pause(...a) } }
 const REALMS = ['vale', 'fjord', 'dune', 'jade', 'japan', 'france', 'spain', 'rome'], TURN = 0.53
 const at = (r, d) => `C.x+(${r})*${c}+(${d})*${n_},C.z-(${r})*${n_}+(${d})*${c}`
 let A = TURN, c = Math.cos(A), n_ = Math.sin(A) // a shot with "square" lies along the squares of the map, as walls do
@@ -149,7 +151,7 @@ async function stage(shot) {
      const crown=new jc(1,1),pine=new li(),pp=[];for(const [y0,y1,w] of[[.25,1.15,.62],[.75,1.65,.48],[1.25,2.2,.32]])for(let i=0;i<7;i++){const a=i/7*6.283,b=(i+1)/7*6.283;pp.push(Math.sin(a)*w,y0,Math.cos(a)*w,Math.sin(b)*w,y0,Math.cos(b)*w,0,y1,0)}pine.setAttribute('position',new qt(new Float32Array(pp),3));pine.computeVertexNormals();
      for(const [geo,pick,cols] of[[crown,(e)=>e<.55,[0x4c6a2c,0x5d7a33,0x6f7f34,0x86803a]],[pine,(e)=>e>=.55,[0x27432a,0x2f4e2f,0x385532]]]){const T=L.filter(t=>pick(t[4])),I=new Ki(geo,new Ms({color:0xffffff}),T.length),mt=new St(),cl=new et();T.forEach(([r,d,k,a],i)=>{const x=C.x+r*c+d*n,z=C.z-r*n+d*c,y=at(r,d);geo===crown?mt.makeScale(k*.85,k*.95,k*.85).setPosition(x,y+k*.95,z):mt.makeScale(k*1.15,k*1.25,k*1.15).setPosition(x,y-.1,z);I.setMatrixAt(i,mt);I.setColorAt(i,cl.setHex(cols[i%cols.length]))});I.castShadow=true;I.receiveShadow=true;I.frustumCulled=false;q.add(I)}}
     return 1})()`)
-  if (book.terrain && shot.eye) say('land', await X(`filmCountry(${JSON.stringify({ turn: A, hill: shot.hill, eye: shot.eye, eye2: shot.eye2 || shot.eye, to: shot.to, fov: shot.look?.fov || book.look.fov, meadow: shot.meadow, blades: +(o.blades || 1) })})`))
+  if (book.terrain && shot.eye) say('land', await X(`filmCountry(${JSON.stringify({ turn: A, hill: shot.hill, eye: shot.eye, eye2: shot.eye2 || shot.eye, to: shot.to, fov: shot.look?.fov || book.look.fov, meadow: shot.meadow, live: mode === 'page', blades: +(o.blades || 1) })})`))
   // No standard is planted before the lens: whoever stands near the way of the camera carries none
   if (shot.eye && !shot.game) await X(`(()=>{const e=[${[0, .25, .5, .75, 1].map((k) => { const p = mix(shot.eye, shot.eye2 || shot.eye, k); return `[${at(p[0], p[1])}]` }).join()}],ban=window.noFlag=new Set;for(const q of troops)for(const [x,z] of e)if(Math.hypot(q.u.x-x,q.u.z-z)<${shot.clearlens ?? 3.2})ban.add(q.u.id);/* "noflag" of the book: realms that stand in for others and must not show their own arms */for(const q of troops)if(${JSON.stringify((book.noflag || []).map((r) => REALMS.indexOf(r)))}.includes(q.u.team))ban.add(q.u.id);if(!qtFlag.men.film){const m=qtFlag.men,set=m.set.bind(m);m.film=1;m.set=(k,v)=>window.noFlag?.has(k)?m:set(k,v)}for(const k of ban)qtFlag.men.delete(k);return ban.size})()`)
   if (shot.stumps === 0) say('stumps away:', await X(`(()=>{const d=lab.view.land.woods?.down||[];for(const m of d)m.position.y=-60,m.updateMatrix(),m.updateMatrixWorld(true);return d.length})()`))
@@ -250,6 +252,10 @@ for (const name of names) {
   const shot = book.shots[name]
   try {
     await stage(shot)
+    if (mode === 'page') {
+      const look = { ...book.look, ...shot.look }, safe = (t) => t.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--'), html = fs.readFileSync(path.join(kit, 'out/film.html'), 'utf8'), f = path.join(out, name + '.html')
+      fs.writeFileSync(f, html.replace(/<head[^>]*>/i, (h) => h + '<script>if(!/notitle/.test(location.hash))location.hash="notitle"</script>').replace(/<\/body>\s*<\/html>\s*$/i, '') + `\n<script>const LOOK=${JSON.stringify(look)},TAPE=${safe(JSON.stringify(tape))};\n${safe(fs.readFileSync(path.join(here, 'live.js'), 'utf8'))}</script></body></html>`); say(name, tape.length + ' steps', (fs.statSync(f).size / 1e6).toFixed(1) + ' MB'); continue
+    }
     // How does everybody move? The fight without pictures: out/trailer/TAG/SHOT.json for check.py
     if (mode === 'check') {
       const ticks = Math.round(shot.secs * (shot.slow || 1) * 10)

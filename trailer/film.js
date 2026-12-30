@@ -11,7 +11,7 @@ const oldHour=rideHour;rideHour=function(view,time,e){oldHour(view,time,e);const
   u.rideSunTint.value.setRGB(1.0,.70,.40);u.rideDusk.value=F.dusk;u.rideDawn.value=0;u.rideHaze.value*=F.haze;return F.dusk};
 const oldLight=rideLight;rideLight=function(view,time){oldLight(view,time);view.sun.intensity*=F.key;view.sun.shadow.normalBias=.055;view.sun.shadow.bias=-.0007;view.sky.intensity*=F.fill;view.scene.traverse(o=>{if(o.isDirectionalLight&&o!==view.sun){o.i0??=o.intensity;o.intensity=o.i0*F.back}})};
 // In the game men far off get a new pose only in every second or third picture. At 24 pictures a second that is a stutter: here everybody gets one in each
-const oldBegin=trBegin;trBegin=function(...a){const r=oldBegin(...a);knSeldom=false;knCoarse=false;knSharp=true;return r};
+const oldBegin=trBegin;trBegin=function(...a){const r=oldBegin(...a);if(!F.live){knSeldom=false;knCoarse=false;knSharp=true}return r};
 // Buildings come one by one in the game, so that no picture is late. Here none may be missing
 tfLater=()=>false;
 const oldMove=knMove;knMove=function(d,action,t,dist,q,brace,charge,...more){if(d.pikesDown)brace=true;if(d.quiet){brace=false;d.alert=0;if(action!=="walk")action="idle"}return oldMove(d,action,t,dist,q,brace,(F.rush||d.charging)&&action==="walk"?true:charge,...more)};
