@@ -1,0 +1,13 @@
+{
+ "from": 1.4, "secs": 9, "pitch": 0.6, "span": 4.4, "up": 0.4, "still": [-1.5, -0.25],
+ "js": "rsLook=\"mix\"", "word": "the rescue", "map": "oasis", "armies": ["west", "rebel"], "prints": [2, 5],
+ "battle": {"seed": 21, "won": "nobody"},
+ "props": [["rfBags", -2.6, 1.5, 100], ["rfGabion", -2.4, -1.9, 82], ["rfWreck", 3.6, -2.9, 30], ["rfHedgehog", 2.6, 2.6, 20], ["rfRuts", 0.6, 0.2, 80], ["rfStash", -4.4, 2.3, 10], ["rfHouse", -1.0, -6.2, 8], ["rfRubble", 4.6, 1.0, 40]],
+ "men": [
+  [0, 0.9, 0.05, 90, {"plan": "haul", "role": "bearer", "team": 0}],
+  [0, 0.9, 0.05, 90, {"plan": "dragged", "role": "wounded", "team": 0, "ride": {"on": 0, "ahead": 112, "y": 0}}],
+  [0, -3.05, 1.42, 100, {"plan": "[0,\"post\",\"kneel\"],[0,\"hold\",\"low\"],[0.6,\"post\",\"rest\"],[0.9,\"hold\",\"aim\"],[2.2,\"fire\"],[2.5,\"fire\"],[4.1,\"fire\"],[4.4,\"fire\"],[4.7,\"fire\"],[7.0,\"fire\"],[7.3,\"fire\"],[9.4,\"fire\"],[9.7,\"fire\"],[60,\"end\"]", "role": "rifle", "team": 0}],
+  [0, -2.85, -2.0, 82, {"plan": "[0,\"post\",\"kneel\"],[0,\"hold\",\"low\"],[0.4,\"post\",\"rest\"],[0.7,\"hold\",\"aim\"],...rfBurst(1.6,6),...rfBurst(3.2,5),...rfBurst(5.4,7),...rfBurst(8.1,6),[60,\"end\"]", "role": "gunner", "team": 0}],
+  [0, -3.9, -0.7, 95, {"plan": "[0,\"post\",\"kneel\"],[0,\"hold\",\"low\"],[0.8,\"look\",-0.3],[2.6,\"look\",0.25],[5.0,\"look\",0],[7.4,\"look\",-0.2],[60,\"end\"]", "role": "medic", "team": 0}]
+ ]
+}

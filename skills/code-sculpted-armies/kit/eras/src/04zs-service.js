@@ -312,7 +312,7 @@
     if (gear === 2) { p.on(knTorsoBone).use("linen", rsPot.pouch), p.at(18.4, 96, -4, 0, 0, 0, () => p.loft([[-7, 3.0, 5.2, 5.2, 0], [4, 3.2, 5.6, 5.6, 0], [7, 1.6, 2.4, 2.4, 0]], { seg: 10, square: 2.8, smooth: 2, cap: "bt" })), p.use("bone", rsPot.poly), p.ball(18.4, 104, -4, 1.6, 1.4, 1.6, 7, 4); }
     if (rolled && !p.far) { if (!p.far) { p.use("leather", 0x2e2a24), knLimb(p, 1, false, 1.62, 1.68, 0.8, { seg: 9, step: 0.06 }); const q = knLimbPoint(1, false, 1.65, 1.4, 1.1); p.use("steel", rsMetal), p.ball(q[0], q[1], q[2], 0.7, 1.3, 1.3, 7, 4); } } // the cuff of the glove, and a watch
     rsPot.bare || rsGloves(p);
-    if (role === "casualty") return; // his pack stayed behind
+    if (role === "casualty" || role === "wounded") return; // his pack stayed behind
     if (role === "sapper") return rsFlags(p);
     // The big shape
     if (role === "radio") return rsSet(p); if (role === "leader") return rsLeaderGear(p), rsPack(p, 108, 132, 11.5, 4.6, -19.4, 0); if (role === "gunner") rsBelt(p), xe.forEach((k) => rsPouch(p, k * 1.12, 101, 3.4, 12, 15, 7.4)), rsBarrelBag(p);

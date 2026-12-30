@@ -1,6 +1,6 @@
 # Modern soldiers
 
-Four armies on the same bones and body as the medieval men: a rifle section of nine roles, nine more who carry no rifle for a living (officer, drone flyer, tank crew, aircrew, shell handler, mortar crew, sapper, stretcher bearer, casualty), their weapons, mortar, howitzer and tank, their reactions, falls and sounds, and the ground they fight on. It lies beside the kit and changes nothing in it: `eras/tools/bundle.mjs` joins `src/` and `eras/src/` in `out/eras-src` and sends men with a rifle (`d.rf`) to a pose solver of their own.
+Four armies on the same bones and body as the medieval men: a rifle section of nine roles, ten more who carry no rifle for a living (officer, drone flyer, tank crew, aircrew, shell handler, mortar crew, sapper, stretcher bearer, casualty, wounded man), their weapons, mortar, howitzer and tank, their reactions, falls and sounds, and the ground they fight on. It lies beside the kit and changes nothing in it: `eras/tools/bundle.mjs` joins `src/` and `eras/src/` in `out/eras-src` and sends men with a rifle (`d.rf`) to a pose solver of their own.
 
 The owner liked the first squad and its sound in film, and asked for far more realism. This is that second build, not yet judged by the owner. What it was built from: `docs/RESEARCH-MODERN.md`. Pictures: `references/modern/` in the skill.
 
@@ -22,6 +22,7 @@ The owner liked the first squad and its sound in film, and asked for far more re
 | `src/05zz-reel.js` | Draws a staged scene: actors, smoke, dust, camera |
 | `src/04zw0-contact.js` | The contract of a thing (`rfObject`) and the marks in its builder (`rfMark`): grips, stands, openings, moving parts. Plans name places, hands and what they carry follow them |
 | `src/04zw1-heavy.js` | Mortar, howitzer, shells, map table, stretcher, and the plans by which crews work |
+| `src/04zw9-rescue.js` | A wounded man is dragged behind cover: posture, grips and plans of both |
 | `src/04zw2-tank.js` | The tank and its two hatches |
 | `src/04zq3-guns.js` | The rifle in three builds and the machine gun |
 | `src/04zq2-arms.js` | Pistol, launcher, marksman's rifle, grenade, and where hands hold them |
@@ -83,6 +84,7 @@ Run them from the copy of the kit (`node eras/tools/...`).
 - **Two men, one object:** each has his own copy; one is hidden in the moment the other appears, at the same place. Work out that place once, from where they stand beside the gun (`by` in `scenes.mjs`).
 - **Heavy things** stand still on bone 0; what recoils is on bones 1 and 2 (`rfPropMoves`). A plan says `"boom"`, the film draws fire, smoke and dust and moves the barrel.
 - In a scene, `be: 3.6` puts a man at his place at second 3.6, however he walked there; `ride` puts him on a stretcher or in a hatch.
+- **A wounded man is pulled out** (`04zw9-rescue.js`, scene `rescue`): `{ plan: "haul", role: "bearer" }` goes backwards, `{ plan: "dragged", role: "wounded", ride: { on: 0, ahead: 112, y: 0 } }` trails after him, and his heels leave furrows. `touch.mjs` asks whether both fists are on the straps of his vest.
 
 ## Paint on steel
 

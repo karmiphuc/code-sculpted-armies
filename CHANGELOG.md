@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A wounded man is pulled out of the fire** (`04zw9-rescue.js`, scene `rescue`). A comrade takes him by both shoulder straps and goes backwards, bent far over, arms before his knees; the head lies between his forearms, the heels trail and leave furrows. New role `wounded`. `touch.mjs` asks whether both fists are on the vest; two planted faults.
+- **The trench is manned.** Who had ducked in a trench stayed down until an enemy happened to be in sight: 60 % of their time the men sat at the bottom, afraid of nothing. They come up and look again (27 % in the same grounds), and turn a little further. `dig1` and `dig2` are fought anew, and their films begin in the trench.
 - **They look for somebody to shoot at.** In `battle.mjs` men sat behind covers from which they could hit nobody, ducked long and lay down wherever they could. Who comes second takes a cover he can fire from; a place where nobody is before his gun, or something stands in the way, is worth little. Only machine gunners and marksmen like to lie. On six grounds, fought before and after the two changes to the choice of cover: 62 shots, then 101.
 - **A gun over a gap.** Each firing place knows how far a man can turn there before the edge under his gun is broken off or something higher stands beyond it. It was asked only straight ahead, and a man who turned 20 degrees aside leaned on nothing: the commonest fault of all.
 - **A fault does not cost the whole fight.** It is fought again, second for second the same up to where that man went to that place; there he must think of another one. Long rounds need more shots than short ones to be kept.
