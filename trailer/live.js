@@ -15,7 +15,7 @@ try{for(let i=0;i<TAPE.length;i++){const code=TAPE[i];if(code==='@ride'){while(!
 const X=window.X,B=window.battle;X('cine.live=true,cine.blur=.35,1');X(`Object.assign(cine,${JSON.stringify(LOOK)}),1`);
 // ----- the camera -----
 const cam={r:-9,d:-221,h:0,y:9,yaw:.12,pitch:-.12},keys=new Set,up=(r,d)=>X(`filmUp(${r},${d})`)||0,go=(v)=>{Object.assign(cam,{r:v[0],d:v[1],yaw:v[3],pitch:v[4]});cam.h=up(v[0],v[1])+v[2];cam.y=cam.h;ease=null};let ease=null;
-const VIEWS={'From the hill':[-3,-224,9,.02,-.16],'The relief':[-46,-193,7,.95,-.13],'The gap':[-8,-150,5,2.75,-.1],'The camp':[-9,-86,4,2.9,-.05],'The breach':[-7,3.4,5,2.65,-.33],'City wall':[-13,3,6,2.9,-.18]};
+const VIEWS={'From the hill':[-3,-224,9,.02,-.16],'The relief':[-46,-193,7,.95,-.13],'The gap':[-8,-150,5,2.75,-.1],'The camp':[-9,-86,4,2.9,-.05],'The breach':[-8.2,3.4,4.6,2.13,-.42],'City wall':[-13,3,6,2.9,-.18]};
 let follow=false,drag=null,moved=0;
 // The page hears keys and mouse before the game does (the first line of the page sees to that): the game has its own meaning for Escape, R and the wheel
 window.liveInput=(e)=>{const ours=e.target.closest?.('.bv');
