@@ -9,7 +9,8 @@ import json,math
 
 import json
 F=["swordsman","manatarms","swordsman","halberdier"];OF=["swordsman","manatarms","spearman","halberdier"]
-base={"fov":28,"reach":17,"sun":-62,"up":13,"dof":[14,5,6],"vol":0.5,"dust":0.45,"shaft":0.25,"exposure":0.9,"grain":0.013,"bloom":0.8,"key":3,"fill":0.5,"back":0.3,"curve":0.75,"black":0.008,"sat":1.18} # the light and the lens every shot starts from
+base={"fov":28,"reach":17,"sun":-62,"up":13,"dof":[14,5,6],"vol":0.5,"dust":0.45,"shaft":0.25,"exposure":0.9,"grain":0.013,"bloom":0.8,"key":3,"fill":0.7,"back":0.3,"curve":0.72,"black":0.008,"sat":1.18} # the light and the lens every shot starts from
+base.update(gain=1.16,sat=1.26,black=.012,soft=.55,sharp=.55,flare=1,bloom=1,shaft=.4)
 B=-12 # the blue front
 def grp(kind,files,ranks,r,d,turn,path=None,realm=None,gap=.86,row=.95,**k):
     g={"kind":kind,"files":files,"ranks":ranks,"gap":gap,"row":row,"loose":.12,"at":[r,d],"turn":turn,"path":path or [[0,r,d]],**k}
@@ -201,7 +202,7 @@ HEARD=[["siege",0,"wind",.10,9.6]]+[H("siege",b,"drum",g) for b,g in((-14,.10),(
  H("guns",0,"cannon",.46,1.2,.1),H("guns",1,"cannon",.34,1.0,-.3),H("guns",3,"cannon",.38,1.1,-.1),H("rampart",5,"cannon",.34,.9,.3),H("rampart",7,"cannon",.42,1.2,-.1),H("rampart",8.98,"cannon",.30,1.0,.3),H("mine",12,"cannon",.62,1.8,0),H("mine",12.12,"cannon",.45,2.4,.2),
  H("volley",25,"volley",.30,9),H("volley",27,"volley",.32,9),H("press",28.2,"fight",.13,2.4,14),H("relief",38,"horses",.16,3.6,20),H("relief",41,"volley",.24,18),H("steady",44,"horses",.26,3.7,26),H("steady",45,"volley",.36,18),H("steady",47,"volley",.34,18),H("steady",49,"volley",.36,20),H("push",50,"horses",.20,3.7,22),H("push",51,"fight",.12,3.0,12),H("push",53,"volley",.26,9),H("stand",56,"fight",.14,4.3,15),H("falter",63,"fight",.12,3.0,12),
  H("horn",74,"horn",.40,57,2.3,.15),H("horn",74,"horn",.22,45,2.3,.15),H("lances",78,"horses",.30,1.3,20),H("gap",80,"horses",.60,1.9,80),H("crush",83,"horses",.64,1.9,80),H("crush",84,"cannon",.40,1.5,0),H("crush",84,"fight",.18,1.2,18),H("wings",86,"horses",.60,2.5,80),H("wings",86,"fight",.20,2.5,20),H("wings",88,"cannon",.22,1.4,0),H("plain",90,"horses",.50,1.3,80),H("camp",92,"horses",.60,1.9,70),H("front",95,"horses",.70,1.3,80),H("strike",97,"horses",.54,2.6,60),H("strike",99,"cannon",.42,1.7,0),H("strike",99,"fight",.14,1.3,18),H("sweep",101,"horses",.40,2.6,50),H("sweep",101,"fight",.09,2.6,12),H("out",105,"horses",.30,2.0,24)]
-out={"dress":"vienna.js","before":round(P,4),"rise":5.45,"against":"dune","noflag":["france","rome"],"cut":[c[0] for c in CUT],"heard":HEARD,"look":base,"shots":{c[0]:S[c[0]] for c in CUT}}
+out={"dress":"vienna.js","terrain":"terrain.png","before":round(P,4),"rise":5.45,"against":"dune","noflag":["france","rome"],"cut":[c[0] for c in CUT],"heard":HEARD,"look":base,"shots":{c[0]:S[c[0]] for c in CUT}}
 S["siege"]["stills"]=[.3,5.2]; S["plain"]["stills"]=[.6]; S["wings"]["stills"]=[.3,1.6]; S["push"]["stills"]=[2.2]; S["gap"]["stills"]=[.7,1.8]; S["crush"]["stills"]=[.9,1.8]; S["relief"]["stills"]=[2.7]; S["ridge"]["stills"]=[1.4]; S["horn"]["stills"]=[.4,1.05,2.2]; S["lances"]["stills"]=[1.4]; S["steady"]["stills"]=[.6,1.9]; S["guns"]["stills"]=[.6]; S["press"]["stills"]=[1.8]; S["front"]["stills"]=[1.6]; S["mine"]["stills"]=[1.0]; S["out"]["stills"]=[1.6,3.4]
 json.dump(out,open(os.path.join(HERE,'vienna.json'),'w'))
 print(len(CUT),'shots',sum(S[c[0]]["use"][1]-S[c[0]]["use"][0] for c in CUT),'s; filmed',sum(S[c[0]]["secs"] for c in CUT))

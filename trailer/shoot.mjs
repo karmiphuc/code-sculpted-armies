@@ -61,6 +61,26 @@ swap('04z-troops.js', 'knBolden.value = 16 * knGrown(span)', '(window.wasBold = 
 swap('05n-shots.js', '(mzFlat ? 0.36 : 0.70) * k', '(window.filmLob ? (mzFlat ? 0.55 : 1.45) * L / 6 : (mzFlat ? 0.36 : 0.70) * k)')
 swap('02-sim.js', 'e.big ? 9.8 : 15.5) / n)', 'e.big ? 9.8 : window.filmLob || 15.5) / n)')
 swap('05l-land.js', 'mix(vec3(.50,.56,.70),sunTint*1.12,lit)', 'mix(vec3(.64,.61,.60),sunTint*1.12,lit)') // the shaded side of smoke, in the evening
+// "terrain" in the book: the real hills, a meadow of blades and leafy woods (land.js). The flat field of the game gets the same ground, clouds lay their shade on it, and the painted ridges at the edge of the sky make way
+if (book.terrain) {
+  swap('08q-rideland.js', 'soil=mix(soil,soil*1.35+.02,grit*rideClose*.6);\n        }`', `soil=mix(soil,soil*1.35+.02,grit*rideClose*.6);
+        }
+        #ifdef FILMLAND
+        {float fBump,fFar=distance(vec3(mapXZ.x,0.,mapXZ.y),rideEye);soil=fGround(mapXZ,soil,0.,sod,(1.-sod)*.72,0.,fFar,fBump);float fNear=1.-smoothstep(8.,50.,fFar);slope+=clamp(vec2(dFdx(fBump),dFdy(fBump))*.35,-.5,.5)*fNear+rideSun.xz*FSTAND*sod;}
+        #endif\``)
+  swap('08q-rideland.js', 's.fragmentShader = "uniform vec3 rideEye; uniform vec2 rideLand;\\n" + s.fragmentShader', 'window.filmTurfCode && Object.assign(s.uniforms, window.filmLandU()); s.fragmentShader = "uniform vec3 rideEye; uniform vec2 rideLand;\\n" + (window.filmTurfCode || "") + s.fragmentShader')
+  swap('08q-rideland.js', '    float rideRidge(float turn,', '    uniform sampler2D fSkyline;uniform float fTurn;\n    float rideRidge(float turn,')
+  swap('08q-rideland.js', 'vec3 far_=mix(rideHill,low,.84),mid=mix(rideHill*.90,low,.74)', 'vec3 far_=mix(rideHill,low,.80),mid=mix(rideHill*.90,low,.62)')
+  swap('08q-rideland.js', 'vec3 far_=mix(low,mix(rideHill*.76,low,.60),.9*smoothstep(10.,55.,past_));', 'vec3 far_=mix(low*1.04,mix(rideHill,low,.80),.7*smoothstep(10.,55.,past_));')
+  // A larger sky: heaped clouds, painted finer; gold along the horizon instead of violet
+  swap('08qc-ridesky.js', 'river: { cover: 0.31, size: 1.00, deep: 0.62, firm: 7.0, soft: 0.20, long: 1.0, high: 0.22', 'river: { cover: 0.40, size: 1.22, deep: 1.05, firm: 7.5, soft: 0.17, long: 1.0, high: 0.30')
+  swap('08qc-ridesky.js', 'rideRing = { wide: 2048, high: 512, strips: 32 }', 'rideRing = { wide: 4096, high: 1024, strips: 32 }')
+  swap('08q-rideland.js', 'mix(rideTop,rideTop*vec3(.62,.60,.80),rideDusk)', 'mix(rideTop,rideTop*vec3(.62,.74,.86),rideDusk)')
+  swap('08q-rideland.js', 'vec3 low=mix(rideLow,mix(rideLow*vec3(.74,.72,.86),rideGlow,side*side*(3.-2.*side)),rideDusk*.85);', 'vec3 low=mix(rideLow,mix(rideLow*vec3(.90,.82,.80),rideGlow*1.12,side*side*(3.-2.*side)),rideDusk*.85);')
+  swap('08q-rideland.js', 'thick+=.0085*min(past_,70.);', 'thick+=open_?0.:.0000105*pow(max(run-70.,0.),2.);')
+  swap('08q-rideland.js', 'c*=mix(vec3(1.05,1.025,.985),vec3(.74,.83,.95),cloud*(1.-.6*cover));', 'cloud=smoothstep(.47,.63,textureLod(weather,p.xz*.0062+clock*vec2(-.0042,.0021),1.6).b*.72+textureLod(weather,p.xz*.019+clock*vec2(-.0060,.0030),1.).b*.28);c*=mix(vec3(1.12,1.06,.97),vec3(.50,.58,.72),cloud*(1.-.45*cover));')
+  swap('08q-rideland.js', 'float one=.030+.205*rideHigh*rideRidge(turn,2.,7.,.13),two=.022+.135*rideHigh*rideRidge(turn,3.,11.,.47),three=.012+.070*rideHigh*rideRidge(turn,5.,17.,.79);', 'vec2 fDir=vec2(r.x*cos(fTurn)-r.z*sin(fTurn),r.x*sin(fTurn)+r.z*cos(fTurn));vec2 fLine=texture2D(fSkyline,vec2(atan(fDir.y,fDir.x)*.1591549,.5)).rg*2.5-.5;float one=.0175*3.4*fLine.y+.006,two=.0175*3.0*fLine.x+.004,three=-1.;')
+}
 // "land": "grand" on a shot: the widest map of the game, for armies that stand far apart
 { const f = path.join(kit, 'tools/units/studio.mjs'), t = fs.readFileSync(f, 'utf8'), a = "new Bs({players:8,"; if (t.split(a).length !== 2) throw new Error('studio.mjs has changed'); fs.writeFileSync(f, t.replace(a, a + 'worldSize:window.filmLand||undefined,')) }
 const { studio } = await import(pathToFileURL(path.join(kit, 'tools/units/studio.mjs')).href), { given } = await import(pathToFileURL(path.join(kit, 'tools/look/clash.mjs')).href)
@@ -70,7 +90,12 @@ const at = (r, d) => `C.x+(${r})*${c}+(${d})*${n_},C.z-(${r})*${n_}+(${d})*${c}`
 let A = TURN, c = Math.cos(A), n_ = Math.sin(A) // a shot with "square" lies along the squares of the map, as walls do
 const mix = (a, b, t) => Array.isArray(a) ? a.map((x, i) => mix(x, b[i], t)) : typeof a === 'number' ? a + (b - a) * t : a
 
-await X(fs.readFileSync(path.join(here, 'film.js'), 'utf8')); await X(given); await X(fs.readFileSync(path.join(here, 'moves.js'), 'utf8')); if (book.dress) say('dressed:', await X(fs.readFileSync(path.join(here, book.dress), 'utf8')))
+await X(fs.readFileSync(path.join(here, 'film.js'), 'utf8')); await X(given); await X(fs.readFileSync(path.join(here, 'moves.js'), 'utf8'));
+if (book.terrain) {
+  const url = (f) => `data:image/${/png$/.test(f) ? 'png' : 'jpeg'};base64,` + fs.readFileSync(f).toString('base64'), scans = Object.fromEntries(['grass', 'dry', 'soil', 'leaf'].map((n) => [n, path.join(root, 'out/trailer/scans', n + '.jpg')]).filter(([, f]) => fs.existsSync(f)))
+  await X(fs.readFileSync(path.join(here, 'land.js'), 'utf8')); say('terrain', await X(`filmDem(${JSON.stringify(url(path.join(here, book.terrain)))},${JSON.stringify(url(path.join(here, 'skyline.png')))})`), 'ground', await X(`filmScans(${JSON.stringify(Object.fromEntries(Object.entries(scans).map(([n, f]) => [n, url(f)])))})`) || 'made here')
+}
+ if (book.dress) say('dressed:', await X(fs.readFileSync(path.join(here, book.dress), 'utf8')))
 
 async function stage(shot) {
   A = shot.field?.[2] ?? (shot.square ? 0 : TURN); c = Math.cos(A); n_ = Math.sin(A)
@@ -105,7 +130,7 @@ async function stage(shot) {
     for(const q of troops)q.x=q.u.x,q.z=q.u.z;const see=g.sight.bind(g);g.sight=()=>{see();g.visible.fill(1)};g.refresh();g.visible.fill(1);g.explored.fill(1);lab.view.land.fog(true);lab.view.quality=2;lab.view.resize();return 1})()`)
   await X('lab.view.scene.traverse(o=>{o.isPoints&&o.geometry.setDrawRange(0,0)}),1') // the pollen over the meadow is as big as a head in a wide picture
   // [crest: down, how high, where the slope begins, half width]
-  await X(`(()=>{window.hillMesh?.removeFromParent();window.hillMesh=null;window.filmHill=null;const H=${JSON.stringify(shot.hill || null)};if(!H)return 0;const [d0,high,d1,wide]=H,A=${A},c=Math.cos(A),n=Math.sin(A),st=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
+  await X(`(()=>{window.hillMesh?.removeFromParent();window.hillMesh=null;window.filmHill=null;const H=${JSON.stringify(shot.hill && !book.terrain ? shot.hill : null)};if(!H)return 0;const [d0,high,d1,wide]=H,A=${A},c=Math.cos(A),n=Math.sin(A),st=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
     const at=(r,d)=>high*st(d1,d0,d)*(1-.55*st(wide*.45,wide,Math.abs(r)))*(1-.8*st(-d0+9,-d0+30,-d))+.35*Math.sin(r*.21+d*.13)*st(d1,d0,d);window.filmHill=(x,z)=>{x-=C.x;z-=C.z;return Math.max(0,at(x*c-z*n,x*n+z*c))};
     const wideHill=wide>60,N=wideHill?240:90,M=wideHill?140:70,g=new li(),pos=[],col=[],idx=[],R0=-wide*1.5,R1=wide*1.5,D0=d1+1,D1=d0-34;for(let j=0;j<=M;j++)for(let i=0;i<=N;i++){const r=R0+(R1-R0)*i/N,d=D0+(D1-D0)*j/M,x=C.x+r*c+d*n,z=C.z-r*n+d*c,k=.5+.5*Math.sin(r*.7+Math.sin(d*.5)*2)*Math.sin(d*.9+Math.cos(r*.4)*2),h=at(r,d);pos.push(x,h-.02-(h<.03?.1:0),z);if(wideHill){const f=.5+.5*Math.sin(r*1.9+3*Math.sin(d*.31))*Math.sin(d*1.7+2*Math.sin(r*.23)),dry=Math.max(0,Math.sin(r*.17+1.3*Math.sin(d*.09))*Math.sin(d*.13+.8)-.45)*1.5;col.push(.15+.05*k+.03*f+.16*dry,.205+.045*k+.03*f+.07*dry,.058+.015*k+.03*dry)}else col.push(.105+.05*k,.17+.045*k,.045+.015*k)}
     for(let j=0;j<M;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+1,e=a+N+1,f=e+1;idx.push(a,b,e,b,f,e)}g.setAttribute('position',new qt(new Float32Array(pos),3));g.setAttribute('color',new qt(new Float32Array(col),3));g.setIndex(idx);g.computeVertexNormals();const m=new Ms({vertexColors:true});m.side=2;const q=new ci(g,m);q.receiveShadow=true;q.frustumCulled=false;lab.view.scene.add(q);window.hillMesh=q; // (it throws no shadow: the evening sun would leave the whole camp in the dark)
@@ -120,6 +145,7 @@ async function stage(shot) {
      const crown=new jc(1,1),pine=new li(),pp=[];for(const [y0,y1,w] of[[.25,1.15,.62],[.75,1.65,.48],[1.25,2.2,.32]])for(let i=0;i<7;i++){const a=i/7*6.283,b=(i+1)/7*6.283;pp.push(Math.sin(a)*w,y0,Math.cos(a)*w,Math.sin(b)*w,y0,Math.cos(b)*w,0,y1,0)}pine.setAttribute('position',new qt(new Float32Array(pp),3));pine.computeVertexNormals();
      for(const [geo,pick,cols] of[[crown,(e)=>e<.55,[0x4c6a2c,0x5d7a33,0x6f7f34,0x86803a]],[pine,(e)=>e>=.55,[0x27432a,0x2f4e2f,0x385532]]]){const T=L.filter(t=>pick(t[4])),I=new Ki(geo,new Ms({color:0xffffff}),T.length),mt=new St(),cl=new et();T.forEach(([r,d,k,a],i)=>{const x=C.x+r*c+d*n,z=C.z-r*n+d*c,y=at(r,d);geo===crown?mt.makeScale(k*.85,k*.95,k*.85).setPosition(x,y+k*.95,z):mt.makeScale(k*1.15,k*1.25,k*1.15).setPosition(x,y-.1,z);I.setMatrixAt(i,mt);I.setColorAt(i,cl.setHex(cols[i%cols.length]))});I.castShadow=true;I.receiveShadow=true;I.frustumCulled=false;q.add(I)}}
     return 1})()`)
+  if (book.terrain && shot.eye) say('land', await X(`filmCountry(${JSON.stringify({ turn: A, hill: shot.hill, eye: shot.eye, eye2: shot.eye2 || shot.eye, to: shot.to, fov: shot.look?.fov || book.look.fov, meadow: shot.meadow, blades: +(o.blades || 1) })})`))
   // No standard is planted before the lens: whoever stands near the way of the camera carries none
   if (shot.eye && !shot.game) await X(`(()=>{const e=[${[0, .25, .5, .75, 1].map((k) => { const p = mix(shot.eye, shot.eye2 || shot.eye, k); return `[${at(p[0], p[1])}]` }).join()}],ban=window.noFlag=new Set;for(const q of troops)for(const [x,z] of e)if(Math.hypot(q.u.x-x,q.u.z-z)<${shot.clearlens ?? 3.2})ban.add(q.u.id);/* "noflag" of the book: realms that stand in for others and must not show their own arms */for(const q of troops)if(${JSON.stringify((book.noflag || []).map((r) => REALMS.indexOf(r)))}.includes(q.u.team))ban.add(q.u.id);if(!qtFlag.men.film){const m=qtFlag.men,set=m.set.bind(m);m.film=1;m.set=(k,v)=>window.noFlag?.has(k)?m:set(k,v)}for(const k of ban)qtFlag.men.delete(k);return ban.size})()`)
   if (shot.stumps === 0) say('stumps away:', await X(`(()=>{const d=lab.view.land.woods?.down||[];for(const m of d)m.position.y=-60,m.updateMatrix(),m.updateMatrixWorld(true);return d.length})()`))

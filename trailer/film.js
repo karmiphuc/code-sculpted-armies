@@ -1,6 +1,6 @@
 (()=>{
 // The film look on top of the kit's wide lens. Adapted from threejs-cinematic-skill-for-agents by Michael Heina (MIT, LICENSE-cinematic-skill); the unit here is a tile, not a metre
-const F=window.cine={on:true,fov:27,eye:[0,1,0],look:[0,1,0],sunYaw:0,sunUp:12.5*Math.PI/180,exposure:1.0,vol:1.0,shaft:1.0,dof:[30,7,9],bloom:1,haze:1,grain:.05,frame:0,dusk:.8,f24:0,key:2,fill:.7,back:.5,dust:1,curve:.6,sat:1.15,black:.004,rush:0,blur:.5,cut:true};
+const F=window.cine={on:true,fov:27,eye:[0,1,0],look:[0,1,0],sunYaw:0,sunUp:12.5*Math.PI/180,exposure:1.0,vol:1.0,shaft:1.0,dof:[30,7,9],bloom:1,haze:1,grain:.05,frame:0,dusk:.8,f24:0,key:2,fill:.7,back:.5,dust:1,curve:.6,sat:1.15,black:.004,rush:0,blur:.5,cut:true,/* a look may also set: gain, brighter all over; soft, less out of focus; sharp; flare, the streak of a low sun */gain:1,soft:1,sharp:0,flare:0};
 const oldCam=rideCamera;rideCamera=function(v,a,d){oldCam(v,a,d);const c=ride.camera;
   c.fov=F.fov;c.aspect=v.width/v.height;c.near=.12;c.far=560;c.position.set(...F.eye);c.up.set(0,1,0);c.lookAt(...F.look);c.updateProjectionMatrix();c.updateMatrixWorld(true);
   ride.tan=Math.tan(F.fov*Math.PI/360);for(const f of v.game?.fallen||[])if(f.fly){const k=Math.max(0,Math.min(1,(v.game.time+a*.1-f.at)/.75)),e=1-(1-k)*(1-k);f.x=f.fly[0]+f.fly[2]*e;f.z=f.fly[1]+f.fly[3]*e;/* up from the ground in a low arc, and down again; the game itself lets the height run out as 1-(g/.86)^2 */const g=Math.max(0,v.game.time+a*.1-f.at);f.above=g<.62?f.fly[4]*Math.sin(Math.PI*g/.62)/(1-(g/.86)**2):0}
@@ -49,12 +49,16 @@ function make(gl,w,h){
   r.pd=pass(`${D}uniform sampler2D im,dt;uniform vec3 dof;uniform vec2 px;float coc(vec2 u){float z=dep(texture2D(dt,u).r);vec2 p=u*2.-1.;return min(dof.x*abs(1./z-1./dof.y)+px.y*0.+2.2*smoothstep(.45,1.3,p.x*p.x+p.y*p.y*.26),dof.z);}
    void main(){float c0=coc(uvS),z0=dep(texture2D(dt,uvS).r);vec3 s=texture2D(im,uvS).rgb;float w=1.,rad=.6;for(int i=0;i<56;i++){float a=float(i)*2.399963;rad=sqrt((float(i)+.5)/56.)*dof.z;vec2 u=uvS+vec2(cos(a)*.62,sin(a))*rad*px;float zs=dep(texture2D(dt,u).r),cs=coc(u);if(zs>z0)cs=min(cs,c0*2.);float k=smoothstep(rad-.7,rad+.7,cs);s+=texture2D(im,u).rgb*k;w+=k;}gl_FragColor=vec4(s/w,1.);}`,{lens:U.rideLens,im:V(null),dt:V(null),dof:V(new ie()),px:V(new Pt())});
   r.pb=pass(`uniform sampler2D im;uniform vec2 dir;uniform float th;void main(){vec3 s=vec3(0.);float w=0.;for(int i=-5;i<=5;i++){float k=exp(-float(i*i)*.09);vec3 c=min(texture2D(im,uvS+dir*float(i)).rgb,vec3(6.));float l=max(c.r,max(c.g,c.b));c*=max(l-th,0.)/max(l,1e-4);s+=c*k;w+=k;}gl_FragColor=vec4(s/w,1.);}`,{im:V(null),dir:V(new Pt()),th:V(0)});
-  r.pf=pass(`uniform sampler2D im,b0,b1,b2,b3,b4,air;uniform float ex,bl,gr,f24,curve,sat,black,warm;uniform vec2 res;
+  r.pf=pass(`uniform sampler2D im,b0,b1,b2,b3,b4,air;uniform float ex,bl,gr,f24,curve,sat,black,warm,sharp;uniform vec2 res;uniform vec3 flare;
    float hable(float x){return (x*(.15*x+.05)+.004)/(x*(.15*x+.5)+.06)-.0666667;}vec3 hv(vec3 c){return vec3(hable(c.r),hable(c.g),hable(c.b));}
    float h2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
    void main(){vec2 p=uvS*2.-1.;float r2=p.x*p.x+p.y*p.y*.26;vec2 u=.5+.5*p*(1.+.03*(r2-1.2));vec2 ca=p*r2*.0009;
     vec3 c=vec3(texture2D(im,u+ca).r,texture2D(im,u).g,texture2D(im,u-ca).b);
+    if(sharp>0.){vec2 o=1./res;vec3 a=texture2D(im,u+vec2(o.x,0.)).rgb,b=texture2D(im,u-vec2(o.x,0.)).rgb,d=texture2D(im,u+vec2(0.,o.y)).rgb,e=texture2D(im,u-vec2(0.,o.y)).rgb,lo=min(c,min(min(a,b),min(d,e))),hi=max(c,max(max(a,b),max(d,e)));c=clamp(c+(c*4.-a-b-d-e)*sharp*.25,lo*.92,hi*1.08);}
     vec3 bb=texture2D(b0,u).rgb*.30+texture2D(b1,u).rgb*.26+texture2D(b2,u).rgb*.22+texture2D(b3,u).rgb*.18+texture2D(b4,u).rgb*.16;
+    if(flare.z>0.){vec3 s0=min(texture2D(b3,clamp(flare.xy,.002,.998)).rgb,vec3(3.));float lit=max(dot(s0,vec3(.33))-.35,0.);vec2 q=(uvS-flare.xy)*vec2(res.x/res.y,1.);
+      c+=flare.z*lit*(vec3(1.,.62,.30)*.16*exp(-abs(q.y)*190.)*exp(-abs(q.x)*1.5)+vec3(1.,.55,.22)*.10*exp(-length(q)*3.2));
+      for(int i=1;i<5;i++){float k=float(i)*.42;vec2 g=(.5+(.5-flare.xy)*k-uvS)*vec2(res.x/res.y,1.);float r=.03+.028*float(i);c+=flare.z*lit*.011*smoothstep(r,r*.72,length(g))*(i==2?vec3(.4,.8,1.):vec3(1.,.7,.4));}}
     c+=bb*bl*.34+vec3(1.,.33,.12)*max(dot(bb,vec3(.33))-.25,0.)*.10*bl;c*=ex;
     c=hv(c*1.9)/hable(11.2)*1.32;float l=dot(c,vec3(.2126,.7152,.0722));
     c*=mix(vec3(.98,1.,1.03),vec3(1.045,1.,.91),smoothstep(.12,.70,l));c=mix(c,c*vec3(.90,.985,1.10),(1.-smoothstep(0.,.38,l))*.65);
@@ -63,14 +67,14 @@ function make(gl,w,h){
     vec4 am=texture2D(air,u);s=s*(1.-min(am.a,1.))+am.rgb;
     s*=1.-.26*smoothstep(.35,1.5,r2);
     vec2 gp=gl_FragCoord.xy*(1080./res.y)/1.35+vec2(h2(vec2(f24,2.3)),h2(vec2(f24,7.9)))*977.;float a=gn(gp)+gn(gp*1.93+17.)*.62+gn(gp*3.71+51.)*.38,sl=clamp(dot(s,vec3(.3,.6,.1)),0.,1.);
-    s+=(a-1.)*1.35*gr*mix(.35,1.,4.*sl*(1.-sl));gl_FragColor=vec4(s,1.);}`,{im:V(null),air:V(null),b0:V(null),b1:V(null),b2:V(null),b3:V(null),b4:V(null),ex:V(1),bl:V(1),gr:V(.05),f24:V(0),curve:V(.5),sat:V(1.1),black:V(0),warm:V(0),res:V(new Pt(w,h))});
+    s+=(a-1.)*1.35*gr*mix(.35,1.,4.*sl*(1.-sl));gl_FragColor=vec4(s,1.);}`,{im:V(null),air:V(null),b0:V(null),b1:V(null),b2:V(null),b3:V(null),b4:V(null),ex:V(1),bl:V(1),gr:V(.05),f24:V(0),curve:V(.5),sat:V(1.1),black:V(0),warm:V(0),sharp:V(0),flare:V(new ie()),res:V(new Pt(w,h))});
   return r}
 F.render=function(view){
   const gl=view.gl,cam=ride.camera,T=view.pipeline.target,w=T.width,h=T.height;
   if(!R||R.w!==w||R.h!==h)R=make(gl,w,h);
   if(!F.on)return rideRender(view);
   const eye=view.pipeline.camera,go=(m,t,un)=>{for(const k in un)m.material.uniforms[k].value=un[k];gl.setRenderTarget(t);gl.render(m,eye)},was=gl.getRenderTarget(),au=gl.info.autoReset;gl.info.autoReset=false;
-  gl.setRenderTarget(R.a);rideRender(view);
+  window.filmLandTick?.();gl.setRenderTarget(R.a);rideRender(view);
   // The game lays smoke and fire over the finished picture. Here they get a picture of their own that goes through the lens with the rest, or they would stand beside what hides them
   const air=view.ln?.air,cc=gl.getClearColor(new et()),ca=gl.getClearAlpha();gl.setRenderTarget(R.air);gl.setClearColor(0,0);gl.clear(true,false,false);gl.setClearColor(cc,ca);
   if(air){if(!air.over){air.over=air.draw;air.draw=(v,t)=>{ride.phase&&F.on||air.over(v,t)}}air.over(view,air.now)}
@@ -83,8 +87,8 @@ F.render=function(view){
   go(R.pc,R.comp,{dt,half_:new Pt(1/R.vol.width,1/R.vol.height),im:R.a.texture,vol:R.vol.texture,sf:R.shaft.texture,sk:F.shaft*vis});
   const now=new St().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
   go(R.pm,R.moved,{im:R.comp.texture,dt,who:T.texture,before:R.before&&!F.cut?R.before:now,shut:F.blur});R.before=now;F.cut=false;
-  go(R.pd,R.dof,{im:R.moved.texture,dt,dof:new ie(F.dof[0]*h/816,F.dof[1],F.dof[2]*h/816),px:new Pt(1/w,1/h)});
+  go(R.pd,R.dof,{im:R.moved.texture,dt,dof:new ie(F.dof[0]*F.soft*h/816,F.dof[1],Math.max(1.2,F.dof[2]*F.soft)*h/816),px:new Pt(1/w,1/h)});
   let src=R.dof.texture;R.b.forEach(([a,b],i)=>{const W=a.width,H=a.height;go(R.pb,b,{im:src,dir:new Pt(1/W,0),th:i?0:.72});go(R.pb,a,{im:b.texture,dir:new Pt(0,1/H),th:0});src=a.texture});
-  go(R.pf,was,{im:R.dof.texture,air:R.air.texture,b0:R.b[0][0].texture,b1:R.b[1][0].texture,b2:R.b[2][0].texture,b3:R.b[3][0].texture,b4:R.b[4][0].texture,ex:F.exposure,bl:F.bloom,gr:F.grain,f24:F.f24,curve:F.curve,sat:F.sat,black:F.black,warm:F.warm||0});
+  go(R.pf,was,{im:R.dof.texture,air:R.air.texture,b0:R.b[0][0].texture,b1:R.b[1][0].texture,b2:R.b[2][0].texture,b3:R.b[3][0].texture,b4:R.b[4][0].texture,ex:F.exposure*F.gain,sharp:F.sharp,flare:new ie(s.x*.5+.5,s.y*.5+.5,F.flare*vis),bl:F.bloom,gr:F.grain,f24:F.f24,curve:F.curve,sat:F.sat,black:F.black,warm:F.warm||0});
   gl.setRenderTarget(was);gl.info.autoReset=au};
 return 1})()
