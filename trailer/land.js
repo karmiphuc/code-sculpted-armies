@@ -165,13 +165,23 @@ window.filmCountry=(o)=>{
     {vec3 w=normalize(vAt-rideEye);float t=pow(max(0.,dot(w,rideSun)),2.5),lit=clamp(dot(outgoingLight,vec3(1.))*2.6,0.,1.);outgoingLight+=vTone*vec3(1.15,1.05,.45)*rideSunTint*t*vBlade.x*1.35*lit;
      vec3 h=normalize(rideSun-w);outgoingLight+=rideSunTint*.050*pow(max(0.,h.y),24.)*vBlade.x*lit*(.5+vBlade.y);}
     #include <opaque_fragment>`)),old=m.onBeforeCompile;m.onBeforeCompile=(q)=>{old(q);q.uniforms.fSpots={value:spots}};return m};
-  const meadow=o.meadow??1,R=rng(1234+Math.round((o.eye[0]+o.eye[1])*10&1023)),field=(count,[lo,full,thin_,hi],pw,[blades,parts,seed,spread],key,size)=>{/* a ring of grass begins and ends blade by blade, or a line stands in the meadow */const s=[];for(let i=0;i<count*6&&s.length<count*4;i++){const e=eyes[(R()*3)|0],q=lo+(hi-lo)*Math.pow(R(),pw);if(R()>st(lo,full,q+.01)*(1-st(thin_,hi,q)))continue;const half=Math.acos(cone),a=Math.atan2(fy,fx)+(R()*2-1)*half,r=e[0]+Math.cos(a)*q,d=e[1]+Math.sin(a)*q,p=past(r,d),h=up(r,d);if(p<0&&h<.03&&d>d1+1){/* the flat field of the game: the shader looks where grass may stand */}else if(wood(r,d)>.5||vine(r,d)>.4&&p>4||p>14&&metres(r,d)<205)continue;
-      const k=fbm(r*.083+19,d*.083),m=fbm(r*.41,d*.41+5),dry=st(.42,.66,fbm(r*.021,d*.021)*.55+k*.45),lush=.8+.5*fbm(r*.05,d*.05),wet=wetAt(r,d),tall=(.105+.15*st(.30,.72,k)+.05*m+.07*wet)*size*meadow;
-      s.push(X(r,d),h>.03?h:0,Z(r,d),Math.floor(R()*255)+Math.min(.95,tall))}
-    const n=s.length/4,rows=Math.max(1,Math.ceil(n/1024)),f=new Float32Array(1024*rows*4);f.set(s);const spots=new ns(f,1024,rows,1023,1015);spots.needsUpdate=true;
-    const v1=parts*2+1,all=v1*blades,per=(parts*2-1)*3,ix=new Uint32Array(n*blades*per);for(let i=0,k=0;i<n;i++)for(let b=0;b<blades;b++){const o=i*all+b*v1;for(let j=0;j<parts;j++){const u=o+j*2;if(j<parts-1){ix[k++]=u;ix[k++]=u+1;ix[k++]=u+2;ix[k++]=u+1;ix[k++]=u+3;ix[k++]=u+2}else{ix[k++]=u;ix[k++]=u+1;ix[k++]=u+2}}}
-    const g=new li();g.setIndex(new un(ix,1));const m=new ci(g,bladePaint(key,blades,parts,seed,spread,spots));m.frustumCulled=false;m.receiveShadow=true;m.renderOrder=1;m.userData.spots=spots;group.add(m);return n};
-  const many=o.blades??1,sown=[field(Math.round(42000*many),[.3,.5,6,20],.62,[8,4,31,'.10'],'a',1),field(Math.round(44000*many),[3,16,28,70],.66,[6,2,47,'.20'],'b',1.05),field(Math.round(32000*many),[24,64,100,175],.72,[5,1,59,'.42'],'c',1.15)];
+  // Every tuft has its place in the world: the land is laid out in small squares, and each square always holds the same tuft. So the same grass stands there in every shot, and a camera that flies about finds it again
+  const meadow=o.meadow??1,many=o.blades??1,cell=(i,j,k)=>P[(((i*73856093)^(j*19349663)^(k*83492791))>>>0)&4095];
+  const field=(step,[lo,full,thin_,hi],[blades,parts,seed,spread],key,size,room)=>{/* a ring of grass begins and ends blade by blade, or a line stands in the meadow */
+    const rows=Math.ceil(room/1024),f=new Float32Array(1024*rows*4),spots=new ns(f,1024,rows,1023,1015),v1=parts*2+1,all=v1*blades,per=(parts*2-1)*3,ix=new Uint32Array(room*blades*per);
+    for(let i=0,k=0;i<room;i++)for(let b=0;b<blades;b++){const o=i*all+b*v1;for(let j=0;j<parts;j++){const u=o+j*2;if(j<parts-1){ix[k++]=u;ix[k++]=u+1;ix[k++]=u+2;ix[k++]=u+1;ix[k++]=u+3;ix[k++]=u+2}else{ix[k++]=u;ix[k++]=u+1;ix[k++]=u+2}}}
+    const g=new li();g.setIndex(new un(ix,1));const m=new ci(g,bladePaint(key,blades,parts,seed,spread,spots));m.frustumCulled=false;m.receiveShadow=true;m.renderOrder=1;m.userData.spots=spots;group.add(m);
+    // eyes: where the camera stands on its way. fx, fy: where it looks; cone: the cosine of half the picture's width and a little more
+    const sow=(eyes,fx,fy,cone)=>{let n=0,r0=1e9,r1=-1e9,d0=1e9,d1_=-1e9;for(const [a,b] of eyes){r0=Math.min(r0,a-hi);r1=Math.max(r1,a+hi);d0=Math.min(d0,b-hi);d1_=Math.max(d1_,b+hi)}
+      for(let j=Math.floor(d0/step);j<=d1_/step&&n<room;j++)for(let i=Math.floor(r0/step);i<=r1/step&&n<room;i++){const r=(i+cell(i,j,seed))*step,d=(j+cell(i,j,seed+1))*step,rank=cell(i,j,seed+2);let q=1e9,in_=false;for(const [a,b] of eyes){const x=r-a,y=d-b,l=Math.hypot(x,y);if(l<q)q=l;if(!in_&&(l<lo+2.5||(x*fx+y*fy)>cone*l))in_=true}
+        if(!in_||q>hi||rank>st(lo,full,q+.01)*(1-st(thin_,hi,q))*Math.min(1,Math.pow(full/Math.max(q,.1),.4)*1.05)*many)continue;
+        const h=up(r,d),p=past(r,d);if(p<0&&h<.03&&d>d1+1){/* the flat field of the game: the shader looks where grass may stand */}else if(wood(r,d)>.5||vine(r,d)>.4&&p>4||p>14&&metres(r,d)<205)continue;
+        const k=fbm(r*.083+19,d*.083),m_=fbm(r*.41,d*.41+5),tall=(.105+.15*st(.30,.72,k)+.05*m_+.07*wetAt(r,d))*size*meadow,o=n*4;f[o]=X(r,d);f[o+1]=h>.03?h:0;f[o+2]=Z(r,d);f[o+3]=Math.floor(cell(i,j,seed+3)*255)+Math.min(.95,tall);n++}
+      g.setDrawRange(0,n*blades*per);spots.needsUpdate=true;return n};return{sow,hi}};
+  const rings=[field(.125,[.3,.5,6,20],[8,4,31,'.10'],'a',1,o.live?60000:90000),field(.34,[3,16,28,70],[6,2,47,'.20'],'b',1.05,o.live?70000:90000),field(.98,[24,64,100,175],[5,1,59,'.42'],'c',1.15,o.live?50000:60000)];
+  const sown=rings.map(q=>q.sow(eyes,fx,fy,cone));
+  // for a camera that flies where it likes: each ring is sown anew when the camera has moved or turned enough, one ring in a picture
+  window.filmMeadow=(r,d,x,y,cos)=>{const now=window.filmSown??=[];let worst=-1,most=1;for(let i=0;i<3;i++){const w=now[i],need=w?Math.max(Math.hypot(r-w[0],d-w[1])/(rings[i].hi*.14),(1-(x*w[2]+y*w[3]))/.10,Math.abs(cos-w[4])/.08):9;if(need>most)most=need,worst=i}if(worst>=0){rings[worst].sow([[r,d]],x,y,Math.max(-1,cos-.22));now[worst]=[r,d,x,y,cos]}return worst};window.filmSown=null;
   v.scene.add(group);window.filmLandOn=true;
   // the made-up country of the game stays away
   return JSON.stringify({ground:[N,M,idx.length/3],trees:trees.map(l=>l.length),grass:sown,map:[W,H],crest:+up(0,d0).toFixed(1),west:+up(-120,d0).toFixed(1)})};

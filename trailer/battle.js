@@ -123,6 +123,25 @@ function create({ seed = 1683, player = false } = {}) {
     B.reliefIn = B.t + 2.2
   }
 
+  // What a player may order the hussars. ids: banners, 'h1' to 'h9' (the leader and the horn go with the fifth). type: move | charge | rally
+  // Several banners ride side by side, in the order in which they stand
+  B.command = (ids, type, to) => {
+    const own = [].concat(ids).map((id) => B.bodies[id]).filter((b) => b && b.side === 'hussar' && b.n > 0 && b.banner !== undefined); if (!own.length || B.result === 'lost') return false
+    B.orders.push({ t: B.t, ids: own.map((b) => b.id), type, to })
+    const mid = (k) => own.reduce((a, b) => a + b.men.filter((u) => u.life > 0).reduce((s, u) => s + u[k], 0) / b.n, 0) / own.length, r = mid('r'), d = mid('d'), x = to[0] - r, y = to[1] - d, l = Math.hypot(x, y) || 1, dir = Math.atan2(x, y), S = Math.sin(dir), C = Math.cos(dir)
+    // where a banner is now, seen across the way it shall ride
+    const row = own.map((b) => { const live = b.men.filter((u) => u.life > 0), br = live.reduce((s, u) => s + u.r, 0) / b.n, bd = live.reduce((s, u) => s + u.d, 0) / b.n; if (b.order.type === 'melee' || Math.hypot(b.r - br, b.d - bd) > 6) { b.r = br; b.d = bd } return [b, br * C - bd * S] }).sort((p, q) => p[1] - q[1]).map(([b]) => b)
+    row.forEach((b, i) => {
+      const o = (i - (row.length - 1) / 2) * 11.6, p = [to[0] + o * C, to[1] - o * S]; b.skein = 0
+      if (type === 'charge') { const over = 14; b.order = { type: 'charge', points: [p, [p[0] + S * over, Math.min(p[1] + C * over, -7)]], i: 0 }; for (const u of b.men) u.rode = 0 }
+      else b.order = { type: 'way', points: [[...p, type === 'rally' ? 5 : 4.4]], i: 0, face: type === 'rally' ? 0 : dir }
+      b.since = B.t; b.v = Math.min(b.v, 6)
+      if (b.banner === 4) for (const [id, dx] of [['h-lead', 0], ['h-horn', -1.8]]) { const m = B.bodies[id]; if (m.n) { m.r = m.men[0].r; m.d = m.men[0].d; const lead = 3.6, q = (P) => [P[0] + S * lead + dx * C, P[1] + C * lead - dx * S, ...P.slice(2)]; m.order = { ...b.order, points: b.order.points.map(q) }; m.since = B.t } }
+    })
+    if (type === 'charge' && !B.charged) { B.charged = true; B.chargeAt = B.t; say('horn'); say('charge'); B.reliefIn = B.t + 2.5 }
+    return true
+  }
+
   // ----- who stands where: a net of cells, so that nobody has to ask everybody -----
   const CELL = 2.5, net = new Map(), key = (r, d) => (Math.floor(r / CELL) + 500) * 2000 + Math.floor(d / CELL) + 1000
   const cast = () => { net.clear(); for (const u of all) if (u.life > 0 && !u.gone) { const k = key(u.r, u.d), l = net.get(k); l ? l.push(u) : net.set(k, [u]) } }
@@ -135,7 +154,7 @@ function create({ seed = 1683, player = false } = {}) {
     if (u.life <= 0) return; u.life = 0; u.state = 'dead'; u.diedAt = B.t; u.by = by ? by.id : -1; u.how = how; u.body.n--; B.lost[u.side]++; deaths.push([B.t, u.r, u.d, u.side === 'otto'])
     if (how === 'ridden' && by) { const v = Math.hypot(by.vr, by.vd); u.thrown = [by.vr / (v || 1), by.vd / (v || 1), v] }
   }
-  function hurt(u, much, by, how) { u.life -= much; u.fear += u.body.order.type === 'storm' ? 0.1 : 0.22; if (u.life <= 0.001) { u.life = 1; die(u, by, how) } }
+  function hurt(u, much, by, how) { u.life -= much; u.fear += u.body.order.type === 'storm' || B.t < 70 ? 0.1 : 0.22; if (u.life <= 0.001) { u.life = 1; die(u, by, how) } }
 
   // ----- fear -----
   const riders = () => bodies.filter((b) => b.side === 'hussar' && b.n > 0)
@@ -156,11 +175,13 @@ function create({ seed = 1683, player = false } = {}) {
       hear += loud; tr += x / l * loud; td += y / l * loud
     }
     u.hear = hear
-    if (hear > 0.004) { const l = Math.hypot(tr, td) || 1; u.tr = tr / l; u.td = td / l; const back = angle(u.a, Math.atan2(-u.tr, -u.td)); gain += hear * 0.46 * (back > 1.9 ? 1.25 : back > 1 ? 1.1 : 0.85) }
-    for (const [, r, d, o] of deaths) if (o === (u.side === 'otto')) { const l = Math.hypot(u.r - r, u.d - d); if (l < 7) gain += 0.05 * storming * (1 - l / 7) }
+    // rested men in closed ranks stand; after an hour's climb and fight, or a day in the trenches, they do not
+    const fresh = u.side !== 'otto' || b.camp ? 1 : lerp(0.22, 1, clamp((B.t - 42) / 48)) * (b.n < b.men.length * 0.6 ? 1.3 : 1)
+    if (hear > 0.004) { const l = Math.hypot(tr, td) || 1; u.tr = tr / l; u.td = td / l; const back = angle(u.a, Math.atan2(-u.tr, -u.td)); gain += hear * clamp(hear / 0.6, 0.12, 1.4) * 0.52 * fresh * (back > 1.9 ? 1.25 : back > 1 ? 1.1 : 0.85) }
+    for (const [, r, d, o] of deaths) if (o === (u.side === 'otto')) { const l = Math.hypot(u.r - r, u.d - d); if (l < 7) gain += 0.05 * storming * fresh * (1 - l / 7) }
     let run = 0, stay = 0, them = 0
     around(u.r, u.d, 4, (e) => { if (e === u) return; const l = Math.hypot(e.r - u.r, e.d - u.d); if (l > 4) return; if (foes(u, e)) them++; else if (e.state === 'flee') run++; else stay++ })
-    if (run) gain += (B.charged ? 0.42 : b.camp || u.d < -35 ? 0 : 0.2) * run / (run + stay + 1.5)
+    if (run) gain += (B.charged ? 0.46 * fresh * (0.3 + 0.7 * clamp(hear / 0.4)) : b.camp || u.d < -35 ? 0 : 0.2) * run / (run + stay + 1.5)
     const calm = (u.kind === 'pike' ? 0.05 : 0.02) + 0.018 * Math.min(6, stay) + (them && !hear && !run ? 0.03 : 0)
     if (them > stay + 2) gain += 0.05
     // nobody goes on being afraid of nothing, but he who runs does not stop at the first quiet moment
@@ -209,7 +230,7 @@ function create({ seed = 1683, player = false } = {}) {
     if (u.state === 'stand') { w.r = u.r; w.d = u.d; w.v = 0.6; w.a = Math.atan2(-(u.tr || 0), -(u.td || 0)); w.free = true; const f = seek(u, 5); if (f) { w.r = f.r; w.d = f.d; w.v = K.walk * 1.4; stop(u, f) } return }
     if (o.type === 'charge' || o.type === 'melee') { // he keeps his place in the banner, and leans towards whoever stands before his lance
       w.v = K.run * blown()
-      if (o.type === 'melee') { const f = u.dice < 0.6 ? seek(u, 9) : null; if (f) { w.r = f.r + (f.r - u.r) * 0.3; w.d = f.d + (f.d - u.d) * 0.3; w.v = K.run * 0.62 * blown(); w.free = true } else { w.v = 3.2; w.free = true; w.r = sr; w.d = sd } return }
+      if (o.type === 'melee') { const f = u.dice < 0.6 || u.side === 'otto' ? seek(u, u.side === 'otto' ? 26 : 9) : null; if (f) { w.r = f.r + (f.r - u.r) * 0.3; w.d = f.d + (f.d - u.d) * 0.3; w.v = K.run * 0.62 * blown(); w.free = true } else { w.v = 3.2; w.free = true; w.r = sr; w.d = sd } return }
       const S = Math.sin(b.face), C = Math.cos(b.face); let best = null, least = 8.5
       around(u.r + S * 4, u.d + C * 4, 5, (e) => { if (!foes(u, e)) return; const x = e.r - u.r, y = e.d - u.d, f = x * S + y * C, q = Math.abs(x * C - y * S); if (f > 0.4 && f < least && q < 0.5 + f * 0.24) { least = f; best = e } })
       if (best) { w.r += clamp((best.r - u.r) * 0.8, -1.5, 1.5); w.d += clamp((best.d - u.d) * 0.1, -0.4, 0.4) }
@@ -285,10 +306,10 @@ function create({ seed = 1683, player = false } = {}) {
   function strike(u) {
     const K = u.K; if (u.cd > 0) u.cd -= DT
     // the blow falls a moment after he has begun it
-    if (u.blow && B.t >= u.blow.at + u.blow.delay) { const e = u.blow.to; if (e && e.life > 0 && (u.blow.shot || Math.hypot(e.r - u.r, e.d - u.d) < K.reach + 0.7)) { const hit = u.blow.shot ? u.blow.luck : K.hit * (1 + 0.3 * u.elite) * (1 - Math.min(0.93, e.K.guard * (e.state === 'flee' ? 0 : 1 + 0.62 * e.elite) * 0.8)) * (u.side === 'otto' && e.elite ? 0.62 : 1) * (e.state === 'flee' ? 1.8 : 1); if (R() < hit) hurt(e, 1, u, u.blow.shot ? 'shot' : 'blow') } u.blow = null }
+    if (u.blow && B.t >= u.blow.at + u.blow.delay) { const e = u.blow.to; if (e && e.life > 0 && (u.blow.shot || Math.hypot(e.r - u.r, e.d - u.d) < K.reach + 0.7)) { const hit = u.blow.shot ? u.blow.luck : K.hit * (1 + 0.3 * u.elite) * (1 - Math.min(0.93, (e.side === 'hussar' && Math.hypot(e.vr, e.vd) < 3.5 ? 0.45 : 1) * e.K.guard * (e.state === 'flee' ? 0 : 1 + 0.62 * e.elite) * 0.8)) * (u.side === 'otto' && e.elite ? lerp(0.62, 3.4, clamp((B.t - 128) / 55)) : 1) /* two minutes hand to hand, and the best arm grows heavy */ * (e.state === 'flee' ? 1.8 : 1); if (R() < hit) hurt(e, 1, u, u.blow.shot ? 'shot' : 'blow') } u.blow = null }
     const v = Math.hypot(u.vr, u.vd)
     // Riders at speed: whoever is before the lance goes down
-    if (K.lance && v > 4.5) { const S = u.vr / v, C = u.vd / v; around(u.r + S * 0.8, u.d + C * 0.8, 1.9, (e) => { if (!foes(u, e) || e.life <= 0 || e.body.post) return; const x = e.r - u.r, y = e.d - u.d, f = x * S + y * C, q = Math.abs(x * C - y * S); if (f > -0.15 && f < K.reach && q < 0.62 && (u.rode || 0) < B.t) { u.rode = B.t + ((u.broken = u.broken || (u.thrusts = (u.thrusts || 0) + 1) > 2) ? 1.9 : 0.55); const force = u.broken ? 0.62 : 1; const steady = e.kind === 'pike' && e.state === 'rank' ? 0.5 : 0; if (R() < (e.K.horse ? 0.80 : 0.92) * K.lance * force - steady) { die(e, u, 'ridden'); u.vr *= 0.965; u.vd *= 0.965 } else { hurt(e, 0.8, u, 'ridden'); u.vr *= 0.90; u.vd *= 0.90; if (e.state !== 'flee' && R() < 0.30) hurt(u, 3, e, 'blow') } } }); return }
+    if (K.lance && v > 4.5) { const S = u.vr / v, C = u.vd / v; around(u.r + S * 0.8, u.d + C * 0.8, 1.9, (e) => { if (!foes(u, e) || e.life <= 0 || e.body.post) return; const x = e.r - u.r, y = e.d - u.d, f = x * S + y * C, q = Math.abs(x * C - y * S); if (f > -0.15 && f < K.reach && q < 0.62 && (u.rode || 0) < B.t) { u.rode = B.t + ((u.broken = u.broken || (u.thrusts = (u.thrusts || 0) + 1) > 2) ? 1.9 : 0.55); const force = u.broken ? 0.62 : 1; const steady = e.kind === 'pike' && e.state === 'rank' ? 0.5 : 0; if (R() < (e.K.horse ? 0.80 : 0.92) * K.lance * force * (B.t < 80 && e.state === 'rank' ? 0.62 : 1) - steady) { die(e, u, 'ridden'); u.vr *= 0.965; u.vd *= 0.965 } else { hurt(e, 0.8, u, 'ridden'); u.vr *= 0.90; u.vd *= 0.90; if (e.state !== 'flee' && R() < 0.30 + (B.t < 80 ? 0.25 : 0)) hurt(u, 3, e, 'blow') } } }); return }
     if (u.cd > 0 || u.blow || u.state === 'flee' || u.state === 'waver') return
     let foe = null, least = K.reach + 0.25; around(u.r, u.d, K.reach + 0.3, (e) => { if (!foes(u, e) || e.body.post) return; const l = Math.hypot(e.r - u.r, e.d - u.d); if (l < least && angle(u.a, Math.atan2(e.r - u.r, e.d - u.d)) < 1.5) least = l, foe = e })
     if (foe) { u.blow = { at: B.t, delay: 0.35, to: foe }; u.cd = K.every * (0.8 + 0.5 * R()); return }
@@ -307,11 +328,15 @@ function create({ seed = 1683, player = false } = {}) {
 
   // The storm on the breach: whenever too few are at it, the next body is sent in; a broken one gathers at the trenches and may be sent again
   const reserve = ['o-main2', 'o-main3', 'o-main5', 'o-main4', 'o-main6']
+  function answer() {
+    if (!B.charged || B.t > 92) return
+    for (const b of bodies) if (b.wing && b.n && b.order.type !== 'melee') { const u = b.men.find((m) => m.life > 0); let close = 99; for (const h of bodies) if (h.banner !== undefined && h.n) { const m = h.men.find((x) => x.life > 0); close = Math.min(close, Math.hypot(m.r - u.r, m.d - u.d)) } if (close < 38) { b.order = { type: 'melee' }; b.since = B.t; if (!B.told) B.told = say('answer') } }
+  }
   function waves() {
     if (!B.breach || B.charged && B.t > B.chargeAt + 9) return
     let at = 0; for (const u of otto) if (u.life > 0 && !u.gone && !u.K.horse && u.d > -14 && u.state !== 'flee' && Math.abs(u.r) < 16) at++
-    for (const b of bodies) if (b.order.type === 'storm' && B.t > b.since + 6) { let run = 0, live = 0; for (const u of b.men) if (u.life > 0) { live++; if (u.state === 'flee' || u.d < -20) run++ } if (live && run > live * 0.6) { b.r = clamp(b.r * 1.4, -20, 20); b.d = -37; b.face = 0; b.order = { type: 'hold' }; b.told = null; b.broke = 0; if (live > 24) reserve.push(b.id) } }
-    if (at < 62 && B.t > (B.nextWave || 44) && reserve.length) { const b = B.bodies[reserve.shift()]; b.order = { type: 'storm', lane: clamp(b.r * 0.25, -3, 3) }; b.since = B.t; B.nextWave = B.t + 7; say('wave', { body: b.id, at }) }
+    for (const b of bodies) if (b.order.type === 'storm' && B.t > b.since + 9) { let run = 0, live = 0; for (const u of b.men) if (u.life > 0) { live++; if (u.state === 'flee' || u.d < -33 && B.t > b.since + 14) run++ } if (live && run > live * 0.6) { b.r = clamp(b.r * 1.4, -20, 20); b.d = -37; b.face = 0; b.order = { type: 'hold' }; b.told = null; b.broke = 0; if (live > 24) reserve.push(b.id) } }
+    if (at < (B.t < 125 ? 45 : 110) && B.t > (B.nextWave || 44) && reserve.length) { const b = B.bodies[reserve.shift()]; b.order = { type: 'storm', lane: clamp(b.r * 0.25, -3, 3) }; b.since = B.t; B.nextWave = B.t + (B.t < 125 ? 16 : 6); say('wave', { body: b.id, at }) }
   }
   let tick = 0
   B.step = () => {
@@ -327,14 +352,14 @@ function create({ seed = 1683, player = false } = {}) {
     for (const u of all) { const x = u.r - u.r0, y = u.d - u.d0, l = Math.hypot(x, y); if (l > 0.22) { u.r = u.r0 + x / l * 0.22; u.d = u.d0 + y / l * 0.22 } }
     for (const u of all) if (u.life > 0 && !u.gone) { bounds(u); strike(u) }
     if (tick % 7 === 0) for (const b of bodies) close(b)
-    if (tick % 10 === 0) { waves(); if (!B.result) judge() }
+    if (tick % 10 === 0) { waves(); answer(); if (!B.result) judge() }
   }
   function judge() {
     let hold = 0, inCity = 0, foot = 0, run = 0
     for (const u of all) if (u.life > 0) { if (u.side === 'vienna' && !u.body.post) hold++; else if (u.side === 'otto' && !u.K.horse && !u.body.camp) { foot++; if (u.state === 'flee' || u.gone) run++; if (u.d > 7) inCity++ } }
     B.hold = hold; B.foot = foot; B.run = run
-    if (hold < 6 && inCity > 12) B.result = say('lost').type
-    else if (B.charged && foot - run < 60) {
+    if (hold < 14 || inCity > 25) B.result = say('lost').type
+    else if (B.charged && B.t > 45 && foot - run < (player ? 110 : 60)) {
       B.result = say('saved').type
       // It is over. The banners gather before the breach, their leader foremost
       if (!player) { give('h-lead', { type: 'way', points: [[0, -7, 4.5]], face: 0 }); give('h-horn', { type: 'way', points: [[-1.9, -7.6, 4.5]], face: 0 }); for (let i = 0; i < 9; i++) give('h' + (i + 1), { type: 'way', points: [[(i - 4) * 11.6, -13 - Math.abs(i - 4) * 1.5, 4.5]], face: 0 }) }

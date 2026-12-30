@@ -7,6 +7,8 @@ window.battleLook=(u)=>{if(u.body.leader)return['rome','gendarme'];if(u.body.hor
 window.battleOpen=(o)=>{
   const g=lab.game,B=window.battle=Battle.create({seed:o.seed||1683,player:!!o.player}),A=o.turn,c=Math.cos(A),n=Math.sin(A),X=(r,d)=>C.x+r*c+d*n,Z=(r,d)=>C.z-r*n+d*c,men=[];
   while(B.t<o.from-.05)B.step();
+  // who flees farther than the map of the game reaches is still drawn, and the game does not look him up in its squares
+  if(!g.battleWide){g.battleWide=1;const near=g.nearby.bind(g);g.nearby=(e,...a)=>e.x>14&&e.z>14&&e.x<roadW-14&&e.z<g.height-14?near(e,...a):undefined;g.seen=()=>true}
   Xu=4000;window.filmKeep=true;g.fallen.length=0;
   // Spawn whoever lives. The game puts men where there is room; here they go exactly where the battle has them
   const deck=(()=>{const w=g.buildings.find(b=>b.kind==='wall'&&b.team!==undefined);return w?mxDeck(w):2.2})();

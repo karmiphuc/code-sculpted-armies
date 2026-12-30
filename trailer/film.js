@@ -15,6 +15,11 @@ const oldBegin=trBegin;trBegin=function(...a){const r=oldBegin(...a);knSeldom=fa
 // Buildings come one by one in the game, so that no picture is late. Here none may be missing
 tfLater=()=>false;
 const oldMove=knMove;knMove=function(d,action,t,dist,q,brace,charge,...more){if(d.pikesDown)brace=true;if(d.quiet){brace=false;d.alert=0;if(action!=="walk")action="idle"}return oldMove(d,action,t,dist,q,brace,(F.rush||d.charging)&&action==="walk"?true:charge,...more)};
+// The game paints its clouds strip by strip over many pictures. Here the whole sky is painted at once, when a shot begins and when the light changes: no picture shows half a sky
+rideSkyStep=function(view,maker){const sun=rideU().rideSun.value,gl=view.gl;if(maker.mark&&maker.mark.dot(sun)>.99999&&Math.abs(view.time-maker.time)<(F.live?20:60))return true;
+  maker.mark=(maker.mark||new ie()).copy(sun);maker.uniforms.rideWhere.value.z=maker.time=view.time;const was=gl.getRenderTarget(),reset=gl.info.autoReset;
+  try{gl.info.autoReset=false;maker.back.scissorTest=false;gl.setRenderTarget(maker.back);gl.render(maker.mesh,maker.eye)}finally{gl.info.autoReset=reset;gl.setRenderTarget(was)}
+  [maker.front,maker.back]=[maker.back,maker.front];rideU().rideCloudMap.value=maker.front.texture;maker.at=0;maker.warm=0;return maker.whole=true};
 const vs="varying vec2 uvS;void main(){uvS=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}";
 const geo=new li();geo.setAttribute("position",new qt([-1,-1,0,3,-1,0,-1,3,0],3));
 const pass=(fs,un)=>{const m=new ci(geo,new Qn({uniforms:un,depthTest:false,depthWrite:false,toneMapped:false,vertexShader:vs,fragmentShader:"varying vec2 uvS;\n"+fs}));m.frustumCulled=false;return m};
