@@ -24,7 +24,7 @@ Stop when two rounds in a row bring nothing, or when only faults remain that you
 
 Give a fresh agent only the pictures, the list of classes and these questions: What is the weakest thing? What looks broken? Which is better, and why? Do not say which is new, what you changed or what you hope for. Give it only the folder `judge/` that `pair.mjs` writes: the key lies outside it.
 
-For a change that should not be seen (speed, a simpler shape), add a pair that is the same picture twice. A critic who finds a difference there is guessing. Let it judge at true size first and enlarge after.
+For a change that should not be seen (speed, a simpler shape), add a pair that is the same picture twice: copy one under a new name into both folders. A critic who finds a difference there is guessing. The page shrinks the pictures, so let it open the files themselves, at true size first and enlarged after.
 
 Score 1 to 5, where 3 is "a good hobby project" and 5 is "could stand in a finished commercial strategy game": outline, proportions, pose, materials, colour, variety, belonging on the ground.
 
