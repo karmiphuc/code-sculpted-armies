@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **They look for somebody to shoot at.** In `battle.mjs` men sat behind covers from which they could hit nobody, ducked long and lay down wherever they could. Who comes second takes a cover he can fire from; a place where nobody is before his gun, or something stands in the way, is worth little. Only machine gunners and marksmen like to lie. On six grounds, fought before and after the two changes to the choice of cover: 62 shots, then 101.
+- **A gun over a gap.** Each firing place knows how far a man can turn there before the edge under his gun is broken off or something higher stands beyond it. It was asked only straight ahead, and a man who turned 20 degrees aside leaned on nothing: the commonest fault of all.
+- **A fault does not cost the whole fight.** It is fought again, second for second the same up to where that man went to that place; there he must think of another one. Long rounds need more shots than short ones to be kept.
+- **`craters.mjs`:** the shell holes of a fought round, repeatable.
+- **Smoke rises.** The wreck's smoke lay over the men like a grey sheet; it is a column now, thick where it comes out, and it is there after every jump of the film.
+- **No stone hangs in the air.** The land scatters loose stones and knew nothing of a scene: one floated over an open trench, others lay where covers stand and men walk. `rfStonesOff` puts them under the ground.
+- **Thin sand is sand,** and no longer yellow as yolk at the edge of rubble and on the boards of a trench.
+- **All seven fought rounds are fought anew.** Of their time the men now aim 19 % (it was 9), hide 31 % (40), lie 26 % (32) and run 9 % (7).
 - **Seen from the distance of the game:** a blind judge, shown crops of equal size, put our rounds behind Defilade. Since then the ground has worn and dark patches and stones when seen from far (it was one even sheet), the sun is stronger and the shadows cooler, the wreck of a fought round burns and its smoke drifts over the field, and every fought round has seven shell holes where nobody walks.
 - **Everybody lies in his own way,** also who has dived or crawled there: all of them ended in the widest of the three, and from above a field was full of starfish. The wide one is narrower too.
 - **The road is asphalt** (`tar` in `04zp-cloth.js`): broken stone in tar, patches with their seams, cracks, wheel lanes, a worn line, sand by the kerbs. It was made of the stuff for bare earth, had the mud of boots on it, and its bed showed through: "blotches" to a blind judge.

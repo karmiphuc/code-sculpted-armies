@@ -6,6 +6,18 @@
   var rfBareRound = { rfCraterBig: 96, rfCrater: 70, rfCraterSmall: 38, rfMortar: 34, rfBombCrate: 36, rfHowitzer: 70, rfPallet: 60, rfMapTable: 50, rfTank: 250, rfHouse: 290, rfYard: 120, rfRubble: 90, rfRuts: 150, rfWreck: 150 };
   function rfBare(n) { if (n in rfBareRound) return rfBareRound[n]; const c = rfObjects[n]; if (!c || c.touch === "underfoot") return 0; const p = new KnPen(1); c.build(p); let r = 0; for (let i = 0; i < p.P.length; i += 3) if (p.P[i + 1] < 40) r = Math.max(r, Math.hypot(p.P[i], p.P[i + 2])); return rfBareRound[n] = r / 1.35; }
   // app: the page's game. c: the scene as placed() gave it. origin: the middle of the scene on the land. size: [width, height] of the picture
+  // Loose stones that the land scatters over itself. It knows nothing of a scene: one hung in the air over a trench, others stuck in sandbags and lay under men. Each that lies where something is dug or built, or where somebody walks or lies, goes under the ground
+  function rfStonesOff(V, field, reel, k) {
+    const things = field.filter((q) => q.g.own == null).flatMap((q) => { const s = Math.sin(q.a), c = Math.cos(q.a); return rfBareOf(q.g.n).map(([x, z, r]) => [q.u.x + (x * c + z * s) * k, q.u.z + (z * c - x * s) * k, r * k]); }), ways = reel.flatMap((r) => r.way.filter((_, i) => i % 15 === 0).map((w) => [r.x + (w[0] * Math.cos(r.a) + w[1] * Math.sin(r.a)) * k, r.z + (w[1] * Math.cos(r.a) - w[0] * Math.sin(r.a)) * k, 95 * k]));
+    const cuts = field.filter((q) => q.g.n === "rfTrench").flatMap((q) => { const s = Math.sin(q.a), c = Math.cos(q.a), P = rfTrenchWay.P.map(([x, z]) => [q.u.x + (x * c + z * s) * k, q.u.z + (z * c - x * s) * k]); return P.slice(1).map((b, i) => [P[i], b]); }), wide = (rfTrenchWay.w + 150) * k;
+    const gone = (x, z, r) => things.some((q) => Math.hypot(q[0] - x, q[1] - z) < q[2] + r) || ways.some((q) => Math.hypot(q[0] - x, q[1] - z) < q[2] + r) || cuts.some(([a, b]) => { const dx = b[0] - a[0], dz = b[1] - a[1], u = knClamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz), 0, 1); return Math.hypot(a[0] + dx * u - x, a[1] + dz * u - z) < wide + r; }); let off = 0;
+    V.scene.traverse((o) => { const G = o.geometry, A = G?.attributes; if (!A?.rockTrait || o.isInstancedMesh || !G.index || !o.visible) return; o.updateMatrixWorld(); const P = A.position, I = G.index, e = o.matrixWorld.elements, up = new Map(), at = [];
+      const top = (i) => { while (at[i] !== i) i = at[i] = at[at[i]]; return i; }; for (let i = 0; i < P.count; i++) { const h = Math.round(P.getX(i) * 2e3) + ":" + Math.round(P.getY(i) * 2e3) + ":" + Math.round(P.getZ(i) * 2e3); at[i] = up.get(h) ?? (up.set(h, i), i); } // (corners in one place belong together)
+      for (let i = 0; i < I.count; i += 3) { const a = top(I.getX(i)); at[top(I.getX(i + 1))] = a, at[top(I.getX(i + 2))] = top(a); }
+      const stones = new Map(); for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), X = e[0] * x + e[4] * y + e[8] * z + e[12], Z = e[2] * x + e[6] * y + e[10] * z + e[14], n = top(i), b = stones.get(n); b ? (b[0] = Math.min(b[0], X), b[1] = Math.max(b[1], X), b[2] = Math.min(b[2], Z), b[3] = Math.max(b[3], Z), b[4].push(i)) : stones.set(n, [X, X, Z, Z, [i]]); }
+      let n = 0; for (const [x0, x1, z0, z1, L] of stones.values()) if (x1 - x0 < 1.5 && gone((x0 + x1) / 2, (z0 + z1) / 2, Math.max(x1 - x0, z1 - z0) / 2)) { for (const i of L) P.setY(i, P.getY(i) - 6); n++; } n && (P.needsUpdate = true, off += n); });
+    return off;
+  }
   function rfReel(app, c, origin, size) {
     knSeldom = knCoarse = false, knSharp = true; // (every pose of every man is worked out, however small the picture)
     const g = app.game, V = app.view, A = 0.53, sA = Math.sin(A), cA = Math.cos(A), near = c.pitch < 0.7, units = g.units.map((u) => ({ u, T: V.models.get(u.id) })), actors = units.slice(0, c.men.length);
@@ -21,6 +33,7 @@
     });
     // No tuft stands in a crater: what grows there goes under the ground (each scene has a land of its own)
     rfDig(field.map((q) => [q.g.n, q.u.x, q.u.z, q.u.angle]), k);
+    rfStonesOff(V, field, reel, k);
     // The kit lays a round soft shade under every body, the size of a man. Under a thing it is a dark blot in the wrong place (between scattered bricks, on tracks that are pressed into the land itself): only men have one, things have their real shadows
     { const set = V.shade.setMatrixAt; V.shade.setMatrixAt = function (n, m) { const e = m.elements; if (field.some(({ u }) => Math.hypot(u.x - e[12], u.z - e[14]) < 0.02)) { const was = [e[0], e[10]]; e[0] = e[10] = 0, set.call(this, n, m), [e[0], e[10]] = was; } else set.call(this, n, m); }; }
     { const holes = field.filter((q) => q.g.own == null).flatMap((q) => { const s = Math.sin(q.a), c = Math.cos(q.a); return rfBareOf(q.g.n).map(([x, z, r]) => [q.u.x + (x * c + z * s) * k, q.u.z + (z * c - x * s) * k, (r * k) ** 2]); });
@@ -68,10 +81,10 @@
       }
     }
     // What still burns: the wreck in a round that is fought. Its smoke has risen long before the film begins, so the first picture finds it up there: each puff is born so much earlier
-    const smokes = c.battle ? field.filter((q) => q.g.n === "rfWreck") : [], WIND = [1.05, 0.55], LIFE = 9, RATE = 9 /* puffs a second */; let smoked = null;
+    const smokes = c.battle ? field.filter((q) => q.g.n === "rfWreck") : [], WIND = [0.42, 0.2], LIFE = 8, RATE = 11 /* puffs a second */; let smoked = null;
     function smoke(t0, t1) {
-      const air = V.ln.air, puff = (q, n) => { const h = (e) => (Math.sin(n * 57.3 + e * 12.9) * 43758.5453 % 1 + 1) % 1; air.puff(0, q.u.x + (h(1) - 0.5) * 0.5, V.elevation(q.u) + 0.50, q.u.z + (h(3) - 0.5) * 0.5, WIND[0] * (0.8 + 0.5 * h(2)), 1.45 + 0.35 * h(6), WIND[1] * (0.7 + 0.7 * h(4)), LIFE, 0.42, 2.9 + 1.2 * h(5), n % 3 ? 0x1c1b1a : 0x383431, 0.86, 20 + n / RATE - air.now); }; /* (the clock of the pictures is 20 + t; that of the pool still stands at the first one) */
-      if (smoked == null || t0 < smoked - 0.5) smoked = t1 - LIFE, air.clear(), air.now = 20 + t0; // (or the pool, which sees its clock jump, empties itself)
+      const air = V.ln.air, puff = (q, n) => { const h = (e) => (Math.sin(n * 57.3 + e * 12.9) * 43758.5453 % 1 + 1) % 1; air.puff(0, q.u.x + (h(1) - 0.5) * 0.5, V.elevation(q.u) + 0.50, q.u.z + (h(3) - 0.5) * 0.5, WIND[0] * (0.8 + 0.5 * h(2)), 2.3 + 0.5 * h(6), WIND[1] * (0.7 + 0.7 * h(4)), LIFE, 0.36, 1.7 + 0.9 * h(5), n % 3 ? 0x1c1b1a : 0x383431, 0.74, 20 + n / RATE - air.now); n / RATE > t1 - 2.4 && air.puff(0, q.u.x + (h(7) - 0.5) * 0.35, V.elevation(q.u) + 0.42, q.u.z + (h(8) - 0.5) * 0.35, WIND[0], 1.9 + 0.7 * h(9), WIND[1], 2.2, 0.30, 0.85, 0x1c1b1a, 0.8, 20 + n / RATE - air.now); /* (and thick and close where it comes out) */ }; /* (the clock of the pictures is 20 + t; that of the pool still stands at the first one) */
+      if (smoked == null || Math.abs(t0 - smoked) > 0.5) smoked = t1 - LIFE, air.clear(), air.now = 20 + t0; // (or the pool, which sees its clock jump, empties itself)
       for (const q of smokes) for (let n = Math.ceil(Math.max(smoked, t1 - LIFE) * RATE); n / RATE < t1; n++) puff(q, n); smoked = Math.max(smoked, t1); // (from the last picture on, however long ago that was)
     }
     // One picture at second t of the scene; dt: how long it lasts (0 for a still). It comes back as a jpeg in base64
