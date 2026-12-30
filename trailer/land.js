@@ -34,7 +34,7 @@ const TONE=`
 uniform sampler2D fWet,fNoise;uniform vec4 fPlace;
 vec4 fGrass(vec2 p){vec2 q=p-fPlace.xy;float wet=textureLod(fWet,(vec2(q.x*fPlace.z-q.y*fPlace.w,q.x*fPlace.w+q.y*fPlace.z)+vec2(560.,620.))/vec2(1120.,1240.),0.).r;
   vec4 a=textureLod(fNoise,p/173.,0.),b=textureLod(fNoise,p.yx/47.,0.),c=textureLod(fNoise,p/13.,0.);
-  vec3 straw=mix(vec3(.250,.180,.058),vec3(.390,.285,.092),smoothstep(.36,.62,a.b*.45+b.a*.35+c.b*.2))*mix(.84,1.14,c.a);
+  vec3 straw=mix(vec3(.225,.172,.066),vec3(.345,.268,.110),smoothstep(.36,.62,a.b*.45+b.a*.35+c.b*.2))*mix(.84,1.14,c.a);
   float g=smoothstep(.24,.76,wet*1.25+(c.b-.5)*.75+(b.b-.5)*.95+(a.a-.5)*1.1+.42);
   vec3 lush=mix(vec3(.178,.188,.042),vec3(.088,.146,.026),smoothstep(.35,.7,g*.6+c.a*.4));
   return vec4(mix(straw,lush,g)*mix(.80,1.16,b.a),g);}`;
@@ -152,7 +152,7 @@ window.filmCountry=(o)=>{
     if(tall<.02||gap<.35)transformed=vec3(0.,-9.,0.);
     float dry=smoothstep(.72,.98,bH(s_*17.3))*(1.-.5*own_.w);tint=mix(tint,tint*vec3(1.45,1.18,.80),dry*.7+head*.3);
     vTone=tint*mix(.36,1.34,pow(t,.75))*(.76+.46*bH(s_*5.1));vTone=mix(vTone,vec3(.27,.20,.095),head*smoothstep(.72,.86,t));
-    vBlade=vec3(t,gust,s_);vAt=transformed;`),(s)=>'varying vec3 vTone,vAt;varying vec3 vBlade;uniform vec3 rideEye,rideSun,rideSunTint;\n'+s.replace('#include <color_fragment>','diffuseColor.rgb=vTone;').replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(vec3(.18*vBlade.y,1.,.07)+vec3(rideSun.x,0.,rideSun.z)*mix(.40,.80,vBlade.x),0.)).xyz+normal*.25);').replace('#include <opaque_fragment>',`
+    vBlade=vec3(t,gust,s_);vAt=transformed;`),(s)=>'varying vec3 vTone,vAt;varying vec3 vBlade;uniform vec3 rideEye,rideSun,rideSunTint;\n'+s.replace('#include <color_fragment>','diffuseColor.rgb=vTone;').replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(vec3(.18*vBlade.y,1.,.07)+vec3(rideSun.x,0.,rideSun.z)*mix(.34,.62,vBlade.x),0.)).xyz+normal*.25);').replace('#include <opaque_fragment>',`
     {vec3 w=normalize(vAt-rideEye);float t=pow(max(0.,dot(w,rideSun)),2.5),lit=clamp(dot(outgoingLight,vec3(1.))*2.6,0.,1.);outgoingLight+=vTone*vec3(1.15,1.05,.45)*rideSunTint*t*vBlade.x*1.35*lit;
      vec3 h=normalize(rideSun-w);outgoingLight+=rideSunTint*.050*pow(max(0.,h.y),24.)*vBlade.x*lit*(.5+vBlade.y);}
     #include <opaque_fragment>`));

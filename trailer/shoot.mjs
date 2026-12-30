@@ -71,13 +71,13 @@ if (book.terrain) {
   swap('08q-rideland.js', 's.fragmentShader = "uniform vec3 rideEye; uniform vec2 rideLand;\\n" + s.fragmentShader', 'window.filmTurfCode && Object.assign(s.uniforms, window.filmLandU()); s.fragmentShader = "uniform vec3 rideEye; uniform vec2 rideLand;\\n" + (window.filmTurfCode || "") + s.fragmentShader')
   swap('08q-rideland.js', '    float rideRidge(float turn,', '    uniform sampler2D fSkyline;uniform float fTurn;\n    float rideRidge(float turn,')
   swap('08q-rideland.js', 'vec3 far_=mix(rideHill,low,.84),mid=mix(rideHill*.90,low,.74)', 'vec3 far_=mix(rideHill,low,.80),mid=mix(rideHill*.90,low,.62)')
-  swap('08q-rideland.js', 'vec3 far_=mix(low,mix(rideHill*.76,low,.60),.9*smoothstep(10.,55.,past_));', 'vec3 far_=mix(low*1.04,mix(rideHill,low,.80),.7*smoothstep(10.,55.,past_));')
+  swap('08q-rideland.js', 'vec3 far_=mix(low,mix(rideHill*.76,low,.60),.9*smoothstep(10.,55.,past_));', 'vec3 far_=mix(low*vec3(1.12,1.0,.86),mix(rideHill,low,.80),.7*smoothstep(10.,55.,past_));')
   // A larger sky: heaped clouds, painted finer; gold along the horizon instead of violet
   swap('08qc-ridesky.js', 'river: { cover: 0.31, size: 1.00, deep: 0.62, firm: 7.0, soft: 0.20, long: 1.0, high: 0.22', 'river: { cover: 0.40, size: 1.22, deep: 1.05, firm: 7.5, soft: 0.17, long: 1.0, high: 0.30')
   swap('08qc-ridesky.js', 'rideRing = { wide: 2048, high: 512, strips: 32 }', 'rideRing = { wide: 4096, high: 1024, strips: 32 }')
   swap('08q-rideland.js', 'mix(rideTop,rideTop*vec3(.62,.60,.80),rideDusk)', 'mix(rideTop,rideTop*vec3(.62,.74,.86),rideDusk)')
-  swap('08q-rideland.js', 'vec3 low=mix(rideLow,mix(rideLow*vec3(.74,.72,.86),rideGlow,side*side*(3.-2.*side)),rideDusk*.85);', 'vec3 low=mix(rideLow,mix(rideLow*vec3(.90,.82,.80),rideGlow*1.12,side*side*(3.-2.*side)),rideDusk*.85);')
-  swap('08q-rideland.js', 'thick+=.0085*min(past_,70.);', 'thick+=open_?0.:.0000105*pow(max(run-70.,0.),2.);')
+  swap('08q-rideland.js', 'vec3 low=mix(rideLow,mix(rideLow*vec3(.74,.72,.86),rideGlow,side*side*(3.-2.*side)),rideDusk*.85);', 'vec3 low=mix(rideLow,mix(rideLow*vec3(1.04,.87,.74),rideGlow*1.15,side*side*(3.-2.*side)),rideDusk*.85);')
+  swap('08q-rideland.js', 'thick+=.0085*min(past_,70.);', 'thick+=open_?0.:.0000072*pow(max(run-70.,0.),2.);')
   swap('08q-rideland.js', 'c*=mix(vec3(1.05,1.025,.985),vec3(.74,.83,.95),cloud*(1.-.6*cover));', 'cloud=smoothstep(.47,.63,textureLod(weather,p.xz*.0062+clock*vec2(-.0042,.0021),1.6).b*.72+textureLod(weather,p.xz*.019+clock*vec2(-.0060,.0030),1.).b*.28);c*=mix(vec3(1.12,1.06,.97),vec3(.50,.58,.72),cloud*(1.-.45*cover));')
   swap('08q-rideland.js', 'float one=.030+.205*rideHigh*rideRidge(turn,2.,7.,.13),two=.022+.135*rideHigh*rideRidge(turn,3.,11.,.47),three=.012+.070*rideHigh*rideRidge(turn,5.,17.,.79);', 'vec2 fDir=vec2(r.x*cos(fTurn)-r.z*sin(fTurn),r.x*sin(fTurn)+r.z*cos(fTurn));vec2 fLine=texture2D(fSkyline,vec2(atan(fDir.y,fDir.x)*.1591549,.5)).rg*2.5-.5;float one=.0175*3.4*fLine.y+.006,two=.0175*3.0*fLine.x+.004,three=-1.;')
 }
