@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **The muzzle looks out over the cover, and the arm stays out of it.** A blind judge saw rifles lie on sandbags with their tips and bullets that left 1 to 2 cm above them. Men kneel nearer now and lean forward, but only as far as fist and forearm allow: a short rifle with an upright grip is braced with the grip against the edge. Where there is no room for the arm he sits back. The stage measures arm and shot after every change and corrects itself up to three times (`rfArmIn`, `rfClears` in `04zw8-rest.js`). In the trench the earth before every man is scraped to a notch. `touch.mjs` refuses a shot that goes less than a centimetre above what the gun lies on; two planted faults, an arm through a gabion and a shot into a far rim, prove both rules.
+- **The dead stay where they fell.** Who was shot in the middle of a pull of his crawl, or of a slide, had his place moved on for ever: one body crept 22 m, through a wreck and a house. None of the published rounds showed it. `touch.mjs` asks for it now.
+- **They stop where they mean to.** In `battle.mjs` a run that ends too near, too far or too far to the side of a place is run again, aimed off by what it missed. Before a cover is chosen, its height map is asked whether a short rifle can shoot over all of it. `why=FOLDER` keeps every fight that was thrown away and says why.
+- **Five kinds of gear beside the covers** (cans, a long crate with empty tubes, two packs with a rolled mat, filled bags with a spade, and the crate that lay there before); it was one crate everywhere.
+- **`dune1`, `sand1`, `lane1` and `open1` are fought anew;** the others have the new gear.
 - **The machine gun stands on its legs, on top of cover too.** Where both feet find a flat place on sandbags, concrete or the lip of a trench, the gunner sets the legs up once and fires all he fires in that direction from them; where they do not, the barrel lies on the edge as before. The feet are measured where the drawn legs are, and `touch.mjs` refuses legs that stand on air (a planted fault proves it).
 - **`dune1`, `dig1` and `dig2` are fought anew:** with these all seven fought rounds have the steadier aim and the better places.
 - **Spent cases come down on what is there:** the floor of the trench, sandbags, boxes. They knew only the land, and over a trench they lay in the air.

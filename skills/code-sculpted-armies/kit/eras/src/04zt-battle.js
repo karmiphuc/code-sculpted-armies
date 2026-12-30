@@ -224,7 +224,7 @@ rest: () => rfLeans(46), restLow: () => rfLeans(40.5), // (sandbags 87 cm high; 
     rfBedDown(r, S, I, dt);
     if (a < 0.004) return; // (pure: how he stands without the start; every new movement begins from there)
     const f = 1 - prone, low = knSmooth(36, 60, S[I.hy]), up = 1 - 0.7 * (r.leans || 0); /* (who has his arms on an edge starts with head and shoulders: his knees would drag the arms down over it) */
-    S[I.hy] -= 10 * a * f * low * up, S[I.hz] -= 9 * a * f * (r.leans || 0) /* (and back from it) */, S[I.hp] += 0.09 * a * f * (0.4 + 0.6 * low), S[I.sp] += 0.34 * a * f * (0.4 + 0.6 * low) + 0.12 * a * prone * (1 - 0.6 * (r.press || 0)), S[I.hy] += 1.2 * a * prone, S[I.lz] += a * prone, S[I.rz] += 0.6 * a * prone, S[I.sw] += 0.10 * a * f * (r.side || 1), S[I.sr] += 0.05 * a * (r.side || 1);
+    S[I.hy] -= 10 * a * f * low * up, S[I.hz] -= 14 * a * f * (r.leans || 0) /* (and back from it) */, S[I.hp] += 0.09 * a * f * (0.4 + 0.6 * low), S[I.sp] += 0.34 * a * f * (0.4 + 0.6 * low) + 0.12 * a * prone * (1 - 0.6 * (r.press || 0)), S[I.hy] += 1.2 * a * prone, S[I.lz] += a * prone, S[I.rz] += 0.6 * a * prone, S[I.sw] += 0.10 * a * f * (r.side || 1), S[I.sr] += 0.05 * a * (r.side || 1);
   }
   // Where a row of a table is just now, and which way thumb and knuckles look
   function rfSpot(k, c) {
