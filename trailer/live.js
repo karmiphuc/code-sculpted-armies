@@ -9,6 +9,8 @@ const pick=want.get('mode')||await new Promise(r=>{const row=el('div','display:f
 const wait=el('div','font-size:17px;opacity:.9','The land is being laid out ...',front),bar=el('div','width:340px;height:6px;background:rgba(255,255,255,.13);border-radius:3px;overflow:hidden','',front),fill=el('div','width:0;height:100%;background:#e0ac58','',bar),breathe=()=>new Promise(r=>setTimeout(r,16));
 // How sharp the picture is: 1 is a dot for a dot. The page begins with about as many dots as a full HD screen has, and then finds out what the graphics card can do
 const quality=want.get('quality')||'auto',FIXED=+quality||{low:.6}[quality]||0;let size=FIXED||Math.min(1,Math.sqrt(2.1e6/(innerWidth*innerHeight)));Object.defineProperty(window,'devicePixelRatio',{get:()=>size,configurable:true});
+// How fast is the screen? Measured while nothing else happens
+const pace=await new Promise(done=>{const t=[];let l=0;const f=(n)=>{l&&t.push(n-l);l=n;t.length<40?requestAnimationFrame(f):done(t.sort((a,b)=>a-b)[14])};requestAnimationFrame(f)}),skip=Math.max(1,Math.floor(16.95/Math.max(3,pace))),beat=Math.max(16.6,pace*skip);
 // ----- the stage -----
 while(!(window.lab&&document.getElementById('veil')?.hidden))await breathe();
 document.body.classList.add('plain');
@@ -64,13 +66,15 @@ paper.onclick=(e)=>{const q=paper.getBoundingClientRect(),s=S(),r=62-(e.clientX-
 let last=performance.now(),frames=0,since=last,fps=0,work=0,card=0,broken=false;const TURN=X('rideU().fTurn.value');
 const count=()=>{const n={a:0,b:0,c:0,d:0,e:0,f:0};for(const u of B.men)if(u.life>0&&!u.gone&&u.state!=='flee'){if(u.side==='hussar')n.a++;else if(u.side==='relief')n.b++;else if(u.side==='vienna'){if(!u.body.post)n.c++}else if(u.K.horse)n.d++;else if(!u.body.camp)n.e++}else if(u.state==='flee'||u.gone)n.f++;top.innerHTML=`<b style="font-size:22px">${Math.floor(B.t/60)}:${String(Math.floor(B.t%60)).padStart(2,'0')}</b><br>Hussars and knights ${n.a}<br>Relief on foot ${n.b}<br>In the breach ${n.c}<br>Janissary horse ${n.d}<br>Besiegers on foot ${n.e}<br>In flight ${n.f}<div style="font-size:12px;opacity:.75;margin-top:4px">${fps} pictures a second, worst ${late.toFixed(0)} ms<br>processor ${work.toFixed(1)} ms${card?`, card ${card.toFixed(1)} ms`:''}, sharpness ${Math.round(size*100)} %${lean?', thrift '+lean:''}</div>`+(pick==='play'&&B.t<B.crest?`<b>The hussars reach the crest in ${Math.ceil(B.crest-B.t)} s</b>`:'')};
 // One picture, written once inside the game and not read anew every time. The game's own loop also keeps its panels, its small map and its fog up to date: nobody sees them here
-X(`(()=>{const T=${TURN},c=Math.cos(T),n=Math.sin(T),F=cine,W=(r,d)=>[C.x+r*c+d*n,C.z-r*n+d*c];let acc=0,no=0;lab.view.land.fog();lab.view.land.fog=()=>{};knShape.budget=3;knBudget[2]=knBudget[1]=1.5e6;knFarAt=40;F.sunYaw=T+Math.PI+(${LOOK.sun})*Math.PI/180;F.sunUp=${LOOK.up}*Math.PI/180;F.blur=0;
+X(`(()=>{const T=${TURN},c=Math.cos(T),n=Math.sin(T),F=cine,W=(r,d)=>[C.x+r*c+d*n,C.z-r*n+d*c];let acc=0,no=0,full=true,owed=0,muster=0;wrCart=()=>false;F.merge(lab.view.scene,o=>o.geometry.attributes.rockTrait);lab.view.land.fog();lab.view.land.fog=()=>{};knShape.budget=3;knBudget[2]=knBudget[1]=1.5e6;knFarAt=40;F.sunYaw=T+Math.PI+(${LOOK.sun})*Math.PI/180;F.sunUp=${LOOK.up}*Math.PI/180;F.blur=0;
   window.liveMan=(id)=>{const e=battleMan(id);if(!e)return null;const k=acc/.1,x=e.px+(e.x-e.px)*k-C.x,z=e.pz+(e.z-e.pz)*k-C.z;return[x*c-z*n,x*n+z*c]};
   window.liveFrame=(cam,now,dt,speed,lean)=>{const g=lab.game,cp=Math.cos(cam.pitch),sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw),e=W(cam.r,cam.d),l=W(cam.r+sy*cp*10,cam.d+cy*cp*10);F.eye=[e[0],cam.y,e[1]];F.look=[l[0],cam.y+Math.sin(cam.pitch)*10,l[1]];F.f24=(now/42)|0;F.lean=lean;ride.dt=0;no++;
-    filmMeadow(cam.r,cam.d,sy,cy,Math.cos(Math.min(1.5,Math.atan(Math.tan(F.fov*Math.PI/360)*innerWidth/innerHeight)+.12)),1.2);
     filmTrees(cam.r,cam.d,cam.yaw,Math.max(Math.atan(Math.tan(F.fov*Math.PI/360)*innerWidth/innerHeight),Math.abs(cam.pitch)>.9?3.1:0));F.shades(lab.view);
-    acc+=dt*speed;let took=0;while(acc>=.1&&took<4){acc-=.1;took++;g.step();g.winner=null;g.events.length=0}if(acc>=.1)acc=0;if(!took&&speed)battleAhead(1.7*Math.max(1,speed));
-    lab.paused=!speed;lab.speed=speed;lab.acc=acc;lab.view.draw(g.time+acc,acc/.1,speed?dt:0,{});
+    // Full and light pictures take turns. The step of the battle, its preparation and the sowing of the grass fall on the light ones
+    acc+=dt*speed;owed+=dt;lab.paused=!speed;lab.speed=speed;lab.acc=acc;if(full){const t=performance.now();if(t-muster>2000){muster=t;qtFlag.at=-1e9}else qtFlag.at=t}/* who carries a flag is asked every two seconds; it takes a while */
+    if(full){F.no++;lab.view.draw(g.time+acc,Math.min(1.2,acc/.1),speed?owed:0,{});owed=0}
+    else{filmMeadow(cam.r,cam.d,sy,cy,Math.cos(Math.min(1.5,Math.atan(Math.tan(F.fov*Math.PI/360)*innerWidth/innerHeight)+.12)),1.5);
+      F.light(lab.view,g.time+acc,Math.min(1.2,acc/.1),speed?dt*speed:0);let took=0;while(acc>=.085&&took<4){acc-=.1;took++;g.step();g.winner=null;g.events.length=0}if(acc>=.1)acc=0;if(!took&&speed)battleAhead(2.6*Math.max(1,speed))}full=!full;
     if(no%6===0)try{lab.audio.update({time:g.time,age:g.me.age,faction:g.me.faction,battle:true,paused:!speed})}catch{}
     return !!ride.phase};return 1})()`);
 // The clock of the graphics card itself, where the browser lets us read it
@@ -79,14 +83,19 @@ const listen=()=>{if(!ask||!gl.getQueryParameter(ask,gl.QUERY_RESULT_AVAILABLE))
 // Sixty pictures a second come first. If the card is late, the picture gets fewer dots; if the processor is late, the far men move their limbs less often. When there is air again, the picture grows sharper, but not to a size that has failed
 const fit=()=>{const m=(a,k)=>a.slice().sort((p,q)=>p-q)[Math.floor((a.length-1)*k)]||0,gap=m(gaps,.6);work=m(works,.5);late=worst;worst=0;gaps.length=works.length=0;if(document.hidden||FIXED)return;
   const change=(to)=>{size=Math.max(.45,Math.min(1,to));X('lab.view.resize(),1');settle=2;card=0};if(settle>0){settle--;return}
-  if(gap>18.5){calm=0;if(work>11&&lean<3){lean++;return}if(!(card&&card<11)||work<9){failed=size;change(size*(card>14?Math.max(.7,Math.sqrt(13.5/card)):.88));return}if(lean<3)lean++}
+  if(gap>beat*1.12){calm=0;if(work>11&&lean<3){lean++;return}if(!(card&&card<11)||work<9){failed=size;change(size*(card>14?Math.max(.7,Math.sqrt(13.5/card)):.88));return}if(lean<3)lean++}
   else if(++calm>4&&size<1&&(card?card<9.5:calm>12)&&size*1.1<failed*.98+(calm>40?1:0)){calm=0;change(size*1.1)}else if(calm>20&&lean&&work<5){lean--;calm=0}};let settle=2;
-const at=+want.get('at')||0;go(pick==='play'?COMMAND:VIEWS['From the hill']);X('lab.view.resize(),1');if(at)await jump(at);X(`filmMeadow(${cam.r},${cam.d},${Math.sin(cam.yaw)},${Math.cos(cam.yaw)},.1),1`);front.style.display='none';if(pick==='play')tell('Hold until the Janissary horse is spent on the hill. Then charge',7);
+const at=+want.get('at')||0;go(pick==='play'?COMMAND:VIEWS['From the hill']);X('lab.view.resize(),1');if(at)await jump(at);X(`filmMeadow(${cam.r},${cam.d},${Math.sin(cam.yaw)},${Math.cos(cam.yaw)},.1),1`);
+// What would halt the battle later is done now: every place is looked at once, and every soldier's shapes are cut in all their sizes
+if(want.get('warm')!=='0'){front.style.display='flex';wait.textContent='The armies fall in ...';const home={...cam},V=[...Object.values(VIEWS),COMMAND];for(let i=0;i<V.length;i++){go(V[i]);for(let k=0;k<2;k++)liveFrame(cam,performance.now(),.016,0,0);fill.style.width=50*(i+1)/V.length+'%';await breathe()}
+  const t0=performance.now(),cut=X('(ms)=>{const t=performance.now();let left=0,all=0;for(const p of knPieces.values())for(const l of[0,1,3,2]){all++;if(p.cut?.[l])continue;if(performance.now()-t<ms)knCut(p,l);else left++}return all?1-left/all:1}');for(;;){const k=cut(40);fill.style.width=50+50*k+'%';await breathe();if(k>=1||performance.now()-t0>20000)break}Object.assign(cam,home)}
+front.style.display='none';if(pick==='play')tell('Hold until the Janissary horse is spent on the hill. Then charge',7);
 const draw=window.liveDraw=(now)=>{const gap=now-last,dt=Math.min(.1,Math.max(0,gap)/1000);last=now;const t0=performance.now();fly(dt);frames++;gaps.push(gap);if(gap>worst&&frames>1)worst=gap;
   listen();const q=TQ&&!ask;if(q){ask=gl.createQuery();gl.beginQuery(TQ.TIME_ELAPSED_EXT,ask)}
   let fine=true;try{fine=liveFrame(cam,now,dt,held?0:speed,lean)}finally{if(q)gl.endQuery(TQ.TIME_ELAPSED_EXT)}
   works.push(performance.now()-t0);if(!fine&&!broken){broken=true;held=true;tell('The picture was lost. Please load the page again',3600)}
   if(now-since>1000){fps=Math.round(frames*1000/(now-since));frames=0;since=now;fit();count()}};
-const loop=(now)=>{requestAnimationFrame(loop);if(!window.liveHold)draw(now)};addEventListener('resize',()=>X('lab.view.resize(),1'));
+// A screen of 144 pictures a second gets every second one, one of 240 every fourth: an even 60 to 80 looks calmer than a pace that jumps
+let nth=0;const loop=(now)=>{requestAnimationFrame(loop);if(++nth%skip===0)draw(now)};addEventListener('resize',()=>X('lab.view.resize(),1'));
 last=since=performance.now();requestAnimationFrame(loop);window.battleReady=true;
 })();
