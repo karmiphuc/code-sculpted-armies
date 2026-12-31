@@ -28,6 +28,7 @@ F.start=(view)=>{let base=0;const total=ROOM.reduce((a,b)=>a+b),rows=Math.ceil(t
   // The dead belong to the first group, and whoever has just fallen waits for it
   const rest=view.remains.update;view.remains.update=function(...a){if(F.k===0)return rest.apply(this,a)};const seen=view.inFrame;view.inFrame=(e,pad)=>{const t=ride.tan;ride.tan=t*1.12;try{return seen.call(view,e,pad)}finally{ride.tan=t}}};
 F.sets=sets;F.store=store;const share=(a)=>Math.max(0,Math.min(1,(F.now-a.at)/a.span));
+const limb=(q)=>Math.max(0,Math.min(1,(F.now-q.t)/q.span));
 const oldUnits=tfUnits;tfUnits=function(v,g,alpha){const l=oldUnits(v,g,alpha);return F.live&&sets.length?l.filter(u=>u.id%SETS===F.k):l};
 const count=[];const oldDraw=knDraw;knDraw=function(batch,actor,army,state){if(!F.live||!batch.list)return oldDraw(batch,actor,army,state);
   const P=batch.pages,n0=P.length,base=batch.first+batch.bones.count;for(let i=0;i<n0;i++)count[i]=P[i].count;oldDraw(batch,actor,army,state);const d=l0.get(actor);if(!d?.kn)return;
@@ -36,12 +37,13 @@ const count=[];const oldDraw=knDraw;knDraw=function(batch,actor,army,state){if(!
   const M=first[0].mesh._matricesTexture.image.data,j=first[1]*16,follow=q.no>=turnNo-SETS-1&&Math.abs(M[j+12]-q.e[12])+Math.abs(M[j+14]-q.e[14])<1.6;
   // who lies still needs no blending: his last pose is on the card already
   if(state<0&&follow&&M[j+12]===q.e[12]&&M[j+13]===q.e[13]&&d.B[3]===q.b[3]&&d.B[n-1]===q.b[n-1]&&d.B[n>>1]===q.b[n>>1]&&q.lies>2){q.no=turnNo;return}q.lies=state<0?(q.lies||0)+1:0;
-  if(follow){const s=batch.was,a=q.a,b=q.b;for(let i=0;i<n;i++)a[i]+=(b[i]-a[i])*s;for(let i=0;i<16;i++)q.m[i]+=(q.e[i]-q.m[i])*s}
-  q.b.set(d.B);for(let i=0;i<16;i++)q.e[i]=M[j+i];if(!follow){q.a.set(q.b);q.m.set(q.e)}q.no=turnNo;q.base=base*12;q.set=batch;batch.list.push(q)};
+  if(follow){const s=batch.was;for(let i=0;i<16;i++)q.m[i]+=(q.e[i]-q.m[i])*s}
+  if(d.posed!==false||!follow){if(follow){const s=limb(q),a=q.a,b=q.b;for(let i=0;i<n;i++)a[i]+=(b[i]-a[i])*s}q.b.set(d.B);q.t=F.now;q.span=batch.span*(d.fall?1:every(d))}
+  for(let i=0;i<16;i++)q.e[i]=M[j+i];if(!follow){q.a.set(q.b);q.m.set(q.e)}q.no=turnNo;q.base=base*12;q.set=batch;batch.list.push(q)};
 // Which group is it this time, and what does the game believe meanwhile
 F.turn=(view,now,dt)=>{turnNo++;F.k=turnNo%SETS;F.now=now;F.dt=dt;const a=sets[F.k];a.was=share(a);a.span=Math.max(.02,a.span+(Math.max(.02,now-a.at)-a.span)*.35);if(now-a.at>.4*Math.max(1,F.speed||1)||now<a.at)a.was=1,a.span=.05;a.at=now;a.list.length=0;view.actors=a;const o=view.game.objects;if(F.k)o.has=()=>true;else delete o.has};
 F.done=(view)=>{delete view.game.objects.has};
-F.mix=(view)=>{if(mixed===turnNo)return;mixed=turnNo;const D=store.data;for(const a of sets){const s=share(a);let lo=1e9,hi=0;for(const q of a.list){const A=q.a,B=q.b,n=A.length,w=q.base;for(let i=0;i<n;i++)D[w+i]=A[i]+(B[i]-A[i])*s;if(w<lo)lo=w;if(w+n>hi)hi=w+n;
+F.mix=(view)=>{if(mixed===turnNo)return;mixed=turnNo;const D=store.data;for(const a of sets){const s=share(a);let lo=1e9,hi=0;for(const q of a.list){const A=q.a,B=q.b,n=A.length,w=q.base,l=limb(q);for(let i=0;i<n;i++)D[w+i]=A[i]+(B[i]-A[i])*l;if(w<lo)lo=w;if(w+n>hi)hi=w+n;
       const m=q.m,e=q.e,x=m[12]+(e[12]-m[12])*s,y=m[13]+(e[13]-m[13])*s,z=m[14]+(e[14]-m[14])*s,on=q.on;q.x=x;q.y=y;q.z=z;
       for(let i=0;i<on.length;i+=2){const M=on[i].mesh._matricesTexture.image.data,j=on[i+1]*16;for(let c=0;c<11;c++)M[j+c]=m[c]+(e[c]-m[c])*s;M[j+3]=M[j+7]=0;M[j+12]=x;M[j+13]=y;M[j+14]=z}}
     for(const p of a.pages)if(p.drawn)p.mesh._matricesTexture.needsUpdate=true;if(a===sets[F.k])lo=a.first*12,hi=Math.max(hi,(a.first+a.used)*12);send(view,lo,hi)}};
@@ -61,7 +63,9 @@ F.merge=(scene,which)=>{const by=new Map;scene.updateMatrixWorld(true);scene.tra
       if(g.index)for(let i=0;i<g.index.count;i++)ix.push(g.index.array[i]+at);else for(let i=0;i<c;i++)ix.push(at+i);at+=c;o.layers.disableAll();n++}
     const g=new li();for(const k of names)g.setAttribute(k,new un(out[k][0],out[k][1],out[k][2]));g.setIndex(new un(new Uint32Array(ix),1));const m=new ci(g,l[0].material);m.castShadow=l[0].castShadow;m.receiveShadow=l[0].receiveShadow;m.name='merged';g.computeBoundingSphere();scene.add(m)}return n};
 F.shades=(view)=>{for(const p of view.actors?.pages||[]){const m=p.mesh;if(m.liveShade||!Object.prototype.hasOwnProperty.call(m,'onBeforeShadow'))continue;m.liveShade=1;const f=m.onBeforeShadow;let cut=new Int32Array(64);m.onBeforeShadow=function(...a){f.apply(this,a);const N=this._multiDrawCounts,n=this._multiDrawCount,M=this._matricesTexture.image.data,R=(ride.shade||60)*1.5+4,x=view.view.x,z=view.view.z;if(cut.length!==N.length)cut=new Int32Array(N.length);for(let i=0,j=0;i<n;i++,j+=16)cut[i]=Math.abs(M[j+12]-x)<R&&Math.abs(M[j+14]-z)<R?N[i]:0;this._multiDrawCounts=cut}}};
-const oldMove=knMove;knMove=function(d,action,t,dist,q,brace,charge,...more){if(d.pikesDown)brace=true;if(d.quiet){brace=false;d.alert=0;if(action!=="walk")action="idle"}return oldMove(d,action,t,dist,q,brace,d.charging===false?false:(F.rush||d.charging)&&action==="walk"?true:charge,...more)};
+// Who is only a few dots tall gets a new pose at every second or third turn, and is blended towards it for as long. He moves in every picture all the same
+const every=(d)=>(d.tall>42?1:d.tall>20?2:3)+(F.lean&&d.tall<=90?F.lean>1?2:1:0);
+const oldMove=knMove;knMove=function(d,action,t,dist,q,brace,charge,...more){const f_=more[1];d.posed=true;if(F.live&&f_&&d.mix&&!d.fall&&!d.loose&&!f_.climbing&&t>d.last&&t-d.last<.3){const n=every(d);if(n>1&&((turnNo/SETS|0)+d.seed)%n){d.posed=false;f_.landed=false;return}}if(d.pikesDown)brace=true;if(d.quiet){brace=false;d.alert=0;if(action!=="walk")action="idle"}return oldMove(d,action,t,dist,q,brace,d.charging===false?false:(F.rush||d.charging)&&action==="walk"?true:charge,...more)};
 // The game paints its clouds strip by strip over many pictures. Here the whole sky is painted at once, when a shot begins and when the light changes: no picture shows half a sky
 // look.sky: another set of clouds; the number says how far the pattern is shifted
 rideSkyStep=function(view,maker){if((maker.sky||0)!==(F.sky||0)){maker.uniforms.rideWhere.value.x+=(F.sky||0)-(maker.sky||0);maker.sky=F.sky||0;maker.mark=null}const sun=rideU().rideSun.value,gl=view.gl;if(maker.mark&&maker.mark.dot(sun)>.99999&&Math.abs(view.time-maker.time)<(F.live?20:60))return true;
