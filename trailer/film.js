@@ -45,26 +45,27 @@ const wholes=new Map;F.whole=(a,d)=>{const code=(d.carry?1:0)|(d.shot>0?2:0)|(d.
     let at=0,o=0;for(const q of G){const x=q.index.array;for(let i=0;i<q.index.count;i++)ix[o++]=x[i]+at;at+=q.attributes.position.count}g.setIndex(new un(ix,1));w=[{piece:{key:'one/'+key,cut:[g]}}];wholes.set(key,w)}
   return ones[code]=w};
 // Who is only a few dots tall gets a new pose at every second or third turn, and comes nearer to it at each of them
-const every=(d)=>(d.tall>42?1:d.tall>20?2:3)+(F.lean&&d.tall<=90?F.lean>1?2:1:0);
+const every=(d)=>(d.tall>42?1:d.tall>20?2:3)+(F.lean&&d.tall<=42?1:0);
 const count=[],turned=new Float32Array(12),seen_=new Float32Array(64*12+12);
 const oldDraw=knDraw;knDraw=function(batch,actor,army,state){const d=l0.get(actor);if(!F.live||!batch.list||!d?.kn)return oldDraw(batch,actor,army,state);
   const all=d.pieces,one=knLevel(d,batch.px||50)===0?F.whole(batch,d):null;if(d.one!==one)d.one=one,d.kit=null;if(one)d.pieces=one;
   const P=batch.pages,n0=P.length,base=batch.bones.count,n=d.B.length;for(let i=0;i<n0;i++)count[i]=P[i].count;try{oldDraw(batch,actor,army,state)}finally{d.pieces=all}
   let M=null,j=0;for(let i=0;i<P.length;i++){const k=i<n0?count[i]:0;if(P[i].count>k){M=P[i].mesh._matricesTexture.image.data;j=k*16;break}}if(!M)return;
-  let q=d.mix;if(!q||q.a.length!==n)q=d.mix={a:new Float32Array(n),b:new Float32Array(n),e:new Float32Array(16),r:[0,0,0],no:-9,base:-1,left:1,lies:0,set:batch,x:0,y:0,z:0};
-  const a=q.a,b=q.b,e=q.e,near=q.no>=turnNo-SETS-1&&Math.abs(M[j+12]-e[12])+Math.abs(M[j+14]-e[14])<1.6;
+  let q=d.mix;if(!q||q.a.length!==n)q=d.mix={a:new Float32Array(n),b:new Float32Array(n),p:new Float32Array(n),e:new Float32Array(16),r:[0,0,0],no:-9,base:-1,left:1,lies:0,set:batch,x:0,y:0,z:0};
+  // p is the pose he shows, without the way he still has to go. If that way got into his next pose, whoever rides fast would sway to and fro
+  const a=q.a,b=q.b,p=q.p,e=q.e,near=q.no>=turnNo-SETS-1&&Math.abs(M[j+12]-e[12])+Math.abs(M[j+14]-e[14])<1.6;
   // who lies still needs no blending: his last pose is on the card already
   if(state<0&&near&&q.base===base&&M[j+12]===e[12]&&M[j+13]===e[13]&&d.B[3]===b[3]&&d.B[n-1]===b[n-1]&&d.B[n>>1]===b[n>>1]&&q.lies>2){q.no=turnNo;return}q.lies=state<0?q.lies+1:0;
-  if(near){const s=batch.was;for(let i=0;i<n;i++)seen_[i]=a[i]+(b[i]-a[i])*s;for(let i=0;i<3;i++)q.r[i]+=(e[12+i]-q.r[i])*s;
+  if(near){const s=batch.was;for(let i=0;i<n;i++){seen_[i]=a[i]+(b[i]-a[i])*s;p[i]+=(b[i]-p[i])*s}for(let i=0;i<3;i++)q.r[i]+=(e[12+i]-q.r[i])*s;
     // the pose he shows, seen from the place where he will be: then the matrix of the man need not be blended, only his bones
     const m0=M[j],m1=M[j+1],m2=M[j+2],m4=M[j+4],m5=M[j+5],m6=M[j+6],m8=M[j+8],m9=M[j+9],m10=M[j+10],c0=m5*m10-m6*m9,c1=m6*m8-m4*m10,c2=m4*m9-m5*m8,v=1/(m0*c0+m1*c1+m2*c2),
       i0=c0*v,i1=(m2*m9-m1*m10)*v,i2=(m1*m6-m2*m5)*v,i4=c1*v,i5=(m0*m10-m2*m8)*v,i6=(m2*m4-m0*m6)*v,i8=c2*v,i9=(m1*m8-m0*m9)*v,i10=(m0*m5-m1*m4)*v;
     // rows of the inverse: (i0 i4 i8), (i1 i5 i9), (i2 i6 i10), with x y z of the old place less the new one
     const X=[i0,i4,i8,i1,i5,i9,i2,i6,i10],tx=e[12]-M[j+12],ty=e[13]-M[j+13],tz=e[14]-M[j+14];for(let r=0;r<3;r++){const x=X[r*3],y=X[r*3+1],z=X[r*3+2];turned[r*4]=x*e[0]+y*e[1]+z*e[2];turned[r*4+1]=x*e[4]+y*e[5]+z*e[6];turned[r*4+2]=x*e[8]+y*e[9]+z*e[10];turned[r*4+3]=x*tx+y*ty+z*tz}
-    // between two poses the game still shifts his feet and hands a little: he keeps going to the pose he set out for, or his limbs would jerk
-    if(d.posed!==false||!q.goal){q.left=d.fall?1:every(d);(q.goal??=new Float32Array(n)).set(d.B)}const k=1/Math.max(1,q.left--),B=q.goal;for(let i=0;i<n;i++)b[i]=seen_[i]+(B[i]-seen_[i])*k;
+    // until his next new pose he keeps going to the one he set out for
+    if(d.posed!==false||!q.goal){q.left=d.fall?1:every(d);(q.goal??=new Float32Array(n)).set(d.B)}const k=1/Math.max(1,q.left--),B=q.goal;for(let i=0;i<n;i++)b[i]=p[i]+(B[i]-p[i])*k;
     for(let i=0;i<n;i+=12)for(let r=0,o=i;r<3;r++){const x=turned[r*4],y=turned[r*4+1],z=turned[r*4+2];a[o++]=x*seen_[i]+y*seen_[i+4]+z*seen_[i+8];a[o++]=x*seen_[i+1]+y*seen_[i+5]+z*seen_[i+9];a[o++]=x*seen_[i+2]+y*seen_[i+6]+z*seen_[i+10];a[o++]=x*seen_[i+3]+y*seen_[i+7]+z*seen_[i+11]+turned[r*4+3]}
-  }else{a.set(d.B);b.set(d.B);q.goal=null;q.left=0;q.r[0]=M[j+12];q.r[1]=M[j+13];q.r[2]=M[j+14]}
+  }else{a.set(d.B);b.set(d.B);p.set(d.B);q.goal=null;q.left=0;q.r[0]=M[j+12];q.r[1]=M[j+13];q.r[2]=M[j+14]}
   for(let i=0;i<16;i++)e[i]=M[j+i];q.no=turnNo;q.base=base;q.set=batch;write(batch,b,base,0);write(batch,a,base,1);batch.list.push(q)};
 // Which group is it this time, and what does the game believe meanwhile
 F.turn=(view,now,dt)=>{turnNo++;F.k=turnNo%SETS;F.now=now;F.dt=dt;F.spare=6;const a=sets[F.k];a.was=share(a);a.span=Math.max(.02,a.span+(Math.max(.02,now-a.at)-a.span)*.35);if(now-a.at>.4*Math.max(1,F.speed||1)||now<a.at)a.was=1,a.span=.05;a.at=now;a.list.length=0;a.lo=1e9;a.hi=0;view.actors=a;const o=view.game.objects;if(F.k)o.has=()=>true;else delete o.has};
