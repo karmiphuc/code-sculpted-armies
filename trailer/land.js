@@ -28,10 +28,10 @@ window.filmScans=async(list)=>{scans={};for(const [name,url] of Object.entries(l
 const grain=(seed)=>{const n=512,d=new Uint8Array(n*n*4),R=rng(seed),f=new Float32Array(n*n);for(let i=0;i<26000;i++){let x=R()*n,y=R()*n,a=R()*6.283,v=R()*.9-.35;for(let s=0;s<14+R()*18;s++){f[((y|0)&511)*n+((x|0)&511)]+=v*.5;x+=Math.cos(a);y+=Math.sin(a);a+=(R()-.5)*.25}}for(let i=0;i<n*n;i++){const v=Math.max(0,Math.min(1,.5+.22*f[i]));d[i*4]=d[i*4+1]=d[i*4+2]=Math.round(255*Math.pow(v,.9));d[i*4+3]=255}return{map:tex(d,n,n),mean:new ie(.25,.25,.25)}};
 const scan=(name)=>(scans??={})[name]??=grain({grass:11,dry:23,soil:37,leaf:51}[name]);
 // Shared by every ground of the film: grain at three sizes that never repeats visibly, wind that runs over the grass, clouds that drift over the land
-const U=()=>window.filmU??=(()=>{const u={fEven:{value:0},fWind:{value:0},fWet:{value:wetness().t},fPlace:{value:new Oi(0,0,1,0)},fNoise:{value:m0}};for(const n of['grass','dry','soil','leaf'])u['f_'+n]={value:scan(n).map},u['m_'+n]={value:scan(n).mean};return u})();
+const U=()=>window.filmU??=(()=>{const u={fEven:{value:0},fDim:{value:.62},fWind:{value:0},fWet:{value:wetness().t},fPlace:{value:new Oi(0,0,1,0)},fNoise:{value:m0}};for(const n of['grass','dry','soil','leaf'])u['f_'+n]={value:scan(n).map},u['m_'+n]={value:scan(n).mean};return u})();
 // The colour of the grass anywhere, for the ground and for every blade: straw on the dry backs, olive between, green where water stands
 const TONE=`
-uniform sampler2D fWet,fNoise;uniform vec4 fPlace;uniform float fEven;
+uniform sampler2D fWet,fNoise;uniform vec4 fPlace;uniform float fEven,fDim;
 vec4 fGrass(vec2 p){vec2 q=p-fPlace.xy;float wet=textureLod(fWet,(vec2(q.x*fPlace.z-q.y*fPlace.w,q.x*fPlace.w+q.y*fPlace.z)+vec2(560.,620.))/vec2(1120.,1240.),0.).r;
   vec4 a=textureLod(fNoise,p/173.,0.),b=textureLod(fNoise,p.yx/47.,0.),c=textureLod(fNoise,p/13.,0.);
   vec3 straw=mix(vec3(.225,.172,.066),vec3(.345,.268,.110),smoothstep(.36,.62,a.b*.45+b.a*.35+c.b*.2))*mix(.84,1.14,c.a);
@@ -103,7 +103,7 @@ window.filmCountry=(o)=>{
     {float near_=1.-smoothstep(10.,70.,far),amp=.55*near_+.5*vKind.x*smoothstep(120.,240.,far);float a=vKind.x>.4?fN(p*.9)*2.:bump;vec3 dx=dFdx(vAt),dy=dFdy(vAt);float ax=dFdx(a),ay=dFdy(a);vec3 N_=normalize(cross(dx,dy));if(N_.y<0.)N_=-N_;vec3 r1=cross(dy,N_),r2=cross(N_,dx);float det=dot(dx,r1);vec3 gr=sign(det)*(ax*r1+ay*r2)/max(abs(det),1e-6);gr*=.055*amp;gr*=min(1.,1.2/max(length(gr),1e-4));normal=normalize(normal-(viewMatrix*vec4(gr,0.)).xyz+(viewMatrix*vec4(rideSun.x,0.,rideSun.z,0.)).xyz*FSTAND*(1.-.5*own));
      // fEven: a player looks down on the meadow, and then dark ground between bright blades looks like coarse grain. So the ground takes the light of the grass that stands on it
      float even_=fEven*mix(.15,1.,smoothstep(.12,.55,(rideEye.y-vAt.y)/far))*wild*(1.-clamp(vKind.x,0.,1.))*(1.-smoothstep(90.,190.,far));normal=normalize(mix(normal,normalize((viewMatrix*vec4(vec3(0.,1.,0.)+vec3(rideSun.x,0.,rideSun.z)*.5,0.)).xyz),even_));}`).replace('#include <opaque_fragment>',`
-    if(fEven>0.){vec3 w=normalize(vAt-rideEye);float t=pow(max(0.,dot(w,rideSun)),2.5),lit=clamp(dot(outgoingLight,vec3(1.))*2.6,0.,1.);outgoingLight+=diffuseColor.rgb*vec3(1.15,1.05,.45)*rideSunTint*t*.40*lit*fEven*smoothstep(.12,.55,-w.y)*wild*(1.-clamp(vKind.x,0.,1.))*(1.-smoothstep(90.,190.,far));}
+    if(fEven>0.){vec3 w=normalize(vAt-rideEye);float even2=fEven*smoothstep(.12,.55,-w.y)*wild*(1.-clamp(vKind.x,0.,1.))*(1.-smoothstep(90.,190.,far));float t=pow(max(0.,dot(w,rideSun)),2.5),lit=clamp(dot(outgoingLight,vec3(1.))*2.6,0.,1.);outgoingLight+=diffuseColor.rgb*vec3(1.15,1.05,.45)*rideSunTint*t*.40*lit*even2;outgoingLight*=mix(1.,fDim,even2);/* a little darker than the blades, so that they still show */}
     #include <opaque_fragment>`));
   const ground=new ci(geo,soilPaint);ground.receiveShadow=true;ground.frustumCulled=false;group.add(ground);
   // the ground comes last: what men, blades and trees hide is then never painted. The flat field of the game lies under the hill and comes after that
