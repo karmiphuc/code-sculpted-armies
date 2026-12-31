@@ -56,7 +56,7 @@ vec3 fGround(vec2 p,vec3 c,float own,float wild,float bare,float wood,float far,
   float see=max(fine,mid*.5),green=mix(t.w,.7,own);vec3 g=vec3(1.),y=vec3(1.),e=vec3(1.);if(see>.02){if(green>.04)g=(fine>.02?fT(f_grass,p*.33,.33,m_grass)*.55:vec3(.55))+fT(f_grass,p.yx*.071+.3,.071,m_grass)*.45;if(green<.96)y=fT(f_dry,p*.27+.5,.27,m_dry);}
   // only the grain of the photographs counts, their colour is divided out
   vec3 grass=mix(t.rgb,c,own)*mix(vec3(1.),clamp(mix(y,g,green),.25,2.2),.35+.55*see);
-  grass*=(.78+.44*n3)*mix(mix(.80,1.,fEven),1.,smoothstep(20.,120.,far));
+  grass*=(.78+.44*n3)*mix(mix(.80,.92,fEven),1.,smoothstep(20.,120.,far));
   if(bare>.01&&see>.02)e=fT(f_soil,p*.29+.2,.29,m_soil);
   vec3 soil=vec3(.128,.088,.052)*mix(vec3(1.),e,.75)*(.75+.5*n3);
   float edge=smoothstep(.25,.75,bare+(dot(e,vec3(.33))-1.)*.25*fine+(n3-.5)*.5*bare);
@@ -102,8 +102,8 @@ window.filmCountry=(o)=>{
     diffuseColor.rgb=land_;`).replace('#include <normal_fragment_maps>',`
     {float near_=1.-smoothstep(10.,70.,far),amp=.55*near_+.5*vKind.x*smoothstep(120.,240.,far);float a=vKind.x>.4?fN(p*.9)*2.:bump;vec3 dx=dFdx(vAt),dy=dFdy(vAt);float ax=dFdx(a),ay=dFdy(a);vec3 N_=normalize(cross(dx,dy));if(N_.y<0.)N_=-N_;vec3 r1=cross(dy,N_),r2=cross(N_,dx);float det=dot(dx,r1);vec3 gr=sign(det)*(ax*r1+ay*r2)/max(abs(det),1e-6);gr*=.055*amp;gr*=min(1.,1.2/max(length(gr),1e-4));normal=normalize(normal-(viewMatrix*vec4(gr,0.)).xyz+(viewMatrix*vec4(rideSun.x,0.,rideSun.z,0.)).xyz*FSTAND*(1.-.5*own));
      // fEven: a player looks down on the meadow, and then dark ground between bright blades looks like coarse grain. So the ground takes the light of the grass that stands on it
-     float even_=fEven*wild*(1.-clamp(vKind.x,0.,1.))*(1.-smoothstep(90.,190.,far));normal=normalize(mix(normal,normalize((viewMatrix*vec4(vec3(0.,1.,0.)+vec3(rideSun.x,0.,rideSun.z)*.5,0.)).xyz),even_));}`).replace('#include <opaque_fragment>',`
-    if(fEven>0.){vec3 w=normalize(vAt-rideEye);float t=pow(max(0.,dot(w,rideSun)),2.5),lit=clamp(dot(outgoingLight,vec3(1.))*2.6,0.,1.);outgoingLight+=diffuseColor.rgb*vec3(1.15,1.05,.45)*rideSunTint*t*.67*lit*fEven*wild*(1.-clamp(vKind.x,0.,1.))*(1.-smoothstep(90.,190.,far));}
+     float even_=fEven*mix(.15,1.,smoothstep(.12,.55,(rideEye.y-vAt.y)/far))*wild*(1.-clamp(vKind.x,0.,1.))*(1.-smoothstep(90.,190.,far));normal=normalize(mix(normal,normalize((viewMatrix*vec4(vec3(0.,1.,0.)+vec3(rideSun.x,0.,rideSun.z)*.5,0.)).xyz),even_));}`).replace('#include <opaque_fragment>',`
+    if(fEven>0.){vec3 w=normalize(vAt-rideEye);float t=pow(max(0.,dot(w,rideSun)),2.5),lit=clamp(dot(outgoingLight,vec3(1.))*2.6,0.,1.);outgoingLight+=diffuseColor.rgb*vec3(1.15,1.05,.45)*rideSunTint*t*.40*lit*fEven*smoothstep(.12,.55,-w.y)*wild*(1.-clamp(vKind.x,0.,1.))*(1.-smoothstep(90.,190.,far));}
     #include <opaque_fragment>`));
   const ground=new ci(geo,soilPaint);ground.receiveShadow=true;ground.frustumCulled=false;group.add(ground);
   // the ground comes last: what men, blades and trees hide is then never painted. The flat field of the game lies under the hill and comes after that
@@ -170,7 +170,7 @@ window.filmCountry=(o)=>{
     if(dot(face,vec2(-way.z,way.x))<0.)face=-face;transformed.xz+=face*place.x*thin;
     if(tall<.02||gap<.35)transformed=vec3(0.,-9.,0.);
     float dry=smoothstep(.72,.98,bH(s_*17.3))*(1.-.5*own_.w);float down=fEven*smoothstep(.12,.55,-way.y);/* seen from above the blades keep closer to the colour of their ground */tint=mix(tint,tint*vec3(1.45,1.18,.80),(dry*.7+head*.3)*(1.-.7*down));
-    vTone=tint*mix(mix(.36,.78,down),mix(1.34,1.10,down),pow(t,.75))*mix(.76+.46*bH(s_*5.1),1.,down*.6);vTone=mix(vTone,vec3(.27,.20,.095),head*smoothstep(.72,.86,t));
+    vTone=tint*mix(mix(.36,.70,down),mix(1.34,1.22,down),pow(t,.75))*mix(.76+.46*bH(s_*5.1),1.,down*.6);vTone=mix(vTone,vec3(.27,.20,.095),head*smoothstep(.72,.86,t));
     vBlade=vec3(t,gust,s_);vAt=transformed;`),(s)=>'varying vec3 vTone,vAt;varying vec3 vBlade;uniform vec3 rideEye,rideSun,rideSunTint;\n'+s.replace('#include <color_fragment>','diffuseColor.rgb=vTone;').replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(vec3(.18*vBlade.y,1.,.07)+vec3(rideSun.x,0.,rideSun.z)*mix(.34,.62,vBlade.x),0.)).xyz+normal*.25);').replace('#include <opaque_fragment>',`
     {vec3 w=normalize(vAt-rideEye);float t=pow(max(0.,dot(w,rideSun)),2.5),lit=clamp(dot(outgoingLight,vec3(1.))*2.6,0.,1.);outgoingLight+=vTone*vec3(1.15,1.05,.45)*rideSunTint*t*vBlade.x*1.35*lit;
      vec3 h=normalize(rideSun-w);outgoingLight+=rideSunTint*.050*pow(max(0.,h.y),24.)*vBlade.x*lit*(.5+vBlade.y);}
