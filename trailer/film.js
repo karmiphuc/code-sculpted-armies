@@ -21,7 +21,7 @@ const oldRoom=knRoom;knRoom=function(actor,g,x,z,game){return F.live?null:oldRoo
 // groups that take turns: in each picture one of them gets new poses, about twenty times a second. And in every picture each man is blended from the pose he showed
 // to his newest one: limbs, horse, place and flag together. He is a twentieth of a second late, and nobody can tell
 const SETS=3,ROOM=[64e3,40e3,40e3],store={},sets=[];let turnNo=0,mixed=-1;F.k=0;F.now=0;F.dt=0;
-F.start=(view)=>{let base=0;const total=ROOM.reduce((a,b)=>a+b),rows=Math.ceil(total/128),data=new Float32Array(128*rows*12),tex=new ns(data,384,rows,vs,ss);tex.minFilter=tex.magFilter=Tn;tex.needsUpdate=true;Object.assign(store,{data,tex,rows});knBones.value=tex;
+F.start=(view)=>{let base=0;const total=ROOM.reduce((a,b)=>a+b),rows=Math.ceil(total/128),data=new Float32Array(128*rows*12),tex=new ns(data,384,rows,1023,1015);/* four floats a dot */tex.minFilter=tex.magFilter=1003;tex.needsUpdate=true;Object.assign(store,{data,tex,rows});knBones.value=tex;
   for(let k=0;k<SETS;k++){const at=base;base+=ROOM[k];const a=new v0(view.scene);a.list=[];a.at=0;a.span=.05;a.fresh=true;a.first=at;a.used=0;a.quiet=0;
     a.bones={count:0,put(B){const n=B.length/12;if(this.count+n>ROOM[k])this.count=0;/* never in this battle: there is room for all of them */const w=at+this.count;data.set(B,w*12);this.count+=n;return w},send(){a.used=this.count;this.count=0;knBones.value=tex}};sets.push(a)}
   for(const p of view.actors.pages)p.mesh.visible=false,p.mesh.ghost.visible=false;view.actors=sets[0];
