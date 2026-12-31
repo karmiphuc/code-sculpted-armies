@@ -5,19 +5,30 @@ export function finish(patch, once, local) {
   const gear = 'eras/src/04zs1-gear.js',
     service = 'eras/src/04zs-service.js'
   patch('src/03z-clarity.js', (s) => {
-    s = once(s, 'vObj=position;', 'vObj=position;studioSlope=abs(normal.x);')
+    // Loose troop vertices have already moved with their bones. Restore
+    // the face chart's frame for sampling only, never for gl_Position.
+    s = once(s, 'uniform float knOpen;', 'uniform mat4 studioToHead; uniform float knOpen;')
+    s = once(
+      s,
+      'vObj=position;',
+      `vObj=position;studioSlope=abs(normal.x);
+        if(studioToHead[3].w>.5 && uv.x< -260. && mod(skin.w,32.)==7.){
+          vObj=(studioToHead*vec4(position,1.)).xyz;
+          studioSlope=abs((mat3(studioToHead)*normal).x);
+        }`,
+    )
     const varying = 'varying vec3 vObj;'
     if (s.split(varying).length !== 3) throw Error('Expected bind coordinates in both shaders')
     s = s.replaceAll(varying, varying + ' varying float studioSlope;')
     s = once(
       s,
       '  var Y4 =',
-      '  var studioCast = { value: 0 }, studioInk = { value: 1 }, studioUseRelief = {value: 0}, studioRelief = { value: null }, studioStrands = {value: null}, studioTip = {value: new Float32Array(4)}, studioAlar = {value: new Float32Array(4)}, studioRim = {value: new Float32Array(3)}, studioCorneaLight = {value: new Float32Array(4)}, studioWhite = {value: new Float32Array(2)}, studioEarAnchor = {value: new Float32Array(4)}, studioTissue = {value: new Float32Array(4)};\n  var Y4 =',
+      '  var studioToHead = {value: new Float32Array(16)}, studioCast = { value: 0 }, studioInk = { value: 1 }, studioUseRelief = {value: 0}, studioRelief = { value: null }, studioStrands = {value: null}, studioTip = {value: new Float32Array(4)}, studioAlar = {value: new Float32Array(4)}, studioRim = {value: new Float32Array(3)}, studioCorneaLight = {value: new Float32Array(4)}, studioWhite = {value: new Float32Array(2)}, studioEarAnchor = {value: new Float32Array(4)}, studioTissue = {value: new Float32Array(4)};\n  var Y4 =',
     )
     s = once(
       s,
       '{ knBones, knPivots, knNow, knBolden, knCalm, knPix,',
-      '{ studioCast, studioInk, studioRelief, studioStrands, studioUseRelief, studioTip, studioAlar, studioRim, studioEarAnchor, studioTissue, studioCorneaLight, studioWhite, knBones, knPivots, knNow, knBolden, knCalm, knPix,',
+      '{ studioToHead, studioCast, studioInk, studioRelief, studioStrands, studioUseRelief, studioTip, studioAlar, studioRim, studioEarAnchor, studioTissue, studioCorneaLight, studioWhite, knBones, knPivots, knNow, knBolden, knCalm, knPix,',
     )
     s = once(
       s,
