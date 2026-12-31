@@ -363,18 +363,20 @@ function create({ seed = 1683, player = false } = {}) {
     if (at < (B.t < 125 ? 45 : 110) && B.t > (B.nextWave || 44) && reserve.length) { const b = B.bodies[reserve.shift()]; b.order = { type: 'storm', lane: clamp(b.r * 0.25, -3, 3) }; b.since = B.t; B.nextWave = B.t + (B.t < 125 ? 16 : 6); say('wave', { body: b.id, at }) }
   }
   let tick = 0
-  B.step = () => {
+  // One step of the battle. It can also be taken in small slices, so that a page never has to wait for all of it at once
+  B.step = () => { for (const _ of B.slices()); }
+  B.slices = function* () {
     B.t = +((++tick) * DT).toFixed(1)
     for (const p of player ? plan : [...plan, ...attack]) if (!p.done && p.when()) p.done = true, p.do()
     if (tick % 5 === 1) listen()
     for (const b of bodies) lead(b)
-    cast()
-    for (const u of all) if (u.life > 0 && !u.gone) { u.pr = u.r; u.pd = u.d; if ((tick + u.id) % 5 === 0) feel(u); move(u) }
-    cast()
+    cast(); yield
+    for (const u of all) { if (u.life > 0 && !u.gone) { u.pr = u.r; u.pd = u.d; if ((tick + u.id) % 5 === 0) feel(u); move(u) } if (u.id % 100 === 99) yield }
+    cast(); yield
     for (const u of all) { u.r0 = u.r; u.d0 = u.d }
-    for (const u of all) if (u.life > 0 && !u.gone) room(u)
+    for (const u of all) { if (u.life > 0 && !u.gone) room(u); if (u.id % 200 === 199) yield }
     for (const u of all) { const x = u.r - u.r0, y = u.d - u.d0, l = Math.hypot(x, y); if (l > 0.22) { u.r = u.r0 + x / l * 0.22; u.d = u.d0 + y / l * 0.22 } }
-    for (const u of all) if (u.life > 0 && !u.gone) { bounds(u); strike(u) }
+    for (const u of all) { if (u.life > 0 && !u.gone) { bounds(u); strike(u) } if (u.id % 200 === 199) yield }
     if (tick % 7 === 0) for (const b of bodies) close(b)
     guns(); if (tick % 10 === 0) { waves(); answer(); if (!B.result) judge() }
   }

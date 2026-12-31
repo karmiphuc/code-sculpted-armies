@@ -28,10 +28,10 @@ window.filmScans=async(list)=>{scans={};for(const [name,url] of Object.entries(l
 const grain=(seed)=>{const n=512,d=new Uint8Array(n*n*4),R=rng(seed),f=new Float32Array(n*n);for(let i=0;i<26000;i++){let x=R()*n,y=R()*n,a=R()*6.283,v=R()*.9-.35;for(let s=0;s<14+R()*18;s++){f[((y|0)&511)*n+((x|0)&511)]+=v*.5;x+=Math.cos(a);y+=Math.sin(a);a+=(R()-.5)*.25}}for(let i=0;i<n*n;i++){const v=Math.max(0,Math.min(1,.5+.22*f[i]));d[i*4]=d[i*4+1]=d[i*4+2]=Math.round(255*Math.pow(v,.9));d[i*4+3]=255}return{map:tex(d,n,n),mean:new ie(.25,.25,.25)}};
 const scan=(name)=>(scans??={})[name]??=grain({grass:11,dry:23,soil:37,leaf:51}[name]);
 // Shared by every ground of the film: grain at three sizes that never repeats visibly, wind that runs over the grass, clouds that drift over the land
-const U=()=>window.filmU??=(()=>{const u={fWind:{value:0},fWet:{value:wetness().t},fPlace:{value:new Oi(0,0,1,0)},fNoise:{value:m0}};for(const n of['grass','dry','soil','leaf'])u['f_'+n]={value:scan(n).map},u['m_'+n]={value:scan(n).mean};return u})();
+const U=()=>window.filmU??=(()=>{const u={fEven:{value:0},fDim:{value:.55},fWind:{value:0},fWet:{value:wetness().t},fPlace:{value:new Oi(0,0,1,0)},fNoise:{value:m0}};for(const n of['grass','dry','soil','leaf'])u['f_'+n]={value:scan(n).map},u['m_'+n]={value:scan(n).mean};return u})();
 // The colour of the grass anywhere, for the ground and for every blade: straw on the dry backs, olive between, green where water stands
 const TONE=`
-uniform sampler2D fWet,fNoise;uniform vec4 fPlace;
+uniform sampler2D fWet,fNoise;uniform vec4 fPlace;uniform float fEven,fDim;
 vec4 fGrass(vec2 p){vec2 q=p-fPlace.xy;float wet=textureLod(fWet,(vec2(q.x*fPlace.z-q.y*fPlace.w,q.x*fPlace.w+q.y*fPlace.z)+vec2(560.,620.))/vec2(1120.,1240.),0.).r;
   vec4 a=textureLod(fNoise,p/173.,0.),b=textureLod(fNoise,p.yx/47.,0.),c=textureLod(fNoise,p/13.,0.);
   vec3 straw=mix(vec3(.225,.172,.066),vec3(.345,.268,.110),smoothstep(.36,.62,a.b*.45+b.a*.35+c.b*.2))*mix(.84,1.14,c.a);
@@ -56,7 +56,7 @@ vec3 fGround(vec2 p,vec3 c,float own,float wild,float bare,float wood,float far,
   float see=max(fine,mid*.5),green=mix(t.w,.7,own);vec3 g=vec3(1.),y=vec3(1.),e=vec3(1.);if(see>.02){if(green>.04)g=(fine>.02?fT(f_grass,p*.33,.33,m_grass)*.55:vec3(.55))+fT(f_grass,p.yx*.071+.3,.071,m_grass)*.45;if(green<.96)y=fT(f_dry,p*.27+.5,.27,m_dry);}
   // only the grain of the photographs counts, their colour is divided out
   vec3 grass=mix(t.rgb,c,own)*mix(vec3(1.),clamp(mix(y,g,green),.25,2.2),.35+.55*see);
-  grass*=(.78+.44*n3)*mix(.80,1.,smoothstep(20.,120.,far));
+  grass*=(.78+.44*n3)*mix(mix(.80,.92,fEven),1.,smoothstep(20.,120.,far));
   if(bare>.01&&see>.02)e=fT(f_soil,p*.29+.2,.29,m_soil);
   vec3 soil=vec3(.128,.088,.052)*mix(vec3(1.),e,.75)*(.75+.5*n3);
   float edge=smoothstep(.25,.75,bare+(dot(e,vec3(.33))-1.)*.25*fine+(n3-.5)*.5*bare);
@@ -78,7 +78,7 @@ window.filmCountry=(o)=>{
   const staged=(r,d)=>hill?high*st(d1,d0,d)*(1-.55*st(wide*.45,wide,Math.abs(r)))*(1-.8*st(-d0+9,-d0+30,-d))+.35*Math.sin(r*.21+d*.13)*st(d1,d0,d):0;
   const share=(r,d)=>Math.max(hill?st(56,86,Math.abs(r))*st(-126,-172,d):0,st(0,34,past(r,d)));
   const up=(r,d)=>{const w=share(r,d);return staged(r,d)*(1-w)+(w>0?real(r,d)*w:0)};
-  U().fPlace.value.set(C.x,C.z,c,n);window.filmUp=up;rideU().fTurn.value=A;if(hill)window.filmHill=(x,z)=>{const r=Rr(x,z),d=Dd(x,z);return d>d1?0:Math.max(0,up(r,d))};
+  U().fEven.value=o.live?1:0;U().fPlace.value.set(C.x,C.z,c,n);window.filmUp=up;rideU().fTurn.value=A;if(hill)window.filmHill=(x,z)=>{const r=Rr(x,z),d=Dd(x,z);return d>d1?0:Math.max(0,up(r,d))};
   const lane=(r,d)=>Math.abs(r+3*Math.sin(d*.2))<(d<-100?54:0)+6*n2(r*.1,d*.1);
   // what grows where: woods on the heights, vines on the lower slopes as in 1683, fields on the plain
   const wood=(r,d)=>{const p=past(r,d),onHill=hill&&d<-124;if(p<2&&!onHill)return 0;if(onHill&&lane(r,d))return 0;const m=metres(r,d),k=fbm(r*.022+3,d*.022+8);return Math.max(st(215,275,m+(k-.5)*150),p>2?st(.60,.66,k)*.9:0,onHill&&p<20?st(.36,.46,k):0)};
@@ -90,7 +90,7 @@ window.filmCountry=(o)=>{
     const w=wood(r,d),q=fbm(r*.05,d*.05),lush=.8+.5*q;col[k*3]=.098*lush+.03*q;col[k*3+1]=.142*lush;col[k*3+2]=.042*lush;kind[k*4]=w;kind[k*4+1]=vine(r,d)*(1-w);kind[k*4+2]=p>4?st(4,30,p)*(1-st(205,235,metres(r,d))):0;kind[k*4+3]=metres(r,d)<160.5&&p>4?1:0}
   for(let j=0;j<M-1;j++)for(let i=0;i<N-1;i++){const a=j*N+i,b=a+1,e=a+N,f=e+1;if(pos[a*3+1]<-.5&&pos[b*3+1]<-.5&&pos[e*3+1]<-.5&&pos[f*3+1]<-.5)continue;idx.push(a,b,e,b,f,e)}
   const geo=new li();geo.setAttribute('position',new qt(pos,3));geo.setAttribute('color',new qt(col,3));geo.setAttribute('kind',new qt(kind,4));geo.setIndex(idx);geo.computeVertexNormals();{const a=geo.attributes.normal;let s=0;for(let i=0;i<a.count;i++)s+=a.getY(i);if(s<0)for(let i=0;i<a.array.length;i++)a.array[i]*=-1}
-  const soilPaint=wear(new Ms({vertexColors:true,side:2}),'country',(s)=>'attribute vec4 kind;varying vec4 vKind;varying vec3 vAt;\n'+s.replace('#include <begin_vertex>','#include <begin_vertex>\nvKind=kind;vAt=position;'),(s)=>`varying vec4 vKind;varying vec3 vAt;uniform vec3 rideEye;\n${TONE}${TURF}\n`+s.replace('#include <color_fragment>',`
+  const soilPaint=wear(new Ms({vertexColors:true,side:2}),'country',(s)=>'attribute vec4 kind;varying vec4 vKind;varying vec3 vAt;\n'+s.replace('#include <begin_vertex>','#include <begin_vertex>\nvKind=kind;vAt=position;'),(s)=>`varying vec4 vKind;varying vec3 vAt;uniform vec3 rideEye,rideSunTint;\n${TONE}${TURF}\n`+s.replace('#include <color_fragment>',`
     float far=distance(vAt,rideEye),bump;vec2 p=vAt.xz;vec3 base=vec3(0.);float bare=0.,wild=1.,own=0.;
     // Fields: strips of stubble, green and ploughed land, each its own
     {vec2 q=mat2(.87,.5,-.5,.87)*p/vec2(26.,11.);q.x+=floor(q.y)*.37;vec2 id=floor(q);float k=fH(id);vec3 f=k<.34?vec3(.21,.165,.070):k<.62?vec3(.105,.135,.040):k<.80?vec3(.105,.078,.046):vec3(.15,.155,.055);f*=.85+.3*fH(id+3.);f*=.93+.14*sin((q.x+fH(id))*90.)*(1.-smoothstep(40.,130.,far));vec2 e=abs(fract(q)-.5);f=mix(f,vec3(.055,.075,.026),smoothstep(.455,.49,max(e.x*.99,e.y)));base=f;own=vKind.z*.92;wild*=1.-.8*vKind.z;}
@@ -100,14 +100,18 @@ window.filmCountry=(o)=>{
     // Woods too far off for single trees: heaps of crowns
     float heaps=fN(p*.55)*.6+fN(p*1.3)*.4;land_=mix(land_,mix(vec3(.022,.034,.012),vec3(.082,.098,.032),heaps)*(.8+.5*fF(p*.03)),smoothstep(150.,260.,far)*vKind.x);
     diffuseColor.rgb=land_;`).replace('#include <normal_fragment_maps>',`
-    {float near_=1.-smoothstep(10.,70.,far),amp=.55*near_+.5*vKind.x*smoothstep(120.,240.,far);float a=vKind.x>.4?fN(p*.9)*2.:bump;vec3 dx=dFdx(vAt),dy=dFdy(vAt);float ax=dFdx(a),ay=dFdy(a);vec3 N_=normalize(cross(dx,dy));if(N_.y<0.)N_=-N_;vec3 r1=cross(dy,N_),r2=cross(N_,dx);float det=dot(dx,r1);vec3 gr=sign(det)*(ax*r1+ay*r2)/max(abs(det),1e-6);gr*=.055*amp;gr*=min(1.,1.2/max(length(gr),1e-4));normal=normalize(normal-(viewMatrix*vec4(gr,0.)).xyz+(viewMatrix*vec4(rideSun.x,0.,rideSun.z,0.)).xyz*FSTAND*(1.-.5*own));}`));
+    {float near_=1.-smoothstep(10.,70.,far),amp=.55*near_+.5*vKind.x*smoothstep(120.,240.,far);float a=vKind.x>.4?fN(p*.9)*2.:bump;vec3 dx=dFdx(vAt),dy=dFdy(vAt);float ax=dFdx(a),ay=dFdy(a);vec3 N_=normalize(cross(dx,dy));if(N_.y<0.)N_=-N_;vec3 r1=cross(dy,N_),r2=cross(N_,dx);float det=dot(dx,r1);vec3 gr=sign(det)*(ax*r1+ay*r2)/max(abs(det),1e-6);gr*=.055*amp;gr*=min(1.,1.2/max(length(gr),1e-4));normal=normalize(normal-(viewMatrix*vec4(gr,0.)).xyz+(viewMatrix*vec4(rideSun.x,0.,rideSun.z,0.)).xyz*FSTAND*(1.-.5*own));
+     // fEven: a player looks down on the meadow, and then dark ground between bright blades looks like coarse grain. So the ground takes the light of the grass that stands on it
+     float even_=fEven*mix(.15,1.,smoothstep(.12,.55,(rideEye.y-vAt.y)/far))*wild*(1.-clamp(vKind.x,0.,1.))*(1.-smoothstep(90.,190.,far));normal=normalize(mix(normal,normalize((viewMatrix*vec4(vec3(0.,1.,0.)+vec3(rideSun.x,0.,rideSun.z)*.5,0.)).xyz),even_));}`).replace('#include <opaque_fragment>',`
+    if(fEven>0.){vec3 w=normalize(vAt-rideEye);float even2=fEven*smoothstep(.12,.55,-w.y)*wild*(1.-clamp(vKind.x,0.,1.))*(1.-smoothstep(90.,190.,far));float t=pow(max(0.,dot(w,rideSun)),2.5),lit=clamp(dot(outgoingLight,vec3(1.))*2.6,0.,1.);outgoingLight+=diffuseColor.rgb*vec3(1.15,1.05,.45)*rideSunTint*t*.40*lit*even2;outgoingLight*=mix(1.,fDim,even2);/* a little darker than the blades, so that they still show */}
+    #include <opaque_fragment>`));
   const ground=new ci(geo,soilPaint);ground.receiveShadow=true;ground.frustumCulled=false;group.add(ground);
   // the ground comes last: what men, blades and trees hide is then never painted. The flat field of the game lies under the hill and comes after that
   ground.renderOrder=3;v.land.ground.renderOrder=4;
   // ----- The woods -----
   const leafMap=window.filmLeaf??=(()=>{const q=256,k=document.createElement('canvas');k.width=k.height=q;const g=k.getContext('2d'),R=rng(91);for(let i=0;i<84;i++){const a=R()*6.283,e=(1-i/84)**.55*100,x=128+Math.cos(a)*e,y=128+Math.sin(a)*e,l=15+R()*12,t=a+(R()-.5)*1.9,s=70+150*(i/84)+R()*35|0;/* the inner ones lie on top and catch the light */g.save();g.translate(x,y);g.rotate(t);g.fillStyle=`rgb(${s},${s},${s})`;g.beginPath();g.ellipse(0,0,l,l*.46,0,0,6.283);g.fill();g.restore()}const d=new Uint8Array(g.getImageData(0,0,q,q).data.buffer);for(let i=0;i<d.length;i+=4)if(d[i+3]<8)d[i]=d[i+1]=d[i+2]=190;return tex(d,q,q)})();
-  const crown=(seed,cards,pine)=>{const R=rng(seed),p=[],nn=[],uv=[],sh=[],ix=[];const lumps=[];if(pine)for(let i=0;i<7;i++)lumps.push([0,.62+i*.26,0,.60*(1-i/7.6)+.07,.17]);else{lumps.push([0,1.35,0,.62,.60]);for(let i=0;i<7;i++){const a=i/7*6.283+R()*.7,e=.30+.24*R();lumps.push([Math.cos(a)*e,1.02+R()*.72,Math.sin(a)*e,.34+.16*R(),.32+.12*R()])}}
-    const total=lumps.reduce((s,l)=>s+l[3]*l[3],0);for(const [lx,ly,lz,lr,lh] of lumps){const m=Math.max(4,Math.round(cards*lr*lr/total));for(let i=0;i<m;i++){const u=R()*2-.85,a=R()*6.283,w=Math.sqrt(Math.max(0,1-Math.min(1,u)*Math.min(1,u))),dx=w*Math.cos(a),dy=Math.min(1,u),dz=w*Math.sin(a),f=.80+.26*R(),x=lx+dx*lr*f,y=ly+dy*lh*f,z=lz+dz*lr*f,s=(pine?.17:.235)*(.8+.5*R())*Math.min(1.25,Math.pow(230/cards,.42));
+  const crown=(seed,cards,pine,large=1.25)=>{const R=rng(seed),p=[],nn=[],uv=[],sh=[],ix=[];const lumps=[];if(pine)for(let i=0;i<7;i++)lumps.push([0,.62+i*.26,0,.60*(1-i/7.6)+.07,.17]);else{lumps.push([0,1.35,0,.62,.60]);for(let i=0;i<7;i++){const a=i/7*6.283+R()*.7,e=.30+.24*R();lumps.push([Math.cos(a)*e,1.02+R()*.72,Math.sin(a)*e,.34+.16*R(),.32+.12*R()])}}
+    const total=lumps.reduce((s,l)=>s+l[3]*l[3],0);for(const [lx,ly,lz,lr,lh] of lumps){const m=Math.max(4,Math.round(cards*lr*lr/total));for(let i=0;i<m;i++){const u=R()*2-.85,a=R()*6.283,w=Math.sqrt(Math.max(0,1-Math.min(1,u)*Math.min(1,u))),dx=w*Math.cos(a),dy=Math.min(1,u),dz=w*Math.sin(a),f=.80+.26*R(),x=lx+dx*lr*f,y=ly+dy*lh*f,z=lz+dz*lr*f,s=(pine?.17:.235)*(.8+.5*R())*Math.min(large,Math.pow(230/cards,.42));
       // a card that faces outward, tipped at random
       const nx=dx+(R()-.5)*1.1,ny=dy+(R()-.5)*1.1+.25,nz=dz+(R()-.5)*1.1,l=Math.hypot(nx,ny,nz)||1,ax=[nx/l,ny/l,nz/l],tt=Math.abs(ax[1])<.9?[0,1,0]:[1,0,0];let b1=[tt[1]*ax[2]-tt[2]*ax[1],tt[2]*ax[0]-tt[0]*ax[2],tt[0]*ax[1]-tt[1]*ax[0]];const bl=Math.hypot(...b1);b1=b1.map(q=>q/bl);const b2=[ax[1]*b1[2]-ax[2]*b1[1],ax[2]*b1[0]-ax[0]*b1[2],ax[0]*b1[1]-ax[1]*b1[0]],k=p.length/3;
       const ox=x,oy=y-1.25,oz=z,ol=Math.hypot(ox,oy*1.1,oz)||1,shade=Math.max(.12,Math.min(1.25,(.25+.55*Math.min(1,ol/.95)+.28*(y-1.0))*(.62+.66*R())));
@@ -132,9 +136,15 @@ window.filmCountry=(o)=>{
     // lone trees and hedges on the plain
     for(let i=0;i<5200;i++){const q=30+300*R(),a=R()*6.283,r=eyes[1][0]+Math.cos(a)*q,d=eyes[1][1]+Math.sin(a)*q;if(past(r,d)<4||wood(r,d)>.3||fbm(r*.06+9,d*.06)<.53)continue;plant(r,d,1.3+1.1*R(),R)}}
   // the woods of the game give way to these, tree for tree
-  if(v.land.woods){let k=0;const R=rng(3);for(const q of v.land.groups){if(!q.wood)continue;for(const it of q.items){const b=it.node,x=b.x+(it.dx||0),z=b.z+(it.dz||0);if(!b.amount)continue;const r=Rr(x,z),d=Dd(x,z);if(hill&&d<d1&&lane(r,d))continue;if(R()<.75&&seen(r,d,14)){plant(r+(R()-.5),d+(R()-.5),1.35+.9*R(),R);k++}}for(const m of[...q.meshes,q.clump])if(m)m.scale.setScalar(1e-6),m.updateMatrix(),m.matrixAutoUpdate=false,m.updateMatrixWorld(true)}group.userData.game=k}
+  if(v.land.woods){let k=0;const R=rng(3);for(const q of v.land.groups){if(!q.wood)continue;for(const it of q.items){const b=it.node,x=b.x+(it.dx||0),z=b.z+(it.dz||0);if(!b.amount)continue;const r=Rr(x,z),d=Dd(x,z);if(hill&&d<d1&&lane(r,d))continue;if(R()<.75&&seen(r,d,14)){plant(r+(R()-.5),d+(R()-.5),1.35+.9*R(),R);k++}}for(const m of[...q.meshes,q.clump])if(m)o.live&&m.layers.disableAll(),m.scale.setScalar(1e-6),m.updateMatrix(),m.matrixAutoUpdate=false,m.updateMatrixWorld(true)}group.userData.game=k}
   const mt=new St(),mr=new St(),cl=new et(),tones=[[.105,.150,.036],[.082,.128,.034],[.138,.158,.040],[.165,.150,.042],[.178,.122,.036]],pines=[[.036,.066,.030],[.046,.076,.034]];
-  trees.forEach((l,i)=>{if(!l.length)return;const m=new Ki((i<3?near:thin)[i%3],leafPaint,l.length);l.forEach(([r,d,y,k,a,b],j)=>{mr.makeRotationY(a*6.283);mt.makeScale(k*(.88+.24*b),k*(.90+.3*a),k*(.88+.24*b));mr.multiply(mt);mr.setPosition(X(r,d),y-.05,Z(r,d));m.setMatrixAt(j,mr);const t=i%3===2?pines[b>.5?1:0]:tones[b<.36?0:b<.70?1:b<.93?2:b<.985?3:4];m.setColorAt(j,cl.setRGB(...t.map(q=>q*(.8+.45*a))))});m.frustumCulled=false;m.castShadow=i<3;m.receiveShadow=i<3;group.add(m)});
+  // For a camera that flies: the trees are chosen anew when it has moved or turned. Full crowns near by, lighter ones behind them, a handful of large leaves on the horizon, and none behind the back of the one who looks
+  if(o.live){const far=[crown(9,30,false,2.1),crown(23,30,false,2.1),crown(37,26,true,2.0)],all=[];trees.forEach((l,i)=>l.forEach(([r,d,y,k,a,b])=>{mr.makeRotationY(a*6.283);mt.makeScale(k*(.88+.24*b),k*(.90+.3*a),k*(.88+.24*b));mr.multiply(mt);mr.setPosition(X(r,d),y-.05,Z(r,d));const t=i%3===2?pines[b>.5?1:0]:tones[b<.36?0:b<.70?1:b<.93?2:b<.985?3:4];all.push({r,d,kind:i%3,m:Float32Array.from(mr.elements),c:t.map(q=>q*(.8+.45*a))})}));
+    const share=[0,1,2].map(k=>all.filter(t=>t.kind===k).length),sets=[near,thin,far].map((g,lod)=>g.map((geo,k)=>{const m=new Ki(geo,leafPaint,Math.max(1,share[k]));m.setColorAt(0,cl.setRGB(1,1,1));m.frustumCulled=false;m.castShadow=lod<2;m.receiveShadow=lod===0;m.count=0;m.name='trees'+lod;group.add(m);return m}));let was=null;
+    window.filmTrees=(r,d,yaw,half)=>{if(was&&Math.hypot(r-was[0],d-was[1])<3&&Math.abs(Math.atan2(Math.sin(yaw-was[2]),Math.cos(yaw-was[2])))<.14&&Math.abs(half-was[3])<.05)return false;was=[r,d,yaw,half];const c=Math.cos(Math.min(3.1,half+.3)),fx=Math.sin(yaw),fy=Math.cos(yaw),n=[[0,0,0],[0,0,0],[0,0,0]];
+      for(const t of all){const x=t.r-r,y=t.d-d,l=Math.sqrt(x*x+y*y);if(l>45&&x*fx+y*fy<c*l)continue;const lod=l<34?0:l<115?1:2,k=t.kind,m=sets[lod][k],i=n[lod][k]++;m.instanceMatrix.array.set(t.m,i*16);m.instanceColor.array.set(t.c,i*3)}
+      sets.forEach((g,lod)=>g.forEach((m,k)=>{const q=n[lod][k];m.count=q;m.visible=q>0;for(const [a,z]of[[m.instanceMatrix,16],[m.instanceColor,3]])a.clearUpdateRanges(),a.addUpdateRange(0,Math.max(1,q)*z),a.needsUpdate=true}));return true}}
+  else trees.forEach((l,i)=>{if(!l.length)return;const m=new Ki((i<3?near:thin)[i%3],leafPaint,l.length);l.forEach(([r,d,y,k,a,b],j)=>{mr.makeRotationY(a*6.283);mt.makeScale(k*(.88+.24*b),k*(.90+.3*a),k*(.88+.24*b));mr.multiply(mt);mr.setPosition(X(r,d),y-.05,Z(r,d));m.setMatrixAt(j,mr);const t=i%3===2?pines[b>.5?1:0]:tones[b<.36?0:b<.70?1:b<.93?2:b<.985?3:4];m.setColorAt(j,cl.setRGB(...t.map(q=>q*(.8+.45*a))))});m.frustumCulled=false;m.castShadow=i<3;m.receiveShadow=i<3;group.add(m)});
   // ----- The meadow: tufts of bent blades, thick before the lens, fewer and broader farther off -----
   // The blades are no instances: a renderer without a graphics card takes those one after another. Each point finds its tuft, its blade and its place on the blade from its own number, and the tufts lie in a picture
   const bladePaint=(key,blades,parts,seed,spread,spots)=>{const m=wear(new Ms({side:2}),'blade'+key,(s)=>`uniform highp sampler2D fSpots;uniform float fWind,ridePixel;uniform vec3 rideEye;uniform sampler2D rideSoil,rideLawn;uniform vec2 rideLand;varying vec3 vTone,vAt;varying vec3 vBlade;${TONE}
@@ -159,8 +169,8 @@ window.filmCountry=(o)=>{
     vec3 way=normalize(vec3(foot.x,spot.y,foot.y)-rideEye);vec2 face=normalize(mix(vec2(-out_.y,out_.x),vec2(-way.z,way.x),.55+.4*smoothstep(4.,20.,gap)));
     if(dot(face,vec2(-way.z,way.x))<0.)face=-face;transformed.xz+=face*place.x*thin;
     if(tall<.02||gap<.35)transformed=vec3(0.,-9.,0.);
-    float dry=smoothstep(.72,.98,bH(s_*17.3))*(1.-.5*own_.w);tint=mix(tint,tint*vec3(1.45,1.18,.80),dry*.7+head*.3);
-    vTone=tint*mix(.36,1.34,pow(t,.75))*(.76+.46*bH(s_*5.1));vTone=mix(vTone,vec3(.27,.20,.095),head*smoothstep(.72,.86,t));
+    float dry=smoothstep(.72,.98,bH(s_*17.3))*(1.-.5*own_.w);float down=fEven*smoothstep(.12,.55,-way.y);/* seen from above the blades keep closer to the colour of their ground */tint=mix(tint,tint*vec3(1.45,1.18,.80),(dry*.7+head*.3)*(1.-.7*down));
+    vTone=tint*mix(mix(.36,.70,down),mix(1.34,1.22,down),pow(t,.75))*mix(.76+.46*bH(s_*5.1),1.,down*.6);vTone=mix(vTone,vec3(.27,.20,.095),head*smoothstep(.72,.86,t));
     vBlade=vec3(t,gust,s_);vAt=transformed;`),(s)=>'varying vec3 vTone,vAt;varying vec3 vBlade;uniform vec3 rideEye,rideSun,rideSunTint;\n'+s.replace('#include <color_fragment>','diffuseColor.rgb=vTone;').replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(vec3(.18*vBlade.y,1.,.07)+vec3(rideSun.x,0.,rideSun.z)*mix(.34,.62,vBlade.x),0.)).xyz+normal*.25);').replace('#include <opaque_fragment>',`
     {vec3 w=normalize(vAt-rideEye);float t=pow(max(0.,dot(w,rideSun)),2.5),lit=clamp(dot(outgoingLight,vec3(1.))*2.6,0.,1.);outgoingLight+=vTone*vec3(1.15,1.05,.45)*rideSunTint*t*vBlade.x*1.35*lit;
      vec3 h=normalize(rideSun-w);outgoingLight+=rideSunTint*.050*pow(max(0.,h.y),24.)*vBlade.x*lit*(.5+vBlade.y);}
@@ -172,16 +182,18 @@ window.filmCountry=(o)=>{
     for(let i=0,k=0;i<room;i++)for(let b=0;b<blades;b++){const o=i*all+b*v1;for(let j=0;j<parts;j++){const u=o+j*2;if(j<parts-1){ix[k++]=u;ix[k++]=u+1;ix[k++]=u+2;ix[k++]=u+1;ix[k++]=u+3;ix[k++]=u+2}else{ix[k++]=u;ix[k++]=u+1;ix[k++]=u+2}}}
     const g=new li();g.setIndex(new un(ix,1));const m=new ci(g,bladePaint(key,blades,parts,seed,spread,spots));m.frustumCulled=false;m.receiveShadow=true;m.renderOrder=1;m.userData.spots=spots;group.add(m);
     // eyes: where the camera stands on its way. fx, fy: where it looks; cone: the cosine of half the picture's width and a little more
-    const sow=(eyes,fx,fy,cone)=>{let n=0,r0=1e9,r1=-1e9,d0=1e9,d1_=-1e9;for(const [a,b] of eyes){r0=Math.min(r0,a-hi);r1=Math.max(r1,a+hi);d0=Math.min(d0,b-hi);d1_=Math.max(d1_,b+hi)}
-      for(let j=Math.floor(d0/step);j<=d1_/step&&n<room;j++)for(let i=Math.floor(r0/step);i<=r1/step&&n<room;i++){const r=(i+cell(i,j,seed))*step,d=(j+cell(i,j,seed+1))*step,rank=cell(i,j,seed+2);let q=1e9,in_=false;for(const [a,b] of eyes){const x=r-a,y=d-b,l=Math.hypot(x,y);if(l<q)q=l;if(!in_&&(l<lo+2.5||(x*fx+y*fy)>cone*l))in_=true}
+    const back=o.live?new Float32Array(f.length):f,grow=function*(eyes,fx,fy,cone){const f_=back;let n=0,r0=1e9,r1=-1e9,d0=1e9,d1_=-1e9;for(const [a,b] of eyes){r0=Math.min(r0,a-hi);r1=Math.max(r1,a+hi);d0=Math.min(d0,b-hi);d1_=Math.max(d1_,b+hi)}
+      for(let j=Math.floor(d0/step);j<=d1_/step&&n<room;j++){yield;for(let i=Math.floor(r0/step);i<=r1/step&&n<room;i++){const r=(i+cell(i,j,seed))*step,d=(j+cell(i,j,seed+1))*step,rank=cell(i,j,seed+2);let q=1e9,in_=false;for(const [a,b] of eyes){const x=r-a,y=d-b,l=Math.hypot(x,y);if(l<q)q=l;if(!in_&&(l<lo+2.5||(x*fx+y*fy)>cone*l))in_=true}
         if(!in_||q>hi||rank>st(lo,full,q+.01)*(1-st(thin_,hi,q))*Math.min(1,Math.pow(full/Math.max(q,.1),.4)*1.05)*many)continue;
         const h=up(r,d),p=past(r,d);if(p<0&&h<.03&&d>d1+1){/* the flat field of the game: the shader looks where grass may stand */}else if(wood(r,d)>.5||vine(r,d)>.4&&p>4||p>14&&metres(r,d)<205)continue;
-        const k=fbm(r*.083+19,d*.083),m_=fbm(r*.41,d*.41+5),tall=(.105+.15*st(.30,.72,k)+.05*m_+.07*wetAt(r,d))*size*meadow,o=n*4;f[o]=X(r,d);f[o+1]=h>.03?h:0;f[o+2]=Z(r,d);f[o+3]=Math.floor(cell(i,j,seed+3)*255)+Math.min(.95,tall);n++}
-      g.setDrawRange(0,n*blades*per);spots.needsUpdate=true;return n};return{sow,hi}};
+        const k=fbm(r*.083+19,d*.083),m_=fbm(r*.41,d*.41+5),tall=(.105+.15*st(.30,.72,k)+.05*m_+.07*wetAt(r,d))*size*meadow,o=n*4;f_[o]=X(r,d);f_[o+1]=h>.03?h:0;f_[o+2]=Z(r,d);f_[o+3]=Math.floor(cell(i,j,seed+3)*255)+Math.min(.95,tall);n++}}
+      if(back!==f)f.set(back);      g.setDrawRange(0,n*blades*per);spots.needsUpdate=true;return n};const sow=(...a)=>{const g=grow(...a);let v;while(!(v=g.next()).done);return v.value};return{sow,grow,hi}};
   const rings=[field(.125,[.3,.5,6,20],[8,4,31,'.10'],'a',1,o.live?60000:90000),field(.34,[3,16,28,70],[6,2,47,'.20'],'b',1.05,o.live?70000:90000),field(.98,[24,64,100,175],[5,1,59,'.42'],'c',1.15,o.live?50000:60000)];
   const sown=o.live?0:rings.map(q=>q.sow(eyes,fx,fy,cone));
-  // for a camera that flies where it likes: each ring is sown anew when the camera has moved or turned enough, one ring in a picture
-  window.filmMeadow=(r,d,x,y,cos)=>{const now=window.filmSown??=[];let worst=-1,most=1;for(let i=0;i<3;i++){const w=now[i],need=w?Math.max(Math.hypot(r-w[0],d-w[1])/(rings[i].hi*.14),(1-(x*w[2]+y*w[3]))/.10,Math.abs(cos-w[4])/.08):9;if(need>most)most=need,worst=i}if(worst>=0){rings[worst].sow([[r,d]],x,y,Math.max(-1,cos-.22));now[worst]=[r,d,x,y,cos]}return worst};window.filmSown=null;
+  // For a camera that flies where it likes: a ring is sown anew when the camera has moved or turned enough. One ring at a time, a few rows of it in every picture (ms), and the old one stands until the new one is complete
+  let job=null;window.filmMeadow=(r,d,x,y,cos,ms=1e9)=>{const now=window.filmSown??=[],end=performance.now()+ms;for(;;){
+    if(!job){let worst=-1,most=1;for(let i=0;i<3;i++){const w=now[i],need=w?Math.max(Math.hypot(r-w[0],d-w[1])/(rings[i].hi*.14),(1-(x*w[2]+y*w[3]))/.10,Math.abs(cos-w[4])/.08):9;if(need>most)most=need,worst=i}if(worst<0)return;job=[worst,rings[worst].grow([[r,d]],x,y,Math.max(-1,cos-.3)),[r,d,x,y,cos]]}
+    do{if(job[1].next().done){now[job[0]]=job[2];job=null;break}}while(performance.now()<end);if(performance.now()>=end)return}};window.filmSown=null;
   v.scene.add(group);window.filmLandOn=true;
   // the made-up country of the game stays away
   return JSON.stringify({ground:[N,M,idx.length/3],trees:trees.map(l=>l.length),grass:sown,map:[W,H],crest:+up(0,d0).toFixed(1),west:+up(-120,d0).toFixed(1)})};

@@ -25,10 +25,13 @@ window.battleOpen=(o)=>{
   const strike=()=>{const air=lab.view.ln?.air;if(!air)return;const raw=air.raw||air.puff.bind(air);for(const s of shots){const t=g.time-s.at;if(t<0||t>1.1)continue;for(let i=0;i<(t<.35?12:3);i++){const a=any()*6.283,v=(any()+.6)*2.0;raw(0,s.x+any()*.5,s.y+any()*.4,s.z+any()*.5,Math.sin(a)*v,(t<.35?.5:.15)+1.0*(any()+.5),Math.cos(a)*v,.7+(any()+.5)*.8,.4,1.6,[0xcbb68c,0xa8926c,0x8d7656][i%3],t<.35?.62:.25)}}while(shots[0]&&g.time-shots[0].at>1.2)shots.shift()};
   g.refresh();g.visible.fill(1);g.explored.fill(1);
   window.troops=men.filter(Boolean).map(e=>({u:e,g:{},lens:near.has(e.sim.id),o:0,x:e.x,z:e.z,sim:e.sim}));
+  window.battleMan=(id)=>men[id];
   const pose=(e)=>{const m=lab.view.models.get(e.id);return m&&l0.get(m)};
   const seen=new Set(B.events);
+  // battleAhead: works on the next step of the battle for so many milliseconds, between two pictures. battleTick does what is left of it, and shows it
+  let ahead=null;window.battleAhead=(ms)=>{const t=performance.now();ahead??=B.slices();if(ahead===true)return;while(performance.now()-t<ms)if(ahead.next().done){ahead=true;return}};
   window.battleTick=()=>{
-    B.step();g.ticks++;g.time=g.ticks*.1;let away=false;
+    if(ahead!==true){ahead??=B.slices();while(!ahead.next().done);}ahead=null;g.ticks++;g.time=g.ticks*.1;let away=false;
     for(const u of B.men){const e=men[u.id];if(!e)continue;
       if(u.life<=0){men[u.id]=null;away=true;e.x=X(u.r,u.d);e.z=Z(u.r,u.d);g.casualty(e,0);const f=g.fallen[g.fallen.length-1];if(u.thrown){const [a,b,v]=u.thrown,k=v*(.12+.12*u.dice);f.fly=[f.x,f.z,(a*c+b*n)*k,(-a*n+b*c)*k,.10+.32*u.dice]}g.objects.delete(e.id);e.hp=0;continue}
       if(u.gone){men[u.id]=null;away=true;g.objects.delete(e.id);e.hp=0;continue}
