@@ -30,6 +30,8 @@ The [full journey](JOURNEY.md) follows four cultures.
 
 [Build the portrait studio](studio/README.md) to inspect 26 measured heads and 54 more made from their features. In **Fieldbook**, press **H** to uncover the head, **V** to cycle through four wearers of the same kit and **D** to [compare the two skin finishes](studio/README.md#skin-detail) on any of the 80 faces. The two offline viewers build from this checkout. The study is separate from the installed skill.
 
+[His nose was on his cheek](docs/devblog/2026-12-31-his-nose-was-on-his-cheek.md) follows a wrinkle from one face to another and shows how to spot a misplaced texture on a moving head. Both figures can be rebuilt from source.
+
 ![Original and studio troops at the same camera and pose](docs/studio-kit.jpg)
 
 ## Modern soldiers
