@@ -198,7 +198,13 @@ const field = (() => {
         }
       }
     scene.add(actor)
-    return { actor, d, anchor, after, pos, low, high, rack }
+    // Bone four is the head. The loose portrait is posed on the CPU,
+    // while the mounted head study is already in its original coordinates.
+    const toHead = cam.matrixWorld
+      .clone()
+      .set(...d.B.slice(48, 60), 0, 0, 0, 1)
+      .invert()
+    return { actor, d, anchor, after, pos, low, high, rack, toHead }
   }
   const procedural = new Map()
   // Reuse two GPU textures across the entire roll. A comparison can flip
@@ -206,22 +212,24 @@ const field = (() => {
   const baseSkin = {},
     detailedSkin = {}
   let activeRelief,
-    primaryWearer = false
+    localSkin = false,
+    canCompareSkin = false
   function selectRelief() {
     const [, , serial, , kind] = cards[state.index]
     const seed = state.seed ?? (state.variant ? studioFaces[kind][state.variant - 1] : serial)
     const id = studioCasting[cards[state.index][0].toLowerCase() + '/' + kind]?.[seed]
-    const { width, height, fields, primary } = studioSurfaceAtlas
+    const { width, height, fields, primary, secondary } = studioSurfaceAtlas
     const sources = studioReadings[id]?.source
     studioUseRelief.value =
       (fields ? fields[id] || sources : studioReadings[id]) &&
       (state.quality === 'portrait' || state.quality === 'model')
         ? 1
         : 0
-    // Resolve the actual seed first. A role has four different wearers.
-    // Keep the primary maps out of the donor function for the other three.
-    primaryWearer = !fields && id === kind
-    const finish = primaryWearer && state.skinDetail
+    // The seed decides the actor even if the visible variant disagrees.
+    // Reference-fitting mode keeps its original, single calibrated material.
+    canCompareSkin = !fields && !!studioReadings[id]
+    const finish = canCompareSkin && state.skinDetail
+    localSkin = finish && id !== kind
     const slot = finish ? detailedSkin : baseSkin
     if (!studioUseRelief.value || (activeRelief === slot && slot.id === id)) return
     const decode = (source) =>
@@ -272,9 +280,19 @@ const field = (() => {
       return
     }
     let data
-    if (finish && primary) data = decode(primary[id])
-    else if (finish) data = studioComplexion(width, height, D, read(id))
-    else data = sources ? studioBlendRelief(sources, width, height, read) : read(id)
+    if (!finish) data = sources ? studioBlendRelief(sources, width, height, read) : read(id)
+    else if (primary?.[id]) data = decode(primary[id])
+    else if (secondary?.[id]) data = decode(secondary[id])
+    else {
+      // Mixed sitters need their own fine grain. Only the 26 reusable donor
+      // layers belong in the shared cache. Never write to a donor's bytes.
+      const grain = sources ? studioGrain(width, height, id, D) : read(id)
+      const measured = (key) => decode(primary[key] ?? secondary[key])
+      data =
+        sources && secondary
+          ? studioCastFinish(width, height, D, studioReadings, measured, grain)
+          : studioComplexion(width, height, D, grain)
+    }
     if (!slot.texture) {
       const tex = new Dc(new Uint8Array(width * height * 4), width, height, 1)
       tex.magFilter = Ji
@@ -431,6 +449,9 @@ const field = (() => {
       gl.shadowMap.needsUpdate = dirty || lightChanged || mode === 'split' || last !== item
       studioCast.value = state.quality === 'clay' ? 1 : 0
       studioInk.value = item.after ? 1 : 0
+      if (localSkin && item.after && state.quality === 'portrait' && focus !== 4)
+        studioToHead.value.set(item.toHead.elements)
+      else studioToHead.value.fill(0)
       gl.render(scene, cam)
       last = item
     }
@@ -457,7 +478,7 @@ const field = (() => {
     scene,
     models: () => models,
     get hasSkinDetail() {
-      return primaryWearer && state.mode !== 'old' && state.focus !== 4
+      return canCompareSkin && state.mode !== 'old' && state.focus !== 4
     },
   }
 })()

@@ -6,7 +6,8 @@ import { cards, portraits, variations } from './catalog.mjs'
 import { gates } from './fit/gates.mjs'
 import { fibres } from './fit/growth.mjs'
 import { loadSkin } from './fit/dermis.mjs'
-import { loadPrimary } from './fit/primary.mjs'
+import { loadSkinPack } from './fit/primary.mjs'
+import { studioFeatureMap, studioCastFinish } from './fit/transfer.mjs'
 import { studioSection, studioGates, studioSkullSections, studioNeckSections } from './fit/section.mjs'
 import { readings } from './fit/readings.mjs'
 import { studioBlendRelief } from './fit/blend.mjs'
@@ -175,8 +176,9 @@ export async function viewer() {
   if (pack && referenceDir) throw Error('Choose STUDIO_SKIN or STUDIO_REFERENCES for a single build')
   const atlas = loadSkin(root, readings, true)
   if (pack) {
-    atlas.primary = loadPrimary(pack, atlas)
-    console.log('Private skin finish for', Object.keys(atlas.primary).length, 'primary wearers')
+    Object.assign(atlas, loadSkinPack(pack, atlas))
+    if (atlas.secondary) console.log('Private skin finish for all 80 wearers from 26 registered charts')
+    else console.log('Private skin finish for 20 primary wearers, procedural detail on the other 60')
   }
   const dir = prepare()
   const files = fs
@@ -194,6 +196,8 @@ export async function viewer() {
     studioGrain.toString(),
     studioComplexion.toString(),
     studioBlendRelief.toString(),
+    studioFeatureMap.toString(),
+    studioCastFinish.toString(),
     'const studioGrowthMap="' + Buffer.from(fibres()).toString('base64') + '";',
     local('rack.js'),
     local('stage.js'),

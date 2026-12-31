@@ -19,7 +19,7 @@ Open **Faces.html** or **Fieldbook.html** directly in Chrome. Each page contains
 | --- | --- |
 | **Faces** · Select the iron monk, then use **1**, **2**, **3** | The front and profile stops line up with the left plate. The middle stop gives a three-quarter view. |
 | **W**, **S**, **L** | Drag the divider, switch the live head to clay, or put the key light on the other side. Watch the fold below the eye and the line from the brow to the nose. |
-| **D** in either viewer | Switch the first wearer's skin between the earlier and detailed finish. Try the iron monk's lower lids, then the longbowman's cheeks. The camera and pose stay put. |
+| **D** in either viewer | Switch the skin on the live head. Try the third iron monk's lower lids, then the second longbowman's cheeks. The camera and pose stay put. |
 | **Fieldbook** · **H**, **V**, **C** | Uncover the head, cycle the wearer, then compare the kit and studio cuts at the same pose. Watch the chin strap when the jaw changes. |
 | **W**, **[**, **]**, **K** in Fieldbook | Inspect a mounted item, step through the rack or turn to the back. Try the Roman shield grip, the radio pack and the helmet linings. |
 | **R** in either page | Reset the camera. Drag to turn, use Shift and drag to pan, and scroll or pinch to zoom. |
@@ -35,11 +35,21 @@ Open **Faces.html** or **Fieldbook.html** directly in Chrome. Each page contains
 
 ### Skin detail
 
-The first wearer of each role gets a second skin finish in **Portrait** and **Head study**. In **Faces**, choose **Before** or **After** below the live head. In **Fieldbook**, use **D** or the button under **?**. The separate **Original / Split / Studio** control compares the underlying kit and studio models. **Clay head** and **Game close-up** keep their existing materials.
+All 80 wearers get two finishes in **Portrait** and **Head study**. Open **Fieldbook**, press **H** to uncover a face, cycle through the four wearers with **V** and compare the earlier and detailed skin with **D** or the button under **?**. The separate **Original / Split / Studio** control compares the underlying kit and studio models. **Clay head** and **Game close-up** keep their existing materials. In **Faces**, choose **Before** or **After** below any of the 26 measured heads. The other 54 are available in **Fieldbook**.
 
-The default [finish](fit/complexion.mjs) builds on the seeded grain. It traces each upper and lower lid separately, follows the measured cheek and forehead folds and puts fine lines inside that wearer's lip borders. It writes contrast and pigment into a copy of the chart. The same donor grain still feeds the other faces. Switching finishes swaps textures on the existing actor. No points, rig assignments or equipment transforms move.
+The default [finish](fit/complexion.mjs) builds on seeded grain. It traces each upper and lower lid separately, follows the cheek and forehead folds and puts fine lines inside that wearer's lip borders. Each extra wearer gets their own grain. Contrast and pigment go into a copy of the chart so another face can still use the original. Switching finishes swaps textures on the existing actor. No points, rig assignments or equipment transforms move.
 
-An optional [material pack](fit/primary.mjs) supplies measured detail in place of the procedural finish. Set `STUDIO_SKIN` to its directory before building. Each `<role>.skin.gz` holds a 704 × 790 chart of interleaved contrast and pigment bytes. The `skin.json` manifest supplies `width`, `height` and `faces` keyed by role. Each entry holds SHA-256 digests of the uncompressed bytes (`sha256`) and the JSON-encoded measurements (`landmarks`). The build checks all 20 before writing either page. These maps are private. Keep both resulting pages with the pack. Leave `STUDIO_SKIN` and `STUDIO_REFERENCES` unset for the source-only edition.
+Leave `STUDIO_SKIN` and `STUDIO_REFERENCES` unset to build everything above from source. To use an optional [material pack](fit/primary.mjs), point `STUDIO_SKIN` at its directory. Keep both resulting pages with the pack. The measured maps are private.
+
+| Pack | Detailed finish |
+| --- | --- |
+| None | Procedural on all 80 |
+| Original, no format field | The original 20 maps and procedural skin on the remaining 60 |
+| `"format": "cast-v1"` | 26 registered maps including six second wearers, plus 54 transfers made on demand |
+
+Each `<sitter>.skin.gz` holds a 704 × 790 chart of interleaved contrast and pigment bytes. The `skin.json` manifest supplies `width`, `height` and `faces` keyed by sitter. Each entry holds SHA-256 digests of the uncompressed bytes (`sha256`) and the JSON-encoded measurements (`landmarks`). Missing, extra, malformed and mismatched entries stop the build. The [transfer](fit/transfer.mjs) locates each eyelid and lip in the donor chart using the same landmarks that define the recipient. It blends the two channels before the renderer takes surface gradients. Run `node studio/tests/transfer.mjs` for the coordinate checks and a full transfer test with generated maps.
+
+After a source-only build, `node studio/review/skin.mjs` writes two small comparisons to `out/skin-study/`. The orange overlay shows where the profile measurement reaches a posed head. This diagnostic also checks that the corrected patch reaches the nose and leaves the cheek. It runs on a separate copy of the viewer.
 
 ### Optional reference fitting
 

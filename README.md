@@ -28,7 +28,7 @@ The [full journey](JOURNEY.md) follows four cultures.
 
 ## Troop portraits
 
-[Build the portrait studio](studio/README.md) to inspect 26 measured heads, switch between four wearers per role and turn their armour, weapons and packs under the light. On the first wearer of each of the 20 roles, press **D** to [compare the two skin finishes](studio/README.md#skin-detail) without moving the sculpt. The two offline viewers build from this checkout. The study is separate from the installed skill.
+[Build the portrait studio](studio/README.md) to inspect 26 measured heads and 54 more made from their features. In **Fieldbook**, press **H** to uncover the head, **V** to cycle through four wearers of the same kit and **D** to [compare the two skin finishes](studio/README.md#skin-detail) on any of the 80 faces. The two offline viewers build from this checkout. The study is separate from the installed skill.
 
 ![Original and studio troops at the same camera and pose](docs/studio-kit.jpg)
 

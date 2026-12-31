@@ -8,7 +8,7 @@ import { cards } from '../catalog.mjs'
 import { studioComplexion } from '../fit/complexion.mjs'
 import { loadSkin } from '../fit/dermis.mjs'
 import { studioGrain } from '../fit/grain.mjs'
-import { loadPrimary } from '../fit/primary.mjs'
+import { loadPrimary, loadSkinPack } from '../fit/primary.mjs'
 import { readings } from '../fit/readings.mjs'
 import { root } from '../paths.mjs'
 
@@ -52,6 +52,40 @@ assert.throws(test, { code: 'ERR_BUFFER_TOO_LARGE' })
 put('rifle', input.rifle)
 assert.deepEqual(test(), original)
 console.log('PASS 20 primary material bindings and seven invalid pack cases')
+
+// The original pack remains valid. In the extended format a missing chart
+// must fail, even if all of the original twenty are still present.
+const full = { ...correct, format: 'cast-v1', faces: { ...faces } }
+const pack = () => loadSkinPack(dir, dimensions)
+assert.deepEqual(pack(), { primary: original })
+save(full)
+assert.throws(pack, /26 registered/)
+for (const id of Object.keys(readings)) {
+  if (id in faces) continue
+  const pixels = Buffer.alloc(size, 133 + Object.keys(full.faces).length)
+  put(id, pixels)
+  full.faces[id] = { sha256: hash(pixels), landmarks: hash(JSON.stringify(readings[id])) }
+}
+save(full)
+const { primary, secondary } = pack()
+assert.deepEqual(primary, original)
+assert.equal(Object.keys(secondary).length, 6)
+assert.deepEqual(test(), original)
+for (const [id, encoded] of Object.entries(secondary))
+  assert.equal(hash(Buffer.from(encoded, 'base64')), full.faces[id].sha256)
+save({ ...full, format: 'unknown' })
+assert.throws(pack, /format/)
+save({ ...full, faces: { ...full.faces, rifle3: faces.rifle } })
+assert.throws(pack, /26 registered/)
+save({ ...full, faces: { ...full.faces, legionary2: faces.rifle } })
+assert.throws(pack, /landmarks changed for legionary2/)
+save({ ...full, faces: { ...full.faces, legionary2: null } })
+assert.throws(pack, /Invalid skin entry/)
+save(full)
+put('legionary2', input.rifle)
+assert.throws(pack, /Wrong skin data for legionary2/)
+save(correct)
+console.log('PASS 26 measured bindings, legacy pack and six invalid cast cases')
 
 // The same grain also feeds the secondary wearers. A detailed primary
 // must leave the shared bytes and the separate ear and neck chart intact.
