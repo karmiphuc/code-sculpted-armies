@@ -3,8 +3,7 @@
 // BUILD: javascript with the pen p, e.g. rfRifleOf(p,1). GUN: name of the gun's table (rfGun, rfMG, rfDMR): puts its magazine and legs in their places. Yaw 0 looks at the front of a man, at a gun along the barrel
 import { bundle } from './bundle.mjs'
 import { openGame } from '../../tools/look/gauge.mjs'
-import fs from 'node:fs'
-import { spawnSync } from 'node:child_process'
+import { savePicture } from '../../tools/core.mjs'
 const [out, cols, size, ...cells] = process.argv.slice(2), [w, h] = size.split('x').map(Number), S = 3, g = openGame(bundle())
 g.X('globalThis.partOf_=(js,far)=>{const p=new KnPen(far?.55:1),was=rsLook;rsLook=1;try{(0,eval)&&eval(js)}finally{rsLook=was}return p}')
 const C = +cols, R = Math.ceil(cells.length / C), W = w * C, H = h * R, img = Buffer.alloc(W * H * 3, 0)
@@ -26,5 +25,4 @@ cells.forEach((cell, n) => {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) { let s = 0; for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) s += B[((y * S + j) * w * S + x * S + i) * 3 + c]; img[((Y0 + y) * W + X0 + x) * 3 + c] = Math.min(255, 255 * Math.pow(Math.max(0, s / S / S), 1 / 2.2)) }
   console.log(js.slice(0, 60), p.I.length / 3, 'triangles')
 })
-fs.mkdirSync('out/look/sketch', { recursive: true }); const f = `out/look/sketch/${out}.ppm`; fs.writeFileSync(f, Buffer.concat([Buffer.from(`P6\n${W} ${H}\n255\n`), img]))
-spawnSync('python', ['-c', `from PIL import Image;Image.open('${f}').save('${f.replace('ppm', 'png')}')`]), fs.rmSync(f)
+savePicture(out, W, H, img)

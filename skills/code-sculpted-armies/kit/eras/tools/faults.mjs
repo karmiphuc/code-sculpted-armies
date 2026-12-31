@@ -15,6 +15,7 @@ const HL = '[0.5, 8, "barL", 9], [0.8, 8, "barL"], [6, 8, "barL"]', HR = '[0.5, 
 const swap = [['grips: { barL: { hand: "L" }, barR: { hand: "R" } }', 'grips: { barL: { hand: "R" }, barR: { hand: "L" } }'], [NAMES, NAMES.replace('barL', 'barX').replace('barR', 'barL').replace('barX', 'barR')], [HL, HL.replaceAll('barL', 'barX')], [HR, HR.replaceAll('barR', 'barL')], [HL.replaceAll('barL', 'barX'), HL.replaceAll('barL', 'barR')]]
 const free = (x) => `[0.5, 2, [${x}, 78, 30], [${-Math.sign(x)}, 0, 0], [0, 0.3, 1]], [6, 2, [${x}, 78, 30], [${-Math.sign(x)}, 0, 0], [0, 0.3, 1]]`
 const PULL = (ahead, haul = 'haul') => ({ crew: undefined, props: [], secs: 4, span: 2.4, men: [[0, 0, 0, 30, { plan: haul, role: 'bearer' }], [0, 0, 0, 30, { plan: 'dragged', role: 'wounded', ride: { on: 0, ahead, y: 0 } }]] })
+const PAIR = (ahead) => ({ crew: undefined, props: [], secs: 4, span: 2.4, men: [[0, 0.29, 0, 0, { plan: 'towR', role: 'bearer' }], [0, -0.29, 0, 0, { plan: 'towL', role: 'bearer' }], [0, 0, 0, 0, { plan: 'towed', role: 'wounded', ride: { on: 0, with: 1, ahead, aside: -44.3, turn: Math.PI, y: 0 } }]] })
 const BAGS = ['rfBags', -170 * CM, 64 * CM, 0], RESTS = '[0,"hold","hug"],[0.05,"post","hide"],[0.9,"hold","aim"],[0.9,"post","rest"],[20,"end"]'
 const ROOM = ['rfGabion', -170 * CM, 70 * CM, 0]
 const RIM = ['rfGabion', -132 * CM, 124 * CM, 180], SHOTS = RESTS.replace('[20,', '[2.4,"fire"],[3.2,"fire"],[4,"fire"],[20,')
@@ -81,6 +82,7 @@ const FAULTS = {
   'a machine gun whose legs stand on air': [[], { js: '{const at=rfFeetAt;rfFeetAt=(...q)=>{const e=at(...q);return e&&[e[0],e[1]+5]}}', props: [ROOM], men: [[...man(-170, 0, 0, RESTS).slice(0, 4), { plan: RESTS, role: 'gunner' }]] }],
   'a man who leans on sandbags out of his reach': [[], { props: [[BAGS[0], BAGS[1], 125 * CM, 0]], men: [man(-170, 0, 0, RESTS)] }],
   'who pulls the wounded man has his fists beside the vest': [[], { view: PULL(121) }],
+  'two pull him, and one of them has nothing in his hand': [[], { view: PAIR(-74) }],
   'he hauls, and the head of the wounded man is in his shin': [[], { view: PULL(92) }],
   'another man 22 cm away': [[], { men: [man(30, -34, 0, KNEEL)] }],
   'a man walks through': [[], { men: [man(-150, 10, 90, '[0,"go",1.0],[0,"hold","low"],[20,"end"]')] }],
@@ -91,12 +93,14 @@ const FAULTS = {
   'he lies, and his thigh is folded up behind his back': [[], lies('[-65, 15, 0, 40, 20]')],
   'a crate in the thing': [[], { props: [['rfCrates', 18 * CM, 8 * CM, 30]] }],
 }
+// Windows gives links only to an administrator or in developer mode: there it is a copy
+const give = (from, to) => { try { fs.symlinkSync(from, to) } catch (e) { if (e.code !== 'EPERM') throw e; fs.copyFileSync(from, to) } }
 const lay = (name, changes, js, from = 'exploder') => {
   let t = objects[from] || objects.exploder; for (const [a, b] of changes) { if (!t.includes(a)) throw Error(`${name}: the object has no "${a.slice(0, 60)}"`); t = t.replace(a, () => b) } if (js) t += `\n  ${js};\n`
-  const dir = fs.mkdtempSync(path.join(work, 'src-')); for (const f of fs.readdirSync(src)) fs.symlinkSync(path.join(src, f), path.join(dir, f)); fs.writeFileSync(path.join(dir, '04zw9-exploder.js'), t); return dir
+  const dir = fs.mkdtempSync(path.join(work, 'src-')); for (const f of fs.readdirSync(src)) give(path.join(src, f), path.join(dir, f)); fs.writeFileSync(path.join(dir, '04zw9-exploder.js'), t); return dir
 }
 const ask = (dir, scenes, name) => new Promise((ok) => { let t = ''; const p = spawn(process.execPath, [path.resolve(root, 'eras/tools/ready.mjs'), name, ...(o.show ? [] : ['first=1'])], { cwd: root, env: { ...process.env, SRC: dir, SCENES: JSON.stringify(scenes) } }); p.stdout.on('data', (d) => (t += d)), p.stderr.on('data', (d) => (t += d)), p.on('close', (code) => ok({ code, t: t.trim() })) })
-const only = o.only?.split(','), jobs = [['the good scene', [], { good: true }], ['the good scene with a man who lies down', [], { good: true, men: [man(-170, 40, 0, LIE)] }], ['the good scene with a gun laid on sandbags', [], { good: true, props: [BAGS], men: [man(-170, 0, 0, RESTS)] }], ['the good scene with a machine gun on its legs', [], { good: true, props: [ROOM], men: [[...man(-170, 0, 0, RESTS).slice(0, 4), { plan: RESTS, role: 'gunner' }]] }], ['the good scene with a wounded man who is pulled out', [], { good: true, view: PULL(112) }], ['the good scene with the pump', [], { good: true, scene: 'pump' }], ['the good scene with the battery', [], { good: true, scene: 'dynamo' }], ...Object.entries(FAULTS).map(([n, [c, q = {}]]) => [n, c, q])].filter(([n]) => !only || only.some((k) => n.includes(k))), out = []
+const only = o.only?.split(','), jobs = [['the good scene', [], { good: true }], ['the good scene with a man who lies down', [], { good: true, men: [man(-170, 40, 0, LIE)] }], ['the good scene with a gun laid on sandbags', [], { good: true, props: [BAGS], men: [man(-170, 0, 0, RESTS)] }], ['the good scene with a machine gun on its legs', [], { good: true, props: [ROOM], men: [[...man(-170, 0, 0, RESTS).slice(0, 4), { plan: RESTS, role: 'gunner' }]] }], ['the good scene with a wounded man who is pulled out', [], { good: true, view: PULL(112) }], ['the good scene with a wounded man whom two pull', [], { good: true, view: PAIR(-58.5) }], ['the good scene with the pump', [], { good: true, scene: 'pump' }], ['the good scene with the battery', [], { good: true, scene: 'dynamo' }], ...Object.entries(FAULTS).map(([n, [c, q = {}]]) => [n, c, q])].filter(([n]) => !only || only.some((k) => n.includes(k))), out = []
 try {
   await Promise.all(Array.from({ length: +(o.at || 2) }, async () => { while (jobs.length) { const [n, c, q] = jobs.shift(), r = await ask(lay(n, c, q.js, q.scene), scene(q.scene in objects ? q.scene : 'exploder', q.props, q.men, q.view), q.scene || 'exploder'), crash = /^\s+at |Error\b|node:|is not defined|broke down/m.test(r.t), caught = r.code !== 0; out.push({ n, q, caught, crash, wrong: crash || (q.good ? caught : !caught && q.seen !== false) }); const s = crash ? 'BROKE  ' : q.good ? (caught ? 'REFUSED' : 'good   ') : caught ? 'caught ' : q.seen === false ? 'passes ' : 'MISSED '; console.log(s, n.padEnd(48), caught ? r.t.split('\n').find((l) => !/not ready|== |^\w+: \d+ (times|contracts)/.test(l))?.trim().slice(0, 110) || '' : q.seen === false ? '(looks right)' : ''); if (o.show) console.log(r.t) } }))
 } finally { fs.rmSync(work, { recursive: true, force: true }) }

@@ -75,6 +75,9 @@ for (const f of files.filter((f) => /\.(md|mjs|js|py|json|html|yml)$/.test(f))) 
   const text = read(path.join(root, f))
   if (/[A-Z]:[\\/]{1,2}Users[\\/]{1,2}\w|\/c\/Users\/\w|\/home\/\w+\/|\/Users\/\w+\//.test(text))
     fail(`${f} holds a path of somebody's computer`)
+  // Each system calls Python by another name, and a tool that does not find it may stay silent
+  if (/\.mjs$/.test(f) && /(?:spawn|exec\w*)(?:Sync)?\(\s*['"`]python/.test(text))
+    fail(`${f} calls Python by name: take \`python\` from kit/tools/lab.mjs`)
   if (/T2dnUw[A-Za-z0-9+/]{100}|d09GM[A-Za-z0-9+/]{100}/.test(text)) fail(`${f} holds an embedded sound or font`)
 }
 

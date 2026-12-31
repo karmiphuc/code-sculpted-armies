@@ -135,8 +135,17 @@
     for (let i = 0; i < 6; i++) { const a = around(i, 6), v = 1.3 + 0.8 * R(); air.puff(1, x + Math.sin(a) * 0.12, y + 0.18, z + Math.cos(a) * 0.12, Math.sin(a) * v, 0.12, Math.cos(a) * v, 0.8 + 0.6 * R(), 0.18, 0.66, dust, 0.6, 0.04); }
     for (let i = 0; i < 8; i++) { const a = around(i, 8), v = 2.4 + 3.6 * R(); air.puff(5, x, y + 0.08, z, Math.sin(a) * v, 6.0 + 4.0 * R(), Math.cos(a) * v, 0.95 + 0.25 * R(), 0.06 + 0.04 * R(), 0.07, i % 2 ? dark : brown, 1, 0.04); }
   }
+  // In dry sand it stands up like a stalk, half a metre to a metre high, widest at the top, a thick shaded core in paler dust, or nobody sees it on pale ground; the wind takes it away while it falls. 16 puffs
+  function rfSandJet(air, x, y, z, seed) {
+    const R = knRand(seed * 71 + 3), sand = rfLand === "oasis" ? 0xdecfb2 : 0xbfae92, core = rfLand === "oasis" ? 0x857152 : 0x645644, high = 0.75 + 0.5 * R(), a = R() * knTau, X = Math.sin(a) * 0.16, Z = Math.cos(a) * 0.16;
+    air.puff(5, x, y + 0.03, z, X, 2.2 * high, Z, 0.44, 0.09, 0.20, core, 0.95);
+    for (let i = 0; i < 12; i++) { const u = (i + 0.6 * R()) / 12, in_ = i % 3 !== 2, w = 0.10 + 0.16 * u; /* (many small ones close together, each with a place and pace of its own: seven big ones in a row looked like beads) */ air.puff(1, x + (R() - 0.5) * 0.05, y + 0.08 + 0.16 * u, z + (R() - 0.5) * 0.05, X * (0.5 + 1.2 * u) + (R() - 0.5) * 0.22 * u, (0.25 + 1.30 * u) * high * (0.9 + 0.2 * R()), Z * (0.5 + 1.2 * u) + (R() - 0.5) * 0.22 * u, 0.55 + 0.35 * R() + 0.35 * u, w * 0.7, w * (1.5 + 0.8 * R()), in_ ? core : sand, (in_ ? 0.80 : 0.75) - 0.2 * u, 0.006 * i); }
+    for (let i = 0; i < 2; i++) { const b = a + 2 + i * 2.4; air.puff(5, x, y + 0.03, z, Math.sin(b) * 0.55, 1.5 * high, Math.cos(b) * 0.55, 0.40, 0.025, 0.03, core, 0.9); }
+    air.puff(1, x, y + 0.14, z, 0.10, 0.10, 0.05, 1.4 + 0.5 * R(), 0.20, 0.62, core, 0.30, 0.06); // (what hangs in the air)
+  }
   // A round strikes the ground: a jet of earth 25 to 45 cm high and a breath of dust. 6 puffs
   function rfDirt(air, x, y, z, seed = 1) {
+    if (rfLand === "oasis" || rfLand === "caldera") return rfSandJet(air, x, y, z, seed);
     const R = knRand(seed * 71 + 3), [mud, dust] = rfSoil(air), high = 0.8 + 0.5 * R(), a = R() * knTau, dark = new et(mud).multiplyScalar(0.9).getHex(), pale = new et(mud).lerp(new et(dust), 0.45).getHex();
     air.puff(5, x, y + 0.04, z, Math.sin(a) * 0.25, 1.35 * high, Math.cos(a) * 0.25, 0.36, 0.11, 0.26 * high, dark, 0.95), air.puff(5, x, y + 0.03, z, Math.sin(a + 2) * 0.6, 0.95 * high, Math.cos(a + 2) * 0.6, 0.32, 0.08, 0.20, dark, 0.9);
     for (let i = 0; i < 2; i++) { const b = a + 1.7 + i * 2.6; air.puff(5, x, y + 0.03, z, Math.sin(b) * 0.7, 2.2 * high, Math.cos(b) * 0.7, 0.46, 0.035, 0.04, dark, 1); }

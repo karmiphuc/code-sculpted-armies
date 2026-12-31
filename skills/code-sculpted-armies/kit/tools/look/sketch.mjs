@@ -6,10 +6,7 @@
 //   n=8 phases   turns=0/35/90/180 one row for each: 0 he faces the viewer, 35 a little to his right hand side, 180 his back   pitch=0.35 (0.765: the game's camera, 1.45: from above)
 //   trail=1 the way of the weapon's point (yellow), of the fist (red) and of the pelvis (blue) up to this moment: one dot every 60th of a second, so wide gaps are fast
 //   cell=220x300   zoom=1   up=88 middle of the picture in cm   far=1 the coarse cut   seed=7   src=DIR
-import fs from 'node:fs'
-import path from 'node:path'
-import zlib from 'node:zlib'
-import { root } from '../core.mjs'
+import { savePicture } from '../core.mjs'
 import { openGame, fit, place } from './gauge.mjs'
 
 const args = process.argv.slice(2), opt = Object.fromEntries(args.filter((a) => /^\w+=/.test(a)).map((a) => [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)])), [name = 'page', ...words] = args.filter((a) => !/^\w+=/.test(a))
@@ -61,11 +58,9 @@ men.forEach((m, col) => {
   })
 })
 // Dark where a surface lies far behind its neighbour: arms stand out from the chest
-const w = W / S, h = H / S, raw = Buffer.alloc(h * (w * 3 + 1))
+const w = W / S, h = H / S, rgb = Buffer.alloc(h * w * 3)
 for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
   let e = 1; const o = (y * S) * W + x * S; for (const n of [o - 2, o + 2, o - 2 * W, o + 2 * W]) if (deep[n] > deep[o] + 5) e = 0.45
-  for (let c = 0; c < 3; c++) { let v = 0; for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) v += img[(o + j * W + i) * 3 + c]; raw[y * (w * 3 + 1) + 1 + x * 3 + c] = Math.max(0, Math.min(255, 255 * Math.pow(Math.max(0, v / S / S * e), 1 / 2.2))) }
+  for (let c = 0; c < 3; c++) { let v = 0; for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) v += img[(o + j * W + i) * 3 + c]; rgb[(y * w + x) * 3 + c] = Math.max(0, Math.min(255, 255 * Math.pow(Math.max(0, v / S / S * e), 1 / 2.2))) }
 }
-const crc = (b) => { let c = ~0; for (const v of b) { c ^= v; for (let k = 0; k < 8; k++) c = c >>> 1 ^ (c & 1 ? 0xedb88320 : 0) } return ~c >>> 0 }, chunk = (t, d) => { const o = Buffer.alloc(12 + d.length); o.writeUInt32BE(d.length), o.write(t, 4), d.copy(o, 8), o.writeUInt32BE(crc(o.subarray(4, 8 + d.length)), 8 + d.length); return o }, head = Buffer.alloc(13); head.writeUInt32BE(w), head.writeUInt32BE(h, 4), head[8] = 8, head[9] = 2
-const f = path.resolve(root, 'out/look/sketch', name + '.png'); fs.mkdirSync(path.dirname(f), { recursive: true }), fs.writeFileSync(f, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]))
-console.log(f, men.length, 'men')
+console.log(savePicture(name, w, h, rgb), men.length, 'men')
