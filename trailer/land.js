@@ -172,16 +172,18 @@ window.filmCountry=(o)=>{
     for(let i=0,k=0;i<room;i++)for(let b=0;b<blades;b++){const o=i*all+b*v1;for(let j=0;j<parts;j++){const u=o+j*2;if(j<parts-1){ix[k++]=u;ix[k++]=u+1;ix[k++]=u+2;ix[k++]=u+1;ix[k++]=u+3;ix[k++]=u+2}else{ix[k++]=u;ix[k++]=u+1;ix[k++]=u+2}}}
     const g=new li();g.setIndex(new un(ix,1));const m=new ci(g,bladePaint(key,blades,parts,seed,spread,spots));m.frustumCulled=false;m.receiveShadow=true;m.renderOrder=1;m.userData.spots=spots;group.add(m);
     // eyes: where the camera stands on its way. fx, fy: where it looks; cone: the cosine of half the picture's width and a little more
-    const sow=(eyes,fx,fy,cone)=>{let n=0,r0=1e9,r1=-1e9,d0=1e9,d1_=-1e9;for(const [a,b] of eyes){r0=Math.min(r0,a-hi);r1=Math.max(r1,a+hi);d0=Math.min(d0,b-hi);d1_=Math.max(d1_,b+hi)}
-      for(let j=Math.floor(d0/step);j<=d1_/step&&n<room;j++)for(let i=Math.floor(r0/step);i<=r1/step&&n<room;i++){const r=(i+cell(i,j,seed))*step,d=(j+cell(i,j,seed+1))*step,rank=cell(i,j,seed+2);let q=1e9,in_=false;for(const [a,b] of eyes){const x=r-a,y=d-b,l=Math.hypot(x,y);if(l<q)q=l;if(!in_&&(l<lo+2.5||(x*fx+y*fy)>cone*l))in_=true}
+    const back=o.live?new Float32Array(f.length):f,grow=function*(eyes,fx,fy,cone){const f_=back;let n=0,r0=1e9,r1=-1e9,d0=1e9,d1_=-1e9;for(const [a,b] of eyes){r0=Math.min(r0,a-hi);r1=Math.max(r1,a+hi);d0=Math.min(d0,b-hi);d1_=Math.max(d1_,b+hi)}
+      for(let j=Math.floor(d0/step);j<=d1_/step&&n<room;j++){yield;for(let i=Math.floor(r0/step);i<=r1/step&&n<room;i++){const r=(i+cell(i,j,seed))*step,d=(j+cell(i,j,seed+1))*step,rank=cell(i,j,seed+2);let q=1e9,in_=false;for(const [a,b] of eyes){const x=r-a,y=d-b,l=Math.hypot(x,y);if(l<q)q=l;if(!in_&&(l<lo+2.5||(x*fx+y*fy)>cone*l))in_=true}
         if(!in_||q>hi||rank>st(lo,full,q+.01)*(1-st(thin_,hi,q))*Math.min(1,Math.pow(full/Math.max(q,.1),.4)*1.05)*many)continue;
         const h=up(r,d),p=past(r,d);if(p<0&&h<.03&&d>d1+1){/* the flat field of the game: the shader looks where grass may stand */}else if(wood(r,d)>.5||vine(r,d)>.4&&p>4||p>14&&metres(r,d)<205)continue;
-        const k=fbm(r*.083+19,d*.083),m_=fbm(r*.41,d*.41+5),tall=(.105+.15*st(.30,.72,k)+.05*m_+.07*wetAt(r,d))*size*meadow,o=n*4;f[o]=X(r,d);f[o+1]=h>.03?h:0;f[o+2]=Z(r,d);f[o+3]=Math.floor(cell(i,j,seed+3)*255)+Math.min(.95,tall);n++}
-      g.setDrawRange(0,n*blades*per);spots.needsUpdate=true;return n};return{sow,hi}};
+        const k=fbm(r*.083+19,d*.083),m_=fbm(r*.41,d*.41+5),tall=(.105+.15*st(.30,.72,k)+.05*m_+.07*wetAt(r,d))*size*meadow,o=n*4;f_[o]=X(r,d);f_[o+1]=h>.03?h:0;f_[o+2]=Z(r,d);f_[o+3]=Math.floor(cell(i,j,seed+3)*255)+Math.min(.95,tall);n++}}
+      if(back!==f)f.set(back);      g.setDrawRange(0,n*blades*per);spots.needsUpdate=true;return n};const sow=(...a)=>{const g=grow(...a);let v;while(!(v=g.next()).done);return v.value};return{sow,grow,hi}};
   const rings=[field(.125,[.3,.5,6,20],[8,4,31,'.10'],'a',1,o.live?60000:90000),field(.34,[3,16,28,70],[6,2,47,'.20'],'b',1.05,o.live?70000:90000),field(.98,[24,64,100,175],[5,1,59,'.42'],'c',1.15,o.live?50000:60000)];
   const sown=o.live?0:rings.map(q=>q.sow(eyes,fx,fy,cone));
-  // for a camera that flies where it likes: each ring is sown anew when the camera has moved or turned enough, one ring in a picture
-  window.filmMeadow=(r,d,x,y,cos)=>{const now=window.filmSown??=[];let worst=-1,most=1;for(let i=0;i<3;i++){const w=now[i],need=w?Math.max(Math.hypot(r-w[0],d-w[1])/(rings[i].hi*.14),(1-(x*w[2]+y*w[3]))/.10,Math.abs(cos-w[4])/.08):9;if(need>most)most=need,worst=i}if(worst>=0){rings[worst].sow([[r,d]],x,y,Math.max(-1,cos-.22));now[worst]=[r,d,x,y,cos]}return worst};window.filmSown=null;
+  // For a camera that flies where it likes: a ring is sown anew when the camera has moved or turned enough. One ring at a time, a few rows of it in every picture (ms), and the old one stands until the new one is complete
+  let job=null;window.filmMeadow=(r,d,x,y,cos,ms=1e9)=>{const now=window.filmSown??=[],end=performance.now()+ms;for(;;){
+    if(!job){let worst=-1,most=1;for(let i=0;i<3;i++){const w=now[i],need=w?Math.max(Math.hypot(r-w[0],d-w[1])/(rings[i].hi*.14),(1-(x*w[2]+y*w[3]))/.10,Math.abs(cos-w[4])/.08):9;if(need>most)most=need,worst=i}if(worst<0)return;job=[worst,rings[worst].grow([[r,d]],x,y,Math.max(-1,cos-.3)),[r,d,x,y,cos]]}
+    do{if(job[1].next().done){now[job[0]]=job[2];job=null;break}}while(performance.now()<end);if(performance.now()>=end)return}};window.filmSown=null;
   v.scene.add(group);window.filmLandOn=true;
   // the made-up country of the game stays away
   return JSON.stringify({ground:[N,M,idx.length/3],trees:trees.map(l=>l.length),grass:sown,map:[W,H],crest:+up(0,d0).toFixed(1),west:+up(-120,d0).toFixed(1)})};

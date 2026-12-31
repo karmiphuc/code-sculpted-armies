@@ -9,12 +9,14 @@ const oldCam=rideCamera;rideCamera=function(v,a,d){oldCam(v,a,d);const c=ride.ca
 const oldHour=rideHour;rideHour=function(view,time,e){oldHour(view,time,e);const u=rideU(),c=Math.cos(F.sunUp);
   rideA.set(Math.sin(F.sunYaw)*c,Math.sin(F.sunUp),Math.cos(F.sunYaw)*c).normalize();u.rideSun.value.copy(rideA);
   u.rideSunTint.value.setRGB(1.0,.70,.40);u.rideDusk.value=F.dusk;u.rideDawn.value=0;u.rideHaze.value*=F.haze;return F.dusk};
-const oldLight=rideLight;rideLight=function(view,time){oldLight(view,time);view.sun.intensity*=F.key;view.sun.shadow.normalBias=.055;view.sun.shadow.bias=-.0007;view.sky.intensity*=F.fill;view.scene.traverse(o=>{if(o.isDirectionalLight&&o!==view.sun){o.i0??=o.intensity;o.intensity=o.i0*F.back}})};
+const oldLight=rideLight;rideLight=function(view,time){oldLight(view,time);if(F.live)view.gl.shadowMap.autoUpdate=!(knFrameNo&1);view.sun.intensity*=F.key;view.sun.shadow.normalBias=.055;view.sun.shadow.bias=-.0007;view.sky.intensity*=F.fill;view.scene.traverse(o=>{if(o.isDirectionalLight&&o!==view.sun){o.i0??=o.intensity;o.intensity=o.i0*F.back}})};
 // In the game men far off get a new pose only in every second or third picture. At 24 pictures a second that is a stutter: here everybody gets one in each
 const oldBegin=trBegin;trBegin=function(...a){const r=oldBegin(...a);if(!F.live){knSeldom=false;knCoarse=false;knSharp=true}return r};
 // Buildings come one by one in the game, so that no picture is late. Here none may be missing
 tfLater=()=>false;
-const oldMove=knMove;knMove=function(d,action,t,dist,q,brace,charge,...more){if(d.pikesDown)brace=true;if(d.quiet){brace=false;d.alert=0;if(action!=="walk")action="idle"}return oldMove(d,action,t,dist,q,brace,d.charging===false?false:(F.rush||d.charging)&&action==="walk"?true:charge,...more)};
+// On a page the men take turns: who is only a few dots tall gets a new pose in every second, third or sixth picture. His place on the ground changes in every one
+const oldLevel=knLevel;knLevel=function(d,px){d.tall=px;return oldLevel(d,px)};
+const oldMove=knMove;knMove=function(d,action,t,dist,q,brace,charge,...more){const f=more[1];if(F.live&&f&&d.known&&!d.fall&&!d.loose&&!f.climbing&&t>d.last){const n=(d.tall>70?1:d.tall>34?2:d.tall>16?3:6)+(F.lean||0)*(d.tall>70?0:1);if(n>1&&t-d.last<.2&&(knFrameNo+d.seed)%n)return void(f.landed=false)}if(d.pikesDown)brace=true;if(d.quiet){brace=false;d.alert=0;if(action!=="walk")action="idle"}return oldMove(d,action,t,dist,q,brace,d.charging===false?false:(F.rush||d.charging)&&action==="walk"?true:charge,...more)};
 // The game paints its clouds strip by strip over many pictures. Here the whole sky is painted at once, when a shot begins and when the light changes: no picture shows half a sky
 // look.sky: another set of clouds; the number says how far the pattern is shifted
 rideSkyStep=function(view,maker){if((maker.sky||0)!==(F.sky||0)){maker.uniforms.rideWhere.value.x+=(F.sky||0)-(maker.sky||0);maker.sky=F.sky||0;maker.mark=null}const sun=rideU().rideSun.value,gl=view.gl;if(maker.mark&&maker.mark.dot(sun)>.99999&&Math.abs(view.time-maker.time)<(F.live?20:60))return true;
@@ -25,9 +27,10 @@ const vs="varying vec2 uvS;void main(){uvS=position.xy*.5+.5;gl_Position=vec4(po
 const geo=new li();geo.setAttribute("position",new qt([-1,-1,0,3,-1,0,-1,3,0],3));
 const pass=(fs,un)=>{const m=new ci(geo,new Qn({uniforms:un,depthTest:false,depthWrite:false,toneMapped:false,vertexShader:vs,fragmentShader:"varying vec2 uvS;\n"+fs}));m.frustumCulled=false;return m};
 let R=null;const V=(v)=>({value:v});
-function make(gl,w,h){
+// F.live: a page that must draw sixty pictures a second. It leaves out what only a film can wait for: the depth of field, the smear of a moving camera, and most of the steps through the hazy air
+function make(gl,w,h){const live=!!F.live;
   const rt=(k)=>new Rn(Math.max(2,Math.round(w*k)),Math.max(2,Math.round(h*k)),{type:Ts,depthBuffer:false});
-  const r={w,h,a:rt(1),air:rt(1),vol:rt(.5),vol2:rt(.5),shaft:rt(.25),comp:rt(1),moved:rt(1),dof:rt(1),b:[.5,.25,.125,.0625,.03125].map(k=>[rt(k),rt(k)])};
+  const r={w,h,live,a:rt(1),air:rt(live?.5:1),vol:rt(live?.25:.5),vol2:rt(live?.25:.5),shaft:rt(.25),comp:rt(1),moved:rt(1),dof:rt(1),b:[.5,.25,.125,.0625,.03125].map(k=>[rt(k),rt(k)])};
   const D="uniform vec4 lens;float dep(float d){return 2.*lens.x*lens.y/(lens.y+lens.x-(2.*d-1.)*(lens.y-lens.x));}";
   const U=rideU(),cam={rideEye:U.rideEye,rideAhead:U.rideAhead,rideRight:U.rideRight,rideUp:U.rideUp,lens:U.rideLens,rideSun:U.rideSun,sunCol:U.rideSunTint};
   r.pv=pass(`${D}uniform sampler2D dt;uniform highp sampler2DShadow sh;uniform mat4 shM;uniform vec3 rideEye,rideAhead,rideRight,rideUp,rideSun,sunCol;uniform float amount,dust,seed;
@@ -36,17 +39,17 @@ function make(gl,w,h){
    float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+1.),f.x),f.y),f.z);}
    void main(){vec2 n=uvS*2.-1.;vec3 ray=rideAhead+rideRight*n.x*lens.z*lens.w+rideUp*n.y*lens.z;float d=texture2D(dt,uvS).r,z=min(dep(d),60.),len=length(ray);vec3 r=ray/len;float L=z*len;
     float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),inn=0.,ext=0.,pt=0.;
-    for(int i=0;i<36;i++){float q=(float(i)+j)/36.,t=L*q*q;float ds=t-pt;pt=t;vec3 p=rideEye+r*t;
-      float puff=ns(p*vec3(.55,.9,.55)+vec3(0.,0.,seed*.25))*.65+ns(p*1.7+seed*.1)*.35;
+    for(int i=0;i<${live?10:36};i++){float q=(float(i)+j)/${live?10:36}.,t=L*q*q;float ds=t-pt;pt=t;vec3 p=rideEye+r*t;
+      float puff=ns(p*vec3(.55,.9,.55)+vec3(0.,0.,seed*.25))${live?'':'*.65+ns(p*1.7+seed*.1)*.35'};
       float den=(.016*amount+.17*dust*exp(-max(p.y,0.)/.42)*smoothstep(.34,.80,puff));float v=lit(p);v*=v;
       float tr=exp(-ext);inn+=tr*den*ds*v;ext+=den*ds*.55;}
     float mu=dot(r,rideSun),g=.62,ph=(1.-g*g)/pow(1.+g*g-2.*g*mu,1.5)*.30;
     gl_FragColor=vec4(sunCol*inn*(.10+ph),exp(-ext));}`,{...cam,dt:V(null),sh:V(null),shM:V(new St()),amount:V(1),dust:V(1),seed:V(0)});
   r.pvb=pass(`${D}uniform sampler2D im,dt;uniform vec2 dir;void main(){float z=dep(texture2D(dt,uvS).r);vec4 s=vec4(0.);float w=0.;for(int i=-4;i<=4;i++){vec2 u=uvS+dir*float(i);float k=exp(-float(i*i)*.10)/(1.+abs(dep(texture2D(dt,u).r)-z)*2.);s+=texture2D(im,u)*k;w+=k;}gl_FragColor=s/w;}`,{lens:U.rideLens,im:V(null),dt:V(null),dir:V(new Pt())});
-  r.ps=pass(`uniform sampler2D im,dt;uniform vec2 sun;void main(){vec2 d=(sun-uvS)/40.;float j=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))),k=1.;vec2 u=uvS+d*j;vec3 s=vec3(0.);for(int i=0;i<40;i++){if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){float sky=step(.99999,texture2D(dt,u).r);vec3 c=texture2D(im,u).rgb;s+=sky*max(c-.62,0.)*k;}k*=.955;u+=d;}gl_FragColor=vec4(s/18.,1.);}`,{im:V(null),dt:V(null),sun:V(new Pt())});
+  r.ps=pass(`uniform sampler2D im,dt;uniform vec2 sun;void main(){vec2 d=(sun-uvS)/${live?16:40}.;float j=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))),k=1.;vec2 u=uvS+d*j;vec3 s=vec3(0.);for(int i=0;i<${live?16:40};i++){if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){float sky=step(.99999,texture2D(dt,u).r);vec3 c=texture2D(im,u).rgb;s+=sky*max(c-.62,0.)*k;}k*=${live?.89:.955};u+=d;}gl_FragColor=vec4(s/${live?'7.6':'18.'},1.);}`,{im:V(null),dt:V(null),sun:V(new Pt())});
   // The air is worked out at half size. Each point takes it from those of its neighbours that are as far away as itself, so no pale blocks stand round legs and grass
   r.pc=pass(`${D}uniform sampler2D im,vol,sf,dt;uniform float sk;uniform vec2 half_;void main(){float z=dep(texture2D(dt,uvS).r),w=0.;vec4 v=vec4(0.);vec2 b=(floor(uvS/half_-.5)+.5)*half_,f=uvS/half_-b/half_;
-    for(int j=-1;j<3;j++)for(int i=-1;i<3;i++){vec2 o=vec2(float(i),float(j)),u=b+o*half_,g=o-f;float k=exp(-dot(g,g)*.8)/(.003+abs(dep(texture2D(dt,u).r)-z)/z);v+=texture2D(vol,u)*k;w+=k;}v/=w;vec3 c=texture2D(im,uvS).rgb;c=min(c,vec3(14.))*v.a+v.rgb+texture2D(sf,uvS).rgb*vec3(1.,.84,.62)*sk;gl_FragColor=vec4(c,1.);}`,{lens:U.rideLens,dt:V(null),half_:V(new Pt()),im:V(null),vol:V(null),sf:V(null),sk:V(1)});
+    for(int j=${live?'0;j<2':'-1;j<3'};j++)for(int i=${live?'0;i<2':'-1;i<3'};i++){vec2 o=vec2(float(i),float(j)),u=b+o*half_,g=o-f;float k=exp(-dot(g,g)*.8)/(.003+abs(dep(texture2D(dt,u).r)-z)/z);v+=texture2D(vol,u)*k;w+=k;}v/=w;vec3 c=texture2D(im,uvS).rgb;c=min(c,vec3(14.))*v.a+v.rgb+texture2D(sf,uvS).rgb*vec3(1.,.84,.62)*sk;gl_FragColor=vec4(c,1.);}`,{lens:U.rideLens,dt:V(null),half_:V(new Pt()),im:V(null),vol:V(null),sf:V(null),sk:V(1)});
   // The camera's own movement smears the land. Men keep sharp: they mostly go with the camera, and their alpha marks them
   r.pm=pass(`${D}uniform sampler2D im,dt,who;uniform mat4 before;uniform vec3 rideEye,rideAhead,rideRight,rideUp;uniform float shut;uniform vec2 res;
    void main(){vec3 c=texture2D(im,uvS).rgb;float me=texture2D(who,uvS).a;if(me>12.||shut<=0.){gl_FragColor=vec4(c,1.);return;}
@@ -77,7 +80,7 @@ function make(gl,w,h){
   return r}
 F.render=function(view){
   const gl=view.gl,cam=ride.camera,T=view.pipeline.target,w=T.width,h=T.height;
-  if(!R||R.w!==w||R.h!==h)R=make(gl,w,h);
+  if(!R||R.w!==w||R.h!==h||R.live!==!!F.live){if(R)for(const v of[...Object.values(R),...R.b.flat()])v?.isRenderTarget&&v.dispose();R=make(gl,w,h)}
   if(!F.on)return rideRender(view);
   const eye=view.pipeline.camera,go=(m,t,un)=>{for(const k in un)m.material.uniforms[k].value=un[k];gl.setRenderTarget(t);gl.render(m,eye)},was=gl.getRenderTarget(),au=gl.info.autoReset;gl.info.autoReset=false;
   window.filmLandTick?.();gl.setRenderTarget(R.a);rideRender(view);
@@ -92,9 +95,9 @@ F.render=function(view){
   go(R.ps,R.shaft,{im:R.a.texture,dt,sun:new Pt(s.x*.5+.5,s.y*.5+.5)});
   go(R.pc,R.comp,{dt,half_:new Pt(1/R.vol.width,1/R.vol.height),im:R.a.texture,vol:R.vol.texture,sf:R.shaft.texture,sk:F.shaft*vis});
   const now=new St().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
-  go(R.pm,R.moved,{im:R.comp.texture,dt,who:T.texture,before:R.before&&!F.cut?R.before:now,shut:F.blur});R.before=now;F.cut=false;
-  go(R.pd,R.dof,{im:R.moved.texture,dt,dof:new ie(F.dof[0]*F.soft*h/816,F.dof[1],Math.max(1.2,F.dof[2]*F.soft)*h/816),px:new Pt(1/w,1/h)});
-  let src=R.dof.texture;R.b.forEach(([a,b],i)=>{const W=a.width,H=a.height;go(R.pb,b,{im:src,dir:new Pt(1/W,0),th:i?0:.72});go(R.pb,a,{im:b.texture,dir:new Pt(0,1/H),th:0});src=a.texture});
-  go(R.pf,was,{im:R.dof.texture,air:R.air.texture,b0:R.b[0][0].texture,b1:R.b[1][0].texture,b2:R.b[2][0].texture,b3:R.b[3][0].texture,b4:R.b[4][0].texture,ex:F.exposure*F.gain,sharp:F.sharp,flare:new ie(s.x*.5+.5,s.y*.5+.5,F.flare*vis),bl:F.bloom,gr:F.grain,f24:F.f24,curve:F.curve,sat:F.sat,black:F.black,warm:F.warm||0});
+  let clear=R.comp;if(!R.live){go(R.pm,R.moved,{im:R.comp.texture,dt,who:T.texture,before:R.before&&!F.cut?R.before:now,shut:F.blur});R.before=now;F.cut=false;
+  go(R.pd,R.dof,{im:R.moved.texture,dt,dof:new ie(F.dof[0]*F.soft*h/816,F.dof[1],Math.max(1.2,F.dof[2]*F.soft)*h/816),px:new Pt(1/w,1/h)});clear=R.dof}
+  let src=clear.texture;R.b.forEach(([a,b],i)=>{const W=a.width,H=a.height;go(R.pb,b,{im:src,dir:new Pt(1/W,0),th:i?0:.72});go(R.pb,a,{im:b.texture,dir:new Pt(0,1/H),th:0});src=a.texture});
+  go(R.pf,was,{im:clear.texture,air:R.air.texture,b0:R.b[0][0].texture,b1:R.b[1][0].texture,b2:R.b[2][0].texture,b3:R.b[3][0].texture,b4:R.b[4][0].texture,ex:F.exposure*F.gain,sharp:F.sharp,flare:new ie(s.x*.5+.5,s.y*.5+.5,F.flare*vis),bl:F.bloom,gr:F.grain,f24:F.f24,curve:F.curve,sat:F.sat,black:F.black,warm:F.warm||0});
   gl.setRenderTarget(was);gl.info.autoReset=au};
 return 1})()
