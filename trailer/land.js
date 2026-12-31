@@ -28,7 +28,7 @@ window.filmScans=async(list)=>{scans={};for(const [name,url] of Object.entries(l
 const grain=(seed)=>{const n=512,d=new Uint8Array(n*n*4),R=rng(seed),f=new Float32Array(n*n);for(let i=0;i<26000;i++){let x=R()*n,y=R()*n,a=R()*6.283,v=R()*.9-.35;for(let s=0;s<14+R()*18;s++){f[((y|0)&511)*n+((x|0)&511)]+=v*.5;x+=Math.cos(a);y+=Math.sin(a);a+=(R()-.5)*.25}}for(let i=0;i<n*n;i++){const v=Math.max(0,Math.min(1,.5+.22*f[i]));d[i*4]=d[i*4+1]=d[i*4+2]=Math.round(255*Math.pow(v,.9));d[i*4+3]=255}return{map:tex(d,n,n),mean:new ie(.25,.25,.25)}};
 const scan=(name)=>(scans??={})[name]??=grain({grass:11,dry:23,soil:37,leaf:51}[name]);
 // Shared by every ground of the film: grain at three sizes that never repeats visibly, wind that runs over the grass, clouds that drift over the land
-const U=()=>window.filmU??=(()=>{const u={fEven:{value:0},fDim:{value:.62},fWind:{value:0},fWet:{value:wetness().t},fPlace:{value:new Oi(0,0,1,0)},fNoise:{value:m0}};for(const n of['grass','dry','soil','leaf'])u['f_'+n]={value:scan(n).map},u['m_'+n]={value:scan(n).mean};return u})();
+const U=()=>window.filmU??=(()=>{const u={fEven:{value:0},fDim:{value:.55},fWind:{value:0},fWet:{value:wetness().t},fPlace:{value:new Oi(0,0,1,0)},fNoise:{value:m0}};for(const n of['grass','dry','soil','leaf'])u['f_'+n]={value:scan(n).map},u['m_'+n]={value:scan(n).mean};return u})();
 // The colour of the grass anywhere, for the ground and for every blade: straw on the dry backs, olive between, green where water stands
 const TONE=`
 uniform sampler2D fWet,fNoise;uniform vec4 fPlace;uniform float fEven,fDim;
