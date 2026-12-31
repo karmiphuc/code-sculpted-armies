@@ -61,9 +61,10 @@ const oldDraw=knDraw;knDraw=function(batch,actor,army,state){const d=l0.get(acto
       i0=c0*v,i1=(m2*m9-m1*m10)*v,i2=(m1*m6-m2*m5)*v,i4=c1*v,i5=(m0*m10-m2*m8)*v,i6=(m2*m4-m0*m6)*v,i8=c2*v,i9=(m1*m8-m0*m9)*v,i10=(m0*m5-m1*m4)*v;
     // rows of the inverse: (i0 i4 i8), (i1 i5 i9), (i2 i6 i10), with x y z of the old place less the new one
     const X=[i0,i4,i8,i1,i5,i9,i2,i6,i10],tx=e[12]-M[j+12],ty=e[13]-M[j+13],tz=e[14]-M[j+14];for(let r=0;r<3;r++){const x=X[r*3],y=X[r*3+1],z=X[r*3+2];turned[r*4]=x*e[0]+y*e[1]+z*e[2];turned[r*4+1]=x*e[4]+y*e[5]+z*e[6];turned[r*4+2]=x*e[8]+y*e[9]+z*e[10];turned[r*4+3]=x*tx+y*ty+z*tz}
-    if(d.posed!==false)q.left=d.fall?1:every(d);const k=1/Math.max(1,q.left--),B=d.B;for(let i=0;i<n;i++)b[i]=seen_[i]+(B[i]-seen_[i])*k;
+    // between two poses the game still shifts his feet and hands a little: he keeps going to the pose he set out for, or his limbs would jerk
+    if(d.posed!==false||!q.goal){q.left=d.fall?1:every(d);(q.goal??=new Float32Array(n)).set(d.B)}const k=1/Math.max(1,q.left--),B=q.goal;for(let i=0;i<n;i++)b[i]=seen_[i]+(B[i]-seen_[i])*k;
     for(let i=0;i<n;i+=12)for(let r=0,o=i;r<3;r++){const x=turned[r*4],y=turned[r*4+1],z=turned[r*4+2];a[o++]=x*seen_[i]+y*seen_[i+4]+z*seen_[i+8];a[o++]=x*seen_[i+1]+y*seen_[i+5]+z*seen_[i+9];a[o++]=x*seen_[i+2]+y*seen_[i+6]+z*seen_[i+10];a[o++]=x*seen_[i+3]+y*seen_[i+7]+z*seen_[i+11]+turned[r*4+3]}
-  }else{a.set(d.B);b.set(d.B);q.left=0;q.r[0]=M[j+12];q.r[1]=M[j+13];q.r[2]=M[j+14]}
+  }else{a.set(d.B);b.set(d.B);q.goal=null;q.left=0;q.r[0]=M[j+12];q.r[1]=M[j+13];q.r[2]=M[j+14]}
   for(let i=0;i<16;i++)e[i]=M[j+i];q.no=turnNo;q.base=base;q.set=batch;write(batch,b,base,0);write(batch,a,base,1);batch.list.push(q)};
 // Which group is it this time, and what does the game believe meanwhile
 F.turn=(view,now,dt)=>{turnNo++;F.k=turnNo%SETS;F.now=now;F.dt=dt;F.spare=6;const a=sets[F.k];a.was=share(a);a.span=Math.max(.02,a.span+(Math.max(.02,now-a.at)-a.span)*.35);if(now-a.at>.4*Math.max(1,F.speed||1)||now<a.at)a.was=1,a.span=.05;a.at=now;a.list.length=0;a.lo=1e9;a.hi=0;view.actors=a;const o=view.game.objects;if(F.k)o.has=()=>true;else delete o.has};
