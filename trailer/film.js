@@ -9,7 +9,7 @@ const oldCam=rideCamera;rideCamera=function(v,a,d){oldCam(v,a,d);const c=ride.ca
 const oldHour=rideHour;rideHour=function(view,time,e){oldHour(view,time,e);const u=rideU(),c=Math.cos(F.sunUp);
   rideA.set(Math.sin(F.sunYaw)*c,Math.sin(F.sunUp),Math.cos(F.sunYaw)*c).normalize();u.rideSun.value.copy(rideA);
   u.rideSunTint.value.setRGB(1.0,.70,.40);u.rideDusk.value=F.dusk;u.rideDawn.value=0;u.rideHaze.value*=F.haze;return F.dusk};
-const oldLight=rideLight;rideLight=function(view,time){oldLight(view,time);if(F.live)view.gl.shadowMap.autoUpdate=!(F.lean&&turnNo&1);view.sun.intensity*=F.key;view.sun.shadow.normalBias=.055;view.sun.shadow.bias=-.0007;view.sky.intensity*=F.fill;view.scene.traverse(o=>{if(o.isDirectionalLight&&o!==view.sun){o.i0??=o.intensity;o.intensity=o.i0*F.back}})};
+const oldLight=rideLight;rideLight=function(view,time){oldLight(view,time);if(F.live)view.gl.shadowMap.autoUpdate=true;view.sun.intensity*=F.key;view.sun.shadow.normalBias=.055;view.sun.shadow.bias=-.0007;view.sky.intensity*=F.fill;view.scene.traverse(o=>{if(o.isDirectionalLight&&o!==view.sun){o.i0??=o.intensity;o.intensity=o.i0*F.back}})};
 // In the game men far off get a new pose only in every second or third picture. At 24 pictures a second that is a stutter: here everybody gets one in each
 const oldBegin=trBegin;trBegin=function(...a){const r=oldBegin(...a);if(!F.live){knSeldom=false;knCoarse=false;knSharp=true}return r};
 // Buildings come one by one in the game, so that no picture is late. Here none may be missing
@@ -168,6 +168,6 @@ F.render=function(view){
   let clear=R.comp;if(!R.live){go(R.pm,R.moved,{im:R.comp.texture,dt,who:T.texture,before:R.before&&!F.cut?R.before:now,shut:F.blur});R.before=now;F.cut=false;
   go(R.pd,R.dof,{im:R.moved.texture,dt,dof:new ie(F.dof[0]*F.soft*h/816,F.dof[1],Math.max(1.2,F.dof[2]*F.soft)*h/816),px:new Pt(1/w,1/h)});clear=R.dof}
   let src=clear.texture;R.b.forEach(([a,b],i)=>{const W=a.width,H=a.height;go(R.pb,b,{im:src,dir:new Pt(1/W,0),th:i?0:.72});go(R.pb,a,{im:b.texture,dir:new Pt(0,1/H),th:0});src=a.texture});
-  go(R.pf,was,{im:clear.texture,air:R.air.texture,b0:R.b[0][0].texture,b1:R.b[1][0].texture,b2:R.b[2][0].texture,b3:R.b[3][0].texture,b4:R.b[4][0].texture,ex:F.exposure*F.gain,sharp:F.sharp,flare:new ie(s.x*.5+.5,s.y*.5+.5,F.flare*vis),bl:F.bloom,gr:F.grain,f24:F.f24,curve:F.curve,sat:F.sat,black:F.black,warm:F.warm||0});
+  go(R.pf,was,{im:clear.texture,air:R.air.texture,b0:R.b[0][0].texture,b1:R.b[1][0].texture,b2:R.b[2][0].texture,b3:R.b[3][0].texture,b4:R.b[4][0].texture,ex:F.exposure*F.gain,sharp:F.sharp,flare:new ie(s.x*.5+.5,s.y*.5+.5,F.flare*vis),bl:F.bloom,gr:R.live?0:F.grain,f24:F.f24,curve:F.curve,sat:F.sat,black:F.black,warm:F.warm||0});
   gl.setRenderTarget(was);gl.info.autoReset=au};
 return 1})()
