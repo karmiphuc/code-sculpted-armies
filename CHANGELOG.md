@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **[Skin detail](studio/README.md#skin-detail)** follows the eyelids, brows, cheeks and lips of the first wearer on each of the 20 troop cards. Press **D** in either studio viewer to compare the finish at a fixed pose. The other 60 wearers, sculpts, gear and lighter meshes keep their previous treatment.
+
 - **Thirty-one faults of an outside tester:** eleven had passed the checks, six of them plain to see. They are planted again at every run now, with more of their kind (`eras/tools/faults.mjs`), and refused.
 - **Every hand is spoken for:** a contract says for each hand which grip it holds, that it carries, or that it is free. A grip that nobody holds is refused, and so are two fists in one place, an open hand on a bar and a shaft through the fist.
 - **An object stands on the ground, in one piece** (`rests`, `digs`, `loose`). Four old things have gaps of 3 to 6 cm between their parts; each says so.

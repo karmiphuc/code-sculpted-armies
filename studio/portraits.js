@@ -21,6 +21,7 @@
   let current = -1,
     view = 0,
     material = 'model',
+    detail = true,
     wipe = false,
     divider = 0.5,
     light = 0
@@ -56,6 +57,7 @@
       lift: -dy,
       light,
       quality: material,
+      skinDetail: detail,
     })
     const x = (0.5 * (1 - scale) + dx - (side ? scale : 0)) * w
     const y = (0.5 * (1 - scale) + dy) * h
@@ -66,7 +68,12 @@
     el('renderName').textContent =
       (material === 'clay' ? 'Clay' : 'Sculpt') +
       (wipe ? '' : orbit() ? '  /  Orbit' : view === 1 ? '  /  ¾' : side ? '  /  Profile' : '  /  Front')
-    pressed(el('skin'), material === 'model')
+    const compare = field.hasSkinDetail
+    el('base').hidden = !compare
+    el('skin').textContent = compare ? 'After' : 'Skin'
+    el('skin').title = compare ? 'Show the detailed skin on this sculpt (D)' : 'Show surface and hair (S)'
+    pressed(el('base'), material === 'model' && compare && !detail)
+    pressed(el('skin'), material === 'model' && (!compare || detail))
     pressed(el('cast'), material === 'clay')
     pressed(el('light'), !!light)
     for (const hint of document.querySelectorAll('.gesture'))
@@ -159,7 +166,13 @@
     next: () => pick(current + 1),
     one: () => join(true),
     two: () => join(false),
+    base: () => {
+      detail = false
+      material = 'model'
+      draw()
+    },
     skin: () => {
+      if (field.hasSkinDetail) detail = true
       material = 'model'
       draw()
     },
@@ -194,7 +207,10 @@
       1: () => turn(0),
       2: () => turn(1),
       3: () => turn(2),
-      s: material === 'clay' ? actions.skin : actions.cast,
+      s: material === 'clay' ? (field.hasSkinDetail && !detail ? actions.base : actions.skin) : actions.cast,
+      d: () => {
+        if (field.hasSkinDetail && material === 'model') (detail ? actions.base : actions.skin)()
+      },
       w: () => join(!wipe),
       '+': actions.plus,
       '=': actions.plus,

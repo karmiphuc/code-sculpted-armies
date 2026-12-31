@@ -73,6 +73,7 @@ const field = (() => {
     offset: 0,
     wipe: 0.5,
     quality: 'portrait',
+    skinDetail: true,
     pose: 'rest',
     light: 0,
   }
@@ -200,19 +201,29 @@ const field = (() => {
     return { actor, d, anchor, after, pos, low, high, rack }
   }
   const procedural = new Map()
-  let activeRelief
+  // Reuse two GPU textures across the entire roll. A comparison can flip
+  // between its two maps without rebuilding geometry or uploading again.
+  const baseSkin = {},
+    detailedSkin = {}
+  let activeRelief,
+    primaryWearer = false
   function selectRelief() {
     const [, , serial, , kind] = cards[state.index]
     const seed = state.seed ?? (state.variant ? studioFaces[kind][state.variant - 1] : serial)
     const id = studioCasting[cards[state.index][0].toLowerCase() + '/' + kind]?.[seed]
-    const { width, height, fields } = studioSurfaceAtlas
+    const { width, height, fields, primary } = studioSurfaceAtlas
     const sources = studioReadings[id]?.source
     studioUseRelief.value =
       (fields ? fields[id] || sources : studioReadings[id]) &&
       (state.quality === 'portrait' || state.quality === 'model')
         ? 1
         : 0
-    if (!studioUseRelief.value || activeRelief === id) return
+    // Resolve the actual seed first. A role has four different wearers.
+    // Keep the primary maps out of the donor function for the other three.
+    primaryWearer = !fields && id === kind
+    const finish = primaryWearer && state.skinDetail
+    const slot = finish ? detailedSkin : baseSkin
+    if (!studioUseRelief.value || (activeRelief === slot && slot.id === id)) return
     const decode = (source) =>
       typeof Uint8Array.fromBase64 === 'function'
         ? Uint8Array.fromBase64(source)
@@ -232,7 +243,6 @@ const field = (() => {
       brush.needsUpdate = true
       studioStrands.value = brush
     }
-    const data = sources ? studioBlendRelief(sources, width, height, read) : read(id)
     const D = studioReadings[id]
     const { C, rise, toX, toZ, sz } = studioSkullSections(D)
     studioTip.value.set([C[8], rise(161.39), 0.5 * (D.nose[3] - D.nose[2]) * D.frame[5], toX(D.nose[0])])
@@ -256,16 +266,24 @@ const field = (() => {
     const lens = 0.0628 / (D.frame[5] * D.iris)
     studioCorneaLight.value.set([pupil * lens, w * lens, h * lens, light / 160])
     studioWhite.value.set([temple * 0.01, nose * 0.01])
-    activeRelief = id
-    if (!studioRelief.value) {
+    activeRelief = slot
+    if (slot.id === id) {
+      studioRelief.value = slot.texture
+      return
+    }
+    let data
+    if (finish && primary) data = decode(primary[id])
+    else if (finish) data = studioComplexion(width, height, D, read(id))
+    else data = sources ? studioBlendRelief(sources, width, height, read) : read(id)
+    if (!slot.texture) {
       const tex = new Dc(new Uint8Array(width * height * 4), width, height, 1)
       tex.magFilter = Ji
       tex.minFilter = Ss
       tex.generateMipmaps = true
       tex.anisotropy = 4
-      studioRelief.value = tex
+      slot.texture = tex
     }
-    const tex = studioRelief.value,
+    const tex = slot.texture,
       bytes = tex.image.data
     for (let i = 0; i < data.length; i += 2) {
       const at = i * 2
@@ -276,6 +294,8 @@ const field = (() => {
       bytes[at + 2] = 128 - Math.round(gx * 0.46)
       bytes[at + 3] = 128 - Math.round(gy * 0.46)
     }
+    slot.id = id
+    studioRelief.value = tex
     tex.needsUpdate = true
   }
   function choose() {
@@ -332,9 +352,13 @@ const field = (() => {
         (k) => k in options && state[k] !== options[k],
       )
     const lightChanged = 'light' in options && options.light !== state.light
+    const finishChanged = 'skinDetail' in options && options.skinDetail !== state.skinDetail
     Object.assign(state, options)
     if (!models.length || changed) choose()
-    else if ((options.focus === 2 || options.focus === 4) && 'yaw' in options) fit = frameBounds()
+    else {
+      if (finishChanged) selectRelief()
+      if ((options.focus === 2 || options.focus === 4) && 'yaw' in options) fit = frameBounds()
+    }
     if (w !== canvas.clientWidth || h !== canvas.clientHeight) resize()
     const { anchor, pos, low, high } = models[0],
       { height, yaw, pitch, mode, focus, shift } = state
@@ -423,6 +447,18 @@ const field = (() => {
     }))
   }
   let last
-  return { render, cards, state, resize, gl, cam, scene, models: () => models }
+  return {
+    render,
+    cards,
+    state,
+    resize,
+    gl,
+    cam,
+    scene,
+    models: () => models,
+    get hasSkinDetail() {
+      return primaryWearer && state.mode !== 'old' && state.focus !== 4
+    },
+  }
 })()
 window.field = field

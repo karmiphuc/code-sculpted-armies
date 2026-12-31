@@ -21,6 +21,7 @@ async function checkGrid(page) {
   const issues = await page.evaluate(() => {
     const problems = []
     for (const el of document.querySelectorAll('header button,#tools button')) {
+      if (el.id === 'base' && el.hidden) continue
       const box = el.getBoundingClientRect()
       if (
         box.left < 0 ||

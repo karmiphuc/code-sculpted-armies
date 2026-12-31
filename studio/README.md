@@ -19,6 +19,7 @@ Open **Faces.html** or **Fieldbook.html** directly in Chrome. Each page contains
 | --- | --- |
 | **Faces** · Select the iron monk, then use **1**, **2**, **3** | The front and profile stops line up with the left plate. The middle stop gives a three-quarter view. |
 | **W**, **S**, **L** | Drag the divider, switch the live head to clay, or put the key light on the other side. Watch the fold below the eye and the line from the brow to the nose. |
+| **D** in either viewer | Switch the first wearer's skin between the earlier and detailed finish. Try the iron monk's lower lids, then the longbowman's cheeks. The camera and pose stay put. |
 | **Fieldbook** · **H**, **V**, **C** | Uncover the head, cycle the wearer, then compare the kit and studio cuts at the same pose. Watch the chin strap when the jaw changes. |
 | **W**, **[**, **]**, **K** in Fieldbook | Inspect a mounted item, step through the rack or turn to the back. Try the Roman shield grip, the radio pack and the helmet linings. |
 | **R** in either page | Reset the camera. Drag to turn, use Shift and drag to pan, and scroll or pinch to zoom. |
@@ -32,11 +33,19 @@ Open **Faces.html** or **Fieldbook.html** directly in Chrome. Each page contains
 - By default [procedural skin](fit/grain.mjs) makes grain, pigment variation, brow shadows and fine lines from the sitter’s measurements. [The preview renderer](review/thumbs.mjs) builds the left plate in neutral clay. This shows where the surface sits under the finish. It cannot tell you whether a model matches a reference.
 - [The build](build.mjs) copies the kit to `out/candidate/`, checks every text hook and adds the inspection code there. A changed hook stops the build. The studio does not install into the skill or change the approved source, benchmark or baseline. Its portrait cuts are expensive and intended for one wearer at a time.
 
+### Skin detail
+
+The first wearer of each role gets a second skin finish in **Portrait** and **Head study**. In **Faces**, choose **Before** or **After** below the live head. In **Fieldbook**, use **D** or the button under **?**. The separate **Original / Split / Studio** control compares the underlying kit and studio models. **Clay head** and **Game close-up** keep their existing materials.
+
+The default [finish](fit/complexion.mjs) builds on the seeded grain. It traces each upper and lower lid separately, follows the measured cheek and forehead folds and puts fine lines inside that wearer's lip borders. It writes contrast and pigment into a copy of the chart. The same donor grain still feeds the other faces. Switching finishes swaps textures on the existing actor. No points, rig assignments or equipment transforms move.
+
+An optional [material pack](fit/primary.mjs) supplies measured detail in place of the procedural finish. Set `STUDIO_SKIN` to its directory before building. Each `<role>.skin.gz` holds a 704 × 790 chart of interleaved contrast and pigment bytes. The `skin.json` manifest supplies `width`, `height` and `faces` keyed by role. Each entry holds SHA-256 digests of the uncompressed bytes (`sha256`) and the JSON-encoded measurements (`landmarks`). The build checks all 20 before writing either page. These maps are private. Keep both resulting pages with the pack. Leave `STUDIO_SKIN` and `STUDIO_REFERENCES` unset for the source-only edition.
+
 ### Optional reference fitting
 
 The calibration run used a matched JPEG pair for each measured head. Each file contains both views in one 3:2 image, front on the left. These images are not distributed in the source checkout. A different portrait needs new landmarks and camera stops.
 
-Setting `STUDIO_REFERENCES` to a directory of registered pairs opts into [measuring local skin contrast](fit/dermis.mjs). In that mode **Faces** places the supplied images beside the live head. **Both output pages contain material derived from the supplied files.** Keep those pages, caches and review sheets with their source material. The default build ignores old reference folders and stored calibration data.
+Setting `STUDIO_REFERENCES` to a directory of registered pairs opts into [measuring local skin contrast](fit/dermis.mjs). This separate calibration mode uses all 26 pairs, disables the finish switch and cannot be combined with `STUDIO_SKIN`. In that mode **Faces** places the supplied images beside the live head. **Both output pages contain material derived from the supplied files.** Keep those pages, caches and review sheets with their source material. The default build ignores old reference folders and stored calibration data.
 
 ## Reading the checkpoint
 

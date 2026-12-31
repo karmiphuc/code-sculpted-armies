@@ -180,6 +180,8 @@
     node('meshName').textContent = quality.selectedOptions[0].text
     node('poseName').textContent = poses.selectedOptions[0].text
     node('light').setAttribute('aria-pressed', !!state.light)
+    node('compareSkin').hidden = !field.hasSkinDetail || !['portrait', 'model'].includes(state.quality)
+    node('finish').textContent = state.skinDetail ? 'Show earlier skin' : 'Show detailed skin'
     split.hidden = state.mode !== 'split'
     const [a, b] = stats.map((m) => form.format(m.triangles))
     count.textContent = state.mode === 'split' ? a + ' → ' + b + ' tris' : (state.mode === 'old' ? a : b) + ' triangles'
@@ -309,6 +311,13 @@
     index.children[state.index].focus()
   }
   node('help').onclick = () => open(guide)
+  const toggleSkin = () => {
+    if (!node('compareSkin').hidden) frame({ skinDetail: !state.skinDetail }, false)
+  }
+  node('finish').onclick = () => {
+    guide.close()
+    toggleSkin()
+  }
   for (const panel of [gallery, guide]) {
     panel.querySelector('.dismiss').onclick = () => panel.close()
     panel.addEventListener('click', (e) => {
@@ -349,6 +358,7 @@
       u: () => chooseQuality(state.quality === 'model' ? 'portrait' : 'model'),
       r: () => node('fit').click(),
       l: light,
+      d: toggleSkin,
       h: uncover,
       v: () => changeFace(e.shiftKey ? -1 : 1),
       ' ': () => rotate(!spin),

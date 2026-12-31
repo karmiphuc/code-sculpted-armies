@@ -1,10 +1,12 @@
 import { platePath, referenceDir } from './fit/inputs.mjs'
 import { studioGrain } from './fit/grain.mjs'
+import { studioComplexion } from './fit/complexion.mjs'
 // Assemble a working copy and an offline inspection stage. The approved kit stays byte-for-byte intact.
 import { cards, portraits, variations } from './catalog.mjs'
 import { gates } from './fit/gates.mjs'
 import { fibres } from './fit/growth.mjs'
 import { loadSkin } from './fit/dermis.mjs'
+import { loadPrimary } from './fit/primary.mjs'
 import { studioSection, studioGates, studioSkullSections, studioNeckSections } from './fit/section.mjs'
 import { readings } from './fit/readings.mjs'
 import { studioBlendRelief } from './fit/blend.mjs'
@@ -168,6 +170,14 @@ export function prepare() {
 }
 
 export async function viewer() {
+  const pack = process.env.STUDIO_SKIN
+  if (pack === '') throw Error('STUDIO_SKIN needs a material directory')
+  if (pack && referenceDir) throw Error('Choose STUDIO_SKIN or STUDIO_REFERENCES for a single build')
+  const atlas = loadSkin(root, readings, true)
+  if (pack) {
+    atlas.primary = loadPrimary(pack, atlas)
+    console.log('Private skin finish for', Object.keys(atlas.primary).length, 'primary wearers')
+  }
   const dir = prepare()
   const files = fs
     .readdirSync(dir)
@@ -180,8 +190,9 @@ export async function viewer() {
     playSource,
     'const studioFaces=' + JSON.stringify(variations) + ';',
     'const studioCatalog=' + JSON.stringify(cards) + ', studioViews=' + JSON.stringify(portraits) + ';',
-    'const studioSurfaceAtlas=' + JSON.stringify(loadSkin(root, readings, true)) + ';',
+    'const studioSurfaceAtlas=' + JSON.stringify(atlas) + ';',
     studioGrain.toString(),
+    studioComplexion.toString(),
     studioBlendRelief.toString(),
     'const studioGrowthMap="' + Buffer.from(fibres()).toString('base64') + '";',
     local('rack.js'),

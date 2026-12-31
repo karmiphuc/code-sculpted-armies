@@ -12,6 +12,8 @@ __pycache__/
 /studio/assets/
 /studio/reference/
 /studio/results/
+*.skin.gz
+skin.json
 *.blend
 *.blend[0-9]
 *.bundle

@@ -508,7 +508,7 @@ b {
     gap: 7px;
   }
   #tools button {
-    padding: 0 6px;
+    padding: 0 4px;
     min-width: 31px;
   }
   .adjust:before {
