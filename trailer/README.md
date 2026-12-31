@@ -193,10 +193,10 @@ node trailer/shoot.mjs page demo book=battle.json shots=battle
 
 This writes `out/trailer/demo/battle.html`, a single file of about 12 MB that needs no server and no internet connection. It offers two ways to take part:
 
-- **Watch.** The battle plays by itself. Drag to look around, use W, A, S and D to fly, Q and E to change height, and Shift to go faster. Buttons lead to six places, and a slider leads to any second of the battle. Going back loads the page again, because the battle has to be played anew up to that point.
+- **Watch.** The battle plays by itself. Drag to look around, use W, A, S and D to fly, Q and E to change height, and Shift to go faster. Buttons lead to six places, and a slider leads to any second of the battle. Going back loads the page again, because the battle has to be played anew up to that point. The world is built only after the choice on the start screen, so that the page opens at once.
 - **Command the hussars.** Choose banners and an order, then click on the map or on the ground. The hussars can be commanded after 72 seconds, when they are near the crest. If they charge at once, the Janissaries are still rested and cost them dearly. If they wait too long, the defenders tire and Vienna falls. In the tests a charge at second 145 still saved the city, and one at second 160 came too late.
 
-The page aims at sixty pictures a second and works differently from the film for that reason. It leaves out the depth of field and the motion blur. It draws only the trees in view, in three levels of detail. Every second picture is a light one, in which the men glide on without a new pose. The battle and the grass are worked out in small slices between the pictures.
+The page aims at sixty pictures a second and works differently from the film for that reason. It leaves out the depth of field and the motion blur. It draws only the trees in view, in three levels of detail. The army is parted into three groups that take turns in getting new poses, and in every picture each man is blended between his last two, with his horse and his flag. The battle and the grass are worked out in small slices between the pictures.
 
 The page times the graphics card and chooses the sharpest picture that keeps the pace. The small lines at the top left show the pictures a second, the longest wait for a picture, the time that the processor and the graphics card need, and the sharpness in use. Adding `&quality=1` to the address fixes the sharpness at its highest.
 
