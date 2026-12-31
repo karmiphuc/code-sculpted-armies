@@ -12,7 +12,7 @@ const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here
 const [mode, tag, ...rest] = process.argv.slice(2), o = Object.fromEntries(rest.map((a) => a.split('=')))
 const book = JSON.parse(fs.readFileSync(path.resolve(here, o.book || 'shots.json'), 'utf8')), names = o.shots ? o.shots.split(',') : Object.keys(book.shots).filter((n) => !book.shots[n].card)
 for (const [n, q] of Object.entries(book.shots)) if (q.like) book.shots[n] = { ...book.shots[q.like], ...q, look: { ...book.shots[q.like].look, ...q.look } }
-if (!['still', 'film', 'check'].includes(mode) || !/^[\w-][\w.-]*$/.test(tag || '') || names.some((n) => !book.shots[n])) { console.error(`node trailer/shoot.mjs still|film|check TAG [shots=${Object.keys(book.shots)}]`); process.exit(1) }
+if (!['still', 'film', 'check', 'page'].includes(mode) || !/^[\w-][\w.-]*$/.test(tag || '') || names.some((n) => !book.shots[n])) { console.error(`node trailer/shoot.mjs still|film|check TAG [shots=${Object.keys(book.shots)}]`); process.exit(1) }
 const W = +(o.w || 1280), H = Math.round(W / 2.353 / 2) * 2, out = path.join(root, 'out/trailer', tag), t0 = Date.now(), say = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(0) + 's', ...a)
 fs.mkdirSync(out, { recursive: true })
 
@@ -29,6 +29,7 @@ swap('05q-standard.js', `const art = nr(name).split('stroke-width=".45">')[1] ||
 // In the game men near the lens fade away, to clear the view of the rider
 swap('08qb-ridemen.js', 'float rideSee=rideShown*mix(1.,smoothstep(.36,.82,distance(rideSpot,rideEye)),rideK);', 'float rideSee=smoothstep(.10,.25,distance(rideSpot,rideEye));')
 // Smoke and fire go through the lens too (film.js). A flame has no height above its tip, and what is no number is left out
+swap('05l-land.js', 'lnCap = 1500', `lnCap = ${mode === 'page' ? 4000 : 9000}`) // so many puffs of smoke and dust at once: four hundred horses at a gallop used them all up, and nothing was left for the mine
 swap('05l-land.js', 'pow(1.-q.y,.72)', 'pow(clamp(1.-q.y,0.,1.),.72)')
 swap('08q-rideland.js', '.replace("gl_FragColor*=dim;", `', '.replace("gl_FragColor.rgb*=k;", "gl_FragColor.rgb*=k;gl_FragColor=k>=0.&&k<=1.5&&dot(gl_FragColor.rgb,vec3(1.))<1e3?gl_FragColor:vec4(0.);").replace("gl_FragColor*=dim;", `')
 swap('05l-land.js', 'float age=look.x,seed=look.y,kind=look.z,', 'float age=look.x,seed=look.y,kind=floor(look.z+.5),') // the kind of a puff comes a hair beside its number, and squares of flame were painted as smoke
@@ -36,7 +37,7 @@ swap('05l-land.js', 'float age=look.x,seed=look.y,kind=look.z,', 'float age=look
 swap('08r-ride.js', 'deep = -(e.x * s[2] + e.z * s[10] + s[14]), tan', 'up = window.filmHill ? filmHill(e.x, e.z) : 0, deep = -(e.x * s[2] + up * s[6] + e.z * s[10] + s[14]), tan')
 swap('08r-ride.js', 'y = e.x * s[1] + e.z * s[9] + s[13], d = Math.max(0, deep)', 'y = e.x * s[1] + up * s[5] + e.z * s[9] + s[13], d = Math.max(0, deep)')
 // The dead lie on the hill where they fell
-swap('04-models.js', ': 0.017, P = Ie((g-3)/10,0,1)', ': 0.017 + (window.filmHill ? filmHill(d, u) : 0), P = Ie((g-3)/10,0,1)')
+swap('04-models.js', ': 0.017, P = Ie((g-3)/10,0,1)', ': 0.017 + (window.filmHill ? filmHill(d, u) : 0), P = window.filmKeep ? 0 : Ie((g-3)/10,0,1)')
 // The great guns: in the game they toss a stone one can follow with the eye. Here no ball of lead or iron is seen, they are too fast, and the powder makes the cloud of a siege gun
 swap('02-sim.js', 'e.volley ? 31 : e.big', "e.volley ? 31 : i.get(e.from)?.kind === 'bombard' ? 34 : e.big")
 swap('05n-shots.js', '"organCart" ? 1.6 : 2.6 : 1', '"organCart" ? 1.6 : 5.2 : 1')
@@ -61,16 +62,45 @@ swap('04z-troops.js', 'knBolden.value = 16 * knGrown(span)', '(window.wasBold = 
 swap('05n-shots.js', '(mzFlat ? 0.36 : 0.70) * k', '(window.filmLob ? (mzFlat ? 0.55 : 1.45) * L / 6 : (mzFlat ? 0.36 : 0.70) * k)')
 swap('02-sim.js', 'e.big ? 9.8 : 15.5) / n)', 'e.big ? 9.8 : window.filmLob || 15.5) / n)')
 swap('05l-land.js', 'mix(vec3(.50,.56,.70),sunTint*1.12,lit)', 'mix(vec3(.64,.61,.60),sunTint*1.12,lit)') // the shaded side of smoke, in the evening
+// "terrain" in the book: the real hills, a meadow of blades and leafy woods (land.js). The flat field of the game gets the same ground, clouds lay their shade on it, and the painted ridges at the edge of the sky make way
+if (book.terrain) {
+  swap('08q-rideland.js', 'soil=mix(soil,soil*1.35+.02,grit*rideClose*.6);\n        }`', `soil=mix(soil,soil*1.35+.02,grit*rideClose*.6);
+        }
+        #ifdef FILMLAND
+        {float fBump,fFar=distance(vec3(mapXZ.x,0.,mapXZ.y),rideEye);soil=fGround(mapXZ,soil,0.,sod,(1.-sod)*.72,0.,fFar,fBump);float fNear=1.-smoothstep(8.,50.,fFar);slope+=clamp(vec2(dFdx(fBump),dFdy(fBump))*.35,-.5,.5)*fNear+rideSun.xz*FSTAND*sod;}
+        #endif\``)
+  swap('08q-rideland.js', 's.fragmentShader = "uniform vec3 rideEye; uniform vec2 rideLand;\\n" + s.fragmentShader', 'window.filmTurfCode && Object.assign(s.uniforms, window.filmLandU()); s.fragmentShader = "uniform vec3 rideEye; uniform vec2 rideLand;\\n" + (window.filmTurfCode || "") + s.fragmentShader')
+  swap('08q-rideland.js', '    float rideRidge(float turn,', '    uniform sampler2D fSkyline;uniform float fTurn;\n    float rideRidge(float turn,')
+  swap('08q-rideland.js', 'vec3 far_=mix(rideHill,low,.84),mid=mix(rideHill*.90,low,.74)', 'vec3 far_=mix(rideHill,low,.80),mid=mix(rideHill*.90,low,.62)')
+  swap('08q-rideland.js', 'vec3 far_=mix(low,mix(rideHill*.76,low,.60),.9*smoothstep(10.,55.,past_));', 'vec3 far_=mix(low*vec3(1.12,1.0,.86),mix(rideHill,low,.80),.7*smoothstep(10.,55.,past_));')
+  // A larger sky: heaped clouds, painted finer; gold along the horizon instead of violet
+  swap('08qc-ridesky.js', 'river: { cover: 0.31, size: 1.00, deep: 0.62, firm: 7.0, soft: 0.20, long: 1.0, high: 0.22', 'river: { cover: 0.33, size: 1.10, deep: 0.95, firm: 7.5, soft: 0.17, long: 1.0, high: 0.30')
+  swap('08qc-ridesky.js', 'rideGlow*.30+rideTop*.40', 'rideLow*vec3(.50,.47,.46)+rideTop*.10+rideGlow*.05')
+  swap('08qc-ridesky.js', 'rideRing = { wide: 2048, high: 512, strips: 32 }', 'rideRing = { wide: 4096, high: 1024, strips: 32 }')
+  swap('08q-rideland.js', 'mix(rideTop,rideTop*vec3(.62,.60,.80),rideDusk)', 'mix(rideTop,rideTop*vec3(.62,.74,.86),rideDusk)')
+  swap('08q-rideland.js', 'vec3 low=mix(rideLow,mix(rideLow*vec3(.74,.72,.86),rideGlow,side*side*(3.-2.*side)),rideDusk*.85);', 'vec3 low=mix(rideLow,mix(rideLow*vec3(1.04,.87,.74),rideGlow*1.15,side*side*(3.-2.*side)),rideDusk*.85);')
+  swap('08q-rideland.js', 'thick+=.0085*min(past_,70.);', 'thick+=open_?0.:.0000072*pow(max(run-70.,0.),2.);')
+  swap('08q-rideland.js', 'c*=mix(vec3(1.05,1.025,.985),vec3(.74,.83,.95),cloud*(1.-.6*cover));', 'cloud=smoothstep(.47,.63,textureLod(weather,p.xz*.0062+clock*vec2(-.0042,.0021),1.6).b*.72+textureLod(weather,p.xz*.019+clock*vec2(-.0060,.0030),1.).b*.28);c*=mix(vec3(1.12,1.06,.97),vec3(.50,.58,.72),cloud*(1.-.45*cover));')
+  swap('08q-rideland.js', 'float one=.030+.205*rideHigh*rideRidge(turn,2.,7.,.13),two=.022+.135*rideHigh*rideRidge(turn,3.,11.,.47),three=.012+.070*rideHigh*rideRidge(turn,5.,17.,.79);', 'vec2 fDir=vec2(r.x*cos(fTurn)-r.z*sin(fTurn),r.x*sin(fTurn)+r.z*cos(fTurn));vec2 fLine=texture2D(fSkyline,vec2(atan(fDir.y,fDir.x)*.1591549,.5)).rg*2.5-.5;float one=.0175*3.4*fLine.y+.006,two=.0175*3.0*fLine.x+.004,three=-1.;')
+}
 // "land": "grand" on a shot: the widest map of the game, for armies that stand far apart
 { const f = path.join(kit, 'tools/units/studio.mjs'), t = fs.readFileSync(f, 'utf8'), a = "new Bs({players:8,"; if (t.split(a).length !== 2) throw new Error('studio.mjs has changed'); fs.writeFileSync(f, t.replace(a, a + 'worldSize:window.filmLand||undefined,')) }
 const { studio } = await import(pathToFileURL(path.join(kit, 'tools/units/studio.mjs')).href), { given } = await import(pathToFileURL(path.join(kit, 'tools/look/clash.mjs')).href)
 const s = await studio({ out: path.join(kit, 'out/film.html'), width: W, height: H }), X = s.X
+// "page": the stage of one shot, written down step by step, so that a page can set it up again by itself: out/trailer/TAG/SHOT.html, the battle to watch and to play (live.js)
+const tape = []; if (mode === 'page') { const run = s.page.evaluate.bind(s.page), pause = s.page.waitForFunction.bind(s.page); s.page.evaluate = (f, a) => { if (typeof a === 'string') tape.push(a); return run(f, a) }; s.page.waitForFunction = (...a) => { tape.push('@ride'); return pause(...a) } }
 const REALMS = ['vale', 'fjord', 'dune', 'jade', 'japan', 'france', 'spain', 'rome'], TURN = 0.53
 const at = (r, d) => `C.x+(${r})*${c}+(${d})*${n_},C.z-(${r})*${n_}+(${d})*${c}`
 let A = TURN, c = Math.cos(A), n_ = Math.sin(A) // a shot with "square" lies along the squares of the map, as walls do
 const mix = (a, b, t) => Array.isArray(a) ? a.map((x, i) => mix(x, b[i], t)) : typeof a === 'number' ? a + (b - a) * t : a
 
-await X(fs.readFileSync(path.join(here, 'film.js'), 'utf8')); await X(given); await X(fs.readFileSync(path.join(here, 'moves.js'), 'utf8')); if (book.dress) say('dressed:', await X(fs.readFileSync(path.join(here, book.dress), 'utf8')))
+await X(fs.readFileSync(path.join(here, 'film.js'), 'utf8')); await X(given); await X(fs.readFileSync(path.join(here, 'moves.js'), 'utf8'));
+if (book.terrain) {
+  const url = (f) => `data:image/${/png$/.test(f) ? 'png' : 'jpeg'};base64,` + fs.readFileSync(f).toString('base64'), scans = Object.fromEntries(['grass', 'dry', 'soil', 'leaf'].map((n) => [n, path.join(root, 'out/trailer/scans', n + '.jpg')]).filter(([, f]) => fs.existsSync(f)))
+  if (book.battle) for (const f of ['battle.js', 'battle-view.js']) await X(fs.readFileSync(path.join(here, f), 'utf8') + ';1')
+  await X(fs.readFileSync(path.join(here, 'land.js'), 'utf8')); say('terrain', await X(`filmDem(${JSON.stringify(url(path.join(here, book.terrain)))},${JSON.stringify(url(path.join(here, 'skyline.png')))})`), 'ground', await X(`filmScans(${JSON.stringify(Object.fromEntries(Object.entries(scans).map(([n, f]) => [n, url(f)])))})`) || 'made here')
+}
+ if (book.dress) say('dressed:', await X(fs.readFileSync(path.join(here, book.dress), 'utf8')))
 
 async function stage(shot) {
   A = shot.field?.[2] ?? (shot.square ? 0 : TURN); c = Math.cos(A); n_ = Math.sin(A)
@@ -103,9 +133,11 @@ async function stage(shot) {
   await X(`(()=>{const g=lab.game,p=[${at(...(shot.anchor || [0, 17]))}],u=g.spawn(g.teams[0],'spearman',p[0],p[1]);u.x=u.px=p[0];u.z=u.pz=p[1];window.anchor=u;
     const ids=${JSON.stringify(ids)},own=${JSON.stringify(own)},G=${JSON.stringify((shot.men || []).map((g) => ({ speed: g.speed || 0, turn: A + (g.turn || 0) * Math.PI / 180, hits: g.hits, storm: g.storm, post: g.post, wait: g.wait || 0, go: g.go, pour: g.pour, ride: g.ride, quiet: g.quiet, level: g.level, glide: g.glide, keep: g.keep, charge: g.charge, kneel: g.kneel, path: g.path, start: g.turn || 0, files: g.files, gap: g.gap || 0.62, row: g.row || 0.78, loose: g.loose ?? 0.15, snake: g.snake, skein: g.skein, holds: g.holds, pokes: g.pokes, mix: !!g.mix, hp: g.hp, doom: g.doom, relief: g.relief, top: g.top, shoots: g.shoots, ram: g.ram, reach: g.reach, backs: g.backs, fights: g.fights, faces: g.faces, horn: g.horn, cheer: g.cheer })))};window.troops=ids.map((id,i)=>({u:g.get(id),g:G[own[i]],o:own[i]})).filter(q=>q.u);
     for(const q of troops)q.x=q.u.x,q.z=q.u.z;const see=g.sight.bind(g);g.sight=()=>{see();g.visible.fill(1)};g.refresh();g.visible.fill(1);g.explored.fill(1);lab.view.land.fog(true);lab.view.quality=2;lab.view.resize();return 1})()`)
+  // "from": the shot looks into the one battle at that second (battle.js), instead of staging men of its own
+  if (shot.from != null) say('battle', await X(`battleOpen(${JSON.stringify({ from: shot.from - (shot.pre || 0), turn: A, realms: REALMS, seed: book.battle, lens: mode === 'page' ? null : [shot.eye, shot.eye2 || shot.eye, shot.clearlens ?? 3.6, shot.secs + (shot.pre || 0)] })})`))
   await X('lab.view.scene.traverse(o=>{o.isPoints&&o.geometry.setDrawRange(0,0)}),1') // the pollen over the meadow is as big as a head in a wide picture
   // [crest: down, how high, where the slope begins, half width]
-  await X(`(()=>{window.hillMesh?.removeFromParent();window.hillMesh=null;window.filmHill=null;const H=${JSON.stringify(shot.hill || null)};if(!H)return 0;const [d0,high,d1,wide]=H,A=${A},c=Math.cos(A),n=Math.sin(A),st=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
+  await X(`(()=>{window.hillMesh?.removeFromParent();window.hillMesh=null;window.filmHill=null;const H=${JSON.stringify(shot.hill && !book.terrain ? shot.hill : null)};if(!H)return 0;const [d0,high,d1,wide]=H,A=${A},c=Math.cos(A),n=Math.sin(A),st=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
     const at=(r,d)=>high*st(d1,d0,d)*(1-.55*st(wide*.45,wide,Math.abs(r)))*(1-.8*st(-d0+9,-d0+30,-d))+.35*Math.sin(r*.21+d*.13)*st(d1,d0,d);window.filmHill=(x,z)=>{x-=C.x;z-=C.z;return Math.max(0,at(x*c-z*n,x*n+z*c))};
     const wideHill=wide>60,N=wideHill?240:90,M=wideHill?140:70,g=new li(),pos=[],col=[],idx=[],R0=-wide*1.5,R1=wide*1.5,D0=d1+1,D1=d0-34;for(let j=0;j<=M;j++)for(let i=0;i<=N;i++){const r=R0+(R1-R0)*i/N,d=D0+(D1-D0)*j/M,x=C.x+r*c+d*n,z=C.z-r*n+d*c,k=.5+.5*Math.sin(r*.7+Math.sin(d*.5)*2)*Math.sin(d*.9+Math.cos(r*.4)*2),h=at(r,d);pos.push(x,h-.02-(h<.03?.1:0),z);if(wideHill){const f=.5+.5*Math.sin(r*1.9+3*Math.sin(d*.31))*Math.sin(d*1.7+2*Math.sin(r*.23)),dry=Math.max(0,Math.sin(r*.17+1.3*Math.sin(d*.09))*Math.sin(d*.13+.8)-.45)*1.5;col.push(.15+.05*k+.03*f+.16*dry,.205+.045*k+.03*f+.07*dry,.058+.015*k+.03*dry)}else col.push(.105+.05*k,.17+.045*k,.045+.015*k)}
     for(let j=0;j<M;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+1,e=a+N+1,f=e+1;idx.push(a,b,e,b,f,e)}g.setAttribute('position',new qt(new Float32Array(pos),3));g.setAttribute('color',new qt(new Float32Array(col),3));g.setIndex(idx);g.computeVertexNormals();const m=new Ms({vertexColors:true});m.side=2;const q=new ci(g,m);q.receiveShadow=true;q.frustumCulled=false;lab.view.scene.add(q);window.hillMesh=q; // (it throws no shadow: the evening sun would leave the whole camp in the dark)
@@ -120,12 +152,13 @@ async function stage(shot) {
      const crown=new jc(1,1),pine=new li(),pp=[];for(const [y0,y1,w] of[[.25,1.15,.62],[.75,1.65,.48],[1.25,2.2,.32]])for(let i=0;i<7;i++){const a=i/7*6.283,b=(i+1)/7*6.283;pp.push(Math.sin(a)*w,y0,Math.cos(a)*w,Math.sin(b)*w,y0,Math.cos(b)*w,0,y1,0)}pine.setAttribute('position',new qt(new Float32Array(pp),3));pine.computeVertexNormals();
      for(const [geo,pick,cols] of[[crown,(e)=>e<.55,[0x4c6a2c,0x5d7a33,0x6f7f34,0x86803a]],[pine,(e)=>e>=.55,[0x27432a,0x2f4e2f,0x385532]]]){const T=L.filter(t=>pick(t[4])),I=new Ki(geo,new Ms({color:0xffffff}),T.length),mt=new St(),cl=new et();T.forEach(([r,d,k,a],i)=>{const x=C.x+r*c+d*n,z=C.z-r*n+d*c,y=at(r,d);geo===crown?mt.makeScale(k*.85,k*.95,k*.85).setPosition(x,y+k*.95,z):mt.makeScale(k*1.15,k*1.25,k*1.15).setPosition(x,y-.1,z);I.setMatrixAt(i,mt);I.setColorAt(i,cl.setHex(cols[i%cols.length]))});I.castShadow=true;I.receiveShadow=true;I.frustumCulled=false;q.add(I)}}
     return 1})()`)
+  if (book.terrain && shot.eye) say('land', await X(`filmCountry(${JSON.stringify({ turn: A, hill: shot.hill, eye: shot.eye, eye2: shot.eye2 || shot.eye, to: shot.to, fov: shot.look?.fov || book.look.fov, meadow: shot.meadow, live: mode === 'page', blades: +(o.blades || 1) })})`))
   // No standard is planted before the lens: whoever stands near the way of the camera carries none
-  if (shot.eye && !shot.game) await X(`(()=>{const e=[${[0, .25, .5, .75, 1].map((k) => { const p = mix(shot.eye, shot.eye2 || shot.eye, k); return `[${at(p[0], p[1])}]` }).join()}],ban=window.noFlag=new Set;for(const q of troops)for(const [x,z] of e)if(Math.hypot(q.u.x-x,q.u.z-z)<${shot.clearlens ?? 3.2})ban.add(q.u.id);/* "noflag" of the book: realms that stand in for others and must not show their own arms */for(const q of troops)if(${JSON.stringify((book.noflag || []).map((r) => REALMS.indexOf(r)))}.includes(q.u.team))ban.add(q.u.id);if(!qtFlag.men.film){const m=qtFlag.men,set=m.set.bind(m);m.film=1;m.set=(k,v)=>window.noFlag?.has(k)?m:set(k,v)}for(const k of ban)qtFlag.men.delete(k);return ban.size})()`)
+  if (shot.eye && !shot.game) await X(`(()=>{const e=[${[0, .25, .5, .75, 1].map((k) => { const p = mix(shot.eye, shot.eye2 || shot.eye, k); return `[${at(p[0], p[1])}]` }).join()}],ban=window.noFlag=new Set;for(const q of troops)for(const [x,z] of e)if(Math.hypot(q.u.x-x,q.u.z-z)<${shot.clearlens ?? 3.2})ban.add(q.u.id);for(const q of troops)if(q.lens)ban.add(q.u.id);/* "noflag" of the book: realms that stand in for others and must not show their own arms */for(const q of troops)if(${JSON.stringify((book.noflag || []).map((r) => REALMS.indexOf(r)))}.includes(q.u.team))ban.add(q.u.id);if(!qtFlag.men.film){const m=qtFlag.men,set=m.set.bind(m);m.film=1;m.set=(k,v)=>window.noFlag?.has(k)?m:set(k,v)}for(const k of ban)qtFlag.men.delete(k);return ban.size})()`)
   if (shot.stumps === 0) say('stumps away:', await X(`(()=>{const d=lab.view.land.woods?.down||[];for(const m of d)m.position.y=-60,m.updateMatrix(),m.updateMatrixWorld(true);return d.length})()`))
   // "lob": how far bows reach here; they stand behind the line and shoot high
   await X(`(()=>{window.farBows??=Object.fromEntries(['archer','longbow','yeoman','crossbow','arbalest','pavise','yumi','handgunner'].filter(k=>te[k]).map(k=>[k,te[k].range]));for(const k in farBows)te[k].range=(k==='handgunner'?${shot.guns || 0}:${shot.lob || 0})||farBows[k];window.filmLob=${shot.lob ? 9.5 : 0};window.farGun??=te.bombard.range;te.bombard.range=${shot.battery || 0}||farGun;/* "battery": how far the great guns reach here */return 1})()`)
-  if (shot.rules) say('orders', await X(`(()=>{const g=lab.game;ckGive(g);let n=0;for(const q of troops){if(q.g.path)continue;if(q.g.post){const b=forts.filter(b=>b.tag===q.g.post||b.kind===q.g.post).sort((a,b)=>a.seats.length-b.seats.length||Math.hypot(a.x-q.x,a.z-q.z)-Math.hypot(b.x-q.x,b.z-q.z))[0];if(b)q.u.manual=true,Wf(g,b,q.u,[b.id]);continue}if(q.g.wait||q.g.storm||q.g.go||q.g.pour||q.g.ride||q.g.charge||q.g.keep===0){q.u.order='hold';continue}const foes=troops.filter(e=>e.o===q.g.hits);if(!foes.length){q.u.order='hold';continue}n+=g.hostile(q.u.team,foes[0].u.team)?1:0;const near=foes.sort((a,b)=>Math.hypot(a.x-q.x,a.z-q.z)-Math.hypot(b.x-q.x,b.z-q.z));g.command(q.u,'attack',near[0].u)}window.sent=new Set;window.moveStep=null;window.filmTick=null;moves(g,${A});let dirt=11;window.cues=${JSON.stringify(shot.cues || [])};const step=g.step.bind(g);window.tick0=g.ticks;
+  if (shot.rules) say('orders', await X(`(()=>{const g=lab.game;ckGive(g);let n=0;for(const q of troops){if(q.g.path)continue;if(q.g.post){const b=forts.filter(b=>b.tag===q.g.post||b.kind===q.g.post).sort((a,b)=>a.seats.length-b.seats.length||Math.hypot(a.x-q.x,a.z-q.z)-Math.hypot(b.x-q.x,b.z-q.z))[0];if(b)q.u.manual=true,Wf(g,b,q.u,[b.id]);continue}if(q.g.wait||q.g.storm||q.g.go||q.g.pour||q.g.ride||q.g.charge||q.g.keep===0){q.u.order='hold';continue}const foes=troops.filter(e=>e.o===q.g.hits);if(!foes.length){q.u.order='hold';continue}n+=g.hostile(q.u.team,foes[0].u.team)?1:0;const near=foes.sort((a,b)=>Math.hypot(a.x-q.x,a.z-q.z)-Math.hypot(b.x-q.x,b.z-q.z));g.command(q.u,'attack',near[0].u)}window.sent=new Set;window.moveStep=null;window.filmTick=null;moves(g,${A});let dirt=11;window.cues=${JSON.stringify(shot.cues || [])};const step=${shot.from != null}?battleTick:g.step.bind(g);window.tick0=g.ticks;
     // What the players order, and when: seconds from the first step
     g.step=()=>{const T=(g.ticks-tick0)/10;for(const q of troops){if(sent.has(q)||!(q.u.hp>0)||T<q.g.wait||!(q.g.wait||q.g.storm||q.g.go||q.g.ride))continue;sent.add(q);const near=l=>l.sort((a,b)=>Math.hypot(a.x-q.u.x,a.z-q.u.z)-Math.hypot(b.x-q.u.x,b.z-q.u.z))[0];
         if(q.g.storm){const b=near(forts.filter(b=>b.hp>0&&(b.tag===q.g.storm||b.kind===q.g.storm)));b&&g.command(q.u,'attack',b)}
@@ -220,6 +253,10 @@ for (const name of names) {
   const shot = book.shots[name]
   try {
     await stage(shot)
+    if (mode === 'page') {
+      const look = { ...book.look, ...shot.look }, safe = (t) => t.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--'), html = fs.readFileSync(path.join(kit, 'out/film.html'), 'utf8'), f = path.join(out, name + '.html')
+      fs.writeFileSync(f, html.replace(/<head[^>]*>/i, (h) => h + '<script>if(!/notitle/.test(location.hash))location.hash="notitle";for(const t of ["keydown","keyup","pointerdown","pointermove","pointerup","pointercancel","wheel","contextmenu"])window.addEventListener(t,e=>{e.stopImmediatePropagation();window.liveInput?.(e)},{capture:true,passive:false})</script>').replace(/<\/body>\s*<\/html>\s*$/i, '') + `\n<script>const LOOK=${JSON.stringify(look)},TAPE=${safe(JSON.stringify(tape))};\n${safe(fs.readFileSync(path.join(here, 'live.js'), 'utf8'))}</script></body></html>`); say(name, tape.length + ' steps', (fs.statSync(f).size / 1e6).toFixed(1) + ' MB'); continue
+    }
     // How does everybody move? The fight without pictures: out/trailer/TAG/SHOT.json for check.py
     if (mode === 'check') {
       const ticks = Math.round(shot.secs * (shot.slow || 1) * 10)

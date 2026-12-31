@@ -7,7 +7,9 @@ The kit in `skills/` is never changed. Each run makes a temporary copy of it und
 Two films are defined here:
 
 - **The game trailer**, in `shots.json`, follows an attack on a castle from the first approach to the last charge.
-- **Winged Hussars, Vienna 1683**, in `vienna.py`, tells the story of the siege and the relief of Vienna in 28 shots, cut to the beats of a song.
+- **Winged Hussars, Vienna 1683**, in `battlefilm.py`, tells the story of the siege and the relief of Vienna in 28 shots, cut to the beats of a song.
+
+The Vienna film is shot inside one continuous battle. The same battle can also be opened as a page in the browser, to watch it from any place or to command the hussars. [The battle of Vienna](#the-battle-of-vienna) explains how.
 
 The finished videos and the song are not part of this repository.
 
@@ -43,8 +45,16 @@ Filming is slow. Without a graphics card, a shot of a few seconds at 1280 pixels
 | `film.js` | Provides the lens and the light: soft focus, motion blur, glow, haze, colour and grain. |
 | `moves.js` | Leads each man along the path of his unit, so that nobody slides, jumps or turns on the spot. |
 | `shots.json` | Describes the shots of the game trailer. |
-| `vienna.py` | Describes the shots of the Vienna film and writes them to `vienna.json`. |
+| `battle.js` | Plays the battle of Vienna: who stands where, who is given which order, who loses heart and who falls. |
+| `battle-check.mjs` | Plays that battle without pictures and checks that it stays believable. |
+| `battle-view.js` | Shows the battle with the soldiers of the game. |
+| `battlefilm.py` | Places the cameras of the Vienna film inside the battle and writes them to `battle.json`. |
+| `live.js` | Turns the battle into a page with a free camera, a map and orders for the hussars. |
+| `vienna.py` | Describes the older version of the Vienna film, staged shot by shot, and holds the places both versions use. |
 | `vienna.js` | Provides the costumes and props for Vienna, such as the hussars' wings, the war horn and the tents. |
+| `terrain.py` | Fetches the true heights around Vienna and the photographs of the ground. |
+| `land.js` | Builds the land of the Vienna film: hills, meadow, vineyards and woods. |
+| `endcard.py` | Draws the last frame, which thanks three.js. |
 | `sound.py` | Creates cannon, muskets, hooves, steel and the horn, and mixes them under a song. |
 | `cut.mjs` | Joins the filmed shots, adds the title and lays the sound underneath. |
 | `check.py` | Reports men who slide, jump, spin or stand inside each other. |
@@ -89,20 +99,27 @@ Older shots use a few more staged movements. `keep` holds men near their place i
 
 ## The Vienna film
 
-The film is written in `vienna.py`. After every change, run the script again, because the other tools read the `vienna.json` it writes. You supply the song yourself.
+The film is written in `battlefilm.py`. After every change, run the script again, because the other tools read the `battle.json` it writes. You supply the song yourself.
 
 ```
-python3 trailer/vienna.py
-node trailer/shoot.mjs film vienna w=1280 book=vienna.json
-python3 trailer/sound.py trailer/vienna.json SONG.mp3 out/trailer/vienna.wav
-node trailer/cut.mjs vienna book=vienna.json sound=out/trailer/vienna.wav title=1.96 rise=.3 end=.35 dim=.3
+python3 trailer/terrain.py
+python3 trailer/battlefilm.py
+node trailer/shoot.mjs film vienna w=1920 book=battle.json
+python3 trailer/sound.py trailer/battle.json SONG.mp3 out/trailer/vienna.wav
+node trailer/cut.mjs vienna book=battle.json sound=out/trailer/vienna.wav size=1920:816 name=title-three.png title=1.96 rise=.3 end=.35 dim=.45
 ```
 
 The song belongs to its owners. Showing the film in public needs their permission.
 
+The first version of the film staged every shot by itself. The armies therefore changed in number and place from one shot to the next. That version is still in `vienna.py`, and the sections on leading units and on deciding who falls describe how it works. In the present version the battle decides both.
+
+### Cameras inside the battle
+
+Each line in `battlefilm.py` names a shot, the beat of the song on which it begins, and the second of the battle at that moment. The script stops with an error if a shot would show an earlier moment than the one before it. A shot without a second continues where the last one ended, so film and battle run at the same speed.
+
 ### Cutting to the music
 
-The cut list in `vienna.py` names each shot and the beat on which it begins. In `vienna.json`, `cut` holds the order and `use` the seconds kept from each shot. `before` is the quiet time ahead of the song, `rise` the time in which the song swells to full strength, and `heard` the list of sounds laid under it. A different song needs its own beat length and cut list.
+The cut list names each shot and the beat on which it begins. In `battle.json`, `cut` holds the order and `use` the seconds kept from each shot. `before` is the quiet time ahead of the song, `rise` the time in which the song swells to full strength, and `heard` the list of sounds laid under it. A different song needs its own beat length and cut list.
 
 ### Leading the units
 
@@ -118,6 +135,16 @@ A unit on a path can be given a character. `holds` keeps defenders on their grou
 
 `doom` is a list of `[from, to, share]` and lets that share of a unit fall between two seconds. It is meant for musket fire and for men who should already lie on the ground, not for hand-to-hand combat, where every fall should have a visible cause.
 
+### The true land
+
+The battlefield lies in the real landscape around Vienna. The axis of the film, from the crest of the hill to the city, is the line from the Kahlenberg to St Stephen's Cathedral, and one tile stands for about 38 metres of land. `terrain.py` reads the heights from open elevation data and writes two small pictures: `terrain.png` holds the hills around the field, and `skyline.png` holds the outline of the mountains farther away, including the Alps.
+
+Two liberties are taken. The hills stand a third higher than in truth and the distant skyline about three times higher, because a wide lens flattens them. The slope on which the armies fight also keeps the shape it was staged on, so that nobody hangs in the air. Only the heights are real: the roads, houses and river banks of today are not shown.
+
+The rules for the ground cover come from the skill `living-terrain` in the repository [webgamedev-bootstrap](https://github.com/karmiphuc/webgamedev-bootstrap). Water decides where the land is green: the script lets rain run down the true heights, so hollows are lush and dry backs turn to straw. The ground and every blade of grass ask one function for their colour, which hides the place where the last blade stands. No blade is drawn thinner than a dot of the picture, because it would glitter.
+
+`terrain` in the shot list switches this land on. The game trailer does not use it and keeps the land of the game.
+
 ### The battlefield
 
 `land: "grand"` uses the widest map of the game. `hill` raises the ground behind the camp, and the living, the fallen, the smoke and the dust all rest on the slope.
@@ -127,6 +154,49 @@ A unit on a path can be given a character. `holds` keeps defenders on their grou
 Among the cues, `blow` sets off a mine under the walls with that tag. Adding `hush` shows the damage without the explosion. `burst` lets a cannonball strike at a place.
 
 Some realms of the game stand in for others in this film. `noflag` lists the realms whose own banners must therefore not appear. `against` names the realm that all the others fight, and `dress` the file with the costumes.
+
+## The battle of Vienna
+
+`battle.js` plays the whole battle, about two and a half minutes long, with 1,981 men. It knows nothing about pictures and also runs in Node. The same `seed` always gives the same battle.
+
+### What happens
+
+| Second | Event |
+|---|---|
+| 0 | Six bombards fire at the wall in turn. The relief is on its way to the hill. |
+| 19 | The besiegers see the relief. Four hundred mounted Janissaries ride up against it. |
+| 30 | A mine opens the wall, and the storm begins. |
+| 76 | The hussars and the allied knights ride up the back of the hill. |
+| 98 | They come over the crest at a trot. |
+| 100 | The horn is blown, and the trot becomes a gallop. The lances come down. |
+| 121 | The besiegers run, and Vienna is saved. |
+
+Only the opening follows the clock. After that, orders and events depend on what has happened.
+
+### Fear
+
+Every man has a nerve of his own, and fear works against it. He hears the hooves before he sees the riders, he sees comrades fall, and he sees others run. First he wavers, then he turns and flees. Tired men break sooner than rested ones, and the picked defenders in the breach hold longest. For this reason the horsemen on the hill break first, then the camp, and last the army before the city.
+
+### Checking it
+
+```
+node trailer/battle-check.mjs seeds=1 until=140
+```
+
+This plays the battle in about 15 seconds. It confirms that nobody appears, vanishes, jumps, stands inside the wall or rises from the dead, that fear spreads in the right order, and that Vienna is saved. The film uses seed 1683. With some other seeds slightly fewer than half of the defenders in the breach survive, which the check reports as a fault.
+
+### The battle as a page
+
+```
+node trailer/shoot.mjs page demo book=battle.json shots=battle
+```
+
+This writes `out/trailer/demo/battle.html`, a single file of about 12 MB that needs no server and no internet connection. It offers two ways to take part:
+
+- **Watch.** The battle plays by itself. Drag to look around, use W, A, S and D to fly, Q and E to change height, and Shift to go faster. Buttons lead to six places, and a slider leads to any second of the battle. Going back loads the page again, because the battle has to be played anew up to that point.
+- **Command the hussars.** Choose banners and an order, then click on the map or on the ground. The hussars can be commanded after 72 seconds, when they are near the crest. If they charge at once, the Janissaries are still rested and cost them dearly. If they wait too long, the defenders tire and Vienna falls. In the tests a charge at second 145 still saved the city, and one at second 160 came too late.
+
+The page shows how many pictures a second it reaches, and a button switches to a coarser and faster picture. It has not been measured on a computer with a graphics card yet.
 
 ## Before a film is finished
 
@@ -154,6 +224,10 @@ In these films the realm of Skeld sails under a longship instead of the rune it 
 
 The scripts adapt their copy of the kit by replacing exact lines of its code. If one of those lines changes in the kit, filming stops with a message that names the file, and the replacement in `shoot.mjs` has to be updated.
 
+The land of the Vienna film was built for filming. Without a graphics card a single picture takes several seconds, and the page of the battle is then far too slow to play.
+
 ## Credits
 
 The film look in `film.js` is adapted from [threejs-cinematic-skill-for-agents](https://github.com/michaelheina/threejs-cinematic-skill-for-agents) by Michael Heina. It is used under the MIT licence, which is included as `LICENSE-cinematic-skill`. The typeface Cinzel is published under the SIL Open Font License.
+
+The heights come from [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/) by Mapzen, which combine several open sources. For Austria the source is the digital terrain model of [data.gv.at](https://www.data.gv.at/). The photographs of the ground are published by [Poly Haven](https://polyhaven.com/) under CC0. The mark on the end frame belongs to [three.js](https://threejs.org/).

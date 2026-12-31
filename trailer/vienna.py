@@ -9,7 +9,8 @@ import json,math
 
 import json
 F=["swordsman","manatarms","swordsman","halberdier"];OF=["swordsman","manatarms","spearman","halberdier"]
-base={"fov":28,"reach":17,"sun":-62,"up":13,"dof":[14,5,6],"vol":0.5,"dust":0.45,"shaft":0.25,"exposure":0.9,"grain":0.013,"bloom":0.8,"key":3,"fill":0.5,"back":0.3,"curve":0.75,"black":0.008,"sat":1.18} # the light and the lens every shot starts from
+base={"fov":28,"reach":17,"sun":-62,"up":13,"dof":[14,5,6],"vol":0.5,"dust":0.45,"shaft":0.25,"exposure":0.9,"grain":0.013,"bloom":0.8,"key":3,"fill":0.7,"back":0.3,"curve":0.68,"black":0.008,"sat":1.18} # the light and the lens every shot starts from
+base.update(gain=1.14,sat=1.15,black=.012,soft=.42,sharp=.55,flare=1,bloom=1,shaft=.4)
 B=-12 # the blue front
 def grp(kind,files,ranks,r,d,turn,path=None,realm=None,gap=.86,row=.95,**k):
     g={"kind":kind,"files":files,"ranks":ranks,"gap":gap,"row":row,"loose":.12,"at":[r,d],"turn":turn,"path":path or [[0,r,d]],**k}
@@ -66,7 +67,7 @@ MIX=[["france","gendarme",.23],["rome","rider",.17]]
 hus=lambda r,d,files,ranks,path=None,turn=0,**k: G("lancer",files,ranks,r,d,turn,"rome",path,gap=1.28,row=2.3,**{"loose":.3,"hp":9,"top":10.5,"mix":MIX,**k}) # the leader, an elite
 B=lambda k:.23+.65220*k
 HILL=[-206,12,-122,100]; mw=[["wall",r+.5,1.5,{"tag":"m"}] for r in range(-5,6)]; GAP=[[-28,-16,1],[-13,-6,1],[6,13,1],[16,28,1]]
-toCity={"warm":.30,"haze":1.0,"exposure":.86,"sat":.98,"key":2.1,"fill":.7}
+toCity={"warm":.30,"haze":1.0,"exposure":.95,"sat":1.08,"key":2.6,"fill":.8}
 def city_(name,secs,men,eye,to,look=None,blow=None,fallen=True,**k): # the wall as the mine left it, or whole
     c=k.pop("cues",[]); shot(name,secs,men,eye,to,look,fort=towers+burning+mw,walls=GAP,cues=([{"at":.1,"blow":"m","hush":1} if blow is None else {"at":blow,"blow":"m"}] if fallen else [])+c,hill=HILL,**k)
 horde=[turk(r,d) for r,d in((-28,-38),(-9.5,-39),(9.5,-39),(28,-38),(-19,-49),(0,-50),(19,-49),(-34,-60),(34,-60))]+[jan(-19,-33),jan(19,-33),jan(0,-33)]
@@ -93,7 +94,7 @@ def blue(k,t=99,a=.9,f=(4,5,4),n=4,hp=.6,doom=None): # what is left of the line:
     x={"doom":doom} if doom else {}
     return [foot(-3.1,D0,f[0],n,back(-3.1,t,a),hp=hp*6,holds=1,**x),pike(0,D0,f[1],n,back(0,t,a),hp=hp*6,holds=1,**x),foot(3.1,D0,f[2],n,back(3.1,t,a),hp=hp*6,holds=1,**x)]
 green=lambda t=99,a=.9,ranks=8,hp=.6:turk(0,-3,11,ranks,[[0,0,-3],[.6,0,D0-.86],[60,0,D0-.86]],hp=hp)
-city_("press",2.8,blue(0)[:0]+blue(4)+[turk(0,-9,11,8,rp(0,-9,D0-.86,2.7,0),hp=.6),turk(9.8,-8,8,6)],[-6.6,-2.1,1.05],[.4,-1.0,.95],{"fov":34,"dof":[12,5.2,5],"dust":.7,"exposure":.9},clearlens=5.5,pre=2.6,eye2=[-6.0,-1.9,1.1])
+city_("press",2.8,blue(0)[:0]+blue(4)+[turk(0,-9,11,8,rp(0,-9,D0-.86,2.7,0),hp=.6),turk(9.8,-8,8,6)],[-6.6,-2.1,1.05],[.4,-1.0,.95],{"fov":34,"dof":[12,5.2,5],"dust":.7,"exposure":.9},clearlens=8,pre=2.6,eye2=[-6.0,-1.9,1.1])
 city_("stand",4.7,blue(4,t=6.6,doom=[[5,9.5,.06]])+[green(6.6,ranks=9),turk(-9.5,-7,8,6),turk(9.5,-6,8,6),turk(0,-13,14,4)],[-6.6,2.3,4.4],[.4,-1.9,.3],{"fov":40,"dof":[9,7.6,4],"dust":.6,"exposure":.9},pre=5,eye2=[-6.2,2.0,4.0])
 rows=[turk(r,d,14,5) for r,d in((-19,-10),(19,-10),(-12.8,-21),(0,-21),(12.8,-21),(-27,-34),(-9,-34),(9,-34),(27,-34))]
 thin=lambda **k:blue(4,n=3,**k)
@@ -106,23 +107,22 @@ def regiment(r,w=(99,99),d=FD,ranks=5,go=None): # go: [[second, how far they hav
     for x in(r-7.6,r+7.6): L+=[G("handgunner",9,1,x,d,0,"france",p(x,d),gap=.82,wait=w[0],hp=9,**k),G("handgunner",9,1,x+.4,d-.62,0,"france",p(x+.4,d-.62),gap=.82,wait=w[1],hp=9),G("handgunner",9,2,x,d-1.7,0,"france",p(x,d-1.7),gap=.82,wait=w[2] if len(w)>2 else 99,hp=9)]
     return L
 foot2=lambda *w,**k: regiment(-24,*w,**k)+regiment(24,*w,**k)
-def wings(t0=0,inner=9,die=None,near=-174.6,rear=-160.8,fell=0,last=None,n1=16,n2=4): # fell: this many of each wing, from the middle, lie already dead
-    # # the Ottoman horse: two wings, three rows deep, nobody in the middle. The first row rides at the pikes, wheels away and comes again; two rows stand behind it. die: when the wing begins to fall, from the middle outwards
-    q=random.Random(5); L=[]; D=lambda k:{"doom":[[.1,.9,1]]} if k<fell else {"doom":[[die,die+.5,1]]} if die else {}
+def wings(t0=0,inner=9,near=-174.6,rear=-160.8,fell=0,last=None,n1=8,n2=4): # fell: this many troops of each wing, from the middle, lie already dead
+    # The Ottoman horse, mounted Janissaries all of them: two wings, nobody in the middle. Troops of four ride at the pikes, cut, and race back, again and again; behind them stand three closed rows
+    q=random.Random(5); L=[]; D=lambda k:{"doom":[[.1,.9,1]]} if k<fell else {}
     for side in(-1,1):
         for i in range(n1):
-            x=side*(inner+i*2.1+q.uniform(-.5,.5)); f=q.uniform(0,1.5); w=side*q.choice((-1,1)); n=near+q.uniform(-.5,.5)
-            f=q.uniform(0,3.6); P=[]; t=-f; far_=-162.5
-            while t<21: P+=[[t,x,far_],[t+.25,x,far_],[t+1.95,x+w*.5,n],[t+2.2,x+w*1.2,n+.4],[t+3.55,x+w*1.6,far_+.4]]; t+=3.75; w=-w
-            L.append(G(["rider"],1,1,round(x,2),-149,180,"dune",[[round(a-t0+4,2),round(b,2),round(c,2)] for a,b,c in P],loose=0,hp=.6,pokes=1,**D(i)))
+            x=side*(inner+1.6+i*4.3+q.uniform(-.5,.5)); w=side*q.choice((-1,1)); n=near+q.uniform(-.5,.5); P=[]; t=-(i*1.55%3.75)-q.uniform(0,.5); far_=-163.2
+            while t<21: P+=[[t,x,far_],[t+.25,x,far_],[t+1.95,x+w*.5,n],[t+2.2,x+w*1.1,n+.4],[t+3.55,x+w*1.4,far_+.4]]; t+=3.75; w=-w
+            L.append(G(["rider"],4,1,round(x,2),-149,180,"dune",[[round(a-t0+4,2),round(b,2),round(c,2)] for a,b,c in P],gap=1.15,loose=.55,hp=.6,pokes=1,**D(i)))
         for c in range(n2):
-            x=side*(inner+3.4+c*8.4); L.append(G(["lancer","outrider"],4,2,x,-160.5,180,"dune",[[0,x,rear],[2,x,rear-.6],[4,x,rear+.1],[6,x,rear-.5],[60,x,rear-.5]] if last is None else [[0,x,rear],[last,x,rear],[last+2.4,x,rear-5],[60,x,rear-5]],gap=2.1,row=2.6,loose=.7,hp=.3,**D(c*4+2)))
+            x=side*(inner+4.2+c*8.7); L.append(G(["rider"],7,3,x,-160.5,180,"dune",[[0,x,rear],[2,x,rear-.6],[4,x,rear+.1],[6,x,rear-.5],[60,x,rear-.5]] if last is None else [[0,x,rear],[last,x,rear],[last+2.4,x,rear-5],[60,x,rear-5]],gap=1.22,row=2.05,loose=.4,hp=.3,**(D(0) if c==0 else {})))
     return L
 E=lambda r,d,h:[r,d,round(ground(r,d)+h,2)]
 far=foot2(ranks=4)+wings(4)
 few2=lambda L,n=2:[{**g,"ranks":n} if g["kind"]==TK else g for g in L]
 city_("empty",3.4,thin()+[green(),*rows,*far],EY["eye"],EY["to"],EL,tents=tents(),pre=4,eye2=[-.5,7.0,1.62])
-city_("relief",4.8,foot2((5.56,99),go=[[0,-1.4],[2.4,-1.4],[7.4,.9],[60,.9]])+wings(0)+[{**turk(r,d),"ranks":4} for r,d in((-19,-49),(0,-50),(19,-49),(-34,-60),(34,-60),(-9.5,-39),(9.5,-39))],E(-47,-196,10.5),E(8,-152,0),{**toCity,"up":15,"fov":36,"dof":[4,45,1.4],"reach":60,"haze":.2,"exposure":.95},tents=tents(),pre=3.4,guns=17,eye2=E(-42,-193,8.6),to2=E(9,-154,0),shake=.15)
+city_("relief",4.8,foot2((5.56,99),go=[[0,-1.4],[2.4,-1.4],[7.4,.9],[60,.9]])+wings(0)+[{**turk(r,d),"ranks":4} for r,d in((-19,-49),(0,-50),(19,-49),(-34,-60),(34,-60),(-9.5,-39),(9.5,-39))],E(-47,-196,10.5),E(8,-152,5.0),{**toCity,"up":15,"fov":36,"dof":[4,45,1.4],"reach":60,"haze":.2,"exposure":.95},tents=tents(),pre=3.4,guns=17,eye2=E(-42,-193,8.6),to2=E(9,-154,4.6),shake=.15)
 city_("steady",4.1,regiment(17.5,(3.9,5.21,6.5),ranks=6)+wings(0,inner=6),E(1.6,-172.2,1.1),E(12,-174.6,1.05),{"up":15,"fov":40,"dof":[10,7,4],"exposure":.92,"warm":.2,"dust":.6},pre=3.7,guns=15,eye2=E(2.2,-171.8,1.15),to2=E(12,-174.2,1.05),shake=.3)
 # step by step: the pikes push, the horsemen give ground and keep them slow
 city_("push",4.1,regiment(17.5,(99,4.5),d=FD+.6,ranks=6,go=[[0,0],[1.5,0],[7.5,3.2],[60,3.2]])+wings(2.4,inner=6,near=-171.4),E(8.2,-180.6,2.5),E(19,-166,.9),{"up":15,"fov":40,"dof":[8,9,3.4],"reach":40,"exposure":.95,"dust":.5,"haze":.4},tents=tents(),pre=3.0,guns=15,clearlens=5,eye2=E(8.8,-178.8,2.4),to2=E(19.5,-164,.8),shake=.25)
@@ -131,7 +131,7 @@ WIDE=(-45.2,-33.9,-22.6,-11.3,0,11.3,22.6,33.9,45.2); R=-78; hill=dict(city=Fals
 up=lambda r,off=0:[[0,r,-96+off],[20,r,-96+off+2.3*20]]
 up=lambda r,off=0:[[0,r,-207+off],[1.2,r,-207+off],[4.4,r,-200.5+off],[60,r,-200.5+off]]
 lean=horde
-city_("ridge",2.8,lean+far+[king(0,-204,up(0,3)),horn(1.75,-204.5,up(1.75,2.5))]+[hus(r,-207,8,2,up(r)) for r in WIDE],E(-3.0,-219,8.8),E(.6,-181,0),{**toCity,"fov":32,"dof":[6,40,1.6],"reach":60,"haze":.2,"exposure":1.02,"warm":.45},tents=tents(),pre=2.6,eye2=E(-2.4,-217,9.4),to2=E(.6,-179,0))
+city_("ridge",2.8,lean+far+[king(0,-204,up(0,3)),horn(1.75,-204.5,up(1.75,2.5))]+[hus(r,-207,8,2,up(r)) for r in WIDE],E(-3.0,-219,8.8),E(.6,-181,3.5),{**toCity,"fov":32,"dof":[6,40,1.6],"reach":60,"haze":.2,"exposure":1.12,"warm":.45},tents=tents(),pre=2.6,eye2=E(-2.4,-217,9.4),to2=E(.6,-179,3.5))
 line3=lambda ranks,**k:[king(0,R+3.2,**k),horn(1.75,R+2.7,**k)]+[hus(r,R,8,ranks,**k) for r in(-11.3,0,11.3)]
 shot("horn",2.8,[king(-.95,R+1.75),horn(1.0,R+4.15,horn=[1.75,9]),*line3(2)[2:]],[-4.7,R+5.3,1.5],[-.9,R+3.55,1.9],{"fov":30,"dof":[14,3.4,6],"exposure":.92,"up":9,"fill":1.0},**hill,eye2=[-4.25,R+5.35,1.55],to2=[-.95,R+3.75,1.95])
 still=[king(0,-197.5),horn(1.75,-198)]+[hus(r,-200.5,8,2) for r in WIDE]
@@ -172,10 +172,10 @@ def storm(t0,ranks=5,a=2.0,v_=2.7,to=14):
 city_("gap",2.6,storm(1.7)+wings(5)+skein(-194,2)+branch(-211),E(-10,-155.5,8.4),E(1.2,-179,.4),{"up":15,"fov":42,"dof":[6,22,2.4],"reach":45,"exposure":.95,"rush":1,"haze":.45,"dust":.5},pre=1.5,eye2=E(-9,-155,7.2),to2=E(1.2,-174,.4),shake=.6)
 city_("crush",2.6,storm(.1,a=2.4)+wings(5,inner=6,rear=-162)+skein(-179.4,2,ram=hs,reach=1.7)+branch(-189.5),E(-3.6,-150.5,4.2),E(6.5,-168,.6),{"up":15,"fov":42,"dof":[9,14,3],"reach":36,"exposure":.95,"rush":1,"dust":.9},pre=1.1,eye2=E(-3.0,-149.6,3.6),to2=E(8.5,-165,.5),shake=.75)
 # from below, looking up: both wings at once. The hussars break out of the hole to either side, the foot comes on from the front, and nothing is left of the horsemen
-city_("wings",2.8,storm(1.35,a=3.4,v_=3.1)+wings(5,near=-169.0,rear=-164.2,fell=5,last=1.5,n1=11,n2=3)+skein(-166.4,3,ram=hs,reach=1.7)+branch(-171,out=((22,-164.6),(52,-164)),out2=((17,-168),(52,-167)),turn_at=-167.5,x1=11,xs=(8,5.5)),E(-5,-134.5,11.5),E(0,-167,0),{"up":15,"fov":46,"dof":[3,32,1.4],"reach":50,"exposure":.88,"rush":1,"haze":.25,"vol":.12,"dust":.9},pre=1.4,eye2=E(-3.5,-137.5,10.2),to2=E(0,-166,0),shake=.45)
+city_("wings",2.8,storm(1.35,a=3.4,v_=3.1)+wings(5,near=-169.0,rear=-164.2,fell=1,last=1.5,n1=7,n2=4)+skein(-166.4,3,ram=hs,reach=1.7)+branch(-171,out=((22,-164.6),(52,-164)),out2=((17,-168),(52,-167)),turn_at=-167.5,x1=11,xs=(8,5.5)),E(-5,-134.5,11.5),E(0,-167,0),{"up":15,"fov":46,"dof":[3,32,1.4],"reach":50,"exposure":.88,"rush":1,"haze":.25,"vol":.12,"dust":.9},pre=1.4,eye2=E(-3.5,-137.5,10.2),to2=E(0,-166,0),shake=.45)
 # and on down the hill: before them the empty slope, the camp, the army, the city, and nobody looks round
 pl=-163.4
-city_("plain",2.0,lean+foot2(d=-164)+skein(pl+4,1)+[hus(r,pl-9,8,3,run(r,pl-9)) for r in(-22.6,-11.3,0,11.3,22.6)],E(-27,pl-21,9.5),E(5,pl+27,0),{**toCity,"up":15,"fov":40,"dof":[3,50,1.2],"reach":60,"haze":.18,"rush":1,"exposure":.92,"dust":.6},tents=tents(),pre=1.4,eye2=E(-24,pl-12,8.8),to2=E(6,pl+36,0),shake=.2)
+city_("plain",2.0,lean+foot2(d=-164)+skein(pl+4,1)+[hus(r,pl-9,8,3,run(r,pl-9)) for r in(-22.6,-11.3,0,11.3,22.6)],E(27,pl-21,9.5),E(-5,pl+27,4.0),{**toCity,"up":15,"fov":40,"dof":[3,50,1.2],"reach":60,"haze":.18,"rush":1,"exposure":1.04,"dust":.6},tents=tents(),pre=1.4,eye2=E(24,pl-12,8.8),to2=E(-6,pl+36,4.0),shake=.2)
 city_("camp",3.2,guards+wave(cw,4,ram=list(range(len(guards))),reach=1.7),[-9.4,-33.4+CAMP,1.9],[-1.5,-43.5+CAMP,1.2],{"fov":42,"dof":[8,11,3],"rush":1,"exposure":1.05},fallen=False,tents=tents(),pre=2.3,eye2=[-9.0,-31.4+CAMP,1.9],to2=[0,-39+CAMP,1.0],shake=.4,cues=[{"at":round((t[2]-cw)/v+.15,2),"fall":t[3]["tag"]} for t in tents()])
 shot("front",2.4,wave(-88.6,5),[2.6,-46.5,.6],[0,-60,1.6],{"fov":32,"dof":[7,14,3],"rush":1,"exposure":.8,"vol":.35,"reach":36},city=False,walls=[],fort=[],pre=2.5,to2=[0,-54,1.6])
 sw=-80.5
@@ -201,7 +201,7 @@ HEARD=[["siege",0,"wind",.10,9.6]]+[H("siege",b,"drum",g) for b,g in((-14,.10),(
  H("guns",0,"cannon",.46,1.2,.1),H("guns",1,"cannon",.34,1.0,-.3),H("guns",3,"cannon",.38,1.1,-.1),H("rampart",5,"cannon",.34,.9,.3),H("rampart",7,"cannon",.42,1.2,-.1),H("rampart",8.98,"cannon",.30,1.0,.3),H("mine",12,"cannon",.62,1.8,0),H("mine",12.12,"cannon",.45,2.4,.2),
  H("volley",25,"volley",.30,9),H("volley",27,"volley",.32,9),H("press",28.2,"fight",.13,2.4,14),H("relief",38,"horses",.16,3.6,20),H("relief",41,"volley",.24,18),H("steady",44,"horses",.26,3.7,26),H("steady",45,"volley",.36,18),H("steady",47,"volley",.34,18),H("steady",49,"volley",.36,20),H("push",50,"horses",.20,3.7,22),H("push",51,"fight",.12,3.0,12),H("push",53,"volley",.26,9),H("stand",56,"fight",.14,4.3,15),H("falter",63,"fight",.12,3.0,12),
  H("horn",74,"horn",.40,57,2.3,.15),H("horn",74,"horn",.22,45,2.3,.15),H("lances",78,"horses",.30,1.3,20),H("gap",80,"horses",.60,1.9,80),H("crush",83,"horses",.64,1.9,80),H("crush",84,"cannon",.40,1.5,0),H("crush",84,"fight",.18,1.2,18),H("wings",86,"horses",.60,2.5,80),H("wings",86,"fight",.20,2.5,20),H("wings",88,"cannon",.22,1.4,0),H("plain",90,"horses",.50,1.3,80),H("camp",92,"horses",.60,1.9,70),H("front",95,"horses",.70,1.3,80),H("strike",97,"horses",.54,2.6,60),H("strike",99,"cannon",.42,1.7,0),H("strike",99,"fight",.14,1.3,18),H("sweep",101,"horses",.40,2.6,50),H("sweep",101,"fight",.09,2.6,12),H("out",105,"horses",.30,2.0,24)]
-out={"dress":"vienna.js","before":round(P,4),"rise":5.45,"against":"dune","noflag":["france","rome"],"cut":[c[0] for c in CUT],"heard":HEARD,"look":base,"shots":{c[0]:S[c[0]] for c in CUT}}
+out={"dress":"vienna.js","terrain":"terrain.png","before":round(P,4),"rise":5.45,"against":"dune","noflag":["france","rome"],"cut":[c[0] for c in CUT],"heard":HEARD,"look":base,"shots":{c[0]:S[c[0]] for c in CUT}}
 S["siege"]["stills"]=[.3,5.2]; S["plain"]["stills"]=[.6]; S["wings"]["stills"]=[.3,1.6]; S["push"]["stills"]=[2.2]; S["gap"]["stills"]=[.7,1.8]; S["crush"]["stills"]=[.9,1.8]; S["relief"]["stills"]=[2.7]; S["ridge"]["stills"]=[1.4]; S["horn"]["stills"]=[.4,1.05,2.2]; S["lances"]["stills"]=[1.4]; S["steady"]["stills"]=[.6,1.9]; S["guns"]["stills"]=[.6]; S["press"]["stills"]=[1.8]; S["front"]["stills"]=[1.6]; S["mine"]["stills"]=[1.0]; S["out"]["stills"]=[1.6,3.4]
 json.dump(out,open(os.path.join(HERE,'vienna.json'),'w'))
 print(len(CUT),'shots',sum(S[c[0]]["use"][1]-S[c[0]]["use"][0] for c in CUT),'s; filmed',sum(S[c[0]]["secs"] for c in CUT))
