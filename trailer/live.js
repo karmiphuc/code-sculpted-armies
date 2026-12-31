@@ -89,8 +89,8 @@ const listen=()=>{if(!ask||!gl.getQueryParameter(ask,gl.QUERY_RESULT_AVAILABLE))
 const fit=()=>{const m=(a,k)=>a.slice().sort((p,q)=>p-q)[Math.floor((a.length-1)*k)]||0,gap=m(gaps,.6),mean=gaps.reduce((a,b)=>a+b,0)/Math.max(1,gaps.length);work=m(works,.5);late=worst;worst=0;gaps.length=works.length=0;if(document.hidden||FIXED)return;
   const change=(to)=>{next=Math.max(full()*.8,Math.min(full(),to));settle=2;card=0};if(settle>0){settle--;return}
   if(trial){const t=trial;trial=null;if(mean>t.mean*.93){dots=false;change(t.size);return}}
-  if(gap>beat*1.12){calm=0;if(work>beat*.6&&lean<1){lean++;return}if(dots&&size>full()*.81&&!(card&&card<beat*.7)){trial={mean,size};failed=size;change(size*.88);return}if(lean<1)lean++}
-  else if(++calm>4&&size<full()*.995&&(card?card<beat*.6:calm>12)&&size*1.1<failed*.98+(calm>40?1:0)){calm=0;change(size*1.1)}else if(calm>20&&lean&&work<5){lean--;calm=0}};let trial=null,dots=true;let settle=2,next=0; // a new size clears the picture: it is taken on just before the next one is drawn, or the screen would flash black
+  if(gap>beat*1.12){calm=0;if(work>beat*.6&&lean<1){lean++;return}if(dots&&size>full()*.81&&!(card&&card<beat*.7)){trial={mean,size};failed=size;patience*=3;change(size*.88);return}if(lean<1)lean++}
+  else if(++calm>4&&size<full()*.995&&(card?card<beat*.6:calm>12)&&size*1.1<failed*.98+(calm>patience?1:0)){calm=0;change(size*1.1)}else if(calm>20&&lean&&work<5){lean--;calm=0}};let trial=null,dots=true,patience=20;/* seconds of calm before a size that once was too much gets another chance: three times as many after every cut, or the picture would swell and shrink for ever */let settle=2,next=0; // a new size clears the picture: it is taken on just before the next one is drawn, or the screen would flash black
 
 const at=+want.get('at')||0;go(pick==='play'?COMMAND:VIEWS['From the hill']);X('lab.view.resize(),1');if(at)await jump(at);X(`filmMeadow(${cam.r},${cam.d},${Math.sin(cam.yaw)},${Math.cos(cam.yaw)},.1),1`);
 // What would halt the battle later is done now: every place is looked at once, and every soldier's shapes are cut in all their sizes
@@ -103,6 +103,6 @@ const draw=window.liveDraw=(now)=>{const gap=now-last,dt=Math.min(.1,Math.max(0,
   works.push(performance.now()-t0);if(!fine&&!broken){broken=true;held=true;tell('The picture was lost. Please load the page again',3600)}
   if(now-since>1000){fps=Math.round(frames*1000/(now-since));frames=0;since=now;fit();count()}};
 // A screen of 144 pictures a second gets every second one, one of 240 every fourth: an even 60 to 80 looks calmer than a pace that jumps
-let nth=0;const loop=(now)=>{requestAnimationFrame(loop);if(++nth%skip===0)draw(now)};addEventListener('resize',()=>{if(!FIXED){size=full();next=0;trial=null;dots=true;failed=9;settle=2}X('lab.view.resize(),1')});
+let nth=0;const loop=(now)=>{requestAnimationFrame(loop);if(++nth%skip===0)draw(now)};addEventListener('resize',()=>{if(!FIXED){size=full();next=0;trial=null;dots=true;patience=20;failed=9;settle=2}X('lab.view.resize(),1')});
 last=since=performance.now();requestAnimationFrame(loop);window.battleReady=true;
 })();
