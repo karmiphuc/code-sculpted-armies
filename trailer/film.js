@@ -9,28 +9,51 @@ const oldCam=rideCamera;rideCamera=function(v,a,d){oldCam(v,a,d);const c=ride.ca
 const oldHour=rideHour;rideHour=function(view,time,e){oldHour(view,time,e);const u=rideU(),c=Math.cos(F.sunUp);
   rideA.set(Math.sin(F.sunYaw)*c,Math.sin(F.sunUp),Math.cos(F.sunYaw)*c).normalize();u.rideSun.value.copy(rideA);
   u.rideSunTint.value.setRGB(1.0,.70,.40);u.rideDusk.value=F.dusk;u.rideDawn.value=0;u.rideHaze.value*=F.haze;return F.dusk};
-const oldLight=rideLight;rideLight=function(view,time){oldLight(view,time);view.sun.intensity*=F.key;view.sun.shadow.normalBias=.055;view.sun.shadow.bias=-.0007;view.sky.intensity*=F.fill;view.scene.traverse(o=>{if(o.isDirectionalLight&&o!==view.sun){o.i0??=o.intensity;o.intensity=o.i0*F.back}})};
+const oldLight=rideLight;rideLight=function(view,time){oldLight(view,time);if(F.live)view.gl.shadowMap.autoUpdate=!(F.lean&&turnNo&1);view.sun.intensity*=F.key;view.sun.shadow.normalBias=.055;view.sun.shadow.bias=-.0007;view.sky.intensity*=F.fill;view.scene.traverse(o=>{if(o.isDirectionalLight&&o!==view.sun){o.i0??=o.intensity;o.intensity=o.i0*F.back}})};
 // In the game men far off get a new pose only in every second or third picture. At 24 pictures a second that is a stutter: here everybody gets one in each
 const oldBegin=trBegin;trBegin=function(...a){const r=oldBegin(...a);if(!F.live){knSeldom=false;knCoarse=false;knSharp=true}return r};
 // Buildings come one by one in the game, so that no picture is late. Here none may be missing
 tfLater=()=>false;
-// On a page the men take turns: who is only a few dots tall gets a new pose in every second, third or sixth picture. His place on the ground changes in every one
 const oldLevel=knLevel;knLevel=function(d,px){d.tall=px;return oldLevel(d,px)};
-const turn=(d)=>{const n=(d.tall>34?1:d.tall>16?2:3)+(F.lean||0)*(d.tall>70?0:1);return n>1&&(knFrameNo+d.seed)%n!==0};
-// Far men do not make room for each other's elbows, and think about themselves only when it is their turn
-const oldRoom=knRoom;knRoom=function(actor,g,x,z,game){if(F.live){const d=l0.get(actor);if(d?.kn&&d.known&&d.tall<34)return actor.userData.room||null}return oldRoom(actor,g,x,z,game)};
-const oldHeed=knHeed;knHeed=function(actor,g){if(F.live){const d=l0.get(actor);if(d?.kn&&d.known&&d.tall<34&&!d.fall&&turn(d))return}return oldHeed(actor,g)};
-// Whoever stands beyond the reach of the shadow picture throws no shadow into it. Without this all two thousand were painted there, too
-// Every second picture of a page is a light one. Nobody gets a new pose in it: the men glide on by half the way they went between the last two full pictures, their flags with them, while the camera moves as in every picture
-F.no=0;const before=[],flagWas=new Map;let flagV=new Float32Array(256);
-const oldShow=knShow;knShow=function(view,g,actor){if(!F.live||!view.actors)return oldShow(view,g,actor);const P=view.actors.pages;for(let i=0;i<P.length;i++)before[i]=P[i].count;const n0=P.length;oldShow(view,g,actor);
-  const u=actor.userData,p=actor.position,q=u.glide??={x:0,y:0,z:0,no:-9};let x=0,y=0,z=0;if(q.no===F.no-1){x=(p.x-q.x)*.5;y=(p.y-q.y)*.5;z=(p.z-q.z)*.5;if(x*x+z*z>.5)x=y=z=0}q.x=p.x;q.y=p.y;q.z=p.z;q.no=F.no;
-  for(let i=0;i<P.length;i++){const o=P[i];let k=i<n0?before[i]:0;if(k>=o.count)continue;if(!o.V||o.V.length<o.count*3){const V=new Float32Array(Math.max(6144,o.count*6));o.V&&V.set(o.V);o.V=V}for(;k<o.count;k++){o.V[k*3]=x;o.V[k*3+1]=y;o.V[k*3+2]=z}}};
-const oldPlant=qtPlant;qtPlant=function(x,y,z,yaw,size,droop,phase,...more){const i=qtFlag.n;oldPlant(x,y,z,yaw,size,droop,phase,...more);if(!F.live)return;if(flagV.length<i*3+3){const V=new Float32Array(flagV.length*2);V.set(flagV);flagV=V}const w=flagWas.get(phase);let vx=0,vz=0;if(w){vx=(x-w[0])*.5;vz=(z-w[1])*.5;if(vx*vx+vz*vz>.5)vx=vz=0;w[0]=x;w[1]=z}else flagWas.set(phase,[x,z]);flagV[i*3]=vx;flagV[i*3+1]=0;flagV[i*3+2]=vz};
-F.glide=(view)=>{for(const p of view.actors?.pages||[]){const V=p.V,n=p.drawn;if(!V||!n||!p.mesh.visible)continue;const M=p.mesh._matricesTexture.image.data;for(let i=0,j=12,k=0;i<n;i++,j+=16,k+=3){M[j]+=V[k];M[j+1]+=V[k+1];M[j+2]+=V[k+2]}p.mesh._matricesTexture.needsUpdate=true}
-  const m=qtFlag.mesh;if(m&&m.visible){const A=qtFlag.fa.array,n=m.geometry.instanceCount;for(let i=0;i<n&&i*3+2<flagV.length;i++){A[i*4]+=flagV[i*3];A[i*4+2]+=flagV[i*3+2]}qtFlag.fa.needsUpdate=true}};
-// A light picture: the camera, the men a little farther, and the drawing. Everything else stays as the last full picture left it
-F.light=(view,time,alpha,dt)=>{rideCamera(view,alpha,0);F.glide(view);view.time=time;if(view.ln?.air)view.ln.air.now+=dt;const s=view.scene,a=s.matrixWorldAutoUpdate;view.gl.shadowMap.autoUpdate=false;s.matrixWorldAutoUpdate=false;try{view.pipeline.render(view)}finally{s.matrixWorldAutoUpdate=a;view.gl.shadowMap.autoUpdate=true}};
+// The battle keeps the men apart already; the page does not work out every elbow
+const oldRoom=knRoom;knRoom=function(actor,g,x,z,game){return F.live?null:oldRoom(actor,g,x,z,game)};
+// How the men of a page move. Two thousand new poses in every picture are too much work, and fewer poses would look choppy. So the army is parted into three
+// groups that take turns: in each picture one of them gets new poses, about twenty times a second. And in every picture each man is blended from the pose he showed
+// to his newest one: limbs, horse, place and flag together. He is a twentieth of a second late, and nobody can tell
+const SETS=3,ROOM=[64e3,40e3,40e3],store={},sets=[];let turnNo=0,mixed=-1;F.k=0;F.now=0;F.dt=0;
+F.start=(view)=>{let base=0;const total=ROOM.reduce((a,b)=>a+b),rows=Math.ceil(total/128),data=new Float32Array(128*rows*12),tex=new ns(data,384,rows,vs,ss);tex.minFilter=tex.magFilter=Tn;tex.needsUpdate=true;Object.assign(store,{data,tex,rows});knBones.value=tex;
+  for(let k=0;k<SETS;k++){const at=base;base+=ROOM[k];const a=new v0(view.scene);a.list=[];a.at=0;a.span=.05;a.fresh=true;a.first=at;a.used=0;a.quiet=0;
+    a.bones={count:0,put(B){const n=B.length/12;if(this.count+n>ROOM[k])this.count=0;/* never in this battle: there is room for all of them */const w=at+this.count;data.set(B,w*12);this.count+=n;return w},send(){a.used=this.count;this.count=0;knBones.value=tex}};sets.push(a)}
+  for(const p of view.actors.pages)p.mesh.visible=false,p.mesh.ghost.visible=false;view.actors=sets[0];
+  // The dead belong to the first group, and whoever has just fallen waits for it
+  const rest=view.remains.update;view.remains.update=function(...a){if(F.k===0)return rest.apply(this,a)};const seen=view.inFrame;view.inFrame=(e,pad)=>{const t=ride.tan;ride.tan=t*1.12;try{return seen.call(view,e,pad)}finally{ride.tan=t}}};
+F.sets=sets;F.store=store;const share=(a)=>Math.max(0,Math.min(1,(F.now-a.at)/a.span));
+const oldUnits=tfUnits;tfUnits=function(v,g,alpha){const l=oldUnits(v,g,alpha);return F.live&&sets.length?l.filter(u=>u.id%SETS===F.k):l};
+const count=[];const oldDraw=knDraw;knDraw=function(batch,actor,army,state){if(!F.live||!batch.list)return oldDraw(batch,actor,army,state);
+  const P=batch.pages,n0=P.length,base=batch.first+batch.bones.count;for(let i=0;i<n0;i++)count[i]=P[i].count;oldDraw(batch,actor,army,state);const d=l0.get(actor);if(!d?.kn)return;
+  let q=d.mix;const n=d.B.length;if(!q||q.a.length!==n)q=d.mix={a:new Float32Array(n),b:new Float32Array(n),m:new Float32Array(16),e:new Float32Array(16),no:-9,base:0,on:[],set:batch};
+  let first=null;q.on.length=0;for(let i=0;i<P.length;i++){const o=P[i];for(let k=i<n0?count[i]:0;k<o.count;k++){q.on.push(o,k);first??=[o,k]}}if(!first)return;
+  const M=first[0].mesh._matricesTexture.image.data,j=first[1]*16,follow=q.no>=turnNo-SETS-1&&Math.abs(M[j+12]-q.e[12])+Math.abs(M[j+14]-q.e[14])<1.6;
+  // who lies still needs no blending: his last pose is on the card already
+  if(state<0&&follow&&M[j+12]===q.e[12]&&M[j+13]===q.e[13]&&d.B[3]===q.b[3]&&d.B[n-1]===q.b[n-1]&&d.B[n>>1]===q.b[n>>1]&&q.lies>2){q.no=turnNo;return}q.lies=state<0?(q.lies||0)+1:0;
+  if(follow){const s=batch.was,a=q.a,b=q.b;for(let i=0;i<n;i++)a[i]+=(b[i]-a[i])*s;for(let i=0;i<16;i++)q.m[i]+=(q.e[i]-q.m[i])*s}
+  q.b.set(d.B);for(let i=0;i<16;i++)q.e[i]=M[j+i];if(!follow){q.a.set(q.b);q.m.set(q.e)}q.no=turnNo;q.base=base*12;q.set=batch;batch.list.push(q)};
+// Which group is it this time, and what does the game believe meanwhile
+F.turn=(view,now,dt)=>{turnNo++;F.k=turnNo%SETS;F.now=now;F.dt=dt;const a=sets[F.k];a.was=share(a);a.span=Math.max(.02,a.span+(Math.max(.02,now-a.at)-a.span)*.35);if(now-a.at>.4*Math.max(1,F.speed||1)||now<a.at)a.was=1,a.span=.05;a.at=now;a.list.length=0;view.actors=a;const o=view.game.objects;if(F.k)o.has=()=>true;else delete o.has};
+F.done=(view)=>{delete view.game.objects.has};
+F.mix=(view)=>{if(mixed===turnNo)return;mixed=turnNo;const D=store.data;for(const a of sets){const s=share(a);let lo=1e9,hi=0;for(const q of a.list){const A=q.a,B=q.b,n=A.length,w=q.base;for(let i=0;i<n;i++)D[w+i]=A[i]+(B[i]-A[i])*s;if(w<lo)lo=w;if(w+n>hi)hi=w+n;
+      const m=q.m,e=q.e,x=m[12]+(e[12]-m[12])*s,y=m[13]+(e[13]-m[13])*s,z=m[14]+(e[14]-m[14])*s,on=q.on;q.x=x;q.y=y;q.z=z;
+      for(let i=0;i<on.length;i+=2){const M=on[i].mesh._matricesTexture.image.data,j=on[i+1]*16;for(let c=0;c<11;c++)M[j+c]=m[c]+(e[c]-m[c])*s;M[j+3]=M[j+7]=0;M[j+12]=x;M[j+13]=y;M[j+14]=z}}
+    for(const p of a.pages)if(p.drawn)p.mesh._matricesTexture.needsUpdate=true;if(a===sets[F.k])lo=a.first*12,hi=Math.max(hi,(a.first+a.used)*12);send(view,lo,hi)}};
+// Only the rows that have changed travel to the card
+const send=(view,lo,hi)=>{if(hi<=lo)return;const gl=view.gl,t=gl.properties?.get(store.tex)?.__webglTexture,g=gl.getContext();if(!t||store.tex.version<1){store.tex.needsUpdate=true;return}const row=384*4,y=Math.floor(lo/row),h=Math.min(store.rows,Math.ceil(hi/row))-y;gl.state.activeTexture(g.TEXTURE0);gl.state.bindTexture(g.TEXTURE_2D,t);
+  g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);g.pixelStorei(g.UNPACK_ALIGNMENT,4);g.pixelStorei(g.UNPACK_ROW_LENGTH,0);g.pixelStorei(g.UNPACK_SKIP_PIXELS,0);g.pixelStorei(g.UNPACK_SKIP_ROWS,0);g.texSubImage2D(g.TEXTURE_2D,0,0,y,384,h,g.RGBA,g.FLOAT,store.data,y*row)};
+// Where a man is seen, which is not quite where the battle has him already
+F.shown=(id)=>{const m=lab.view.models.get(id),q=m&&l0.get(m)?.mix;return q&&q.x!==undefined&&turnNo-q.no<9?q:null};
+// A flag goes with the man as he is seen, and with the hand that holds it
+const oldFly=qtFly;qtFly=function(view,time,dt){if(!F.live||!sets.length)return oldFly(view,time,dt);F.mix(view);const back=[];for(const id of qtFlag.men.keys()){const m=view.models.get(id),d=m&&l0.get(m),q=d?.mix;if(!q||q.x===undefined)continue;const p=m.position;back.push(m,p.x,p.y,p.z,d,d.B);p.set(q.x,q.y,q.z);d.B=store.data.subarray(q.base,q.base+q.a.length)}
+  try{oldFly(view,time,F.dt)}finally{for(let i=0;i<back.length;i+=6){back[i].position.set(back[i+1],back[i+2],back[i+3]);back[i+4].B=back[i+5]}}};
+const oldRun=gwRun;gwRun=function(name,...a){if(F.live&&sets.length&&(name==='scene'||name==='after'||name==='overlay')&&typeof a[a.length-1]==='number')a[a.length-1]=F.dt;return oldRun(name,...a)};
 // Small things that never move, such as rocks, become one piece for each material and region, so that those behind the camera are left out: a few orders to draw instead of hundreds
 F.merge=(scene,which)=>{const by=new Map;scene.updateMatrixWorld(true);scene.traverseVisible(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.isBatchedMesh&&which(o)&&!Array.isArray(o.material)){const w=o.matrixWorld.elements,k=o.material.uuid+(o.castShadow?1:0)+'/'+Math.floor(w[12]/64)+'/'+Math.floor(w[14]/64)+Object.keys(o.geometry.attributes).sort().join();by.has(k)?by.get(k).push(o):by.set(k,[o])}});let n=0;
   for(const l of by.values()){if(l.length<3)continue;const names=Object.keys(l[0].geometry.attributes),sum=l.reduce((s,o)=>s+o.geometry.attributes.position.count,0),out={},ix=[];for(const k of names){const a=l[0].geometry.attributes[k];out[k]=[new a.array.constructor(sum*a.itemSize),a.itemSize,a.normalized]}
@@ -38,7 +61,7 @@ F.merge=(scene,which)=>{const by=new Map;scene.updateMatrixWorld(true);scene.tra
       if(g.index)for(let i=0;i<g.index.count;i++)ix.push(g.index.array[i]+at);else for(let i=0;i<c;i++)ix.push(at+i);at+=c;o.layers.disableAll();n++}
     const g=new li();for(const k of names)g.setAttribute(k,new un(out[k][0],out[k][1],out[k][2]));g.setIndex(new un(new Uint32Array(ix),1));const m=new ci(g,l[0].material);m.castShadow=l[0].castShadow;m.receiveShadow=l[0].receiveShadow;m.name='merged';g.computeBoundingSphere();scene.add(m)}return n};
 F.shades=(view)=>{for(const p of view.actors?.pages||[]){const m=p.mesh;if(m.liveShade||!Object.prototype.hasOwnProperty.call(m,'onBeforeShadow'))continue;m.liveShade=1;const f=m.onBeforeShadow;let cut=new Int32Array(64);m.onBeforeShadow=function(...a){f.apply(this,a);const N=this._multiDrawCounts,n=this._multiDrawCount,M=this._matricesTexture.image.data,R=(ride.shade||60)*1.5+4,x=view.view.x,z=view.view.z;if(cut.length!==N.length)cut=new Int32Array(N.length);for(let i=0,j=0;i<n;i++,j+=16)cut[i]=Math.abs(M[j+12]-x)<R&&Math.abs(M[j+14]-z)<R?N[i]:0;this._multiDrawCounts=cut}}};
-const oldMove=knMove;knMove=function(d,action,t,dist,q,brace,charge,...more){const f=more[1];if(F.live&&f&&d.known&&!d.fall&&!d.loose&&!f.climbing&&t>d.last&&t-d.last<.2&&turn(d))return void(f.landed=false);if(d.pikesDown)brace=true;if(d.quiet){brace=false;d.alert=0;if(action!=="walk")action="idle"}return oldMove(d,action,t,dist,q,brace,d.charging===false?false:(F.rush||d.charging)&&action==="walk"?true:charge,...more)};
+const oldMove=knMove;knMove=function(d,action,t,dist,q,brace,charge,...more){if(d.pikesDown)brace=true;if(d.quiet){brace=false;d.alert=0;if(action!=="walk")action="idle"}return oldMove(d,action,t,dist,q,brace,d.charging===false?false:(F.rush||d.charging)&&action==="walk"?true:charge,...more)};
 // The game paints its clouds strip by strip over many pictures. Here the whole sky is painted at once, when a shot begins and when the light changes: no picture shows half a sky
 // look.sky: another set of clouds; the number says how far the pattern is shifted
 rideSkyStep=function(view,maker){if((maker.sky||0)!==(F.sky||0)){maker.uniforms.rideWhere.value.x+=(F.sky||0)-(maker.sky||0);maker.sky=F.sky||0;maker.mark=null}const sun=rideU().rideSun.value,gl=view.gl;if(maker.mark&&maker.mark.dot(sun)>.99999&&Math.abs(view.time-maker.time)<(F.live?20:60))return true;
@@ -103,7 +126,7 @@ function make(gl,w,h){const live=!!F.live;
 F.render=function(view){
   const gl=view.gl,cam=ride.camera,T=view.pipeline.target,w=T.width,h=T.height;
   if(!R||R.w!==w||R.h!==h||R.live!==!!F.live){if(R)for(const v of[...Object.values(R),...R.b.flat()])v?.isRenderTarget&&v.dispose();R=make(gl,w,h)}
-  if(!F.on)return rideRender(view);
+  if(!F.on)return rideRender(view);if(F.live&&sets.length)F.mix(view);
   const eye=view.pipeline.camera,go=(m,t,un)=>{for(const k in un)m.material.uniforms[k].value=un[k];gl.setRenderTarget(t);gl.render(m,eye)},was=gl.getRenderTarget(),au=gl.info.autoReset;gl.info.autoReset=false;
   window.filmLandTick?.();gl.setRenderTarget(R.a);rideRender(view);
   // The game lays smoke and fire over the finished picture. Here they get a picture of their own that goes through the lens with the rest, or they would stand beside what hides them
