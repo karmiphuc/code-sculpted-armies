@@ -86,15 +86,16 @@ const gl=X('lab.view.gl.getContext()'),TQ=gl.getExtension('EXT_disjoint_timer_qu
 const listen=()=>{if(!ask||!gl.getQueryParameter(ask,gl.QUERY_RESULT_AVAILABLE))return;const ms=gl.getQueryParameter(ask,gl.QUERY_RESULT)/1e6,odd=gl.getParameter(TQ.GPU_DISJOINT_EXT);gl.deleteQuery(ask);ask=null;if(!odd&&ms>0&&ms<500)card=card?card*.85+ms*.15:ms};
 // Sixty pictures a second come first. If the card is late, the picture gets fewer dots; if the processor is late, the far men move their limbs less often. When there is air again, the picture grows sharper, but not to a size that has failed
 const fit=()=>{const m=(a,k)=>a.slice().sort((p,q)=>p-q)[Math.floor((a.length-1)*k)]||0,gap=m(gaps,.6);work=m(works,.5);late=worst;worst=0;gaps.length=works.length=0;if(document.hidden||FIXED)return;
-  const change=(to)=>{size=Math.max(.45,Math.min(1,to));X('lab.view.resize(),1');settle=2;card=0};if(settle>0){settle--;return}
+  const change=(to)=>{next=Math.max(.45,Math.min(1,to));settle=2;card=0};if(settle>0){settle--;return}
   if(gap>beat*1.12){calm=0;if(work>11&&lean<3){lean++;return}if(!(card&&card<11)||work<9){failed=size;change(size*(card>14?Math.max(.7,Math.sqrt(13.5/card)):.88));return}if(lean<3)lean++}
-  else if(++calm>4&&size<1&&(card?card<9.5:calm>12)&&size*1.1<failed*.98+(calm>40?1:0)){calm=0;change(size*1.1)}else if(calm>20&&lean&&work<5){lean--;calm=0}};let settle=2;
+  else if(++calm>4&&size<1&&(card?card<9.5:calm>12)&&size*1.1<failed*.98+(calm>40?1:0)){calm=0;change(size*1.1)}else if(calm>20&&lean&&work<5){lean--;calm=0}};let settle=2,next=0; // a new size clears the picture: it is taken on just before the next one is drawn, or the screen would flash black
+
 const at=+want.get('at')||0;go(pick==='play'?COMMAND:VIEWS['From the hill']);X('lab.view.resize(),1');if(at)await jump(at);X(`filmMeadow(${cam.r},${cam.d},${Math.sin(cam.yaw)},${Math.cos(cam.yaw)},.1),1`);
 // What would halt the battle later is done now: every place is looked at once, and every soldier's shapes are cut in all their sizes
 if(want.get('warm')!=='0'){front.style.display='flex';wait.textContent='The armies fall in ...';const home={...cam},V=[...Object.values(VIEWS),COMMAND];for(let i=0;i<V.length;i++){go(V[i]);for(let k=0;k<2;k++)liveFrame(cam,performance.now(),.016,0,0);fill.style.width=50*(i+1)/V.length+'%';await breathe()}
   const t0=performance.now(),cut=X('(ms)=>{const t=performance.now();let left=0,all=0;for(const p of knPieces.values())for(const l of[0,1,3,2]){all++;if(p.cut?.[l])continue;if(performance.now()-t<ms)knCut(p,l);else left++}return all?1-left/all:1}');for(;;){const k=cut(40);fill.style.width=50+50*k+'%';await breathe();if(k>=1||performance.now()-t0>20000)break}Object.assign(cam,home)}
 front.style.display='none';if(pick==='play')tell('Hold until the Janissary horse is spent on the hill. Then charge',7);
-const draw=window.liveDraw=(now)=>{const gap=now-last,dt=Math.min(.1,Math.max(0,gap)/1000);last=now;const t0=performance.now();fly(dt);frames++;gaps.push(gap);if(gap>worst&&frames>1)worst=gap;
+const draw=window.liveDraw=(now)=>{const gap=now-last,dt=Math.min(.1,Math.max(0,gap)/1000);last=now;if(next){size=next;next=0;X('lab.view.resize(),1')}const t0=performance.now();fly(dt);frames++;gaps.push(gap);if(gap>worst&&frames>1)worst=gap;
   listen();const q=TQ&&!ask;if(q){ask=gl.createQuery();gl.beginQuery(TQ.TIME_ELAPSED_EXT,ask)}
   let fine=true;try{fine=liveFrame(cam,now,dt,held?0:speed,lean)}finally{if(q)gl.endQuery(TQ.TIME_ELAPSED_EXT)}
   works.push(performance.now()-t0);if(!fine&&!broken){broken=true;held=true;tell('The picture was lost. Please load the page again',3600)}
