@@ -28,10 +28,10 @@ window.filmScans=async(list)=>{scans={};for(const [name,url] of Object.entries(l
 const grain=(seed)=>{const n=512,d=new Uint8Array(n*n*4),R=rng(seed),f=new Float32Array(n*n);for(let i=0;i<26000;i++){let x=R()*n,y=R()*n,a=R()*6.283,v=R()*.9-.35;for(let s=0;s<14+R()*18;s++){f[((y|0)&511)*n+((x|0)&511)]+=v*.5;x+=Math.cos(a);y+=Math.sin(a);a+=(R()-.5)*.25}}for(let i=0;i<n*n;i++){const v=Math.max(0,Math.min(1,.5+.22*f[i]));d[i*4]=d[i*4+1]=d[i*4+2]=Math.round(255*Math.pow(v,.9));d[i*4+3]=255}return{map:tex(d,n,n),mean:new ie(.25,.25,.25)}};
 const scan=(name)=>(scans??={})[name]??=grain({grass:11,dry:23,soil:37,leaf:51}[name]);
 // Shared by every ground of the film: grain at three sizes that never repeats visibly, wind that runs over the grass, clouds that drift over the land
-const U=()=>window.filmU??=(()=>{const u={fWind:{value:0},fWet:{value:wetness().t},fPlace:{value:new Oi(0,0,1,0)},fNoise:{value:m0}};for(const n of['grass','dry','soil','leaf'])u['f_'+n]={value:scan(n).map},u['m_'+n]={value:scan(n).mean};return u})();
+const U=()=>window.filmU??=(()=>{const u={fEven:{value:0},fWind:{value:0},fWet:{value:wetness().t},fPlace:{value:new Oi(0,0,1,0)},fNoise:{value:m0}};for(const n of['grass','dry','soil','leaf'])u['f_'+n]={value:scan(n).map},u['m_'+n]={value:scan(n).mean};return u})();
 // The colour of the grass anywhere, for the ground and for every blade: straw on the dry backs, olive between, green where water stands
 const TONE=`
-uniform sampler2D fWet,fNoise;uniform vec4 fPlace;
+uniform sampler2D fWet,fNoise;uniform vec4 fPlace;uniform float fEven;
 vec4 fGrass(vec2 p){vec2 q=p-fPlace.xy;float wet=textureLod(fWet,(vec2(q.x*fPlace.z-q.y*fPlace.w,q.x*fPlace.w+q.y*fPlace.z)+vec2(560.,620.))/vec2(1120.,1240.),0.).r;
   vec4 a=textureLod(fNoise,p/173.,0.),b=textureLod(fNoise,p.yx/47.,0.),c=textureLod(fNoise,p/13.,0.);
   vec3 straw=mix(vec3(.225,.172,.066),vec3(.345,.268,.110),smoothstep(.36,.62,a.b*.45+b.a*.35+c.b*.2))*mix(.84,1.14,c.a);
@@ -56,7 +56,7 @@ vec3 fGround(vec2 p,vec3 c,float own,float wild,float bare,float wood,float far,
   float see=max(fine,mid*.5),green=mix(t.w,.7,own);vec3 g=vec3(1.),y=vec3(1.),e=vec3(1.);if(see>.02){if(green>.04)g=(fine>.02?fT(f_grass,p*.33,.33,m_grass)*.55:vec3(.55))+fT(f_grass,p.yx*.071+.3,.071,m_grass)*.45;if(green<.96)y=fT(f_dry,p*.27+.5,.27,m_dry);}
   // only the grain of the photographs counts, their colour is divided out
   vec3 grass=mix(t.rgb,c,own)*mix(vec3(1.),clamp(mix(y,g,green),.25,2.2),.35+.55*see);
-  grass*=(.78+.44*n3)*mix(.80,1.,smoothstep(20.,120.,far));
+  grass*=(.78+.44*n3)*mix(mix(.80,1.,fEven),1.,smoothstep(20.,120.,far));
   if(bare>.01&&see>.02)e=fT(f_soil,p*.29+.2,.29,m_soil);
   vec3 soil=vec3(.128,.088,.052)*mix(vec3(1.),e,.75)*(.75+.5*n3);
   float edge=smoothstep(.25,.75,bare+(dot(e,vec3(.33))-1.)*.25*fine+(n3-.5)*.5*bare);
@@ -78,7 +78,7 @@ window.filmCountry=(o)=>{
   const staged=(r,d)=>hill?high*st(d1,d0,d)*(1-.55*st(wide*.45,wide,Math.abs(r)))*(1-.8*st(-d0+9,-d0+30,-d))+.35*Math.sin(r*.21+d*.13)*st(d1,d0,d):0;
   const share=(r,d)=>Math.max(hill?st(56,86,Math.abs(r))*st(-126,-172,d):0,st(0,34,past(r,d)));
   const up=(r,d)=>{const w=share(r,d);return staged(r,d)*(1-w)+(w>0?real(r,d)*w:0)};
-  U().fPlace.value.set(C.x,C.z,c,n);window.filmUp=up;rideU().fTurn.value=A;if(hill)window.filmHill=(x,z)=>{const r=Rr(x,z),d=Dd(x,z);return d>d1?0:Math.max(0,up(r,d))};
+  U().fEven.value=o.live?1:0;U().fPlace.value.set(C.x,C.z,c,n);window.filmUp=up;rideU().fTurn.value=A;if(hill)window.filmHill=(x,z)=>{const r=Rr(x,z),d=Dd(x,z);return d>d1?0:Math.max(0,up(r,d))};
   const lane=(r,d)=>Math.abs(r+3*Math.sin(d*.2))<(d<-100?54:0)+6*n2(r*.1,d*.1);
   // what grows where: woods on the heights, vines on the lower slopes as in 1683, fields on the plain
   const wood=(r,d)=>{const p=past(r,d),onHill=hill&&d<-124;if(p<2&&!onHill)return 0;if(onHill&&lane(r,d))return 0;const m=metres(r,d),k=fbm(r*.022+3,d*.022+8);return Math.max(st(215,275,m+(k-.5)*150),p>2?st(.60,.66,k)*.9:0,onHill&&p<20?st(.36,.46,k):0)};
@@ -90,7 +90,7 @@ window.filmCountry=(o)=>{
     const w=wood(r,d),q=fbm(r*.05,d*.05),lush=.8+.5*q;col[k*3]=.098*lush+.03*q;col[k*3+1]=.142*lush;col[k*3+2]=.042*lush;kind[k*4]=w;kind[k*4+1]=vine(r,d)*(1-w);kind[k*4+2]=p>4?st(4,30,p)*(1-st(205,235,metres(r,d))):0;kind[k*4+3]=metres(r,d)<160.5&&p>4?1:0}
   for(let j=0;j<M-1;j++)for(let i=0;i<N-1;i++){const a=j*N+i,b=a+1,e=a+N,f=e+1;if(pos[a*3+1]<-.5&&pos[b*3+1]<-.5&&pos[e*3+1]<-.5&&pos[f*3+1]<-.5)continue;idx.push(a,b,e,b,f,e)}
   const geo=new li();geo.setAttribute('position',new qt(pos,3));geo.setAttribute('color',new qt(col,3));geo.setAttribute('kind',new qt(kind,4));geo.setIndex(idx);geo.computeVertexNormals();{const a=geo.attributes.normal;let s=0;for(let i=0;i<a.count;i++)s+=a.getY(i);if(s<0)for(let i=0;i<a.array.length;i++)a.array[i]*=-1}
-  const soilPaint=wear(new Ms({vertexColors:true,side:2}),'country',(s)=>'attribute vec4 kind;varying vec4 vKind;varying vec3 vAt;\n'+s.replace('#include <begin_vertex>','#include <begin_vertex>\nvKind=kind;vAt=position;'),(s)=>`varying vec4 vKind;varying vec3 vAt;uniform vec3 rideEye;\n${TONE}${TURF}\n`+s.replace('#include <color_fragment>',`
+  const soilPaint=wear(new Ms({vertexColors:true,side:2}),'country',(s)=>'attribute vec4 kind;varying vec4 vKind;varying vec3 vAt;\n'+s.replace('#include <begin_vertex>','#include <begin_vertex>\nvKind=kind;vAt=position;'),(s)=>`varying vec4 vKind;varying vec3 vAt;uniform vec3 rideEye,rideSunTint;\n${TONE}${TURF}\n`+s.replace('#include <color_fragment>',`
     float far=distance(vAt,rideEye),bump;vec2 p=vAt.xz;vec3 base=vec3(0.);float bare=0.,wild=1.,own=0.;
     // Fields: strips of stubble, green and ploughed land, each its own
     {vec2 q=mat2(.87,.5,-.5,.87)*p/vec2(26.,11.);q.x+=floor(q.y)*.37;vec2 id=floor(q);float k=fH(id);vec3 f=k<.34?vec3(.21,.165,.070):k<.62?vec3(.105,.135,.040):k<.80?vec3(.105,.078,.046):vec3(.15,.155,.055);f*=.85+.3*fH(id+3.);f*=.93+.14*sin((q.x+fH(id))*90.)*(1.-smoothstep(40.,130.,far));vec2 e=abs(fract(q)-.5);f=mix(f,vec3(.055,.075,.026),smoothstep(.455,.49,max(e.x*.99,e.y)));base=f;own=vKind.z*.92;wild*=1.-.8*vKind.z;}
@@ -100,7 +100,11 @@ window.filmCountry=(o)=>{
     // Woods too far off for single trees: heaps of crowns
     float heaps=fN(p*.55)*.6+fN(p*1.3)*.4;land_=mix(land_,mix(vec3(.022,.034,.012),vec3(.082,.098,.032),heaps)*(.8+.5*fF(p*.03)),smoothstep(150.,260.,far)*vKind.x);
     diffuseColor.rgb=land_;`).replace('#include <normal_fragment_maps>',`
-    {float near_=1.-smoothstep(10.,70.,far),amp=.55*near_+.5*vKind.x*smoothstep(120.,240.,far);float a=vKind.x>.4?fN(p*.9)*2.:bump;vec3 dx=dFdx(vAt),dy=dFdy(vAt);float ax=dFdx(a),ay=dFdy(a);vec3 N_=normalize(cross(dx,dy));if(N_.y<0.)N_=-N_;vec3 r1=cross(dy,N_),r2=cross(N_,dx);float det=dot(dx,r1);vec3 gr=sign(det)*(ax*r1+ay*r2)/max(abs(det),1e-6);gr*=.055*amp;gr*=min(1.,1.2/max(length(gr),1e-4));normal=normalize(normal-(viewMatrix*vec4(gr,0.)).xyz+(viewMatrix*vec4(rideSun.x,0.,rideSun.z,0.)).xyz*FSTAND*(1.-.5*own));}`));
+    {float near_=1.-smoothstep(10.,70.,far),amp=.55*near_+.5*vKind.x*smoothstep(120.,240.,far);float a=vKind.x>.4?fN(p*.9)*2.:bump;vec3 dx=dFdx(vAt),dy=dFdy(vAt);float ax=dFdx(a),ay=dFdy(a);vec3 N_=normalize(cross(dx,dy));if(N_.y<0.)N_=-N_;vec3 r1=cross(dy,N_),r2=cross(N_,dx);float det=dot(dx,r1);vec3 gr=sign(det)*(ax*r1+ay*r2)/max(abs(det),1e-6);gr*=.055*amp;gr*=min(1.,1.2/max(length(gr),1e-4));normal=normalize(normal-(viewMatrix*vec4(gr,0.)).xyz+(viewMatrix*vec4(rideSun.x,0.,rideSun.z,0.)).xyz*FSTAND*(1.-.5*own));
+     // fEven: a player looks down on the meadow, and then dark ground between bright blades looks like coarse grain. So the ground takes the light of the grass that stands on it
+     float even_=fEven*wild*(1.-clamp(vKind.x,0.,1.))*(1.-smoothstep(90.,190.,far));normal=normalize(mix(normal,normalize((viewMatrix*vec4(vec3(0.,1.,0.)+vec3(rideSun.x,0.,rideSun.z)*.5,0.)).xyz),even_));}`).replace('#include <opaque_fragment>',`
+    if(fEven>0.){vec3 w=normalize(vAt-rideEye);float t=pow(max(0.,dot(w,rideSun)),2.5),lit=clamp(dot(outgoingLight,vec3(1.))*2.6,0.,1.);outgoingLight+=diffuseColor.rgb*vec3(1.15,1.05,.45)*rideSunTint*t*.67*lit*fEven*wild*(1.-clamp(vKind.x,0.,1.))*(1.-smoothstep(90.,190.,far));}
+    #include <opaque_fragment>`));
   const ground=new ci(geo,soilPaint);ground.receiveShadow=true;ground.frustumCulled=false;group.add(ground);
   // the ground comes last: what men, blades and trees hide is then never painted. The flat field of the game lies under the hill and comes after that
   ground.renderOrder=3;v.land.ground.renderOrder=4;
@@ -165,8 +169,8 @@ window.filmCountry=(o)=>{
     vec3 way=normalize(vec3(foot.x,spot.y,foot.y)-rideEye);vec2 face=normalize(mix(vec2(-out_.y,out_.x),vec2(-way.z,way.x),.55+.4*smoothstep(4.,20.,gap)));
     if(dot(face,vec2(-way.z,way.x))<0.)face=-face;transformed.xz+=face*place.x*thin;
     if(tall<.02||gap<.35)transformed=vec3(0.,-9.,0.);
-    float dry=smoothstep(.72,.98,bH(s_*17.3))*(1.-.5*own_.w);tint=mix(tint,tint*vec3(1.45,1.18,.80),dry*.7+head*.3);
-    vTone=tint*mix(.36,1.34,pow(t,.75))*(.76+.46*bH(s_*5.1));vTone=mix(vTone,vec3(.27,.20,.095),head*smoothstep(.72,.86,t));
+    float dry=smoothstep(.72,.98,bH(s_*17.3))*(1.-.5*own_.w);float down=fEven*smoothstep(.12,.55,-way.y);/* seen from above the blades keep closer to the colour of their ground */tint=mix(tint,tint*vec3(1.45,1.18,.80),(dry*.7+head*.3)*(1.-.7*down));
+    vTone=tint*mix(mix(.36,.78,down),mix(1.34,1.10,down),pow(t,.75))*mix(.76+.46*bH(s_*5.1),1.,down*.6);vTone=mix(vTone,vec3(.27,.20,.095),head*smoothstep(.72,.86,t));
     vBlade=vec3(t,gust,s_);vAt=transformed;`),(s)=>'varying vec3 vTone,vAt;varying vec3 vBlade;uniform vec3 rideEye,rideSun,rideSunTint;\n'+s.replace('#include <color_fragment>','diffuseColor.rgb=vTone;').replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(vec3(.18*vBlade.y,1.,.07)+vec3(rideSun.x,0.,rideSun.z)*mix(.34,.62,vBlade.x),0.)).xyz+normal*.25);').replace('#include <opaque_fragment>',`
     {vec3 w=normalize(vAt-rideEye);float t=pow(max(0.,dot(w,rideSun)),2.5),lit=clamp(dot(outgoingLight,vec3(1.))*2.6,0.,1.);outgoingLight+=vTone*vec3(1.15,1.05,.45)*rideSunTint*t*vBlade.x*1.35*lit;
      vec3 h=normalize(rideSun-w);outgoingLight+=rideSunTint*.050*pow(max(0.,h.y),24.)*vBlade.x*lit*(.5+vBlade.y);}
